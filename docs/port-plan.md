@@ -249,3 +249,13 @@ Rows the triage in `docs/handoff/triage-2026-12-10.md` found buildable with fork
 - Custom RPC (switched off, `plugins/hc-custom-rpc`): an activity built from settings (kind, two lines, two pictures with tips, two buttons, a timer) shown through `show-activity` under the app ID you give. The original's preview card and Twitch streaming kind are not ported.
 - Animated Status (switched off, `plugins/hc-animated-status`): cycles the custom status through a list, one line each, with an optional emoji before a `|`; writes `settings-proto/1` like Status Presets, at least 10 seconds apart, in order or shuffled.
 - Keep Current Channel (switched off, `plugins/hc-keep-current-channel`): saves `current-place` every 5 seconds per account in storage and `navigate`s back to it on start and on account switch.
+
+## Wave 5, partly buildable rows (wave5-b)
+
+Rows the triage put under Partly buildable, ported with fork `09630b26`; the hook parts follow in later pull requests.
+- Invite Defaults (switched off, `plugins/hc-invite-defaults`): new invite links get the expiry, use limit and temporary membership from settings by rewriting `POST /channels/{id}/invites`. It leaves an invite alone when you changed the dialog's choices, unless Also replace what I pick is on.
+- Who's Watching (`plugins/hc-whos-watching`): a panel above your account bar lists who is watching your screen share, from `STREAM_CREATE`, `STREAM_UPDATE` and `STREAM_DELETE` viewer lists, with toasts on joins and leaves as settings.
+- GIF Transfer (switched off, `plugins/hc-gif-transfer`): `/gifexport` saves your favourite GIFs in TestCord's GifTransfer JSON; `/gifimport` takes such a file, skips GIFs you already have and writes the merged list back to `settings-proto/2` in one request.
+- No Onboarding (switched off, `plugins/hc-no-onboarding`): answers a server's join questions when you join it (a fresh `GUILD_CREATE`) or from a row on the server menu, at random or only the required ones.
+- Show Message Embeds (`plugins/hc-show-message-embeds`): Show link previews asks Discord's `/unfurler/embed-urls` for previews of links without one and shows them inline through a local `MESSAGE_UPDATE`; Hide link previews drops them. Only you see either change.
+- Message Click Actions (`plugins/hc-message-click-actions`): a double click on a message replies, edits, copies its text, link or IDs, reacts, pins or deletes, set apart for your own and others' messages, with an optional key to hold.

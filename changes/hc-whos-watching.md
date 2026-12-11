@@ -1,0 +1,1 @@
+- **Who's Watching:** new plugin that shows who is watching your screen share above your account bar.

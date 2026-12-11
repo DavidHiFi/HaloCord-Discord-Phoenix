@@ -1,0 +1,1 @@
+- **Invite Defaults:** new plugin that gives new invite links the expiry and use limit you pick. Off at first.

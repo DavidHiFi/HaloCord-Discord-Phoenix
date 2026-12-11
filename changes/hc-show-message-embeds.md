@@ -1,0 +1,1 @@
+- **Show Message Embeds:** new plugin that shows or hides link previews on a message, on your screen only.

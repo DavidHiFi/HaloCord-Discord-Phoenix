@@ -16,14 +16,11 @@ FixImagesQuality	needs-fork:new:image-url-rewrite	Improves quality of images by 
 FullSearchContext	needs-fork:new:search-result-menu	Makes the message context menu in message search results have all options you'd expect
 HomeTyping	needs-fork:new:home-button-decoration	Changes the home button to a typing indicator if someone in your dms is typing
 ImageZoom	needs-fork:new:image-viewer-hook	Lets you zoom in to images and gifs. Use scroll wheel to zoom in and shift + scroll wheel 
-InviteDefaults	needs-fork:new:invite-dialog-hook	Allows you to edit the default values when creating server invites.
 NotificationTitle	needs-fork:new:notification-text-hook	Makes desktop notifications more informative
 PinDMs	needs-fork:new:dm-list-order	Allows you to pin private channels to the top of your DM list. To pin/unpin or re-order pi
 ShowHiddenChannels	needs-fork:new:channel-list-inject	Shows hidden channels. Discord heavily limited this functionality. More info in the plugin
-ShowMessageEmbeds	needs-fork:new:embed-inject	Adds a context menu option to show embeds for links that don't have one
 ShowResourceChannels	needs-fork:new:channel-list-inject	shows the channels hidden behind the server resources in the channel list
 SortFriends	needs-fork:new:friends-list-order	Sorts friend requests by date of receipt
 VoiceButtons	needs-fork:new:voice-user-row-slot	Quickly DM, mute, or deafen any user right from the voice-call panel.
 VoiceMessages	needs-fork:new:voice-message-record	Allows you to send voice messages like on mobile. To do so, right click the upload button 
-WhosWatching	needs-fork:new:stream-icon-hover-slot	Hover over the screenshare icon to view what users are watching your stream
 HaloCord: in-game overlay	needs-fork:new	Voice, quick actions and friends' activity widgets plus toasts over games

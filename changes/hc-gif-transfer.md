@@ -1,0 +1,1 @@
+- **GIF Transfer:** new plugin that saves your favourite GIFs to a file and adds them back from one. Off at first.

@@ -1,0 +1,1 @@
+- **Message Click Actions:** new plugin that replies, edits, copies, reacts, pins or deletes on a double click.

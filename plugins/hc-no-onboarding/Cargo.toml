@@ -1,0 +1,17 @@
+[package]
+name              = "hc-no-onboarding"
+version           = "0.1.0"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = [ "cdylib" ]
+
+[dependencies]
+hcs-logic   = { workspace = true }
+sunbird-sdk = { workspace = true }
+
+[package.metadata.hcs]
+section = "People and servers"
+blurb   = '''**No Onboarding:** Answers a server's join questions for you, so you skip that screen. Off at first.'''

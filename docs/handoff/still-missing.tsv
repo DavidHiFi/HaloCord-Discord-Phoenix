@@ -14,7 +14,6 @@ FixImagesQuality	needs-fork:new:image-url-rewrite	Improves quality of images by 
 FullSearchContext	needs-fork:new:search-result-menu	Makes the message context menu in message search results have all options you'd expect
 HomeTyping	needs-fork:new:home-button-decoration	Changes the home button to a typing indicator if someone in your dms is typing
 ImageZoom	needs-fork:new:image-viewer-hook	Lets you zoom in to images and gifs. Use scroll wheel to zoom in and shift + scroll wheel 
-InviteDefaults	needs-fork:new:invite-dialog-hook	Allows you to edit the default values when creating server invites.
 MoreUserTags	needs-fork:B	Adds tags for webhooks and moderative roles (owner, admin, etc.)
 NoMaskedUrlPaste	needs-fork:H	Pasting a link while having text selected will not paste as masked URL
 NotificationTitle	needs-fork:new:notification-text-hook	Makes desktop notifications more informative
@@ -22,7 +21,6 @@ NoUnblockToJump	needs-fork:E	Allows you to jump to messages of blocked or ignore
 PinDMs	needs-fork:new:dm-list-order	Allows you to pin private channels to the top of your DM list. To pin/unpin or re-order pi
 ShowHiddenChannels	needs-fork:new:channel-list-inject	Shows hidden channels. Discord heavily limited this functionality. More info in the plugin
 ShowHiddenThings	needs-fork:K	Displays various hidden & moderator-only things regardless of permissions.
-ShowMessageEmbeds	needs-fork:new:embed-inject	Adds a context menu option to show embeds for links that don't have one
 ShowResourceChannels	needs-fork:new:channel-list-inject	shows the channels hidden behind the server resources in the channel list
 ShowSongName	needs-fork:C	Shows song name instead of artist for Spotify activity
 SortFriends	needs-fork:new:friends-list-order	Sorts friend requests by date of receipt
@@ -30,7 +28,6 @@ USRBG	needs-fork:K	Displays user banners from USRBG, allowing anyone to get a ba
 VoiceButtons	needs-fork:new:voice-user-row-slot	Quickly DM, mute, or deafen any user right from the voice-call panel.
 VoiceMessages	needs-fork:new:voice-message-record	Allows you to send voice messages like on mobile. To do so, right click the upload button 
 VolumeBooster	needs-fork:J	Allows you to set the user and stream volume above the default maximum
-WhosWatching	needs-fork:new:stream-icon-hover-slot	Hover over the screenshare icon to view what users are watching your stream
 HaloCord: in-game overlay	needs-fork:new	Voice, quick actions and friends' activity widgets plus toasts over games
 HaloCord: mic EQ and effects	needs-fork:A	16-band EQ, voice effects, second and third mics and extra speakers with gain
 HaloCord: MochaCord theme (CSS)	needs-fork:new	Catppuccin Mocha recolour plus rounded panels, chat bar aligned with the user panel, round
@@ -57,13 +54,10 @@ FakePerm	needs-fork:S	Visually simulates moderation options in the right-click m
 FakeUserSwitcher	needs-fork:new	Visually impersonate any Discord user client-side. Advanced status, activities, bio, and v
 FakeVoiceStates	needs-fork:F	Allows you to have a fake deafen, mute, stream, and game and adds a context-menu option to
 Force Mono	needs-fork:A	forces mono audio on audio
-GifTransfer	needs-fork:new	Export and import all your favorite GIFs between accounts. Bypasses Discord's limit via pa
 HaloCalls	needs-fork:A	Rejoins your call after a restart and fills voice tiles with full profile pictures.
 HaloOverlay	needs-fork:new	In-game overlay: voice, quick actions, friends' activity and notices over windowed and bor
 Jump to start	needs-fork:E	A button in the channel's top bar that jumps to the first message of the channel or DM you
-MessageClickActions	needs-fork:M	Customize click actions on messages.
 MicSpamGuard	needs-fork:A	Smoothly balances voice volumes and protects the call from sustained extreme loudness.
-NoOnboarding	needs-fork:new	Bypasses Discord's onboarding process for quicker server entry.
 NoSystemBadge	needs-fork:L	Disables the taskbar and system tray unread count badge.
 PlatformEmulator	needs-fork:new	PlatformEmulator allows you to spoof your Discord platform (Windows, Linux, Android, iOS, 
 RoundedVCPFP	needs-fork:new	Fork of FullVCPFP: fills the vc tile with the full-size avatar, with lightly rounded corne
