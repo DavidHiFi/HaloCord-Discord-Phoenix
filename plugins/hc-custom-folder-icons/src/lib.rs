@@ -75,7 +75,7 @@ struct Options {
       description = "Shows a solid background on folders with custom icons. Waits on Sunbird drawing a backdrop behind folder pictures",
       default = false
    )]
-   #[allow(dead_code)]
+   #[expect(dead_code, reason = "waits on Sunbird drawing a backdrop behind folder pictures")]
    solid: bool,
 }
 
