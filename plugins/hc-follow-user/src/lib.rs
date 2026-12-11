@@ -3,6 +3,7 @@ mod tracker;
 
 use std::cell::RefCell;
 
+use exports::sunbird::plugin::ui_handler::Event;
 use logic::{
    Rules,
    Step,
@@ -20,16 +21,27 @@ use sunbird::plugin::{
       write,
    },
    settings,
+   types::{
+      Icon,
+      Place,
+   },
    ui::{
       Action,
+      Button,
+      ButtonStyle,
       Choice,
+      Component,
       MenuAction,
       MenuTarget,
+      Mounted,
+      Node,
       add_menu_action,
+      mount,
       toast,
    },
    voice,
 };
+use sunbird_sdk::Slot;
 use tracker::{
    EVENTS,
    Tracker,
@@ -45,10 +57,20 @@ struct Options {
    in_only:   bool,
    #[setting(key = "followLeave", title = "Leave with them", description = "Leave voice when they leave the channel you share", default = false)]
    leave:     bool,
+   #[setting(
+      key = "showButton",
+      title = "Button by your name",
+      description = "A switch beside your mute and deafen buttons that stops following",
+      default = true
+   )]
+   button:    bool,
 }
 
 const FOLLOW: u32 = 1;
 const UNFOLLOW: u32 = 2;
+/// The account row button.
+const PRESS: u32 = 3;
+const ICON: &str = r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="4"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/><path d="M17 11l4 4m0-4-4 4"/></svg>"#;
 /// Gateway hooks are `READ + index` into `EVENTS`.
 const READ: u32 = 100;
 
@@ -57,10 +79,55 @@ struct State {
    tracker: Tracker,
    hooks:   Vec<Subscription>,
    rows:    Vec<Action>,
+   button:  Option<(Node, Mounted)>,
 }
 
 thread_local! {
    static STATE: RefCell<State> = RefCell::new(State::default());
+}
+
+fn following() -> bool {
+   logic::followed(&Options::load().followed).is_some()
+}
+
+fn look(on: bool) -> Component {
+   Component::Button(Button {
+      label:    if on {
+         "Stop following"
+      } else {
+         "Follow User"
+      }
+      .to_owned(),
+      icon:     Some(Icon::Svg(ICON.to_owned())),
+      style:    ButtonStyle::Icon,
+      active:   on,
+      disabled: false,
+   })
+}
+
+fn refresh() {
+   let look = look(following());
+   STATE.with_borrow(|state| {
+      if let Some((node, _)) = &state.button {
+         let _ = node.update(&look);
+      }
+   });
+}
+
+fn sync_button(show: bool) {
+   let placed = show
+      .then(|| {
+         Node::create(PRESS, &look(following()))
+            .and_then(|node| {
+               mount(Slot::AccountActions.name(), &node).map(|mounted| (node, mounted))
+            })
+            .inspect_err(|err| {
+               write(Level::Info, &format!("hc-follow-user: no button: {}", err.name()));
+            })
+            .ok()
+      })
+      .flatten();
+   STATE.with_borrow_mut(|state| state.button = placed);
 }
 
 fn row(tag: u32, label: &str) -> Option<Action> {
@@ -99,6 +166,7 @@ fn set_followed(user: Option<u64>) {
    if !settings::set("followUserId", &settings::Value::Text(text)) {
       toast("Follow User: could not save who you follow");
    }
+   refresh();
 }
 
 struct FollowUser;
@@ -124,7 +192,28 @@ impl Plugin for FollowUser {
          state.hooks = hooks;
          state.rows = rows;
       });
+      sync_button(Options::load().button);
       Ok(())
+   }
+
+   async fn setting_changed(key: OptionsKey, options: Options) {
+      if matches!(key, OptionsKey::Button) {
+         sync_button(options.button);
+      } else {
+         refresh();
+      }
+   }
+
+   async fn ui_event(tag: u32, event: Event, _place: Place) {
+      if tag != PRESS || !matches!(event, Event::Press) {
+         return;
+      }
+      if following() {
+         set_followed(None);
+         toast("Follow User: stopped following");
+      } else {
+         toast("Follow User: right-click someone and pick Follow first");
+      }
    }
 
    fn menu_action_visible(tag: u32, _target: MenuTarget, id: u64) -> bool {
