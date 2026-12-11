@@ -1,0 +1,1 @@
+**Mocha Look:** colour every surface Discord draws (cards, modals, popouts, inputs, tables, code blocks and the text and icons on them), not only the main panels, so a light base theme cannot leave white buttons, rows, panes or popouts.

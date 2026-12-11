@@ -241,7 +241,7 @@ struct MochaLook;
    grants: [],
    description: "MochaCord's colours for Discord's native client, with matching button, list and \
                  switch states, every colour adjustable",
-   version: "0.2.0",
+   version: "0.3.0",
    author: "DavidHiFi",
 )]
 impl Plugin for MochaLook {
