@@ -1,6 +1,9 @@
 use std::cell::RefCell;
 
-use hcs_logic::Palette;
+use hcs_logic::{
+   Palette,
+   States,
+};
 use sunbird::plugin::{
    appearance::{
       Look,
@@ -14,12 +17,13 @@ use sunbird::plugin::{
 };
 
 /// Every colour and the corner scale, each with MochaCord's value as default.
+/// Clearing a colour box brings its default back.
 #[derive(sunbird_sdk::Settings)]
 struct Options {
    #[setting(
       key = "bgTertiary",
       title = "Deepest background",
-      description = "Server list and the darkest panels (hex, like #11111b)",
+      description = "Server list and the darkest panels (hex, like #11111b). Clear any colour box to get MochaCord's colour back",
       default = "#11111b"
    )]
    bg_tertiary:  String,
@@ -68,27 +72,138 @@ struct Options {
    )]
    border:       String,
    #[setting(
+      key = "stateColours",
+      title = "Mocha button and list states",
+      description = "Sets the colours Discord uses for buttons, list rows, tick boxes, switches, \
+                     text boxes and scrollbars when you point at, press or pick them. Off keeps \
+                     Discord's own, which are light greys and white",
+      default = true
+   )]
+   state_colours: bool,
+   #[setting(
+      key = "control",
+      title = "Button fill",
+      description = "Inside every button. It stays the same when you point at or press it",
+      default = "#1e1e2e"
+   )]
+   control:       String,
+   #[setting(
+      key = "controlEdge",
+      title = "Button edge",
+      description = "A button's edge at rest, and the edge of text boxes and tick boxes",
+      default = "#45475a"
+   )]
+   control_edge:  String,
+   #[setting(
+      key = "hoverEdge",
+      title = "Pointing edge",
+      description = "The edge of a button you point at, and of the text box you type in",
+      default = "#89b4fa"
+   )]
+   hover_edge:    String,
+   #[setting(
+      key = "pressedEdge",
+      title = "Pressed edge",
+      description = "The edge of a button while it is pressed",
+      default = "#cba6f7"
+   )]
+   pressed_edge:  String,
+   #[setting(
+      key = "selected",
+      title = "Selected",
+      description = "Ticked boxes and switches when you point at them, and a main button you point at",
+      default = "#b4befe"
+   )]
+   selected:      String,
+   #[setting(
+      key = "rowHover",
+      title = "Row you point at",
+      description = "The wash behind a channel, member or menu row under the pointer (#rrggbbaa sets see-through)",
+      default = "#3132448c"
+   )]
+   row_hover:     String,
+   #[setting(
+      key = "rowSelected",
+      title = "Open row",
+      description = "The wash behind the channel or settings page that is open",
+      default = "#45475aa6"
+   )]
+   row_selected:  String,
+   #[setting(
+      key = "danger",
+      title = "Danger buttons",
+      description = "Delete, leave and block buttons",
+      default = "#f38ba8"
+   )]
+   danger:        String,
+   #[setting(
+      key = "solidButtons",
+      title = "Solid main buttons",
+      description = "Fill main buttons like Download and Save with the accent, the way Discord does. \
+                     Off gives them the button fill with an accent edge and label",
+      default = false
+   )]
+   solid_buttons: bool,
+   #[setting(
+      key = "extraColours",
+      title = "More Discord colours",
+      description = "Any other Discord colour by name, one per line, like --text-link: #f5c2e7. \
+                     These win over everything above",
+      default = "",
+      multiline
+   )]
+   extra_colours: String,
+   #[setting(
+      key = "useDefaults",
+      title = "Use MochaCord's colours",
+      description = "Ignores every colour above and uses MochaCord's, without losing what you typed. \
+                     Turn it off to get your colours back",
+      default = false
+   )]
+   use_defaults:  bool,
+   #[setting(
       key = "radius",
       title = "Corner roundness",
-      description = "1 is Discord's own corners, 0 is square, up to 3",
-      default = 1.25
+      description = "1 is Discord's own corners, 0 is square, up to 3. Anything but 1 turns on \
+                     Sunbird's corner reshaper, which can leave white boxes and see-through \
+                     holes around buttons on Windows",
+      default = 1.0
    )]
-   radius:       f64,
+   radius:        f64,
 }
 
 impl Options {
-   fn palette(self) -> Palette {
-      Palette {
-         bg_tertiary:  self.bg_tertiary,
-         bg_secondary: self.bg_secondary,
-         bg_primary:   self.bg_primary,
-         bg_elevated:  self.bg_elevated,
-         accent:       self.accent,
-         text:         self.text,
-         text_muted:   self.text_muted,
-         border:       self.border,
-         radius_scale: self.radius,
+   /// The palette, the state colours (when on) and the extra lines.
+   fn look(self) -> (Palette, Option<States>, String) {
+      let radius_scale = self.radius;
+      if self.use_defaults {
+         let palette = hcs_logic::mocha_palette(radius_scale);
+         let states = self.state_colours.then(States::mocha);
+         return (palette, states, String::new());
       }
+      let palette = Palette {
+         bg_tertiary: self.bg_tertiary,
+         bg_secondary: self.bg_secondary,
+         bg_primary: self.bg_primary,
+         bg_elevated: self.bg_elevated,
+         accent: self.accent,
+         text: self.text,
+         text_muted: self.text_muted,
+         border: self.border,
+         radius_scale,
+      };
+      let states = self.state_colours.then(|| States {
+         control:       self.control,
+         control_edge:  self.control_edge,
+         hover_edge:    self.hover_edge,
+         pressed_edge:  self.pressed_edge,
+         selected:      self.selected,
+         row_hover:     self.row_hover,
+         row_selected:  self.row_selected,
+         danger:        self.danger,
+         solid_buttons: self.solid_buttons,
+      });
+      (palette, states, self.extra_colours)
    }
 }
 
@@ -97,7 +212,8 @@ thread_local! {
 }
 
 fn apply(options: Options) -> Result<(), String> {
-   let css = hcs_logic::theme_css(&options.palette());
+   let (palette, states, extra) = options.look();
+   let css = hcs_logic::theme_css_with(&palette, states.as_ref(), &extra);
    // The old look goes first, so dropping it cannot take back the new one.
    SHOWN.set(None);
    match theme_css(&css) {
@@ -123,8 +239,9 @@ struct MochaLook;
    platform: "desktop",
    settings: Options,
    grants: [],
-   description: "MochaCord's colours and rounder corners for Discord's native client, every colour adjustable",
-   version: "0.1.0",
+   description: "MochaCord's colours for Discord's native client, with matching button, list and \
+                 switch states, every colour adjustable",
+   version: "0.2.0",
    author: "DavidHiFi",
 )]
 impl Plugin for MochaLook {
