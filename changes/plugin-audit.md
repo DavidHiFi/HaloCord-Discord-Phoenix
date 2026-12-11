@@ -1,0 +1,3 @@
+- **Plugins:** fill in the missing descriptions on 21 settings across Calendar, Channel Gallery, Client Side Badges and Quest Completer.
+- **HaloCord Engine:** match the version in its plugin attribute to Cargo.toml (0.1.0).
+- **Bypass Status, Custom Folder Icons:** use `#[expect(dead_code, reason = ...)]` instead of a bare allow for the settings that wait on a Sunbird hook.

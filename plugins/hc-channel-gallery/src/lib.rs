@@ -62,7 +62,12 @@ struct Options {
       default = Location::Header
    )]
    location: Location,
-   #[setting(key = "includeGifs", title = "Include GIFs", default = true)]
+   #[setting(
+      key = "includeGifs",
+      title = "Include GIFs",
+      description = "Also show GIFs, not only still pictures",
+      default = true
+   )]
    gifs:     bool,
    #[setting(
       key = "includeEmbeds",
@@ -74,6 +79,7 @@ struct Options {
    #[setting(
       key = "showCaptions",
       title = "Show file names",
+      description = "Show each file's name under its picture",
       default = false
    )]
    captions: bool,
