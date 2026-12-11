@@ -40,25 +40,18 @@ struct Options {
    #[setting(
       key = "prioritizeServerProfile",
       title = "Show my server profile",
-      description = "In a server, show the nickname and picture you have there above your account \
-                     row. Off hides it",
+      description = "In a server where you set a nickname or a server picture, show them above \
+                     your account row. Off hides it",
       default = true
    )]
-   show:        bool,
-   #[setting(
-      key = "onlyCustom",
-      title = "Only where I set one",
-      description = "Show it only in servers where you set a nickname or a server picture",
-      default = false
-   )]
-   only_custom: bool,
+   show:    bool,
    #[setting(
       key = "showPicture",
       title = "Show the picture",
       description = "Draw the server picture, or your own where you have none, beside the name",
       default = true
    )]
-   picture:     bool,
+   picture: bool,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, sunbird_sdk::Tag)]
@@ -146,26 +139,20 @@ async fn member(guild: u64, user: u64) -> Member {
    }
 }
 
-async fn guild_name(guild: u64) -> Option<String> {
-   let json = cached("guilds", &[logic::cache_key(guild)]).await?;
-   string(&json, "name").or_else(|| json.get("properties").and_then(|props| string(&props, "name")))
-}
-
 async fn draw(guild: Option<u64>) {
    let options = Options::load();
    let shown = match (guild, current_user()) {
       (Some(guild), Some(user)) if options.show => {
          let account = account(user).await;
          let member = member(guild, user).await;
-         let name = guild_name(guild).await;
-         logic::shown(&account, &member, guild, name.as_deref(), options.only_custom, options.picture)
+         logic::shown(&account, &member, guild, options.picture)
       },
       _ => None,
    };
    let panel = shown.map(|shown| Panel {
       image:    shown.image,
       title:    shown.title,
-      subtitle: shown.subtitle,
+      subtitle: String::new(),
       progress: None,
       buttons:  Vec::new(),
    });
@@ -254,7 +241,7 @@ struct AccountPanelServerProfile;
    settings: Options,
    tags: Hook,
    grants: [gateway],
-   description: "In a server, shows the nickname and picture you have there above your account row",
+   description: "In a server where you set a nickname or server picture, shows them above your account row",
    version: "0.1.0",
    author: "Halo",
 )]
