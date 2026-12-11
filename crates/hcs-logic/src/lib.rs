@@ -3,6 +3,7 @@
 
 pub mod json;
 pub mod local;
+pub mod mana;
 pub mod time;
 pub mod voice;
 
@@ -264,6 +265,11 @@ pub fn theme_css_with(palette: &Palette, states: Option<&States>, extra: &str) -
          css.push_str(&format!(" --{name}: {colour};"));
       }
    }
+   // The surfaces and text the short names above do not reach. Without these
+   // every unnamed token keeps the base theme's colour, white on the light one.
+   for (name, colour) in mana::tokens(palette, states) {
+      css.push_str(&format!(" --{name}: {colour};"));
+   }
    for (name, colour) in extra_tokens(extra) {
       css.push_str(&format!(" --{name}: {colour};"));
    }
@@ -475,12 +481,36 @@ mod tests {
    #[test]
    fn mocha_theme_css() {
       let css = theme_css(&mocha());
-      assert_eq!(
-         css,
-         ":root { --bg-tertiary: #11111b; --bg-secondary: #181825; --bg-primary: #1e1e2e; \
-          --bg-elevated: #313244; --accent-color: #89b4fa; --text-normal: #cdd6f4; \
-          --text-muted: #7f849c; --ui-border-color: #45475a; }"
-      );
+      for line in [
+         "--bg-tertiary: #11111b;",
+         "--bg-secondary: #181825;",
+         "--bg-primary: #1e1e2e;",
+         "--bg-elevated: #313244;",
+         "--accent-color: #89b4fa;",
+         "--text-normal: #cdd6f4;",
+         "--text-muted: #7f849c;",
+         "--ui-border-color: #45475a;",
+         "--modal-background: #313244;",
+         "--panel-bg: #181825;",
+         "--text-default: #cdd6f4;",
+      ] {
+         assert!(css.contains(line), "{line} is missing");
+      }
+      assert!(css.starts_with(":root { "));
+      assert!(css.ends_with(" }"));
+   }
+
+   #[test]
+   fn state_and_surface_tokens_do_not_overlap() {
+      let palette = mocha();
+      let states = States::mocha();
+      let state: Vec<String> = state_tokens(&palette, &states)
+         .into_iter()
+         .map(|(name, _)| name)
+         .collect();
+      for (name, _) in mana::tokens(&palette, Some(&states)) {
+         assert!(!state.contains(&name), "{name} is set twice");
+      }
    }
 
    #[test]
