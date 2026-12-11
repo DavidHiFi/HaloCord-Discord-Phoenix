@@ -471,7 +471,7 @@ struct Engine;
    settings: Options,
    grants: [native, discord_write],
    description: "Halo's voice engine on Phoenix: the stereo loader's bit rate and studio input, HaloAudio's microphone equalizer, reverb and silence switch, call voice boost, MicSpamGuard and StereoGuard",
-   version: "0.2.0",
+   version: "0.1.0",
    author: "Halo",
 )]
 impl Plugin for Engine {

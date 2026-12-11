@@ -180,7 +180,12 @@ struct Options {
       default = false
    )]
    new_banner:   bool,
-   #[setting(key = "newQuestAlertSound", title = "New quest sound", default = Sound::Chime)]
+   #[setting(
+      key = "newQuestAlertSound",
+      title = "New quest sound",
+      description = "Sound played when a new quest shows up",
+      default = Sound::Chime
+   )]
    new_sound:    Sound,
    #[setting(
       key = "newQuestAlertVolume",
@@ -196,7 +201,12 @@ struct Options {
       default = true
    )]
    done_notify:  bool,
-   #[setting(key = "questCompletedAlertSound", title = "Quest done sound", default = Sound::Bop)]
+   #[setting(
+      key = "questCompletedAlertSound",
+      title = "Quest done sound",
+      description = "Sound played when a quest is ready to claim",
+      default = Sound::Bop
+   )]
    done_sound:   Sound,
    #[setting(
       key = "questCompletedAlertVolume",
