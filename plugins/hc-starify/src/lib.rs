@@ -47,6 +47,7 @@ thread_local! {
 struct Starify;
 
 #[sunbird_sdk::plugin(
+   name: "Starify",
    platform: "desktop",
    settings: Options,
    grants: [],

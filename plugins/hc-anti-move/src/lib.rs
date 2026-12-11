@@ -67,6 +67,7 @@ thread_local! {
 struct AntiMove;
 
 #[sunbird_sdk::plugin(
+   name: "Anti Move",
    platform: "desktop",
    settings: Options,
    grants: [gateway, gateway_send, voice],

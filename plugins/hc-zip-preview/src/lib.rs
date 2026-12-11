@@ -664,6 +664,7 @@ fn go(path: String) {
 struct ZipPreview;
 
 #[sunbird_sdk::plugin(
+   name: "Zip Preview",
    platform: "desktop",
    settings: Options,
    grants: [http],

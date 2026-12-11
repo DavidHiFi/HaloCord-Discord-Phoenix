@@ -109,6 +109,7 @@ fn links(message: &Message, options: &Options) -> Vec<String> {
 struct CopyMediaLink;
 
 #[sunbird_sdk::plugin(
+   name: "Copy Media Link",
    platform: "desktop",
    settings: Options,
    grants: [],

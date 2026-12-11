@@ -258,6 +258,7 @@ fn rebuild(options: &Options) -> Held {
 struct LeaveAllGroups;
 
 #[sunbird_sdk::plugin(
+   name: "Leave All Groups",
    tags: Hook,
    settings: Options,
    grants: [discord_read, discord_write],

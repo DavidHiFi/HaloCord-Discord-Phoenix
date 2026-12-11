@@ -95,6 +95,7 @@ fn sync(options: &Options) {
 struct TextCommands;
 
 #[sunbird_sdk::plugin(
+   name: "Text Commands",
    platform: "desktop",
    settings: Options,
    grants: [],

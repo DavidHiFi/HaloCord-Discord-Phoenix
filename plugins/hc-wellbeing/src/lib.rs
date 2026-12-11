@@ -247,6 +247,7 @@ fn parameter(name: &str, description: &str, kind: ParameterKind, required: bool)
 struct Wellbeing;
 
 #[sunbird_sdk::plugin(
+   name: "Wellbeing",
    platform: "desktop",
    settings: Options,
    grants: [gateway, discord_write],

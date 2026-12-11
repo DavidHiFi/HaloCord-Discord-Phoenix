@@ -83,6 +83,7 @@ fn flag(json: &Value, key: &str) -> bool {
 struct ClearMyServerMute;
 
 #[sunbird_sdk::plugin(
+   name: "Clear My Server Mute",
    platform: "desktop",
    settings: Options,
    grants: [gateway, discord_write],

@@ -177,6 +177,7 @@ fn declare() -> Result<(), String> {
 struct Ingtoninator;
 
 #[sunbird_sdk::plugin(
+   name: "Ingtoninator",
    settings: Options,
    grants: [messages],
    description: "Adds \"ington\" to one word of each message you send, with an on/off button",

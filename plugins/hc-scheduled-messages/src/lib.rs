@@ -822,6 +822,7 @@ fn catch_up(options: &Options) {
 struct ScheduledMessages;
 
 #[sunbird_sdk::plugin(
+   name: "Scheduled Messages",
    tags: Hook,
    settings: Options,
    grants: [messages, discord_read, discord_write],

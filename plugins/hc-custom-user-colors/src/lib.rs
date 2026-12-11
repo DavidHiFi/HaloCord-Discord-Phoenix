@@ -302,6 +302,7 @@ fn save() {
 struct CustomUserColors;
 
 #[sunbird_sdk::plugin(
+   name: "Custom User Colors",
    platform: "desktop",
    settings: Options,
    grants: [],

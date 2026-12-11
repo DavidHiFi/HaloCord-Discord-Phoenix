@@ -516,6 +516,7 @@ async fn restore() {
 struct QuickThemeSwitcher;
 
 #[sunbird_sdk::plugin(
+   name: "Quick Theme Switcher",
    platform: "desktop",
    tags: Hook,
    settings: Options,

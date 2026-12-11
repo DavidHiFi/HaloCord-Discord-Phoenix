@@ -201,6 +201,7 @@ fn dm(state: &mut State, channel: &Value) {
 struct LastOnline;
 
 #[sunbird_sdk::plugin(
+   name: "Last Online",
    platform: "desktop",
    settings: Options,
    grants: [gateway],

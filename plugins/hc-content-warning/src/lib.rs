@@ -128,6 +128,7 @@ fn learn(options: &Options) {
 struct ContentWarning;
 
 #[sunbird_sdk::plugin(
+   name: "Content Warning",
    settings: Options,
    grants: [rewrite, discord_write],
    description: "Hides messages that hold words you pick under a spoiler until you click them",

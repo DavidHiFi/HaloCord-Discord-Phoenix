@@ -103,6 +103,7 @@ async fn first(query: &str, args: Vec<String>) -> Option<Cell> {
 struct PingNotifications;
 
 #[sunbird_sdk::plugin(
+   name: "Ping Notifications",
    platform: "desktop",
    settings: Options,
    grants: [gateway],

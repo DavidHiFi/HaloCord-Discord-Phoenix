@@ -51,6 +51,7 @@ fn snowflake(value: Option<sunbird::plugin::json::Value>) -> Option<u64> {
 struct ReplyPingControl;
 
 #[sunbird_sdk::plugin(
+   name: "Reply Ping Control",
    settings: Options,
    grants: [rewrite],
    description: "Choose whether replies to your messages ping you, with always and never lists",

@@ -169,6 +169,7 @@ fn clean(text: &str) -> String {
 struct GoodPerson;
 
 #[sunbird_sdk::plugin(
+   name: "Good Person",
    tags: Hook,
    settings: Options,
    grants: [messages, rewrite],

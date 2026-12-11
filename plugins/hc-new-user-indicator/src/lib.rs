@@ -105,6 +105,7 @@ fn place(options: &Options) -> Result<(), String> {
 struct NewUserIndicator;
 
 #[sunbird_sdk::plugin(
+   name: "New User Indicator",
    settings: Options,
    grants: [],
    description: "Marks accounts made in the last few days beside their name in chat and in member lists",

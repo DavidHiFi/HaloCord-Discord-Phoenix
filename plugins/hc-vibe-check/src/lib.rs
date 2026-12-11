@@ -48,6 +48,7 @@ thread_local! {
 struct VibeCheck;
 
 #[sunbird_sdk::plugin(
+   name: "Vibe Check",
    platform: "desktop",
    settings: Options,
    grants: [],

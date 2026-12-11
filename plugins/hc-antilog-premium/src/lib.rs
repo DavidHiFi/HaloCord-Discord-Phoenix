@@ -301,6 +301,7 @@ async fn purge(channel: u64, asked: i64) -> String {
 struct AntilogPremium;
 
 #[sunbird_sdk::plugin(
+   name: "AntiLog Premium",
    platform: "desktop",
    settings: Options,
    tags: Hook,

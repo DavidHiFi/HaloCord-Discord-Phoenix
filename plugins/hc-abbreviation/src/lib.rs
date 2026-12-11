@@ -106,6 +106,7 @@ fn shortcut(options: &Options) -> Option<Mounted> {
 struct Abbreviation;
 
 #[sunbird_sdk::plugin(
+   name: "Abbreviation",
    settings: Options,
    grants: [messages],
    enabled: false,

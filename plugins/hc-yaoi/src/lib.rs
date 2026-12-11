@@ -114,6 +114,7 @@ async fn find() -> Option<(String, &'static str)> {
 struct Yaoi;
 
 #[sunbird_sdk::plugin(
+   name: "Yaoi",
    platform: "desktop",
    settings: Options,
    grants: [discord_read, http],

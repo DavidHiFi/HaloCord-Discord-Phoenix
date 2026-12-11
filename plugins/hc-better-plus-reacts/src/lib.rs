@@ -152,6 +152,7 @@ async fn react(waiting: Waiting) {
 struct BetterPlusReacts;
 
 #[sunbird_sdk::plugin(
+   name: "Plus Reacts",
    settings: Options,
    grants: [gateway, messages, discord_write],
    description: "The number of plus signs before an emoji picks the message to react to: +++:emoji: reacts to the third newest",

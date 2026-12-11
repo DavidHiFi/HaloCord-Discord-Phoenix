@@ -361,6 +361,7 @@ fn press(index: usize) {
 struct ShowConnections;
 
 #[sunbird_sdk::plugin(
+   name: "Show Connections",
    platform: ["desktop", "android", "ios"],
    settings: Options,
    grants: [discord_read, http],

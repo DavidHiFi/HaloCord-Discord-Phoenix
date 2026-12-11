@@ -214,6 +214,7 @@ async fn render(tag: u32, id: u64) -> Result<String, String> {
 struct CopyServer;
 
 #[sunbird_sdk::plugin(
+   name: "Copy Server",
    platform: "desktop",
    settings: Options,
    grants: [discord_read],

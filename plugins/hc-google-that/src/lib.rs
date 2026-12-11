@@ -92,6 +92,7 @@ fn place_command(options: &Options) {
 struct GoogleThat;
 
 #[sunbird_sdk::plugin(
+   name: "Google That",
    settings: Options,
    grants: [],
    description: "Adds a command that sends a search engine link for what you type",

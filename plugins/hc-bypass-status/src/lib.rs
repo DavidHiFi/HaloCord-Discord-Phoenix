@@ -333,6 +333,7 @@ async fn message(json: Value) {
 struct BypassStatus;
 
 #[sunbird_sdk::plugin(
+   name: "Status Bypass",
    settings: Options,
    grants: [gateway],
    description: "Still get a banner from chosen people, channels and servers while you are on Do Not Disturb. Right-click one to let it through",

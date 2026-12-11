@@ -97,6 +97,7 @@ async fn quick(content: &str, channel: u64) -> Result<(), String> {
 struct QuickMsg;
 
 #[sunbird_sdk::plugin(
+   name: "Quick Msg",
    platform: "desktop",
    settings: Options,
    grants: [discord_write],

@@ -283,6 +283,7 @@ async fn restore(typed: &str, target: u64) -> String {
 struct ServerBackup;
 
 #[sunbird_sdk::plugin(
+   name: "Server Backup",
    platform: "desktop",
    settings: Options,
    grants: [discord_read, discord_write],

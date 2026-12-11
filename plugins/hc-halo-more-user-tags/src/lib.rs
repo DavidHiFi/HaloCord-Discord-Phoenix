@@ -231,6 +231,7 @@ async fn place_with_guild() -> sunbird::plugin::types::Place {
 struct MoreUserTags;
 
 #[sunbird_sdk::plugin(
+   name: "More User Tags",
    platform: "desktop",
    tags: Hook,
    settings: Options,

@@ -136,6 +136,7 @@ async fn copy_file(name: &str, url: String, options: &Options) {
 struct CopyFileContents;
 
 #[sunbird_sdk::plugin(
+   name: "Copy File Contents",
    platform: "desktop",
    settings: Options,
    grants: [http],

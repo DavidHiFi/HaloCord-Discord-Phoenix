@@ -141,6 +141,7 @@ fn apply(message: &Message) {
 struct TriggerWarning;
 
 #[sunbird_sdk::plugin(
+   name: "Trigger Warning",
    settings: Options,
    grants: [rewrite, discord_write],
    description: "Puts files and GIF links that match words you list under a spoiler",

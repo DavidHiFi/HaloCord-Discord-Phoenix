@@ -91,6 +91,7 @@ fn audio(message: &Message, all_audio: bool) -> Vec<String> {
 struct VoiceDownload;
 
 #[sunbird_sdk::plugin(
+   name: "Voice Download",
    platform: "desktop",
    settings: Options,
    grants: [],

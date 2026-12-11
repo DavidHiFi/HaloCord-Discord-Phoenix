@@ -76,6 +76,7 @@ fn step(state: &mut State, me: u64, options: &Options) -> Option<(u64, u64)> {
 struct FollowMajority;
 
 #[sunbird_sdk::plugin(
+   name: "Follow Majority",
    platform: "desktop",
    settings: Options,
    grants: [gateway, voice],

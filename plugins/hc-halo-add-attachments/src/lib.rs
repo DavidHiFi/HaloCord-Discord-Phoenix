@@ -296,6 +296,7 @@ async fn add(invocation: Invocation, place: Place) -> Result<String, String> {
 struct AddAttachments;
 
 #[sunbird_sdk::plugin(
+   name: "Add Attachments",
    platform: "desktop",
    settings: Options,
    grants: [discord_write, http],

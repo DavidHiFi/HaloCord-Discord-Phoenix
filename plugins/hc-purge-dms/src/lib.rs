@@ -494,6 +494,7 @@ async fn start(user: u64) {
 struct PurgeDms;
 
 #[sunbird_sdk::plugin(
+   name: "Purge DMs",
    platform: "desktop",
    settings: Options,
    grants: [discord_read, discord_write],

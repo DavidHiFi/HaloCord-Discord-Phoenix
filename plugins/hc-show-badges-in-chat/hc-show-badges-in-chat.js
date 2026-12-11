@@ -1,3 +1,4 @@
+// @name Show Badges In Chat
 // @description Shows a message author's Discord badges and Nitro badge beside their name in chat. Only this device changes.
 // @version 0.1.0
 // @author DavidHiFi

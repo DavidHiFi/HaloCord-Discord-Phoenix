@@ -1080,6 +1080,7 @@ async fn download(sound: u64) {
 }
 
 #[sunbird_sdk::plugin(
+   name: "Voice Channel Log",
    platform: "desktop",
    settings: Options,
    tags: Hook,

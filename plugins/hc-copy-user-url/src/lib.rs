@@ -76,6 +76,7 @@ fn add_row(label: String) -> Result<(), String> {
 struct CopyUserUrl;
 
 #[sunbird_sdk::plugin(
+   name: "Copy User URL",
    platform: "desktop",
    settings: Options,
    grants: [],

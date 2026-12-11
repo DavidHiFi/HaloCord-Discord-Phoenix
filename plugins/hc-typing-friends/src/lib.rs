@@ -156,6 +156,7 @@ fn start_ticking() {
 struct TypingFriends;
 
 #[sunbird_sdk::plugin(
+   name: "Typing Friends",
    settings: Options,
    tags: Hook,
    grants: [gateway],

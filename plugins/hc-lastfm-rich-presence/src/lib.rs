@@ -299,6 +299,7 @@ async fn run(generation: u64) {
 struct LastFmRichPresence;
 
 #[sunbird_sdk::plugin(
+   name: "Last.fm Rich Presence",
    platform: "desktop",
    settings: Options,
    tags: Hook,

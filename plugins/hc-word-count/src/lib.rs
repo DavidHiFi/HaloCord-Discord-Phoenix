@@ -130,6 +130,7 @@ async fn read_cache(id: u64) {
 struct WordCount;
 
 #[sunbird_sdk::plugin(
+   name: "Word Count",
    settings: Options,
    tags: Hook,
    grants: [gateway],

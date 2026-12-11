@@ -190,6 +190,7 @@ async fn run(hook: Hook) -> Result<&'static str, VoiceError> {
 struct HaloKeybinds;
 
 #[sunbird_sdk::plugin(
+   name: "Halo Keybinds",
    platform: "windows-x86_64",
    tags: Hook,
    settings: Options,

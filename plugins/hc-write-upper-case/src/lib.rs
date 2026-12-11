@@ -36,6 +36,7 @@ thread_local! {
 struct WriteUpperCase;
 
 #[sunbird_sdk::plugin(
+   name: "Write Upper Case",
    settings: Options,
    grants: [messages],
    description: "Starts every sentence you send with a capital letter",

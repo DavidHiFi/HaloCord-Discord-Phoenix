@@ -145,6 +145,7 @@ async fn bring(guild: u64, channel: u64) {
 struct BringThemAlong;
 
 #[sunbird_sdk::plugin(
+   name: "Bring Them Along",
    platform: "desktop",
    settings: Options,
    grants: [gateway, discord_write],

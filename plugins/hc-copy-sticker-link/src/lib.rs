@@ -77,6 +77,7 @@ const fn format(format: Format) -> StickerFormat {
 struct CopyStickerLink;
 
 #[sunbird_sdk::plugin(
+   name: "Copy Sticker Link",
    platform: "desktop",
    settings: Options,
    grants: [],

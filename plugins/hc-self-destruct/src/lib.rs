@@ -225,6 +225,7 @@ async fn delete(channel: u64, id: u64) {
 struct SelfDestruct;
 
 #[sunbird_sdk::plugin(
+   name: "Self Destruct",
    platform: "desktop",
    settings: Options,
    tags: Hook,

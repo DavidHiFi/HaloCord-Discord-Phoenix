@@ -278,6 +278,7 @@ async fn create() {
 struct DuplicateCategory;
 
 #[sunbird_sdk::plugin(
+   name: "Duplicate Category",
    platform: "desktop",
    settings: Options,
    grants: [gateway, discord_read, discord_write],

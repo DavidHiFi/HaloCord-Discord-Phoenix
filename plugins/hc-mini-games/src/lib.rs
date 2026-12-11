@@ -448,6 +448,7 @@ fn register(options: &Options) {
 struct MiniGames;
 
 #[sunbird_sdk::plugin(
+   name: "Mini Games",
    settings: Options,
    grants: [gateway, discord_write],
    description: "Play tic-tac-toe and rock, paper, scissors in DMs, with Sunbird or TestCord users",

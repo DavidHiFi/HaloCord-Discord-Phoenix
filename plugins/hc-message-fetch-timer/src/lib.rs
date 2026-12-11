@@ -132,6 +132,7 @@ fn redraw(id: Option<u64>) {
 struct MessageFetchTimer;
 
 #[sunbird_sdk::plugin(
+   name: "Message Load Timer",
    settings: Options,
    tags: Hook,
    grants: [discord_write],

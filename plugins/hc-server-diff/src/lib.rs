@@ -577,6 +577,7 @@ fn add_row() -> Result<(), String> {
 struct ServerDiff;
 
 #[sunbird_sdk::plugin(
+   name: "Server Diff",
    platform: "desktop",
    settings: Options,
    grants: [discord_read, gateway],

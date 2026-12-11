@@ -70,6 +70,7 @@ fn fixed(text: &str) -> Option<String> {
 struct Unindent;
 
 #[sunbird_sdk::plugin(
+   name: "Unindent",
    settings: Options,
    tags: Hook,
    grants: [messages, discord_write],

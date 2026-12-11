@@ -145,6 +145,7 @@ async fn jump(place: Place) -> Option<String> {
 struct JumpToStart;
 
 #[sunbird_sdk::plugin(
+   name: "Jump to Start",
    settings: Options,
    grants: [discord_read],
    description: "Jump to the first message in a channel, DM or thread",

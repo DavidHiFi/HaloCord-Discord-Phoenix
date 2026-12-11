@@ -86,6 +86,7 @@ fn follow_uploads(body: &Body) {
 struct FixFileExtensions;
 
 #[sunbird_sdk::plugin(
+   name: "Fix File Extensions",
    settings: Options,
    tags: Hook,
    grants: [discord_write],

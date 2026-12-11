@@ -440,11 +440,12 @@ async fn guild_of(channel: u64) -> Option<u64> {
 struct HiddenThings;
 
 #[sunbird_sdk::plugin(
+   name: "Show Hidden Things",
    platform: "desktop",
    settings: Options,
    grants: [gateway],
    enabled: false,
-   description: "Show Hidden Things: \"Invites paused\" in server tooltips, and a page of the channels you can't see and the Server Guide's resource channels",
+   description: "\"Invites paused\" in server tooltips, and a page of the channels you can't see and the Server Guide's resource channels",
    version: "0.1.0",
    author: "Halo",
 )]

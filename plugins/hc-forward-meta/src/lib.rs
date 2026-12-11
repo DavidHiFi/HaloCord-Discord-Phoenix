@@ -223,6 +223,7 @@ fn redraw(id: Option<u64>) {
 struct ForwardMeta;
 
 #[sunbird_sdk::plugin(
+   name: "Forward Details",
    settings: Options,
    tags: Hook,
    grants: [gateway],

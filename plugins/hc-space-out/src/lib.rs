@@ -40,6 +40,7 @@ thread_local! {
 struct SpaceOut;
 
 #[sunbird_sdk::plugin(
+   name: "Space Out",
    platform: "desktop",
    settings: Options,
    grants: [],

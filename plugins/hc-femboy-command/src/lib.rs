@@ -112,6 +112,7 @@ async fn picture(source: Source, tags: &str, dice: &mut Dice) -> Option<String> 
 struct FemboyCommand;
 
 #[sunbird_sdk::plugin(
+   name: "Femboy Command",
    settings: Options,
    grants: [http],
    description: "/femboy posts a random safe-rated femboy picture from four picture sites, trying the next when one fails",

@@ -199,6 +199,7 @@ async fn submit() {
 struct SilentEdit;
 
 #[sunbird_sdk::plugin(
+   name: "Silent Edit",
    platform: "desktop",
    settings: Options,
    tags: Hook,

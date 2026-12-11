@@ -54,6 +54,7 @@ fn add_row(label: String) -> Result<(), String> {
 struct CopyUserMention;
 
 #[sunbird_sdk::plugin(
+   name: "Copy User Mention",
    platform: "desktop",
    settings: Options,
    grants: [],

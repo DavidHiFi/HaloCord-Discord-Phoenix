@@ -124,6 +124,7 @@ async fn author_of(id: u64) -> Option<u64> {
 struct ReactionTracker;
 
 #[sunbird_sdk::plugin(
+   name: "Reaction Tracker",
    platform: "desktop",
    settings: Options,
    grants: [gateway],

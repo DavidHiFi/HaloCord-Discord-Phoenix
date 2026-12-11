@@ -202,6 +202,7 @@ fn place_command(name: &str) {
 struct VoiceChannelSearch;
 
 #[sunbird_sdk::plugin(
+   name: "Voice Channel Search",
    settings: Options,
    tags: Hook,
    grants: [gateway],

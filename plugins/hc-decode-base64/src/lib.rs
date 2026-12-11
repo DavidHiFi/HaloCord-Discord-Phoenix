@@ -81,6 +81,7 @@ fn cut(text: &str) -> String {
 struct DecodeBase64;
 
 #[sunbird_sdk::plugin(
+   name: "Decode Base64",
    settings: Options,
    grants: [],
    description: "Decodes base64 in a message and shows or copies the text",

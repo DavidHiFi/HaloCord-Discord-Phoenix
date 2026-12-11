@@ -392,6 +392,7 @@ async fn voice_moved(json: &Value) {
 struct SoloAudio;
 
 #[sunbird_sdk::plugin(
+   name: "Solo Audio",
    platform: "desktop",
    settings: Options,
    grants: [voice, gateway],

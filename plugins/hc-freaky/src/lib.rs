@@ -45,6 +45,7 @@ thread_local! {
 struct Freaky;
 
 #[sunbird_sdk::plugin(
+   name: "Freaky",
    settings: Options,
    description: "/freakytransform writes your message in curly script letters",
    version: "0.1.0",

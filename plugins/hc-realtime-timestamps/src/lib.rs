@@ -78,6 +78,7 @@ fn place(clock: Clock) {
 struct RealtimeTimestamps;
 
 #[sunbird_sdk::plugin(
+   name: "Realtime Timestamps",
    settings: Options,
    grants: [],
    description: "Shows the exact second each message was sent, under the message",

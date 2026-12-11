@@ -61,6 +61,7 @@ fn add_row(label: String) -> Result<(), String> {
 struct QuickMention;
 
 #[sunbird_sdk::plugin(
+   name: "Quick Mention",
    platform: "desktop",
    settings: Options,
    grants: [],

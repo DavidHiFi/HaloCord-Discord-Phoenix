@@ -237,6 +237,7 @@ async fn place_with_guild() -> sunbird::plugin::types::Place {
 struct AccountPanelServerProfile;
 
 #[sunbird_sdk::plugin(
+   name: "Account Panel Server Profile",
    platform: "desktop",
    settings: Options,
    tags: Hook,

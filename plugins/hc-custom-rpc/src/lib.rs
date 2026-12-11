@@ -130,6 +130,7 @@ async fn show(options: &Options) {
 struct CustomRpc;
 
 #[sunbird_sdk::plugin(
+   name: "Custom RPC",
    platform: "desktop",
    settings: Options,
    grants: [discord_write],

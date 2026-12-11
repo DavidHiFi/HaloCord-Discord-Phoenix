@@ -86,6 +86,7 @@ async fn hop(text: &str, to: &str) -> Option<String> {
 struct ChineseWhispers;
 
 #[sunbird_sdk::plugin(
+   name: "Chinese Whispers",
    platform: "desktop",
    settings: Options,
    grants: [http],

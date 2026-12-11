@@ -157,6 +157,7 @@ async fn post(channel: u64, text: &str) -> Result<(), String> {
 struct TsundereTalk;
 
 #[sunbird_sdk::plugin(
+   name: "Tsundere Talk",
    platform: "desktop",
    settings: Options,
    grants: [messages, http, discord_write],

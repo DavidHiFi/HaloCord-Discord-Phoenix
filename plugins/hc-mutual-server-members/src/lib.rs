@@ -375,6 +375,7 @@ fn close() {
 struct MutualServerMembers;
 
 #[sunbird_sdk::plugin(
+   name: "Mutual Server Members",
    platform: "desktop",
    settings: Options,
    grants: [gateway],

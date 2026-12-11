@@ -65,6 +65,7 @@ fn restart() {
 struct BreakReminder;
 
 #[sunbird_sdk::plugin(
+   name: "Break Reminder",
    settings: Options,
    grants: [],
    description: "Reminds you to take a break after each stretch on Discord. The clock starts over when Discord restarts",

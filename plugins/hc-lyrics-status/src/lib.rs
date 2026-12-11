@@ -779,6 +779,7 @@ fn toggle() {
 struct LyricsStatus;
 
 #[sunbird_sdk::plugin(
+   name: "Lyrics Status",
    platform: "desktop",
    settings: Options,
    tags: Hook,

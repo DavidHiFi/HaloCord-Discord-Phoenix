@@ -507,12 +507,13 @@ async fn tick() {
 struct GameDnd;
 
 #[sunbird_sdk::plugin(
+   name: "Do Not Disturb While Gaming",
    platform: "desktop",
    settings: Options,
    grants: [gateway, discord_read, discord_write],
    enabled: false,
    warning: "Changes your status on Discord while you play",
-   description: "Do Not Disturb While Gaming: your status goes to Do Not Disturb while you play, and back after",
+   description: "Your status goes to Do Not Disturb while you play, and back after",
    version: "0.1.0",
    author: "Halo",
    tags: Hook,

@@ -236,6 +236,7 @@ async fn drain() {
 struct SedEnhanced;
 
 #[sunbird_sdk::plugin(
+   name: "Sed Enhanced",
    tags: Hook,
    settings: Options,
    grants: [messages, discord_write, gateway],

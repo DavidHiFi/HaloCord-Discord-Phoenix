@@ -116,6 +116,7 @@ fn field(value: &Value, key: &str) -> Option<String> {
 struct IconExport;
 
 #[sunbird_sdk::plugin(
+   name: "Icon Export",
    platform: "desktop",
    settings: Options,
    grants: [discord_read],

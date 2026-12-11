@@ -141,6 +141,7 @@ fn add_row() -> Result<(), String> {
 struct ReplaceGoogleSearch;
 
 #[sunbird_sdk::plugin(
+   name: "Replace Google Search",
    settings: Options,
    grants: [],
    description: "A message menu row that searches the message's text with the engine you pick",

@@ -76,6 +76,7 @@ fn signature(options: &Options) -> String {
 struct SentFromMyUname;
 
 #[sunbird_sdk::plugin(
+   name: "Sent From My Uname",
    platform: "desktop",
    settings: Options,
    grants: [messages],

@@ -148,6 +148,7 @@ fn member_list(json: &Value, options: &Options, me: Option<u64>) {
 struct ShowSongName;
 
 #[sunbird_sdk::plugin(
+   name: "Show Song Name",
    platform: "desktop",
    settings: Options,
    grants: [rewrite],

@@ -140,6 +140,7 @@ async fn rewrite(options: &Options, text: &str) -> Result<String, String> {
 struct Personify;
 
 #[sunbird_sdk::plugin(
+   name: "Personify",
    settings: Options,
    grants: [http],
    description: "/persona rewrites what you type in a voice you describe, using your own AI key, then sends it",

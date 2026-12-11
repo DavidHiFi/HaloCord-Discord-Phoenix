@@ -211,6 +211,7 @@ impl State {
 struct VoiceCount;
 
 #[sunbird_sdk::plugin(
+   name: "Voice Count",
    platform: "desktop",
    settings: Options,
    grants: [gateway],

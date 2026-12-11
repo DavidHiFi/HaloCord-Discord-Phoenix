@@ -209,6 +209,7 @@ async fn open_typed(text: &str) -> Option<String> {
 struct DirectMessageOpener;
 
 #[sunbird_sdk::plugin(
+   name: "Direct Message Opener",
    platform: "desktop",
    settings: Options,
    grants: [discord_write],

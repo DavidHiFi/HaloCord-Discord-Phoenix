@@ -97,6 +97,7 @@ fn place_row(options: &Options) {
 struct CancelFriendRequest;
 
 #[sunbird_sdk::plugin(
+   name: "Cancel Friend Request",
    platform: "desktop",
    settings: Options,
    grants: [gateway, discord_write],

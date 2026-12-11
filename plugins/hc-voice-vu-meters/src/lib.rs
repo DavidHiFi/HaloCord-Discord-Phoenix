@@ -478,6 +478,7 @@ fn reset_peaks() {
 struct VoiceVuMeters;
 
 #[sunbird_sdk::plugin(
+   name: "Voice VU Meters",
    platform: "desktop",
    settings: Options,
    grants: [voice],

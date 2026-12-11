@@ -190,6 +190,7 @@ fn link(channel: &str) -> String {
 struct MutualGroupDms;
 
 #[sunbird_sdk::plugin(
+   name: "Mutual Group DMs",
    platform: "desktop",
    settings: Options,
    grants: [gateway],

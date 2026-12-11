@@ -163,6 +163,7 @@ fn place(options: &Options) {
 struct FriendshipRanks;
 
 #[sunbird_sdk::plugin(
+   name: "Friendship Ranks",
    settings: Options,
    grants: [gateway],
    description: "Shows how long you have been friends with someone as a rank, from Sprout to Besties",

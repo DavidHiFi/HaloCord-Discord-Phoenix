@@ -122,6 +122,7 @@ fn run(tag: u32, given: &dyn Fn(&str) -> Option<String>, ephemeral: Option<bool>
 struct CustomCommands;
 
 #[sunbird_sdk::plugin(
+   name: "Custom Commands",
    settings: Options,
    grants: [],
    description: "Make your own slash commands that send a saved message, with blanks to fill in",

@@ -216,6 +216,7 @@ fn open() -> Result<(), UiError> {
 struct BetterBlockedUsers;
 
 #[sunbird_sdk::plugin(
+   name: "Blocked List",
    platform: "desktop",
    grants: [gateway],
    description: "A searchable page of everyone you blocked, opened from this plugin's settings",

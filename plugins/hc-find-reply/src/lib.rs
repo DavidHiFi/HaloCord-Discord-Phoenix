@@ -113,6 +113,7 @@ async fn find(channel: u64, target: u64, author: u64) -> Result<Option<u64>, Str
 struct FindReply;
 
 #[sunbird_sdk::plugin(
+   name: "Find Reply",
    platform: "desktop",
    settings: Options,
    grants: [discord_read],

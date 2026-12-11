@@ -143,6 +143,7 @@ async fn punish(user: u64, duration: &str, reason: &str) {
 struct PunishmentCommands;
 
 #[sunbird_sdk::plugin(
+   name: "Punishment Commands",
    settings: Options,
    grants: [discord_write],
    description: "Sends your moderation bot's punish command from the menu on a person or from /punish",

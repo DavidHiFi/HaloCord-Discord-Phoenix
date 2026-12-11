@@ -134,6 +134,7 @@ fn on_delete(ids: &[u64]) {
 struct GhostPing;
 
 #[sunbird_sdk::plugin(
+   name: "Ghost Ping",
    platform: "desktop",
    settings: Options,
    grants: [gateway],

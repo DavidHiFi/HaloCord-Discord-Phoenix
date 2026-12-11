@@ -703,6 +703,7 @@ fn badge(user: u64) -> Option<Rendered> {
 struct Streaks;
 
 #[sunbird_sdk::plugin(
+   name: "Streaks",
    grants: [gateway, discord_read, discord_write, http],
    enabled: false,
    warning: "Logs in to streaks.equicord.org with your Discord account and tells it on which days \

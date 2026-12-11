@@ -199,6 +199,7 @@ async fn scan(name: &str, kind: &str, links: &[String], options: &Options) {
 struct MetadataScanner;
 
 #[sunbird_sdk::plugin(
+   name: "Metadata Scanner",
    settings: Options,
    grants: [http],
    description: "Adds Scan Metadata to messages with pictures, showing camera details, photo location, PNG text and AI image prompts",

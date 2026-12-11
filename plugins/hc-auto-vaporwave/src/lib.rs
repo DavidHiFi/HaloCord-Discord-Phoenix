@@ -59,6 +59,7 @@ thread_local! {
 struct AutoVaporwave;
 
 #[sunbird_sdk::plugin(
+   name: "Auto Vaporwave",
    settings: Options,
    grants: [messages],
    enabled: false,

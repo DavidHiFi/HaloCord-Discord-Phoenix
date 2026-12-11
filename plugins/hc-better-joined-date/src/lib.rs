@@ -135,6 +135,7 @@ async fn show(target: MenuTarget, id: u64) {
 struct BetterJoinedDate;
 
 #[sunbird_sdk::plugin(
+   name: "Better Joined Date",
    settings: Options,
    grants: [],
    description: "Shows the exact day and time someone's account was made, and how many days ago",

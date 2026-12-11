@@ -298,6 +298,7 @@ fn row(label: &str) -> Choice {
 struct TranslatePlus;
 
 #[sunbird_sdk::plugin(
+   name: "Translate+",
    settings: Options,
    grants: [http],
    enabled: false,

@@ -244,6 +244,7 @@ async fn resolve(target: Target) -> Result<String, String> {
 struct CopyStatusUrls;
 
 #[sunbird_sdk::plugin(
+   name: "Copy Status URLs",
    platform: "desktop",
    settings: Options,
    grants: [gateway, discord_read],

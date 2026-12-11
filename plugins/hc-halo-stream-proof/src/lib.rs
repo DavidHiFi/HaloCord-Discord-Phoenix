@@ -163,10 +163,11 @@ fn press() {
 struct StreamProof;
 
 #[sunbird_sdk::plugin(
+   name: "StreamProof",
    platform: "desktop",
    settings: Options,
    grants: [discord_write],
-   description: "StreamProof: hides your Go Live preview from others, and a shield in the chat header turns Streamer Mode on and off",
+   description: "Hides your Go Live preview from others, and a shield in the chat header turns Streamer Mode on and off",
    version: "0.2.0",
    author: "Halo",
 )]

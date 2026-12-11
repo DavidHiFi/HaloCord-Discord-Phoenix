@@ -118,6 +118,7 @@ fn status() -> String {
 struct Wakatime;
 
 #[sunbird_sdk::plugin(
+   name: "Wakatime",
    platform: "desktop",
    settings: Options,
    grants: [http],

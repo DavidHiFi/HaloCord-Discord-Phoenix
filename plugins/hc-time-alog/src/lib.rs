@@ -120,6 +120,7 @@ async fn delete(channel: u64, id: u64) {
 struct TimeAlog;
 
 #[sunbird_sdk::plugin(
+   name: "Time Alog",
    platform: "desktop",
    settings: Options,
    grants: [gateway, discord_write],

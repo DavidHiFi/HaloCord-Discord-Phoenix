@@ -147,6 +147,7 @@ fn mention(typed: &str) -> Option<String> {
 struct BetterTimeMention;
 
 #[sunbird_sdk::plugin(
+   name: "Time Mention",
    settings: Options,
    grants: [],
    description: "Makes timestamps from durations like 24m or 2 hours and zoned times like UTC 02:45, 0300 GMT+2 or Europe/Berlin 15:00",

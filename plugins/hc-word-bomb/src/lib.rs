@@ -357,6 +357,7 @@ async fn not_accepted() {
 struct WordBomb;
 
 #[sunbird_sdk::plugin(
+   name: "Word Bomb",
    platform: "desktop",
    settings: Options,
    grants: [http],

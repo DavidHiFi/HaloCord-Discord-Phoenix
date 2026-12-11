@@ -1,3 +1,4 @@
+// @name Preview Message
 // @description Shows how a message will look before you send it: press the eye in the message box, then send, and it appears only to you. Also /preview.
 // @version 0.1.0
 // @author DavidHiFi

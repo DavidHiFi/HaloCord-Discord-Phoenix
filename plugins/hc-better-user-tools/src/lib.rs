@@ -356,6 +356,7 @@ async fn radar_toggle() {
 struct BetterUserTools;
 
 #[sunbird_sdk::plugin(
+   name: "Better User Tools",
    platform: "desktop",
    settings: Options,
    grants: [discord_read, discord_write],

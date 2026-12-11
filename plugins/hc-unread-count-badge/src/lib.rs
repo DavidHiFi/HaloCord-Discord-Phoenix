@@ -390,6 +390,7 @@ fn badge(n: u32, more: bool, options: &Options) -> Rendered {
 struct UnreadCountBadge;
 
 #[sunbird_sdk::plugin(
+   name: "Unread Count Badge",
    settings: Options,
    tags: Hook,
    grants: [gateway, discord_read],

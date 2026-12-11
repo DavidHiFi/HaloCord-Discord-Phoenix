@@ -251,6 +251,7 @@ fn place_row(on: bool) {
 struct ServerPruner;
 
 #[sunbird_sdk::plugin(
+   name: "Server Pruner",
    settings: Options,
    tags: Hook,
    grants: [gateway, discord_read, discord_write],

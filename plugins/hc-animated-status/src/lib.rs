@@ -75,6 +75,7 @@ fn restart() {
 struct AnimatedStatus;
 
 #[sunbird_sdk::plugin(
+   name: "Animated Status",
    platform: "desktop",
    settings: Options,
    grants: [discord_write],

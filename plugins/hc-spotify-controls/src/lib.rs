@@ -658,6 +658,7 @@ fn sessions_fingerprint(json: &Value) -> String {
 struct SpotifyControls;
 
 #[sunbird_sdk::plugin(
+   name: "Spotify Controls",
    platform: "desktop",
    settings: Options,
    grants: [gateway, discord_read, http],

@@ -230,6 +230,7 @@ async fn ask(question: String) -> Result<String, String> {
 struct AiChat;
 
 #[sunbird_sdk::plugin(
+   name: "AI Chat",
    settings: Options,
    tags: Hook,
    grants: [http],

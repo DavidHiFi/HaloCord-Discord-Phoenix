@@ -156,6 +156,7 @@ fn text_of(json: &Value, key: &str) -> Option<String> {
 struct InviteSizeFilter;
 
 #[sunbird_sdk::plugin(
+   name: "Invite Size Filter",
    settings: Options,
    grants: [rewrite, discord_read, discord_write],
    enabled: false,

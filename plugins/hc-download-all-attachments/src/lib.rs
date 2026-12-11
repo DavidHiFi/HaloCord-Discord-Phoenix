@@ -114,6 +114,7 @@ fn found(message: &Message, options: &Options) -> Vec<String> {
 struct DownloadAllAttachments;
 
 #[sunbird_sdk::plugin(
+   name: "Download All Attachments",
    platform: "desktop",
    settings: Options,
    grants: [],

@@ -405,6 +405,7 @@ async fn place_with_guild() -> sunbird::plugin::types::Place {
 struct PeopleInfo;
 
 #[sunbird_sdk::plugin(
+   name: "People Info",
    platform: "desktop",
    settings: Options,
    grants: [gateway, discord_read],

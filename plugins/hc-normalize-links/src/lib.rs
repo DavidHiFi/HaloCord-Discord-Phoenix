@@ -36,6 +36,7 @@ thread_local! {
 struct NormalizeLinks;
 
 #[sunbird_sdk::plugin(
+   name: "Normalize Links",
    settings: Options,
    grants: [messages],
    description: "Points Canary and PTB message links you send at discord.com, so they open for everyone",

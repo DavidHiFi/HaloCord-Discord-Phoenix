@@ -232,6 +232,7 @@ async fn pick_style() {
 struct BetterFormatting;
 
 #[sunbird_sdk::plugin(
+   name: "Better Formatting",
    platform: "desktop",
    settings: Options,
    grants: [messages],

@@ -288,6 +288,7 @@ fn saved(id: u64) -> bool {
 struct Bookmarks;
 
 #[sunbird_sdk::plugin(
+   name: "Bookmarks",
    platform: "desktop",
    settings: Options,
    grants: [],

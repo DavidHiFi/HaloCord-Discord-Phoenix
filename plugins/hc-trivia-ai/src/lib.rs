@@ -550,6 +550,7 @@ fn bot_message(channel: u64, guild: Option<u64>, content: &str) {
 struct TriviaAi;
 
 #[sunbird_sdk::plugin(
+   name: "Trivia AI",
    platform: "desktop",
    settings: Options,
    grants: [discord_read, discord_write, http, rewrite],

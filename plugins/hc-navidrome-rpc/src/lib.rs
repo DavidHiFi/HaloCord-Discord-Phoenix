@@ -343,6 +343,7 @@ async fn run(generation: u64) {
 struct NavidromeRpc;
 
 #[sunbird_sdk::plugin(
+   name: "Navidrome RPC",
    platform: "desktop",
    settings: Options,
    tags: Hook,

@@ -165,6 +165,7 @@ fn decorations(options: &Options) -> Result<Vec<Decorator>, String> {
 struct RelationshipIndicators;
 
 #[sunbird_sdk::plugin(
+   name: "Relationship Indicators",
    platform: "desktop",
    settings: Options,
    grants: [gateway, discord_read],

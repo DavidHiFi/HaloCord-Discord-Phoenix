@@ -33,6 +33,7 @@ thread_local! {
 struct LeetText;
 
 #[sunbird_sdk::plugin(
+   name: "Leet Text",
    settings: Options,
    description: "/leet rewrites your message in 1337 5p34k",
    version: "0.1.0",

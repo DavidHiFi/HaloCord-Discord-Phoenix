@@ -93,6 +93,7 @@ fn open(url: &str) {
 struct SongLink;
 
 #[sunbird_sdk::plugin(
+   name: "Song Link",
    platform: "desktop",
    settings: Options,
    grants: [http],

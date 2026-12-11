@@ -50,6 +50,7 @@ thread_local! {
 struct Grammar;
 
 #[sunbird_sdk::plugin(
+   name: "Grammar",
    settings: Options,
    grants: [messages],
    description: "Tweaks your messages to make them look nicer and have better grammar",

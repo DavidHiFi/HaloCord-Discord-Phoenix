@@ -1,3 +1,4 @@
+// @name Reveal All Spoilers
 // @description Reveals every spoiler in a message from its menu, and can reveal spoilers in new messages as they arrive. Only this device changes.
 // @version 0.1.0
 // @author DavidHiFi

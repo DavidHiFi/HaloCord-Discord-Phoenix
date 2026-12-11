@@ -128,6 +128,7 @@ fn field_number(json: &sunbird::plugin::json::Value, key: &str) -> Field {
 struct InviteDefaults;
 
 #[sunbird_sdk::plugin(
+   name: "Invite Defaults",
    platform: "desktop",
    settings: Options,
    grants: [discord_write],

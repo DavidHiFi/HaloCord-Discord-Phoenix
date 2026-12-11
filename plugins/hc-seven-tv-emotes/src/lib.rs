@@ -263,6 +263,7 @@ fn reload() {
 struct SevenTvEmotes;
 
 #[sunbird_sdk::plugin(
+   name: "7TV Emotes",
    settings: Options,
    tags: Hook,
    grants: [http],

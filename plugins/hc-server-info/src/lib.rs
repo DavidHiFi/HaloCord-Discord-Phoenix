@@ -1110,6 +1110,7 @@ fn menu_row() -> Result<(), String> {
 struct ServerInfo;
 
 #[sunbird_sdk::plugin(
+   name: "Server Info",
    platform: "desktop",
    settings: Options,
    tags: Hook,

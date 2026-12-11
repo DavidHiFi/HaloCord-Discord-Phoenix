@@ -72,6 +72,7 @@ async fn look_up(link: &str, country: &str) -> Result<Vec<(String, String)>, Str
 struct MusicLink;
 
 #[sunbird_sdk::plugin(
+   name: "Music Link",
    platform: "desktop",
    settings: Options,
    grants: [http],

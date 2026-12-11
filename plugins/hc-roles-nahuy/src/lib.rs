@@ -104,6 +104,7 @@ async fn overwrites(guild: u64, role: u64) -> String {
 struct RolesNahuy;
 
 #[sunbird_sdk::plugin(
+   name: "Roles Nahuy",
    platform: "desktop",
    settings: Options,
    grants: [discord_read],

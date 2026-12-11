@@ -210,6 +210,7 @@ thread_local! {
 struct OpSec;
 
 #[sunbird_sdk::plugin(
+   name: "OpSec",
    settings: Options,
    grants: [messages],
    description: "Autocorrects the messages you send in English and Italian: contractions, common misspellings, punctuation, spaces, capitals and a closing full stop. Code, links, mentions and emoji are left alone",

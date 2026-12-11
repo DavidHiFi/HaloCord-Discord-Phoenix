@@ -227,6 +227,7 @@ async fn on_join() {
 struct VoiceServerInfo;
 
 #[sunbird_sdk::plugin(
+   name: "Voice Server Info",
    platform: "desktop",
    settings: Options,
    grants: [gateway, http],

@@ -118,6 +118,7 @@ fn bind(text: &str) {
 struct Nyaaa;
 
 #[sunbird_sdk::plugin(
+   name: "Nyaaa",
    tags: Hook,
    settings: Options,
    grants: [messages],

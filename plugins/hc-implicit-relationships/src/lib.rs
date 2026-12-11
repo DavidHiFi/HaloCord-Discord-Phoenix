@@ -289,6 +289,7 @@ async fn show() -> Result<(), String> {
 struct ImplicitRelationships;
 
 #[sunbird_sdk::plugin(
+   name: "Implicit Relationships",
    platform: "desktop",
    settings: Options,
    grants: [gateway, discord_read],

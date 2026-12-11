@@ -327,6 +327,7 @@ async fn voice(json: &Value) {
 struct ModAlert;
 
 #[sunbird_sdk::plugin(
+   name: "Mod Alert",
    settings: Options,
    grants: [gateway, voice],
    description: "Shows a notice when the server's owner, an admin or a moderator joins the voice channel you're in",

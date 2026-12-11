@@ -104,6 +104,7 @@ fn set_followed(user: Option<u64>) {
 struct FollowUser;
 
 #[sunbird_sdk::plugin(
+   name: "Follow User",
    platform: "desktop",
    settings: Options,
    grants: [gateway, voice],

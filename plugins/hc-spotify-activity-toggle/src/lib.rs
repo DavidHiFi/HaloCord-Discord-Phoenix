@@ -160,6 +160,7 @@ async fn flip() {
 struct SpotifyActivityToggle;
 
 #[sunbird_sdk::plugin(
+   name: "Spotify Activity Toggle",
    platform: "desktop",
    settings: Options,
    grants: [discord_read, discord_write],

@@ -240,6 +240,7 @@ fn set_row(on: bool) {
 struct RichMagnetLinks;
 
 #[sunbird_sdk::plugin(
+   name: "Rich Magnet Links",
    platform: "desktop",
    settings: Options,
    tags: Hook,

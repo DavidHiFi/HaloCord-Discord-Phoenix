@@ -77,6 +77,7 @@ fn name(json: &Value) -> String {
 struct WebcamStartNotifier;
 
 #[sunbird_sdk::plugin(
+   name: "Webcam Start Notifier",
    platform: "desktop",
    settings: Options,
    grants: [gateway],

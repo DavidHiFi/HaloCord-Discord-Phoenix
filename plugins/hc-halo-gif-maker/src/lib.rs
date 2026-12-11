@@ -316,6 +316,7 @@ async fn make(invocation: Invocation, place: Place) -> Result<String, String> {
 struct GifMaker;
 
 #[sunbird_sdk::plugin(
+   name: "GIF Maker",
    platform: "desktop",
    settings: Options,
    grants: [discord_write, http],

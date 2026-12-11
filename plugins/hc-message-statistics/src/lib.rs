@@ -125,6 +125,7 @@ fn show(invocation: &Invocation) -> Option<String> {
 struct MessageStatistics;
 
 #[sunbird_sdk::plugin(
+   name: "Message Statistics",
    tags: Hook,
    settings: Options,
    grants: [messages],

@@ -495,6 +495,7 @@ fn typed(tag: u32, value: String) {
 struct WebhookSend;
 
 #[sunbird_sdk::plugin(
+   name: "Webhook Send",
    platform: "desktop",
    settings: Options,
    grants: [http],

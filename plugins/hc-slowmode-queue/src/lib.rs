@@ -416,6 +416,7 @@ async fn flush(channel: u64) {
 struct SlowmodeQueue;
 
 #[sunbird_sdk::plugin(
+   name: "Slowmode Queue",
    platform: "desktop",
    settings: Options,
    grants: [messages, gateway, discord_read, discord_write],

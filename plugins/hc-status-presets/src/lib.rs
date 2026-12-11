@@ -484,6 +484,7 @@ fn open_or_warn() {
 struct StatusPresets;
 
 #[sunbird_sdk::plugin(
+   name: "Status Presets",
    grants: [discord_read, discord_write],
    enabled: false,
    warning: "Changes your custom status when you pick a preset",

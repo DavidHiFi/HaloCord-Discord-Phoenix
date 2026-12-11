@@ -1,3 +1,4 @@
+// @name Stream Deck Keys
 // @description Lets the HaloCord Stream Deck keys drive Discord: mute, deafen, camera, screen share, push to talk, leave, and the fake voice switches.
 // @version 1.0.1
 // @author DavidHiFi

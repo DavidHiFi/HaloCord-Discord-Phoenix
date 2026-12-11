@@ -455,6 +455,7 @@ fn sync(options: &Options) {
 struct Calendar;
 
 #[sunbird_sdk::plugin(
+   name: "Calendar",
    platform: "desktop",
    settings: Options,
    grants: [],

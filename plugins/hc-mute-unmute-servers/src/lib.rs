@@ -335,6 +335,7 @@ fn declare_commands() -> Vec<Command> {
 struct MuteUnmuteServers;
 
 #[sunbird_sdk::plugin(
+   name: "Mute Unmute Servers",
    tags: Hook,
    settings: Options,
    grants: [discord_read, discord_write],

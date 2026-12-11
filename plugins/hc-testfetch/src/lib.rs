@@ -87,6 +87,7 @@ fn parameter(name: &str, description: &str) -> Parameter {
 struct Testfetch;
 
 #[sunbird_sdk::plugin(
+   name: "Testfetch",
    platform: "desktop",
    settings: Options,
    grants: [discord_read],

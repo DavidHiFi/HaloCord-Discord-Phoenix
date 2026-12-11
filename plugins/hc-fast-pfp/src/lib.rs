@@ -184,6 +184,7 @@ async fn apply(name: &str, links: &[String], target: usize, options: &Options) {
 struct FastPfp;
 
 #[sunbird_sdk::plugin(
+   name: "Fast PFP",
    settings: Options,
    grants: [http, discord_write],
    description: "Sets a picture from a message as your profile picture or banner in two clicks",

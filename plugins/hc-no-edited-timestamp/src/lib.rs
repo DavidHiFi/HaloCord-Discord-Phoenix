@@ -72,6 +72,7 @@ fn clear_message(message: &Message) {
 struct NoEditedTimestamp;
 
 #[sunbird_sdk::plugin(
+   name: "No Edited Timestamp",
    settings: Options,
    grants: [rewrite, discord_write],
    description: "Hides the edited label on messages",

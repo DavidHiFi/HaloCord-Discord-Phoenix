@@ -146,6 +146,7 @@ async fn read_cache(id: u64) {
 struct ToneIndicators;
 
 #[sunbird_sdk::plugin(
+   name: "Tone Indicators",
    settings: Options,
    tags: Hook,
    grants: [gateway],

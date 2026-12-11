@@ -81,6 +81,7 @@ async fn name_of(channel: u64) -> Option<String> {
 struct FastDeleteChannels;
 
 #[sunbird_sdk::plugin(
+   name: "Fast Delete Channels",
    platform: "desktop",
    settings: Options,
    grants: [discord_read, discord_write],

@@ -285,9 +285,10 @@ async fn ours(user: u64, profile: &Value, options: &Options) -> Vec<(String, Str
 struct ProfileBadges;
 
 #[sunbird_sdk::plugin(
+   name: "Profile Badges",
    settings: Options,
    grants: [gateway, discord_write, http],
-   description: "Profile Badges: badges on profiles for the voice channel someone is in, a new account, when the account was made, and each linked account",
+   description: "Badges on profiles for the voice channel someone is in, a new account, when the account was made, and each linked account",
    version: "0.1.0",
    author: "Halo",
 )]

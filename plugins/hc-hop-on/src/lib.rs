@@ -95,6 +95,7 @@ fn compile(options: &Options) {
 struct HopOn;
 
 #[sunbird_sdk::plugin(
+   name: "Hop On",
    settings: Options,
    grants: [gateway],
    description: "Opens a link of your choice when a message in the open channel matches a regex",

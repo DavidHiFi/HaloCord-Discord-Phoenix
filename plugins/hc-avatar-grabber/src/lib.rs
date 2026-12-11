@@ -59,6 +59,7 @@ async fn avatar_hash(user: u64) -> Result<Option<String>, String> {
 struct AvatarGrabber;
 
 #[sunbird_sdk::plugin(
+   name: "Avatar Grabber",
    platform: "desktop",
    settings: Options,
    grants: [discord_read],

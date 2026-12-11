@@ -101,6 +101,7 @@ async fn playing() -> Result<Option<Track>, String> {
 struct SpotifyShareCommands;
 
 #[sunbird_sdk::plugin(
+   name: "Spotify Share Commands",
    grants: [discord_read, http],
    enabled: false,
    warning: "Sends a message as you, and reads what is playing from Spotify through the Spotify \

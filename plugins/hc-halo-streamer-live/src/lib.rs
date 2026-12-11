@@ -141,11 +141,12 @@ fn take_live(live: bool) {
 struct StreamerLive;
 
 #[sunbird_sdk::plugin(
+   name: "Streamer Mode on Go Live",
    platform: "desktop",
    settings: Options,
    grants: [gateway, discord_write],
    enabled: false,
-   description: "Streamer Mode on Go Live: Streamer Mode turns on when you go live and off when you stop",
+   description: "Streamer Mode turns on when you go live and off when you stop",
    version: "0.1.0",
    author: "Halo",
    tags: Hook,

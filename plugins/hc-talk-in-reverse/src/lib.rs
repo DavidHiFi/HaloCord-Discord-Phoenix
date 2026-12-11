@@ -130,6 +130,7 @@ thread_local! {
 struct TalkInReverse;
 
 #[sunbird_sdk::plugin(
+   name: "Talk In Reverse",
    settings: Options,
    grants: [messages],
    description: "A button that sends your messages backwards",

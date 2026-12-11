@@ -429,6 +429,7 @@ async fn answer(spec: &Spec, invocation: &Invocation, settings: &Options) -> (St
 struct MoreCommands;
 
 #[sunbird_sdk::plugin(
+   name: "More Commands",
    settings: Options,
    grants: [gateway, http, messages],
    description: "Dice, coin flips, text changes, faces and pictures as slash commands",

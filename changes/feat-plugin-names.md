@@ -1,0 +1,1 @@
+- **Plugin names:** every plugin now shows its proper name in Sunbird's Plugins tab, such as "Voice Count", instead of its folder name.

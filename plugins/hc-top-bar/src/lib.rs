@@ -158,6 +158,7 @@ async fn measure() {
 struct TopBar;
 
 #[sunbird_sdk::plugin(
+   name: "Top Bar",
    platform: "desktop",
    settings: Options,
    tags: Hook,

@@ -273,6 +273,7 @@ async fn guild_name(guild: u64) -> Option<String> {
 struct BoostCounts;
 
 #[sunbird_sdk::plugin(
+   name: "Boost Counts",
    platform: "desktop",
    settings: Options,
    grants: [discord_read],

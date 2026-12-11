@@ -42,6 +42,7 @@ fn person(name: &str, which: &str) -> Parameter {
 struct ShipCalc;
 
 #[sunbird_sdk::plugin(
+   name: "Ship Calc",
    platform: "desktop",
    settings: Options,
    grants: [],

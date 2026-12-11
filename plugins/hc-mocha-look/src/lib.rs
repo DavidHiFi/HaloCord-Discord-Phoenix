@@ -236,6 +236,7 @@ fn apply(options: Options) -> Result<(), String> {
 struct MochaLook;
 
 #[sunbird_sdk::plugin(
+   name: "Mocha Look",
    platform: "desktop",
    settings: Options,
    grants: [],

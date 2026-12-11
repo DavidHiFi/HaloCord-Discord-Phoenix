@@ -275,6 +275,7 @@ const fn button_wanted(options: &Options, part: Part) -> bool {
 struct FakeVoice;
 
 #[sunbird_sdk::plugin(
+   name: "Fake Voice",
    settings: Options,
    grants: [gateway_send],
    enabled: false,

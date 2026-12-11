@@ -261,6 +261,7 @@ fn menu_row(on: bool) -> Result<(), String> {
 struct VoiceStats;
 
 #[sunbird_sdk::plugin(
+   name: "Voice Stats",
    platform: "desktop",
    settings: Options,
    tags: Hook,

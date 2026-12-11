@@ -227,6 +227,7 @@ fn preset_term(text: &str) -> Option<String> {
 struct RobloxFilter;
 
 #[sunbird_sdk::plugin(
+   name: "Roblox Filter",
    platform: "desktop",
    settings: Options,
    grants: [messages],

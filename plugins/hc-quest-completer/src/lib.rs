@@ -720,6 +720,7 @@ fn restart_poll() {
 struct QuestCompleter;
 
 #[sunbird_sdk::plugin(
+   name: "Quest Completer",
    platform: "desktop",
    settings: Options,
    tags: Hook,

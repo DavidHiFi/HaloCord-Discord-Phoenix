@@ -1014,6 +1014,7 @@ async fn watch(guild: u64, channel: u64, user: u64) -> Result<Option<String>, St
 struct HaloBridge;
 
 #[sunbird_sdk::plugin(
+   name: "HaloBridge",
    platform: "desktop",
    settings: Options,
    tags: Hook,

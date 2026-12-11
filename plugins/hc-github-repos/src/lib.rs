@@ -390,6 +390,7 @@ fn press(index: usize) {
 struct GitHubRepos;
 
 #[sunbird_sdk::plugin(
+   name: "GitHub Repos",
    platform: ["desktop", "android", "ios"],
    settings: Options,
    grants: [discord_read, http],

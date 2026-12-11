@@ -77,6 +77,7 @@ fn text(arguments: &[Argument], name: &str) -> String {
 struct EmbedBuilder;
 
 #[sunbird_sdk::plugin(
+   name: "Embed Builder",
    tags: Hook,
    settings: Options,
    description: "Builds embed JSON with /embedbuild and /embedfield, to paste into an embed site",

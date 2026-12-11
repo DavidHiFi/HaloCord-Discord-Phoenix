@@ -170,6 +170,7 @@ fn redraw(id: u64) {
 struct MessageTags;
 
 #[sunbird_sdk::plugin(
+   name: "Message Tags",
    tags: Hook,
    settings: Options,
    grants: [],

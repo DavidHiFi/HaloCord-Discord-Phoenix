@@ -50,6 +50,7 @@ fn parameter(name: &str, description: &str, kind: ParameterKind, required: bool)
 struct FakeUrl;
 
 #[sunbird_sdk::plugin(
+   name: "Fake URL",
    platform: "desktop",
    settings: Options,
    grants: [http],

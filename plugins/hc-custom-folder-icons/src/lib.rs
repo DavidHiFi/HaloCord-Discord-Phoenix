@@ -267,6 +267,7 @@ fn unset() {
 struct CustomFolderIcons;
 
 #[sunbird_sdk::plugin(
+   name: "Custom Folder Icons",
    platform: "desktop",
    settings: Options,
    grants: [gateway, http],

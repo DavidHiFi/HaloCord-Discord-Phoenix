@@ -1,3 +1,4 @@
+// @name IRC Colors
 // @description Gives every person their own colour, worked out from their id like an IRC client does. Shows as a dot after their name, or colours their messages. Only this device changes.
 // @version 0.1.0
 // @author DavidHiFi

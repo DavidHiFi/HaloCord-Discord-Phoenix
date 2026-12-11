@@ -80,6 +80,7 @@ fn show(options: &Options) {
 struct PluginsShortcut;
 
 #[sunbird_sdk::plugin(
+   name: "Plugins Shortcut",
    platform: "desktop",
    settings: Options,
    description: "A button above your name that opens the Sunbird plugin list",

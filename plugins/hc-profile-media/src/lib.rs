@@ -172,6 +172,7 @@ async fn link(user: u64, wants_banner: bool, options: &Options) -> Result<String
 struct ProfileMedia;
 
 #[sunbird_sdk::plugin(
+   name: "Profile Media",
    platform: "desktop",
    settings: Options,
    grants: [discord_read],

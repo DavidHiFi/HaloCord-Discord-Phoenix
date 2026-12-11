@@ -135,6 +135,7 @@ async fn duplicate(guild: u64, role: u64, name: Option<String>, target: u64) -> 
 struct RoleDuplication;
 
 #[sunbird_sdk::plugin(
+   name: "Role Duplication",
    platform: "desktop",
    settings: Options,
    grants: [discord_read, discord_write, http],

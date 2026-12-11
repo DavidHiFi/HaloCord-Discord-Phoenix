@@ -954,6 +954,7 @@ async fn row_action(at: usize, what: u32) {
 struct Modes;
 
 #[sunbird_sdk::plugin(
+   name: "Modes",
    platform: "desktop",
    settings: Options,
    grants: [discord_read, discord_write, http],

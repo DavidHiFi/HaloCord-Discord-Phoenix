@@ -102,6 +102,7 @@ async fn stored_folders() -> Vec<Folder> {
 struct PlainFolderIcon;
 
 #[sunbird_sdk::plugin(
+   name: "Plain Folder Icon",
    platform: "desktop",
    settings: Options,
    grants: [gateway, http],

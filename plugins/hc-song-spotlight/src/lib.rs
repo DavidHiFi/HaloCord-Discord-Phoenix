@@ -2069,6 +2069,7 @@ fn song_link(index: usize) -> Option<String> {
 struct SongSpotlight;
 
 #[sunbird_sdk::plugin(
+   name: "Song Spotlight",
    platform: "desktop",
    grants: [discord_write, http],
    enabled: false,

@@ -258,6 +258,7 @@ async fn run(invocation: &Invocation) -> Result<String, String> {
 struct CustomAppIcons;
 
 #[sunbird_sdk::plugin(
+   name: "Custom App Icons",
    platform: "desktop",
    settings: Options,
    grants: [http],

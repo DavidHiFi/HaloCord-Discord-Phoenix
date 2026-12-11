@@ -181,6 +181,7 @@ fn restart() {
 struct AutoThemeSwitcher;
 
 #[sunbird_sdk::plugin(
+   name: "Auto Theme Switcher",
    platform: "desktop",
    settings: Options,
    grants: [http],

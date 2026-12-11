@@ -272,6 +272,7 @@ async fn show(guild: u64, role: u64) -> Result<(), String> {
 struct InRole;
 
 #[sunbird_sdk::plugin(
+   name: "In Role",
    platform: "desktop",
    settings: Options,
    grants: [gateway],

@@ -795,6 +795,7 @@ fn place_shortcut(options: &Options) {
 struct ServerSearch;
 
 #[sunbird_sdk::plugin(
+   name: "Server Search",
    platform: "desktop",
    settings: Options,
    grants: [gateway],

@@ -142,6 +142,7 @@ fn show(title: &str, json: String, id: u64) -> Result<(), String> {
 struct ViewRawVariant;
 
 #[sunbird_sdk::plugin(
+   name: "View Raw Variant",
    platform: "desktop",
    settings: Options,
    grants: [discord_read],

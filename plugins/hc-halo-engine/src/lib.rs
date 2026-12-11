@@ -467,6 +467,7 @@ async fn apply(options: &Options) {
 struct Engine;
 
 #[sunbird_sdk::plugin(
+   name: "HaloCord Engine",
    platform: "linux",
    settings: Options,
    grants: [native, discord_write],

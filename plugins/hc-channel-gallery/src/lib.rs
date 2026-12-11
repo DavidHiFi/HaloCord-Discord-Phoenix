@@ -404,6 +404,7 @@ fn tile_press(tag: u32) {
 struct ChannelGallery;
 
 #[sunbird_sdk::plugin(
+   name: "Channel Gallery",
    platform: "desktop",
    settings: Options,
    grants: [discord_read],

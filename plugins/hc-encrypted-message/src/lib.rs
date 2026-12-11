@@ -253,6 +253,7 @@ fn learn(message: &Message) {
 struct EncryptedMessage;
 
 #[sunbird_sdk::plugin(
+   name: "Encrypted Message",
    settings: Options,
    grants: [messages, rewrite, discord_write],
    description: "Scramble your messages so only people with this plugin can read them, and unscramble theirs",

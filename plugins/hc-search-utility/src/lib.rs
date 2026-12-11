@@ -301,6 +301,7 @@ fn look(options: &Options) -> usize {
 struct SearchUtility;
 
 #[sunbird_sdk::plugin(
+   name: "Search Utility",
    settings: Options,
    tags: Hook,
    grants: [http],

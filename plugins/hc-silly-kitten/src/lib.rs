@@ -112,6 +112,7 @@ fn percent(options: &Options) -> u64 {
 struct SillyKitten;
 
 #[sunbird_sdk::plugin(
+   name: "Silly Kitten",
    platform: "desktop",
    settings: Options,
    tags: Hook,

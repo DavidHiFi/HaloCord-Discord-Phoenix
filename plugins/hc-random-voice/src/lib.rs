@@ -126,6 +126,7 @@ async fn jump() {
 struct RandomVoice;
 
 #[sunbird_sdk::plugin(
+   name: "Random Voice",
    platform: "desktop",
    settings: Options,
    grants: [gateway, voice],

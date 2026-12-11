@@ -80,6 +80,7 @@ fn note(state: Option<&voice::VoiceState>) {
 struct VoiceRejoin;
 
 #[sunbird_sdk::plugin(
+   name: "Voice Rejoin",
    platform: "desktop",
    settings: Options,
    grants: [voice],

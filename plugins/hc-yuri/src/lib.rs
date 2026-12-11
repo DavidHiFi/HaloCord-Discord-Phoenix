@@ -114,6 +114,7 @@ async fn find() -> Option<(String, &'static str)> {
 struct Yuri;
 
 #[sunbird_sdk::plugin(
+   name: "Yuri",
    platform: "desktop",
    settings: Options,
    grants: [discord_read, http],

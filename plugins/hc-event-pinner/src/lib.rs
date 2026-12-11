@@ -1085,6 +1085,7 @@ async fn row_action(at: usize, what: u32, on: Option<bool>) {
 struct EventPinner;
 
 #[sunbird_sdk::plugin(
+   name: "Event Pinner",
    platform: "desktop",
    settings: Options,
    grants: [gateway, discord_read, discord_write, http],

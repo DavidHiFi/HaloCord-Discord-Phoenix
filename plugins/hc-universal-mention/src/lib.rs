@@ -151,6 +151,7 @@ async fn search(typed: &str, place: &Place, options: &Options) -> Vec<Person> {
 struct UniversalMention;
 
 #[sunbird_sdk::plugin(
+   name: "Universal Mention",
    platform: "desktop",
    settings: Options,
    grants: [gateway],

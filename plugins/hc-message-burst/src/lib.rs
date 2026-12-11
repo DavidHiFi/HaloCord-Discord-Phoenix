@@ -182,6 +182,7 @@ async fn send_alone(channel: u64, typed: &str) {
 struct MessageBurst;
 
 #[sunbird_sdk::plugin(
+   name: "Message Burst",
    platform: "desktop",
    settings: Options,
    tags: Hook,

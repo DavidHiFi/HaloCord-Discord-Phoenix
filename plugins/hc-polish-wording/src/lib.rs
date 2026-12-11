@@ -81,6 +81,7 @@ thread_local! {
 struct PolishWording;
 
 #[sunbird_sdk::plugin(
+   name: "Polish Wording",
    settings: Options,
    grants: [messages],
    description: "Tidies the wording of messages you send: apostrophes, capitals and full stops",

@@ -214,6 +214,7 @@ async fn apply() {
 struct StatusWhileActive;
 
 #[sunbird_sdk::plugin(
+   name: "Status While Active",
    settings: Options,
    tags: Hook,
    grants: [gateway, discord_read, discord_write],

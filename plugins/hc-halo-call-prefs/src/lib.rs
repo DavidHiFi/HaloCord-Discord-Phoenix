@@ -1142,6 +1142,7 @@ async fn carry_over(
 struct CallPrefs;
 
 #[sunbird_sdk::plugin(
+   name: "Call Preferences",
    platform: "desktop",
    settings: Options,
    grants: [gateway, discord_write],

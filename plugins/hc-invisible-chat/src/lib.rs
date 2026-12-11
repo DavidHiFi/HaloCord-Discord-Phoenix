@@ -568,6 +568,7 @@ async fn reveal_message(message: &Message) {
 struct InvisibleChat;
 
 #[sunbird_sdk::plugin(
+   name: "Invisible Chat",
    settings: Options,
    tags: Hook,
    grants: [gateway],

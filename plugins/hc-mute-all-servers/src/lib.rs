@@ -308,6 +308,7 @@ async fn run() {
 struct MuteAllServers;
 
 #[sunbird_sdk::plugin(
+   name: "Mute All Servers",
    platform: "desktop",
    settings: Options,
    grants: [gateway, discord_write],

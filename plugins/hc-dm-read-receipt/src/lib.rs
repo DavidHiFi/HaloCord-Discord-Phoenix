@@ -214,6 +214,7 @@ async fn typing(json: &Value) {
 struct DmReadReceipt;
 
 #[sunbird_sdk::plugin(
+   name: "DM Read Receipt",
    platform: "desktop",
    settings: Options,
    tags: Hook,

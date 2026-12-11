@@ -87,6 +87,7 @@ fn window_ms(seconds: f64) -> u64 {
 struct FirstMessageGuard;
 
 #[sunbird_sdk::plugin(
+   name: "First Message Guard",
    tags: Hook,
    settings: Options,
    grants: [messages],

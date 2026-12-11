@@ -254,6 +254,7 @@ fn menu_row(label: &str, danger: bool) -> MenuAction {
 struct PauseInvitesForever;
 
 #[sunbird_sdk::plugin(
+   name: "Pause Invites Forever",
    platform: "desktop",
    settings: Options,
    tags: Hook,

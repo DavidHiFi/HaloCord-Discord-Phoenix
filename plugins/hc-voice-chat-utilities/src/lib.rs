@@ -174,6 +174,7 @@ async fn run(tool: Tool, channel: u64) {
 struct VoiceChatUtilities;
 
 #[sunbird_sdk::plugin(
+   name: "Voice Chat Utilities",
    platform: "desktop",
    settings: Options,
    tags: Hook,

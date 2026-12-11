@@ -350,6 +350,7 @@ fn declare_commands() -> Vec<Command> {
 struct MessageCleaner;
 
 #[sunbird_sdk::plugin(
+   name: "Message Cleaner",
    tags: Hook,
    settings: Options,
    grants: [discord_read, discord_write],

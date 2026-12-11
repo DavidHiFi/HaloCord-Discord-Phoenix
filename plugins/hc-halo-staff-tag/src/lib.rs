@@ -395,6 +395,7 @@ async fn profile_kind(guild: u64, user: u64, profile: &Value) -> Option<Kind> {
 struct StaffTag;
 
 #[sunbird_sdk::plugin(
+   name: "Staff Tag",
    platform: "desktop",
    tags: Hook,
    settings: Options,

@@ -316,6 +316,7 @@ async fn run(tag: u32, arguments: Vec<Argument>) -> String {
 struct UserNotes;
 
 #[sunbird_sdk::plugin(
+   name: "User Notes",
    platform: "desktop",
    settings: Options,
    grants: [discord_read],

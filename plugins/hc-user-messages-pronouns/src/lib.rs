@@ -228,6 +228,7 @@ async fn fetch_queued() {
 struct UserMessagesPronouns;
 
 #[sunbird_sdk::plugin(
+   name: "Pronouns",
    settings: Options,
    tags: Hook,
    grants: [discord_read],

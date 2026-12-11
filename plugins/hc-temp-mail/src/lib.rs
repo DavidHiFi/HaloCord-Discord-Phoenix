@@ -342,6 +342,7 @@ fn place_command(name: &str) {
 struct TempMail;
 
 #[sunbird_sdk::plugin(
+   name: "Temp Mail",
    settings: Options,
    tags: Hook,
    grants: [http],

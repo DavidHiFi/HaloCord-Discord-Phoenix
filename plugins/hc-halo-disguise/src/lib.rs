@@ -261,6 +261,7 @@ fn with_fakes(body: &Body, me: u64) -> Option<String> {
 struct Disguise;
 
 #[sunbird_sdk::plugin(
+   name: "Disguise",
    platform: "desktop",
    settings: Options,
    grants: [discord_write],

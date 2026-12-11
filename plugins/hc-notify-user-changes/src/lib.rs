@@ -276,6 +276,7 @@ fn add_rows() -> Result<(), String> {
 struct NotifyUserChanges;
 
 #[sunbird_sdk::plugin(
+   name: "Notify User Changes",
    platform: "desktop",
    settings: Options,
    grants: [gateway],

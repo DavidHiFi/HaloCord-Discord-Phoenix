@@ -86,6 +86,7 @@ thread_local! {
 struct ClientSideBadges;
 
 #[sunbird_sdk::plugin(
+   name: "Client Side Badges",
    platform: "desktop",
    settings: Options,
    tags: Hook,

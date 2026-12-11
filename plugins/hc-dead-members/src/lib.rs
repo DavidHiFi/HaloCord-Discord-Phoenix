@@ -232,6 +232,7 @@ fn redraw(id: Option<u64>) {
 struct DeadMembers;
 
 #[sunbird_sdk::plugin(
+   name: "Dead Members",
    settings: Options,
    tags: Hook,
    grants: [gateway],

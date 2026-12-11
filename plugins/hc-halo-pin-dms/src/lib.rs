@@ -261,6 +261,7 @@ async fn entries() -> Vec<Entry> {
 struct PinDms;
 
 #[sunbird_sdk::plugin(
+   name: "Pin DMs",
    platform: "desktop",
    settings: Options,
    grants: [gateway],

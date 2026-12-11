@@ -431,6 +431,7 @@ fn declare() -> Result<(), String> {
 struct IRememberYou;
 
 #[sunbird_sdk::plugin(
+   name: "I Remember You",
    platform: "desktop",
    settings: Options,
    grants: [gateway],

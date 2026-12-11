@@ -261,6 +261,7 @@ async fn drain() {
 struct SplitLargeMessages;
 
 #[sunbird_sdk::plugin(
+   name: "Split Large Messages",
    tags: Hook,
    settings: Options,
    grants: [messages, discord_write],

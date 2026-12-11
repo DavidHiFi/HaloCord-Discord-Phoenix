@@ -163,6 +163,7 @@ fn switch(channel: Option<u64>) -> String {
 struct GhostTyping;
 
 #[sunbird_sdk::plugin(
+   name: "Ghost Typing",
    settings: Options,
    grants: [discord_write],
    description: "Look like you are typing in a channel for as long as you like",

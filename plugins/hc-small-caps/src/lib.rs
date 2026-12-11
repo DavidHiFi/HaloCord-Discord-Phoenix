@@ -33,6 +33,7 @@ thread_local! {
 struct SmallCaps;
 
 #[sunbird_sdk::plugin(
+   name: "Small Caps",
    platform: "desktop",
    settings: Options,
    grants: [],

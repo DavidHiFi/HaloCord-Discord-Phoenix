@@ -342,6 +342,7 @@ async fn close_all() -> Result<(), String> {
 struct CloseAllDms;
 
 #[sunbird_sdk::plugin(
+   name: "Close All DMs",
    platform: "desktop",
    settings: Options,
    grants: [discord_read, discord_write],

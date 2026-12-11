@@ -117,6 +117,7 @@ async fn revoke() -> Result<String, String> {
 struct FriendInvites;
 
 #[sunbird_sdk::plugin(
+   name: "Friend Invites",
    settings: Options,
    grants: [discord_read, discord_write],
    description: "Create, list and revoke friend invite links with slash commands",

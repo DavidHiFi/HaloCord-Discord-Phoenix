@@ -109,6 +109,7 @@ impl State {
 struct ForceOwnerCrown;
 
 #[sunbird_sdk::plugin(
+   name: "Owner Crown",
    platform: "desktop",
    settings: Options,
    grants: [gateway],

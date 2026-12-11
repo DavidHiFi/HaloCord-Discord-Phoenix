@@ -86,6 +86,7 @@ async fn define(word: &str, most: usize) -> String {
 struct Define;
 
 #[sunbird_sdk::plugin(
+   name: "Define",
    platform: "desktop",
    settings: Options,
    grants: [http],

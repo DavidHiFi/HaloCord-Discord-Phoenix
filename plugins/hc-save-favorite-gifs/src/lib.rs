@@ -169,6 +169,7 @@ async fn save_working() -> Outcome {
 struct SaveFavoriteGifs;
 
 #[sunbird_sdk::plugin(
+   name: "Save Favorite GIFs",
    tags: Hook,
    settings: Options,
    grants: [discord_read, http],

@@ -320,6 +320,7 @@ fn announce(state: &mut State, moved: &Moved, me: Option<u64>, options: &Options
 struct VoiceJoinMessages;
 
 #[sunbird_sdk::plugin(
+   name: "Voice Join Messages",
    platform: "desktop",
    settings: Options,
    tags: Hook,

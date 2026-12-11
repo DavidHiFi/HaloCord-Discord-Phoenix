@@ -1,3 +1,4 @@
+// @name Ignore Calls
 // @description Stops calls from chosen people and group chats from ringing. The call still happens and you can join it from the chat. Only this device changes.
 // @version 0.1.0
 // @author DavidHiFi

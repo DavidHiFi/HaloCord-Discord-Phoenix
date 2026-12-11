@@ -147,6 +147,7 @@ async fn translate(id: u64, content: &str) {
 struct TranslatePremium;
 
 #[sunbird_sdk::plugin(
+   name: "Translate Premium",
    platform: "desktop",
    settings: Options,
    grants: [gateway, http],

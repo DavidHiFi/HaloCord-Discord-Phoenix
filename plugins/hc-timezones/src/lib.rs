@@ -1118,6 +1118,7 @@ fn mount() {
 struct Timezones;
 
 #[sunbird_sdk::plugin(
+   name: "Timezones",
    grants: [gateway, discord_read, discord_write, http],
    enabled: false,
    warning: "Loads everyone's saved timezones from timezone.creations.works, and signs in there \

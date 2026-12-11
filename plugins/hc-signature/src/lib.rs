@@ -182,6 +182,7 @@ thread_local! {
 struct Signature;
 
 #[sunbird_sdk::plugin(
+   name: "Signature",
    tags: Hook,
    settings: Options,
    grants: [messages],

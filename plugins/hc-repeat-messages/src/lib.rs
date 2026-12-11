@@ -121,6 +121,7 @@ fn files(message: &Message) -> Vec<(String, String)> {
 struct RepeatMessages;
 
 #[sunbird_sdk::plugin(
+   name: "Repeat Messages",
    settings: Options,
    tags: Hook,
    grants: [discord_write],

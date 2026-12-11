@@ -103,6 +103,7 @@ async fn react(channel: u64, message: u64, emoji: &Emoji) -> bool {
 struct CustomReactionButtons;
 
 #[sunbird_sdk::plugin(
+   name: "Quick React",
    platform: "desktop",
    settings: Options,
    grants: [discord_write],

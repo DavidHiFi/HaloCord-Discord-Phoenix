@@ -47,6 +47,7 @@ thread_local! {
 struct PollMaker;
 
 #[sunbird_sdk::plugin(
+   name: "Poll Maker",
    settings: Options,
    description: "/poll formats a quick poll. Use: question | option | option ...",
    version: "0.1.0",

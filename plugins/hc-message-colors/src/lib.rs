@@ -232,6 +232,7 @@ fn message(json: &Value) -> Option<(u64, String)> {
 struct MessageColors;
 
 #[sunbird_sdk::plugin(
+   name: "Message Colors",
    platform: "desktop",
    settings: Options,
    tags: Hook,

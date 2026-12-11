@@ -89,6 +89,7 @@ fn cleaned(options: &Options) {
 struct ZeroWidthSanitizer;
 
 #[sunbird_sdk::plugin(
+   name: "Zero Width Sanitizer",
    settings: Options,
    tags: Hook,
    grants: [messages, discord_write],

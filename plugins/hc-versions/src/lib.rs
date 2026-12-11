@@ -73,6 +73,7 @@ fn place_command(name: &str) {
 struct Versions;
 
 #[sunbird_sdk::plugin(
+   name: "Versions",
    settings: Options,
    grants: [],
    description: "Adds /versions, which shows your Sunbird build and system only to you",

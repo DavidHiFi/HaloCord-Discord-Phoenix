@@ -259,11 +259,12 @@ async fn open(app: App, text: String) {
 struct OpenInApp;
 
 #[sunbird_sdk::plugin(
+   name: "Open In App",
    platform: "desktop",
    settings: Options,
    enabled: false,
    grants: [http, discord_read],
-   description: "Open In App: Spotify, TIDAL, Apple Music, Deezer and Steam links open in their app, and Discord links in Sunbird, from the message's menu",
+   description: "Spotify, TIDAL, Apple Music, Deezer and Steam links open in their app, and Discord links in Sunbird, from the message's menu",
    version: "0.1.0",
    author: "Halo",
    tags: Hook,

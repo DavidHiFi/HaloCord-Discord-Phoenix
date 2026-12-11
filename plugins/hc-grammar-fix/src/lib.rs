@@ -111,6 +111,7 @@ fn rebuild(words: &str) {
 struct GrammarFix;
 
 #[sunbird_sdk::plugin(
+   name: "Grammar Fix",
    settings: Options,
    grants: [messages, http],
    description: "Automatic punctuation, capitalization and word replacement",

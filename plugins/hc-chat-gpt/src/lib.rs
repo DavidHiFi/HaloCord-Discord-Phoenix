@@ -136,6 +136,7 @@ async fn ask(prompt: &str, options: &Options) -> Result<String, String> {
 struct ChatGpt;
 
 #[sunbird_sdk::plugin(
+   name: "ChatGPT",
    platform: "desktop",
    settings: Options,
    grants: [http],

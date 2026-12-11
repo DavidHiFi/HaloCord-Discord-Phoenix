@@ -684,6 +684,7 @@ fn close() {
 struct VAnalyzer;
 
 #[sunbird_sdk::plugin(
+   name: "VAnalyzer",
    platform: "desktop",
    settings: Options,
    grants: [http, discord_read],

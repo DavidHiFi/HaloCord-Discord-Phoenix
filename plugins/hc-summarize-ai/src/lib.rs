@@ -228,6 +228,7 @@ fn parameter(name: &str, description: &str, kind: ParameterKind) -> Parameter {
 struct SummarizeAi;
 
 #[sunbird_sdk::plugin(
+   name: "Summarize AI",
    platform: "desktop",
    settings: Options,
    grants: [discord_read, http],

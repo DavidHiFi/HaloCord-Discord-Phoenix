@@ -259,6 +259,7 @@ fn look(options: &Options, badge: u32) -> Look {
 struct ChannelBadges;
 
 #[sunbird_sdk::plugin(
+   name: "Channel Badges",
    platform: "desktop",
    settings: Options,
    grants: [gateway],

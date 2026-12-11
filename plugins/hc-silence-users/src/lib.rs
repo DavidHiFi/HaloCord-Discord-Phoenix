@@ -53,6 +53,7 @@ thread_local! {
 struct SilenceUsers;
 
 #[sunbird_sdk::plugin(
+   name: "Silence Users",
    settings: Options,
    grants: [rewrite],
    description: "Stops chosen people's @mentions from pinging you. Their messages and DMs still show",

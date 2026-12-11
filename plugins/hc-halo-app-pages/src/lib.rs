@@ -336,11 +336,12 @@ fn sync(options: &Options) {
 struct AppPages;
 
 #[sunbird_sdk::plugin(
+   name: "Performance and Caches",
    platform: "desktop",
    settings: Options,
    grants: [gateway, discord_write],
    enabled: false,
-   description: "Performance and Caches: /performance and /caches pages of Sunbird's and Discord's numbers",
+   description: "/performance and /caches pages of Sunbird's and Discord's numbers",
    version: "0.1.0",
    author: "Halo",
 )]

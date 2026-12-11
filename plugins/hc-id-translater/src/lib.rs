@@ -241,6 +241,7 @@ fn translate_message(message: &Message) {
 struct IdTranslater;
 
 #[sunbird_sdk::plugin(
+   name: "ID Translater",
    settings: Options,
    grants: [rewrite, discord_write, gateway],
    description: "Turns bare Discord ids in messages into mentions and links",

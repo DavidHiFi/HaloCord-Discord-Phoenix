@@ -218,6 +218,7 @@ async fn codes(id: u64) -> Vec<String> {
 struct BetterInvites;
 
 #[sunbird_sdk::plugin(
+   name: "Better Invites",
    settings: Options,
    grants: [gateway, discord_write],
    description: "Shows who sent an invite and when it expires under the message, and can preview servers before joining",

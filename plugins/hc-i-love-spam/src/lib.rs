@@ -104,6 +104,7 @@ fn unflag(message: &Value) -> bool {
 struct ILoveSpam;
 
 #[sunbird_sdk::plugin(
+   name: "I Love Spam",
    grants: [rewrite, discord_write],
    description: "Shows messages from accounts Discord marks as likely spammers",
    version: "0.1.0",

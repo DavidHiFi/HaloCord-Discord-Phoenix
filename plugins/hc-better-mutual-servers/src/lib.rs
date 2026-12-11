@@ -379,6 +379,7 @@ async fn show(user: u64, tab: bool) {
 struct BetterMutualServers;
 
 #[sunbird_sdk::plugin(
+   name: "Mutual Servers",
    settings: Options,
    grants: [gateway, discord_read],
    description: "Lists the servers you share with someone, with when they joined and their highest roles",

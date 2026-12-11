@@ -122,6 +122,7 @@ fn redraw(id: Option<u64>) {
 struct UnitConverter;
 
 #[sunbird_sdk::plugin(
+   name: "Unit Converter",
    settings: Options,
    tags: Hook,
    grants: [],

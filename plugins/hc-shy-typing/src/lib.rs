@@ -134,6 +134,7 @@ fn learn_voice(json: &Value, me: u64) {
 struct ShyTyping;
 
 #[sunbird_sdk::plugin(
+   name: "Shy Typing",
    settings: Options,
    tags: Hook,
    grants: [gateway, discord_write],

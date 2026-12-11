@@ -166,6 +166,7 @@ async fn cached(message: u64) -> Option<Value> {
 struct BetterPollDetails;
 
 #[sunbird_sdk::plugin(
+   name: "Poll Details",
    settings: Options,
    grants: [gateway],
    description: "Shows each poll answer's votes and share before you vote, while you can still vote",

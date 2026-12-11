@@ -1,3 +1,4 @@
+// @name Sticker Blocker
 // @description Hides stickers you block, on this device only. Block or unblock a sticker from the message menu.
 // @version 0.1.0
 // @author DavidHiFi

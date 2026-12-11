@@ -278,6 +278,7 @@ async fn reset_profile(guild: u64) -> Result<String, String> {
 struct ServerProfilesToolbox;
 
 #[sunbird_sdk::plugin(
+   name: "Server Profiles Toolbox",
    platform: "desktop",
    settings: Options,
    grants: [gateway, discord_write, http],

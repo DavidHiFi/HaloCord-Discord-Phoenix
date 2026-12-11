@@ -499,6 +499,7 @@ async fn check(generation: u32) {
 struct Ghosted;
 
 #[sunbird_sdk::plugin(
+   name: "Ghosted",
    platform: "desktop",
    settings: Options,
    grants: [gateway, discord_read],

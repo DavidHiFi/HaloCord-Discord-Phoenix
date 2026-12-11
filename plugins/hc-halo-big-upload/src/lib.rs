@@ -192,6 +192,7 @@ async fn upload(invocation: Invocation, place: Place) -> Result<String, String> 
 struct BigUpload;
 
 #[sunbird_sdk::plugin(
+   name: "Big File Upload",
    platform: "desktop",
    settings: Options,
    grants: [http],

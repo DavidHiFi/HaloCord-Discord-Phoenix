@@ -199,6 +199,7 @@ fn remove(message: &Message) -> Result<(), String> {
 struct ShowMessageEmbeds;
 
 #[sunbird_sdk::plugin(
+   name: "Show Message Embeds",
    platform: "desktop",
    settings: Options,
    tags: Hook,

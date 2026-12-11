@@ -98,6 +98,7 @@ fn say(text: &str) {
 struct CopyProfileColors;
 
 #[sunbird_sdk::plugin(
+   name: "Copy Profile Colors",
    platform: "desktop",
    settings: Options,
    grants: [discord_read],

@@ -69,6 +69,7 @@ fn pinned(message: &Message) -> bool {
 struct BypassPinPrompt;
 
 #[sunbird_sdk::plugin(
+   name: "Pin Without Asking",
    settings: Options,
    grants: [discord_write],
    description: "Pins and unpins messages from the message menu without the confirm prompt",

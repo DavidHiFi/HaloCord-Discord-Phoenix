@@ -477,6 +477,7 @@ async fn remove_ticked() {
 struct BulkFriendRemove;
 
 #[sunbird_sdk::plugin(
+   name: "Bulk Friend Remove",
    platform: "desktop",
    settings: Options,
    grants: [discord_read, discord_write],

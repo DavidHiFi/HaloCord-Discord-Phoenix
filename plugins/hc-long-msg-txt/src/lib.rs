@@ -170,6 +170,7 @@ async fn drain() {
 struct LongMsgTxt;
 
 #[sunbird_sdk::plugin(
+   name: "Long Message to File",
    tags: Hook,
    settings: Options,
    grants: [messages, discord_write],

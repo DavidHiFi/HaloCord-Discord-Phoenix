@@ -33,6 +33,7 @@ thread_local! {
 struct VaporwaveText;
 
 #[sunbird_sdk::plugin(
+   name: "Vaporwave Text",
    platform: "desktop",
    settings: Options,
    grants: [],

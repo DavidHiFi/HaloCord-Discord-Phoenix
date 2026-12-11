@@ -348,6 +348,7 @@ async fn run(tag: u32, user: u64) {
 struct ProfileCopyButton;
 
 #[sunbird_sdk::plugin(
+   name: "Profile Copy",
    platform: "desktop",
    settings: Options,
    grants: [discord_read, discord_write, http],

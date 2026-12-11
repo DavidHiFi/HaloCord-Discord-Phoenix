@@ -76,6 +76,7 @@ async fn look_up(query: &str, lang: &str) -> String {
 struct WikiLookup;
 
 #[sunbird_sdk::plugin(
+   name: "Wiki Lookup",
    platform: "desktop",
    settings: Options,
    grants: [http],

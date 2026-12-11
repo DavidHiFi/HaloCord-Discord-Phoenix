@@ -321,6 +321,7 @@ async fn export(place: Place, format: Option<Format>) -> String {
 struct ExportDm;
 
 #[sunbird_sdk::plugin(
+   name: "Export DM",
    settings: Options,
    grants: [discord_read],
    description: "Save a DM or channel as a web page, text, markdown, JSON or spreadsheet file",

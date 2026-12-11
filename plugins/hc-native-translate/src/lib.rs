@@ -190,6 +190,7 @@ fn row(label: &str) -> Choice {
 struct NativeTranslate;
 
 #[sunbird_sdk::plugin(
+   name: "Native Translate",
    settings: Options,
    grants: [http, messages, discord_write],
    enabled: false,

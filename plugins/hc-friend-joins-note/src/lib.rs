@@ -257,6 +257,7 @@ async fn voice(json: &Value) {
 struct FriendJoinsNote;
 
 #[sunbird_sdk::plugin(
+   name: "Friend Joins Note",
    settings: Options,
    grants: [gateway, discord_read],
    description: "Shows a notice when a friend joins a voice channel in a server you share. The first look only remembers who's there",

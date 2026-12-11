@@ -607,6 +607,7 @@ async fn submit() {
 struct GifCollections;
 
 #[sunbird_sdk::plugin(
+   name: "GIF Collections",
    platform: "desktop",
    settings: Options,
    grants: [http],

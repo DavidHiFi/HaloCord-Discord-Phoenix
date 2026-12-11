@@ -58,6 +58,7 @@ fn note(user: u64) {
 struct KeepCurrentChannel;
 
 #[sunbird_sdk::plugin(
+   name: "Keep Current Channel",
    platform: "desktop",
    description: "Opens the channel you were in after a restart or an account switch",
    version: "0.1.0",

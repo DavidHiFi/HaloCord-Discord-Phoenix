@@ -253,6 +253,7 @@ fn rewrite(request: &Request, body: &Body) -> Result<String, String> {
 struct StreamEnhancer;
 
 #[sunbird_sdk::plugin(
+   name: "StreamEnhancer",
    platform: "linux",
    settings: Options,
    grants: [discord_write, native],

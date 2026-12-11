@@ -83,6 +83,7 @@ async fn server_emoji(guild: u64, name: &str) -> Option<u64> {
 struct Husk;
 
 #[sunbird_sdk::plugin(
+   name: "Husk",
    settings: Options,
    grants: [discord_write, gateway],
    description: "A message menu row that reacts with the husk emoji, or any emoji you pick",

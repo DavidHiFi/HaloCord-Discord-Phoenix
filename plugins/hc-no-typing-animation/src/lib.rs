@@ -14,6 +14,7 @@ struct Options {
 struct NoTypingAnimation;
 
 #[sunbird_sdk::plugin(
+   name: "No Typing Animation",
    platform: "windows-x86_64",
    settings: Options,
    grants: [],

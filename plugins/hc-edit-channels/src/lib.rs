@@ -221,6 +221,7 @@ fn finish(name: Option<String>) {
 struct EditChannels;
 
 #[sunbird_sdk::plugin(
+   name: "Edit Channels",
    settings: Options,
    grants: [rewrite],
    description: "Rename channels and threads so only you see the new names",

@@ -136,6 +136,7 @@ fn report(result: Result<(), String>) {
 struct JumpTo;
 
 #[sunbird_sdk::plugin(
+   name: "Jump To",
    platform: "desktop",
    settings: Options,
    grants: [discord_read],

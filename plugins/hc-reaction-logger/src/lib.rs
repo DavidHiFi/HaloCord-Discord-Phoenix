@@ -95,6 +95,7 @@ fn name(json: &Value) -> Option<String> {
 struct ReactionLogger;
 
 #[sunbird_sdk::plugin(
+   name: "Reaction Logger",
    platform: "desktop",
    settings: Options,
    grants: [gateway],

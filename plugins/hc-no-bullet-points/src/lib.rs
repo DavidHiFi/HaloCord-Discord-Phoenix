@@ -75,6 +75,7 @@ thread_local! {
 struct NoBulletPoints;
 
 #[sunbird_sdk::plugin(
+   name: "No Bullet Points",
    settings: Options,
    grants: [messages],
    description: "Lines you start with - , * or + go out as typed instead of becoming a bulleted list",

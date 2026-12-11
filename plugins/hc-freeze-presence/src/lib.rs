@@ -147,6 +147,7 @@ fn paint_list(json: &Value, me: Option<&str>) {
 struct FreezePresence;
 
 #[sunbird_sdk::plugin(
+   name: "Freeze Presence",
    settings: Options,
    grants: [rewrite],
    description: "Stop statuses changing while you look, or show everyone as online",

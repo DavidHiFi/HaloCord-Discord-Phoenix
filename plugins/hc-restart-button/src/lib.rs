@@ -118,6 +118,7 @@ async fn ask_and_restart() {
 struct RestartButton;
 
 #[sunbird_sdk::plugin(
+   name: "Restart Button",
    platform: "desktop",
    settings: Options,
    grants: [],

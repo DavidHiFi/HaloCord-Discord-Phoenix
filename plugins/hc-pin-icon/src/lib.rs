@@ -163,6 +163,7 @@ fn redraw_all() {
 struct PinIcon;
 
 #[sunbird_sdk::plugin(
+   name: "Pin Icon",
    platform: "desktop",
    settings: Options,
    tags: Hook,

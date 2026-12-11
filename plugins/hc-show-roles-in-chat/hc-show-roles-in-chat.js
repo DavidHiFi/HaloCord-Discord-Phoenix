@@ -1,3 +1,4 @@
+// @name Show Roles In Chat
 // @description Shows a message author's highest server role on their messages in chat. Hide a role from the message menu. Only this device changes.
 // @version 0.1.0
 // @author DavidHiFi

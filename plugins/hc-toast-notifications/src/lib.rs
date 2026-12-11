@@ -91,6 +91,7 @@ fn text(json: &Value, key: &str) -> Option<String> {
 struct ToastNotifications;
 
 #[sunbird_sdk::plugin(
+   name: "Toast Notifications",
    platform: "desktop",
    settings: Options,
    grants: [gateway],

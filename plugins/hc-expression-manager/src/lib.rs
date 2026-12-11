@@ -241,6 +241,7 @@ async fn clone(message: &Message) {
 struct ExpressionManager;
 
 #[sunbird_sdk::plugin(
+   name: "Clone Emoji",
    platform: "desktop",
    settings: Options,
    grants: [discord_read, discord_write, http],

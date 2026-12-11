@@ -1,3 +1,4 @@
+// @name Ignore Activities
 // @description Hides chosen games, streams, music and other activities from your status. Only what others see changes.
 // @version 0.1.0
 // @author DavidHiFi

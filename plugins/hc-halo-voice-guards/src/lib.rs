@@ -426,6 +426,7 @@ fn wait_ms(setting: f64) -> u32 {
 struct VoiceGuards;
 
 #[sunbird_sdk::plugin(
+   name: "Voice Guards",
    platform: "desktop",
    tags: Hook,
    settings: Options,

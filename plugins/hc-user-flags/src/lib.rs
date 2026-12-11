@@ -188,6 +188,7 @@ fn run(tag: u32, arguments: Vec<Argument>) -> String {
 struct UserFlags;
 
 #[sunbird_sdk::plugin(
+   name: "User Flags",
    platform: "desktop",
    settings: Options,
    grants: [gateway],

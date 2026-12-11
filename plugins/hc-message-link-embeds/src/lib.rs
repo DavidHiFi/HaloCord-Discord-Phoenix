@@ -265,6 +265,7 @@ fn forget(id: u64) {
 struct MessageLinkEmbeds;
 
 #[sunbird_sdk::plugin(
+   name: "Message Link Embeds",
    platform: "desktop",
    settings: Options,
    tags: Hook,

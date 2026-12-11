@@ -376,6 +376,7 @@ fn declare() -> Result<(), String> {
 struct ProfileSets;
 
 #[sunbird_sdk::plugin(
+   name: "Profile Sets",
    settings: Options,
    grants: [discord_read, discord_write, http],
    description: "Save your profile as named sets and switch between them",

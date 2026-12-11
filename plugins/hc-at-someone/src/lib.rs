@@ -214,6 +214,7 @@ fn json_string(text: &str) -> String {
 struct AtSomeone;
 
 #[sunbird_sdk::plugin(
+   name: "At Someone",
    settings: Options,
    grants: [gateway, messages, discord_write],
    description: "Turns @someone in a message you send into a mention of a random person in the channel",

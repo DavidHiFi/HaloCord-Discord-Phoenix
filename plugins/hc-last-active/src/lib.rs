@@ -156,6 +156,7 @@ async fn act(tag: u32, child: Option<u32>, id: u64) -> Result<(), String> {
 struct LastActive;
 
 #[sunbird_sdk::plugin(
+   name: "Last Active",
    platform: "desktop",
    settings: Options,
    grants: [discord_read],

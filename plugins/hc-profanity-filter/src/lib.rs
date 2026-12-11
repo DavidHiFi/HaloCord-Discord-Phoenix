@@ -99,6 +99,7 @@ fn bind(text: &str) {
 struct ProfanityFilter;
 
 #[sunbird_sdk::plugin(
+   name: "Profanity Filter",
    tags: Hook,
    settings: Options,
    grants: [messages],
