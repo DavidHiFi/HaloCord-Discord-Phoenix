@@ -132,10 +132,24 @@ struct Options {
    #[setting(
       key = "danger",
       title = "Danger buttons",
-      description = "Delete, leave and block buttons",
+      description = "Delete, leave and block buttons, and the do-not-disturb dot",
       default = "#f38ba8"
    )]
    danger:        String,
+   #[setting(
+      key = "success",
+      title = "Good news",
+      description = "Joined and saved messages, and the online dot",
+      default = "#a6e3a1"
+   )]
+   success:       String,
+   #[setting(
+      key = "warning",
+      title = "In-between notices",
+      description = "Slow down warnings, and the idle dot",
+      default = "#f9e2af"
+   )]
+   warning:       String,
    #[setting(
       key = "solidButtons",
       title = "Solid main buttons",
@@ -201,6 +215,8 @@ impl Options {
          row_hover:     self.row_hover,
          row_selected:  self.row_selected,
          danger:        self.danger,
+         success:       self.success,
+         warning:       self.warning,
          solid_buttons: self.solid_buttons,
       });
       (palette, states, self.extra_colours)
