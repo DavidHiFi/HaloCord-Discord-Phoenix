@@ -408,12 +408,48 @@ fn feature_list(mut found: Vec<Blurb>) -> String {
    out
 }
 
+/// Whether a plugin's source names it for Sunbird's Plugins tab: `name:` in
+/// its `sunbird_sdk::plugin` attribute, or a `// @name` line in a script.
+fn named(source: &str) -> bool {
+   if let Some(start) = source.find("sunbird_sdk::plugin(") {
+      let attr = &source[start..];
+      let attr = &attr[..attr.find(")]").unwrap_or(attr.len())];
+      return attr.split(['(', ',', '\n']).any(|part| part.trim_start().starts_with("name:"));
+   }
+   source.lines().any(|line| line.starts_with("// @name "))
+}
+
+/// The plugin folders whose source has no name for the Plugins tab.
+fn unnamed(root: &Path) -> Result<Vec<String>> {
+   let dir = root.join("plugins");
+   let entries = fs::read_dir(&dir).map_err(|err| format!("{}: {err}", dir.display()))?;
+   let mut unnamed = Vec::new();
+   for path in entries.flatten().map(|entry| entry.path()).filter(|path| name(path).starts_with("hc-")) {
+      let source = [path.join("src").join("lib.rs"), path.join(format!("{}.js", name(&path)))]
+         .iter()
+         .find_map(|file| fs::read_to_string(file).ok());
+      if source.is_some_and(|source| !named(&source)) {
+         unnamed.push(name(&path));
+      }
+   }
+   unnamed.sort();
+   Ok(unnamed)
+}
+
 fn readme(root: &Path, check: bool) -> Result {
    let (found, missing) = blurbs(root)?;
    if !missing.is_empty() {
       return Err(format!(
          "no [package.metadata.hcs] section and blurb in: {} (see CONTRIBUTING.md)",
          missing.join(", ")
+      ));
+   }
+   let unnamed = unnamed(root)?;
+   if !unnamed.is_empty() {
+      return Err(format!(
+         "no plugin name in: {} (add `name: \"...\"` to the plugin attribute, or `// @name ...` to a \
+          script; see CONTRIBUTING.md)",
+         unnamed.join(", ")
       ));
    }
    if check {
@@ -467,8 +503,18 @@ mod tests {
    use super::{
       feature_list,
       list,
+      named,
       value,
    };
+
+   #[test]
+   fn finds_a_plugin_name() {
+      assert!(named("#[sunbird_sdk::plugin(\n   name: \"Voice Count\",\n   version: \"1\",\n)]"));
+      assert!(named("#[sunbird_sdk::plugin(name: \"DeArrow\", version: \"1\")]"));
+      assert!(!named("#[sunbird_sdk::plugin(\n   description: \"Shows a name: here\",\n)]"));
+      assert!(named("// @name Stream Deck Keys\n// @version 1.0.1\n"));
+      assert!(!named("// @description No name\n"));
+   }
 
    #[test]
    fn reads_the_member_list() {

@@ -54,7 +54,7 @@ After `cargo hcs install`, turn the plugin on in **User Settings > Sunbird Setti
 - [ ] `node --test streamdeck/test/` passes, if you touched `streamdeck/` or `hc-deck`.
 - [ ] You loaded the plugin in a real Sunbird and used every row, command and setting it adds. Say how in the description.
 - [ ] Every new choice is a setting with a title, description and default.
-- [ ] A new plugin has `[package.metadata.hcs]` (section and blurb) in its `Cargo.toml`, and every user-facing change has a note in `changes/<branch-or-plugin>.md`.
+- [ ] A new plugin has `[package.metadata.hcs]` (section and blurb) in its `Cargo.toml`, the blurb's bold name as `name: "..."` in its plugin attribute, and every user-facing change has a note in `changes/<branch-or-plugin>.md`.
 - [ ] The blurb is one short plain sentence a non-coder gets, like `**Name:** Shows how long ago someone went offline.` No code words (menu row, proxy, raw data, regex, script plugin). End it with `Off at first.` when the plugin starts switched off.
 - [ ] The diff leaves `README.md`'s plugin list, `CHANGELOG.md` and the `members` line in `plugins/Cargo.toml` alone. A job writes those after the merge, so pull requests never clash on them.
 - [ ] No tokens, logs with tokens, Discord or Phoenix files, or personal paths in the diff.

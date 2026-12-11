@@ -97,6 +97,8 @@ GitHub runs the same three checks on every pull request (the `Checks` workflow).
    section = "Chat"   # Copy things, Chat, Voice, Notifications, People and servers, Account tools, Look or Stream Deck
    blurb   = '''**Plain Name:** What it does, in one short plain sentence.'''
    ```
+
+   Put the same plain name first in its `#[sunbird_sdk::plugin(...)]` attribute as `name: "Plain Name"` (a script plugin starts with `// @name Plain Name`). Sunbird's Plugins tab shows it, and `cargo hcs readme --check` fails without it.
 5. Write the settings first. Every label, colour, size, time, limit and on/off choice is a setting with a plain `title`, a one-line `description` that says what it does, and a sensible `default`. Hard-code nothing a user might want to change. Setting `key`s are camelCase and never change once released, since users' saved values hang off them.
 6. Anything that changes the user's account, a server or other people (bulk mutes, invites, messages) ships switched off and asks before it acts.
 7. Put every piece of logic that needs no Discord in `src/logic.rs`: only `std`, no Sunbird calls, `#[must_use]` on pure functions, and a `#[cfg(test)] mod tests` that covers it. Logic two plugins share goes in `crates/hcs-logic` with its tests.
