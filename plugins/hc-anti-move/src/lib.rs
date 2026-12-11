@@ -3,7 +3,10 @@ mod tracker;
 
 use std::cell::RefCell;
 
-use exports::sunbird::plugin::gateway_send_handler::Verdict;
+use exports::sunbird::plugin::{
+   gateway_send_handler::Verdict,
+   ui_handler::Event as UiEvent,
+};
 use logic::Rules;
 use sunbird::plugin::{
    gateway::{
@@ -24,12 +27,26 @@ use sunbird::plugin::{
       Level,
       write,
    },
-   ui::toast,
+   settings,
+   types::{
+      Icon,
+      Place,
+   },
+   ui::{
+      Button,
+      ButtonStyle,
+      Component,
+      Mounted,
+      Node,
+      mount,
+      toast,
+   },
    voice,
 };
 use sunbird_sdk::{
    Event,
    SendOp,
+   Slot,
 };
 use tracker::{
    EVENTS,
@@ -42,10 +59,20 @@ struct Options {
    moves:      bool,
    #[setting(key = "preventDisconnect", title = "Undo disconnects", description = "Go back when someone disconnects you from voice", default = true)]
    disconnect: bool,
+   #[setting(
+      key = "showButton",
+      title = "Button by your name",
+      description = "A switch beside your mute and deafen buttons that turns undoing moves on or off",
+      default = true
+   )]
+   button:     bool,
 }
 
 const SEND: u32 = 1;
+/// The account row button.
+const TOGGLE: u32 = 2;
 const VOICE: &str = Event::VoiceStateUpdate.name();
+const ICON: &str = r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>"#;
 /// Gateway hooks are `READ + index` into `EVENTS`.
 const READ: u32 = 100;
 
@@ -58,10 +85,51 @@ struct State {
    own_at:  Option<u64>,
    /// When this plugin last took you back.
    trips:   Vec<u64>,
+   button:  Option<(Node, Mounted)>,
 }
 
 thread_local! {
    static STATE: RefCell<State> = RefCell::new(State::default());
+}
+
+fn protected() -> bool {
+   let options = Options::load();
+   options.moves || options.disconnect
+}
+
+fn look(on: bool) -> Component {
+   Component::Button(Button {
+      label:    format!("Anti Move: {}", if on { "on" } else { "off" }),
+      icon:     Some(Icon::Svg(ICON.to_owned())),
+      style:    ButtonStyle::Icon,
+      active:   on,
+      disabled: false,
+   })
+}
+
+fn refresh() {
+   let look = look(protected());
+   STATE.with_borrow(|state| {
+      if let Some((node, _)) = &state.button {
+         let _ = node.update(&look);
+      }
+   });
+}
+
+fn sync_button(show: bool) {
+   let placed = show
+      .then(|| {
+         Node::create(TOGGLE, &look(protected()))
+            .and_then(|node| {
+               mount(Slot::AccountActions.name(), &node).map(|mounted| (node, mounted))
+            })
+            .inspect_err(|err| {
+               write(Level::Info, &format!("hc-anti-move: no button: {}", err.name()));
+            })
+            .ok()
+      })
+      .flatten();
+   STATE.with_borrow_mut(|state| state.button = placed);
 }
 
 struct AntiMove;
@@ -87,7 +155,27 @@ impl Plugin for AntiMove {
          state.hooks = hooks;
          state.send = Some(send);
       });
+      sync_button(Options::load().button);
       Ok(())
+   }
+
+   async fn setting_changed(key: OptionsKey, options: Options) {
+      if matches!(key, OptionsKey::Button) {
+         sync_button(options.button);
+      } else {
+         refresh();
+      }
+   }
+
+   async fn ui_event(tag: u32, event: UiEvent, _place: Place) {
+      if tag != TOGGLE || !matches!(event, UiEvent::Press) {
+         return;
+      }
+      let on = !protected();
+      settings::set("preventMove", &settings::Value::Switch(on));
+      settings::set("preventDisconnect", &settings::Value::Switch(on));
+      refresh();
+      toast(if on { "Anti Move on" } else { "Anti Move off" });
    }
 
    fn gateway_send(_tag: u32, op: u32, _d: String) -> Verdict {
