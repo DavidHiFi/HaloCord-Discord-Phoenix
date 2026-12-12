@@ -1,0 +1,1 @@
+- **Custom Folder Icons:** the icon box stays open when it says the most folders already have a picture, instead of closing on the message.
