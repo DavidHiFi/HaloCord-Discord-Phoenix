@@ -8,7 +8,6 @@ BetterAudioPlayer	needs-fork:new:attachment-canvas-slot	Adds a spectrograph and 
 BetterUploadButton	needs-fork:H	Upload with a single click, open menu with right click
 ClickableRoles	needs-fork:new:profile-role-click	Click on roles in user profiles and the member list to see which members have them.
 FullSearchContext	needs-fork:new:search-result-menu	Makes the message context menu in message search results have all options you'd expect
-HomeTyping	needs-fork:new:home-button-decoration	Changes the home button to a typing indicator if someone in your dms is typing
 ImageZoom	needs-fork:new:image-viewer-hook	Lets you zoom in to images and gifs. Use scroll wheel to zoom in and shift + scroll wheel 
 InviteDefaults	needs-fork:new:invite-dialog-hook	Allows you to edit the default values when creating server invites.
 MoreUserTags	needs-fork:B	Adds tags for webhooks and moderative roles (owner, admin, etc.)

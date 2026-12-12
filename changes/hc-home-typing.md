@@ -1,0 +1,1 @@
+- **Home Typing:** new plugin: shows a typing mark under the home button while someone is typing.
