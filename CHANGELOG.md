@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Stereo Loader:** true stereo microphone audio at up to 510 kbit/s, from 99f9's PhoenixStereo. Windows only. Off at first.
 - **Mocha Look:** stays dark when Discord itself is set to light. A new "Stay dark on a light Discord" setting, on by default, tells Sunbird the look is dark, so every colour MochaCord does not name turns dark instead of showing white (needs Sunbird with the matching change).
 - **In Role:** asks Discord who has the role, so up to 100 people you have not loaded are listed too.
 - **Voice Buttons:** a Server button on each person in a server call, to mute or deafen them for everyone if you may.

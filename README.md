@@ -62,7 +62,7 @@ Adding the repository once is all it takes. New plugins and updates come from th
 <!-- plugins:start (made by `cargo hcs readme` from each plugin's [package.metadata.hcs]; edit those, not this list) -->
 
 <details>
-<summary><b>Every plugin (315)</b></summary>
+<summary><b>Every plugin (316)</b></summary>
 
 <br>
 
@@ -229,6 +229,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Random Voice:** A dice button that joins a random voice channel with people in it. *(off)*
 - **Solo Audio:** Right-click someone in voice and pick Solo to hear only them. Only you hear the change.
 - **Status While Active:** Changes your status while you're in voice and puts it back after. *(off)*
+- **Stereo Loader:** True stereo microphone audio at up to 510 kbit/s, from 99f9's PhoenixStereo. Windows only. *(off)*
 - **Stereo Mode:** A button by your name that turns your mic's voice processing off and back on. *(off)*
 - **StreamEnhancer:** Your own picture as your Go Live preview, and a higher Go Live bit rate cap. Linux only. *(off)*
 - **Voice Buttons:** `/voicebuttons` lists your call, with buttons to DM or mute each person. *(off)*
