@@ -1,0 +1,1 @@
+- **HaloCord plugins:** the Halo plugins' package versions now match the versions they show in Sunbird (app pages, bridge, call preferences, open in app, voice guards).
