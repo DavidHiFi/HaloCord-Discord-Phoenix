@@ -233,7 +233,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Stereo Mode:** A button by your name that turns your mic's voice processing off and back on. *(off)*
 - **StreamEnhancer:** Your own picture as your Go Live preview, and a higher Go Live bit rate cap. Linux only. *(off)*
 - **Voice Buttons:** `/voicebuttons` lists your call, with buttons to DM or mute each person. *(off)*
-- **Voice Channel Log:** Keeps a list of who joined, left and moved in voice channels. *(off)*
+- **Voice Channel Log:** Keeps a list of who joined, left and moved in voice channels.
 - **Voice Channel Search:** `/vcsearch` finds voice channels across all your servers.
 - **Voice Chat Utilities:** Mute, move or disconnect everyone in a voice channel at once. *(off)*
 - **Voice Count:** Shows how many people are in each voice channel.

@@ -1,1 +1,0 @@
-- **Custom Folder Icons:** the icon box stays open with its message when the folder limit is reached, instead of closing itself.
