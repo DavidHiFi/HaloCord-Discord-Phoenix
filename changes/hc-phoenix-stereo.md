@@ -1,0 +1,1 @@
+- **Phoenix Stereo:** true stereo microphone audio at up to 510 kbit/s, from 99f9's PhoenixStereo. Windows only. Off at first.
