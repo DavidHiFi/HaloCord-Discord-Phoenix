@@ -193,6 +193,15 @@ struct Options {
       default = 1.0
    )]
    radius:        f64,
+   #[setting(
+      key = "stayDark",
+      title = "Stay dark on a light Discord",
+      description = "Tells Sunbird this is a dark theme, so when Discord itself is set to light \
+                     every colour MochaCord does not name is turned dark too, and nothing shows \
+                     white. Off leaves those colours as Discord's light ones",
+      default = true
+   )]
+   stay_dark:     bool,
 }
 
 impl Options {
@@ -238,8 +247,12 @@ thread_local! {
 }
 
 fn apply(options: Options) -> Result<(), String> {
+   let stay_dark = options.stay_dark;
    let (palette, states, extra) = options.look();
-   let css = hcs_logic::theme_css_with(&palette, states.as_ref(), &extra);
+   let mut css = hcs_logic::theme_css_with(&palette, states.as_ref(), &extra);
+   if stay_dark {
+      css.insert_str(0, hcs_logic::DARK_MODE_TAG);
+   }
    // The old look goes first, so dropping it cannot take back the new one.
    SHOWN.set(None);
    match theme_css(&css) {
@@ -267,7 +280,7 @@ struct MochaLook;
    grants: [],
    description: "MochaCord's colours for Discord's native client, with matching button, list and \
                  switch states, every colour adjustable",
-   version: "0.4.0",
+   version: "0.5.0",
    author: "DavidHiFi",
 )]
 impl Plugin for MochaLook {

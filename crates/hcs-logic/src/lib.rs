@@ -246,6 +246,10 @@ fn colour_or(value: &str, fallback: &str) -> String {
    hex_colour(value).unwrap_or_else(|| fallback.to_owned())
 }
 
+/// Put before a theme's CSS, this tells Sunbird the theme is dark, so on a
+/// light Discord it turns every colour the theme does not name dark too.
+pub const DARK_MODE_TAG: &str = "/* @mode dark */\n";
+
 /// The CSS Sunbird's `theme-css` takes. A colour that is not a hex colour
 /// falls back to its MochaCord default, so a typo or a cleared box never
 /// blanks the client. The corner scale is left out at 1, so Sunbird's corner
