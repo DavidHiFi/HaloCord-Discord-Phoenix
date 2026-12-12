@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Mocha Look:** stays dark when Discord itself is set to light. A new "Stay dark on a light Discord" setting, on by default, tells Sunbird the look is dark, so every colour MochaCord does not name turns dark instead of showing white (needs Sunbird with the matching change).
 - **In Role:** asks Discord who has the role, so up to 100 people you have not loaded are listed too.
 - **Voice Buttons:** a Server button on each person in a server call, to mute or deafen them for everyone if you may.
 - **Sort Friends:** new plugin. `/friendrequests` lists your open friend requests, newest first, with dates. Off at first.
