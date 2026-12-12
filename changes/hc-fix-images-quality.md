@@ -1,0 +1,1 @@
+- **Fix Images Quality:** new plugin: loads pictures at a sharper size than Discord's shrunken copy, with a size cap and an always-play-GIFs switch.
