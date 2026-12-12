@@ -260,6 +260,7 @@ fn save() {
       };
       if state.saved.len() >= logic::MOST_ICONS && !state.saved.contains_key(&open.folder) {
          toast(&format!("Custom Folder Icons: {} folders already have a picture", logic::MOST_ICONS));
+         state.open = Some(open);
          return;
       }
       state.saved.insert(open.folder, Icon { url, size: open.size });
