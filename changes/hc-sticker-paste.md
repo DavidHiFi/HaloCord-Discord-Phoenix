@@ -1,0 +1,1 @@
+- **Sticker Paste:** new plugin that stages a picked sticker for your next message instead of sending it at once. Off at first.

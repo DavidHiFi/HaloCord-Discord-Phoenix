@@ -1,0 +1,1 @@
+- **Hide Media:** new plugin with Hide media and Show media rows that hide a message's pictures, files, embeds and stickers on this device only. Off at first.

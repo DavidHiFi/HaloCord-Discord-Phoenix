@@ -1,0 +1,1 @@
+- **Voice Message Transcriber:** new plugin that turns voice messages into text with a Whisper speech server you run, on this computer by default. Off at first.
