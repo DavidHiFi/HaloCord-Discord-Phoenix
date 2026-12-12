@@ -1,8 +1,8 @@
-# Builds hc-phoenix-stereo's native library for this machine (x86-64 Windows) from 99f9's
+# Builds hc-stereo-loader's native library for this machine (x86-64 Windows) from 99f9's
 # PhoenixStereo hook, writes its SHA-256 to native.sha256 for the plugin to pin, and saves the
 # library in Sunbird's home as native/<sha256>.dll, where Sunbird looks before it would download
 # anything. Nothing is uploaded.
-# Then run `cargo hcs build hc-phoenix-stereo` and `cargo hcs install hc-phoenix-stereo`.
+# Then run `cargo hcs build hc-stereo-loader` and `cargo hcs install hc-stereo-loader`.
 param(
     # 99f9's PhoenixStereo checkout; the hook is built from here. Empty means the PhoenixStereo
     # folder beside this repo, or $env:PHOENIX_STEREO_DIR when that is set.
@@ -26,7 +26,7 @@ Copy-Item $hook (Join-Path $here "native\vendor\phoenix_stereo_hook.dll") -Force
 # 2. Build the wrapper for this machine, outside plugins/ so the wasm-only cargo config there
 #    doesn't apply.
 cargo build --release --manifest-path "$here\native\Cargo.toml" --target-dir "$root\target\native"
-$lib = Join-Path $root "target\native\release\hc_phoenix_stereo_native.dll"
+$lib = Join-Path $root "target\native\release\hc_stereo_loader_native.dll"
 $sum = (Get-FileHash $lib -Algorithm SHA256).Hash.ToLowerInvariant()
 Set-Content (Join-Path $here "native.sha256") $sum -Encoding ascii -NoNewline
 
@@ -34,4 +34,4 @@ Set-Content (Join-Path $here "native.sha256") $sum -Encoding ascii -NoNewline
 $native = Join-Path $SunbirdHome "native"
 New-Item -ItemType Directory -Force $native | Out-Null
 Copy-Item $lib (Join-Path $native "$sum.dll") -Force
-Write-Host "hc-phoenix-stereo native library $sum saved to $native\$sum.dll"
+Write-Host "hc-stereo-loader native library $sum saved to $native\$sum.dll"

@@ -1,4 +1,4 @@
-//! Phoenix Stereo's native library, loaded by the `hc-phoenix-stereo` plugin through Sunbird's
+//! Stereo Loader's native library, loaded by the `hc-stereo-loader` plugin through Sunbird's
 //! `native` grant.
 //!
 //! It carries 99f9's PhoenixStereo hook (`phoenix_stereo_hook.dll`, MIT, from
@@ -6,7 +6,10 @@
 //! this library, and loads the hook into Phoenix's process. The hook finds Phoenix's Opus
 //! encoder by pattern in `discord_media_core.dll` on every start (never a fixed address) and
 //! keeps the microphone's left and right channels apart at 510 kbit/s. It re-reads the INI
-//! whenever its modification time changes, so a settings change needs no reload.
+//! whenever its modification time changes, so a settings change needs no reload. Its overlay
+//! window starts from `ui_enabled` in that INI, which defaults to true in the hook when the
+//! file or the line is missing, so this library always writes the INI (with `ui_enabled=false`)
+//! before loading the hook: the plugin's settings page is the only control surface.
 
 use std::{
    ffi::{
@@ -136,6 +139,8 @@ impl Config {
             _ => {},
          }
       }
+      // The hook's floating overlay window is never shown, whatever the INI lines above said.
+      self.ui_enabled = false;
    }
 
    /// The INI text the hook reads.
@@ -282,6 +287,14 @@ pub unsafe extern "C" fn sunbird_native_init(api: *const Api) -> i32 {
    }
    CONTEXT.store(api.context, Ordering::Release);
    LOG.store(api.log as usize, Ordering::Release);
+   // Write the INI before the hook loads: the hook reads it once at init and defaults
+   // `ui_enabled` to true when the file or the line is missing, so writing afterwards, on the
+   // first settings call, is too late to keep its overlay window closed.
+   let initial = lock(&CONFIG).get_or_insert_with(Config::default).clone();
+   match write_ini(&initial) {
+      Ok(path) => log(2, &format!("stereo: settings written to {} before the hook loads", path.display())),
+      Err(err) => log(1, &format!("stereo: settings not written before the hook loads: {err}")),
+   }
    match load_hook() {
       Ok(None) => log(2, "stereo: the PhoenixStereo hook was already loaded"),
       Ok(Some(path)) => log(2, &format!("stereo: loaded the PhoenixStereo hook from {}", path.display())),
@@ -372,7 +385,8 @@ mod tests {
       assert_eq!(config.complexity, 9);
       assert_eq!(config.lsb_depth, 16);
       assert!(!config.cbr);
-      assert!(config.ui_enabled);
+      // Forced off in `apply`, whatever the lines say: the hook's overlay window never shows.
+      assert!(!config.ui_enabled);
       let mut parsed = Config::default();
       parsed.apply(&config.to_ini());
       assert_eq!(parsed, config);

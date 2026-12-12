@@ -1,4 +1,4 @@
-//! Phoenix Stereo: true stereo microphone audio at up to 510 kbit/s, from 99f9's PhoenixStereo,
+//! Stereo Loader: true stereo microphone audio at up to 510 kbit/s, from 99f9's PhoenixStereo,
 //! through the native library in `native/`.
 //!
 //! Phoenix's voice engine hands the microphone to Opus as mono. The PhoenixStereo hook the
@@ -8,7 +8,9 @@
 //! survives Discord updates while it is enabled, which is why it lives in a plugin rather than
 //! in the loader's startup.
 //!
-//! Until "Phoenix Stereo" is on, the native library is never loaded.
+//! Until Stereo Loader is on, the native library is never loaded. The hook's own floating
+//! overlay window is never shown: the wrapper always writes `ui_enabled=false` before loading
+//! the hook, so this page is the only control surface.
 
 mod logic;
 
@@ -32,13 +34,13 @@ const SHA256: &str = include_str!("../native.sha256");
 /// Never fetched: Sunbird uses the copy saved as `native/<sha256>.dll` in its home when its hash
 /// matches. Without one it would fetch this URL, which curl rejects as malformed (a bracketed
 /// host that is no IPv6 address) before any lookup, proxy or connection.
-const URL: &str = "https://[hc-phoenix-stereo]/hc_phoenix_stereo_native.dll";
+const URL: &str = "https://[hc-stereo-loader]/hc_stereo_loader_native.dll";
 
 #[derive(sunbird_sdk::Settings)]
 struct Options {
    #[setting(
       key = "enabled",
-      title = "Phoenix Stereo",
+      title = "Stereo Loader",
       description = "Sends your microphone in true stereo at up to 510 kbit/s. Join a call after changing it.",
       default = false
    )]
@@ -106,13 +108,6 @@ struct Options {
       default = true
    )]
    apm_stereo_guard: bool,
-   #[setting(
-      key = "overlay",
-      title = "Show Phoenix Stereo's overlay",
-      description = "The small status window PhoenixStereo draws over Discord.",
-      default = false
-   )]
-   overlay:          bool,
 }
 
 impl Options {
@@ -128,7 +123,8 @@ impl Options {
          complexity:       self.complexity,
          lsb_depth:        self.lsb_depth,
          apm_stereo_guard: self.apm_stereo_guard,
-         ui_enabled:       self.overlay,
+         // Always off: the hook's floating overlay window is never shown (see the module docs).
+         ui_enabled:       false,
       }
    }
 }
@@ -175,18 +171,18 @@ async fn apply(options: &Options) {
    send(id, &logic::lines(&options.wanted()));
 }
 
-struct PhoenixStereo;
+struct StereoLoader;
 
 #[sunbird_sdk::plugin(
    platform: "windows",
    settings: Options,
    grants: [native],
-   description: "True stereo microphone audio at up to 510 kbit/s, from 99f9's PhoenixStereo",
+   description: "Stereo Loader: true stereo microphone audio at up to 510 kbit/s, from 99f9's PhoenixStereo",
    version: "0.1.0",
    author: "DavidHiFi",
    enabled: false,
 )]
-impl Plugin for PhoenixStereo {
+impl Plugin for StereoLoader {
    async fn init() -> Result<(), String> {
       apply(&Options::load()).await;
       Ok(())

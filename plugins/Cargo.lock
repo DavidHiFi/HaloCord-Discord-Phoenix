@@ -1413,13 +1413,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "hc-phoenix-stereo"
-version = "0.1.0"
-dependencies = [
- "sunbird-sdk",
-]
-
-[[package]]
 name = "hc-pin-icon"
 version = "0.1.0"
 dependencies = [
@@ -1864,6 +1857,13 @@ name = "hc-status-while-active"
 version = "0.1.0"
 dependencies = [
  "hcs-logic",
+ "sunbird-sdk",
+]
+
+[[package]]
+name = "hc-stereo-loader"
+version = "0.1.0"
+dependencies = [
  "sunbird-sdk",
 ]
 
