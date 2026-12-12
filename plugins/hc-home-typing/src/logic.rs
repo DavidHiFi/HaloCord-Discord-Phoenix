@@ -20,7 +20,7 @@ impl Typing {
       }
       if self.until.len() >= MAX_CHANNELS
          && !self.until.contains_key(&channel)
-         && let Some((&oldest, _)) = self.until.iter().min_by_key(|(_, &at)| at)
+         && let Some((&oldest, _)) = self.until.iter().min_by_key(|&(_, &at)| at)
       {
          self.until.remove(&oldest);
       }
