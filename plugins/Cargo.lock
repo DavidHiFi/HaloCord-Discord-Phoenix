@@ -845,7 +845,7 @@ dependencies = [
 
 [[package]]
 name = "hc-halo-app-pages"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -859,14 +859,14 @@ dependencies = [
 
 [[package]]
 name = "hc-halo-bridge"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "sunbird-sdk",
 ]
 
 [[package]]
 name = "hc-halo-call-prefs"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -880,7 +880,7 @@ dependencies = [
 
 [[package]]
 name = "hc-halo-engine"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -958,7 +958,7 @@ dependencies = [
 
 [[package]]
 name = "hc-halo-open-in-app"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -1028,7 +1028,7 @@ dependencies = [
 
 [[package]]
 name = "hc-halo-voice-guards"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "sunbird-sdk",
 ]
