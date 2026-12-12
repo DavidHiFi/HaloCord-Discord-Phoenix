@@ -14,4 +14,4 @@ sunbird-sdk = { workspace = true }
 
 [package.metadata.hcs]
 section = "Voice"
-blurb   = '''**Voice Channel Log:** Keeps a list of who joined, left and moved in voice channels. Off at first.'''
+blurb   = '''**Voice Channel Log:** Keeps a list of who joined, left and moved in voice channels.'''
