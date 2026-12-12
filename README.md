@@ -12,8 +12,6 @@
   <a href="#features">Features</a>
   ·
   <a href="https://discord.gg/PETWgTfS9x">Discord</a>
-  ·
-  <a href="https://github.com/DavidHiFi/HaloCord-Sunbird">Source</a>
 </h6>
 
 <img src="https://raw.githubusercontent.com/DavidHiFi/.github/main/assets/mocha-bar.svg" width="100%" height="6" alt="">
