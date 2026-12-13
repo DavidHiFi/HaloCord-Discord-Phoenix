@@ -1,1 +1,0 @@
-- **Image Filename:** new plugin that shows each picture's file name under its message (whole link for GIF sites), as a line because Sunbird has no hover tooltip for pictures yet.

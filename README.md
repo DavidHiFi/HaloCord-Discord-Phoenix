@@ -60,7 +60,7 @@ Adding the repository once is all it takes. New plugins and updates come from th
 <!-- plugins:start (made by `cargo hcs readme` from each plugin's [package.metadata.hcs]; edit those, not this list) -->
 
 <details>
-<summary><b>Every plugin (326)</b></summary>
+<summary><b>Every plugin (327)</b></summary>
 
 <br>
 
@@ -134,6 +134,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Hop On:** Opens Fortnite when someone says "hop on fortnite". You can change the game and the words. *(off)*
 - **I Love Spam:** Shows messages Discord hides as likely spam.
 - **ID Translater:** Turns bare ID numbers in messages into names and links you can click.
+- **Image Filename:** Shows each picture's file name under its message, instead of only on hover.
 - **Invisible Chat:** Hide a secret message inside a normal one, locked with a password. Works with Vencord's InvisibleChat.
 - **Invite Size Filter:** Hides invites to big servers so invites to small ones stand out. *(off)*
 - **Jump to Start:** A button or `/jumptostart` takes you to the first message in a chat.
