@@ -54,7 +54,7 @@ struct State {
    _hook:     Option<ComposerHook>,
    last:      String,
    clicks:    Vec<Vec<u8>>,
-   backSpace: Vec<Vec<u8>>,
+   back_space: Vec<Vec<u8>>,
    dice:      Option<Dice>,
 }
 
@@ -86,7 +86,7 @@ fn play(kind: Kind) {
    STATE.with_borrow_mut(|state| {
       let bucket = match kind {
          Kind::Deleted => {
-            if state.backSpace.is_empty() { &state.clicks } else { &state.backSpace }
+            if state.back_space.is_empty() { &state.clicks } else { &state.back_space }
          },
          Kind::Typed | Kind::Sent => &state.clicks,
       };
@@ -119,10 +119,10 @@ impl Plugin for KeyboardSounds {
             None => write(Level::Warn, &format!("keyboard-sounds: no sound for {name}")),
          }
       }
-      let back = wav("backspace.wav").await;
+      let back = wav("back_space.wav").await;
       STATE.with_borrow_mut(|state| {
          state.clicks = clicks;
-         state.backSpace = back.into_iter().collect();
+         state.back_space = back.into_iter().collect();
          state.dice = Some(Dice::new(sunbird::plugin::host::now()));
       });
       Ok(())

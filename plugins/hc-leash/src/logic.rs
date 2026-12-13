@@ -4,7 +4,7 @@
 /// channel and they are in a different one (or their channel is not known yet
 /// because they are not in voice, which never moves anyone).
 #[must_use]
-pub const fn move_to(mine_now: Option<u64>, mine_before: Option<u64>, theirs: Option<u64>) -> Option<u64> {
+pub fn move_to(mine_now: Option<u64>, mine_before: Option<u64>, theirs: Option<u64>) -> Option<u64> {
    let now = mine_now?;
    if Some(now) == mine_before {
       return None;

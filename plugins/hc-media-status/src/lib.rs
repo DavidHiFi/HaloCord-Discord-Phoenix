@@ -356,7 +356,7 @@ async fn run(generation: u64) {
       if !current(generation) {
          return;
       }
-      sleep(logic::poll_ms(options.interval)).await;
+      sleep(u32::try_from(logic::poll_ms(options.interval)).unwrap_or(10_000)).await;
    }
 }
 

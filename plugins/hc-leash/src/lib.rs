@@ -98,7 +98,7 @@ fn say(options: &Options, body: &str) {
 }
 
 /// Moves the leashed person to `channel` in `guild`, and says how it went.
-async fn move(guild: Option<u64>, user: u64, channel: u64, options: &Options) {
+async fn move_user(guild: Option<u64>, user: u64, channel: u64, options: &Options) {
    let Some(guild) = guild else {
       say(options, "Couldn't move them: you are not in a server voice channel");
       return;
@@ -227,6 +227,6 @@ impl Plugin for Leash {
       let (Some(leashed_user), Some(target)) = (leashed, logic::move_to(seat, before, theirs)) else {
          return;
       };
-      move(guild, leashed_user, target, &options).await;
+      move_user(guild, leashed_user, target, &options).await;
    }
 }

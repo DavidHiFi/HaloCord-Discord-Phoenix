@@ -17,7 +17,6 @@ use exports::sunbird::plugin::ui_handler;
 use logic::Edit;
 use sunbird::plugin::{
    discord::{
-      Body,
       Interceptor,
       Method,
       Request,
@@ -25,7 +24,10 @@ use sunbird::plugin::{
       Route,
    },
    discord_write::intercept_responses,
-   entities::Message,
+   entities::{
+      Body,
+      Message,
+   },
    gateway::{
       Filter,
       Payload,
@@ -154,7 +156,7 @@ async fn redraw(message: u64, text: &str) {
 
 fn place_rows(options: &Options) {
    let mut rows = Vec::new();
-   let row = |tag: u32, label: &str, shown: bool| {
+   let mut row = |tag: u32, label: &str, shown: bool| {
       if !shown {
          return;
       }

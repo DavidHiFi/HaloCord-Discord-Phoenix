@@ -239,7 +239,7 @@ fn pad(cell: &str, width: usize, alignment: Alignment) -> String {
 pub fn lines(table: &Table, most: usize) -> Vec<String> {
    let width = table.header.len();
    let mut widths = vec![3usize; width];
-   let row_width = |row: &[String]| {
+   let mut row_width = |row: &[String]| {
       for (at, cell) in row.iter().enumerate() {
          widths[at] = widths[at].max(cell.chars().count());
       }
