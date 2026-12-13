@@ -157,10 +157,10 @@ impl Plugin for SoundTriggers {
       }
       let list = triggers(&options.triggers);
       for hit in logic::hits(&list, &content) {
-         if let Some(bytes) = sound_bytes(&hit.sound).await {
-            if play_sound(Some(&bytes), logic::percent(hit.volume)).is_err() {
-               write(Level::Info, &format!("hc-sound-triggers: could not play {}", hit.sound));
-            }
+         if let Some(bytes) = sound_bytes(&hit.sound).await
+            && play_sound(Some(&bytes), logic::percent(hit.volume)).is_err()
+         {
+            write(Level::Info, &format!("hc-sound-triggers: could not play {}", hit.sound));
          }
       }
    }
