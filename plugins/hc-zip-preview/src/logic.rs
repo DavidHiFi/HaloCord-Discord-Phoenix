@@ -61,7 +61,8 @@ pub fn kind(extension: &str, size: u64, max_preview: u64) -> Kind {
 }
 
 pub fn is_zip(name: &str) -> bool {
-   name.len() >= 4 && name[name.len() - 4..].eq_ignore_ascii_case(".zip")
+   let name = name.as_bytes();
+   name.len() >= 4 && name[name.len() - 4..].eq_ignore_ascii_case(b".zip")
 }
 
 /// The `<channel>/<attachment>/<name>?query` part of a Discord attachment link,
@@ -369,6 +370,13 @@ pub fn fit(width: u32, height: u32, max_width: u32, max_height: u32) -> (u32, u3
 #[cfg(test)]
 mod tests {
    use super::*;
+
+   #[test]
+   fn zip_names() {
+      assert!(is_zip("caf\u{e9}.ZIP"));
+      assert!(!is_zip("caf\u{e9}abc"));
+      assert!(!is_zip("zip"));
+   }
 
    /// A two-file stored ZIP with a folder entry.
    fn sample() -> Vec<u8> {

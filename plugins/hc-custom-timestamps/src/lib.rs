@@ -67,7 +67,7 @@ struct CustomTimestamps;
    settings: Options,
    grants: [],
    description: "Writes the time on messages in a format you choose, under each one",
-   version: "0.1.0",
+   version: "0.1.1",
    author: "DavidHiFi (from Equicord's CustomTimestamps)",
    enabled: false,
 )]
