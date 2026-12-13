@@ -42,7 +42,7 @@ pub fn kind(before: &str, after: &str) -> Option<Kind> {
    reason = "rounded and clamped first"
 )]
 pub const fn volume(value: f64) -> u8 {
-   let value = if value != value { 100.0 } else { value.round() };
+   let value = if value.is_nan() { 100.0 } else { value.round() };
    let value = if value < 0.0 {
       0.0
    } else if value > 100.0 {
