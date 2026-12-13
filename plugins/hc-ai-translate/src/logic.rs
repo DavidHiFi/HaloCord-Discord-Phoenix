@@ -13,7 +13,7 @@ pub const RATE_LIMIT_MS: u64 = 60_000;
 fn has_free_token(model: &str) -> bool {
    let delimiters = ['-', '_', '/', ':', '.'];
    let parts: Vec<&str> = model.split(delimiters).collect();
-   parts.iter().any(|part| *part == "free")
+   parts.contains(&"free")
 }
 
 fn has_not_free_token(model: &str) -> bool {
