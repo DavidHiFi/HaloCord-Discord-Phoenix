@@ -132,7 +132,7 @@ struct State {
 }
 
 thread_local! {
-   static STATE: std::cell::RefCell<State> = const { std::cell::RefCell::new(State { hooks: Vec::new(), calls: Vec::new(), command: None, button: None, guilds: HashMap::new() }) };
+   static STATE: std::cell::RefCell<State> = std::cell::RefCell::new(State::default());
 }
 
 fn id(json: &Value, key: &str) -> Option<u64> {
