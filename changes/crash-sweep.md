@@ -1,0 +1,6 @@
+- **Song Spotlight:** the profile tab and the song manager open again instead of crashing the plugin.
+- **Timezones:** changing a timezone while someone's profile is open no longer crashes the plugin.
+- **Message Colors, ZIP Preview, Better Time Mention:** accented letters and wide spaces in links, file names and typed times no longer crash them.
+- **AntiFilter, Custom Timestamps:** very long messages and formats no longer make them freeze and restart.
+- **Silent Typing:** no longer crashes when it starts with a chat open or when you change its settings.
+- **AI Translate:** long messages no longer freeze it, and unusual capital letters in an answer no longer crash it.
