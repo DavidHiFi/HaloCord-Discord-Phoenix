@@ -60,7 +60,7 @@ Adding the repository once is all it takes. New plugins and updates come from th
 <!-- plugins:start (made by `cargo hcs readme` from each plugin's [package.metadata.hcs]; edit those, not this list) -->
 
 <details>
-<summary><b>Every plugin (344)</b></summary>
+<summary><b>Every plugin (351)</b></summary>
 
 <br>
 
@@ -92,6 +92,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **AI Chat:** `/ai` chats with an AI, using your own key. Only you see the answers. *(off)*
 - **AI Translate:** Rewrites your messages in another language before they send, with free OpenCode Zen models. *(off)*
 - **Always Trust:** Opens links without the "Leaving Discord" popup and the suspicious file popup. Off at first. Windows only.
+- **Anti Rickroll:** Warns under a message when a link is a known rickroll or matches your own list.
 - **AntiFilter:** Sends your words in lookalike letters so filters miss them. *(off)*
 - **At Someone:** Typing @someone mentions a random person in the channel. *(off)*
 - **Auto Jump to Mention:** Takes you to a message when someone mentions you.
@@ -194,6 +195,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Show Message Embeds:** Show Embed on a message brings back the link previews Discord left out.
 - **Show Roles In Chat:** Shows each person's top role, in its colour, on their messages. [How to add it](plugins/hc-show-roles-in-chat/README.md).
 - **Silent Edit:** Edit a message without the "(edited)" tag. *(off)*
+- **Silent Typing:** Hides that you are typing, everywhere or in chats you pick. *(off)*
 - **Silly Kitten:** Turns your messages into cute kitten talk :3 *(off)*
 - **Slowmode Queue:** Holds messages during slowmode and sends them when the wait is over. *(off)*
 - **Small Caps:** `/smallcaps` writes your message in small capitals. *(off)*
@@ -204,6 +206,8 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Starify:** `/starify` wraps your message in sparkles. *(off)*
 - **Sticker Blocker:** Hides any sticker you block. [How to add it](plugins/hc-sticker-blocker/README.md).
 - **Summarize AI:** `/summary` sums up a channel's recent chat with AI, using your own key. *(off)*
+- **Super Reactions:** Every reaction you add is a super reaction. *(off)*
+- **Surface Translate:** Channel names in your language, only you see them. *(off)*
 - **Time Alog:** `/timealog` makes your messages delete themselves after a set time. *(off)*
 - **Time Mention:** `/time` turns things like "in 2 hours" or "3pm Berlin" into a timestamp everyone sees in their own time.
 - **Tone Indicators:** Explains tone tags like /j or /srs under the message. *(off)*
@@ -254,6 +258,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Stereo Mode:** A button by your name that turns your mic's voice processing off and back on. *(off)*
 - **StreamEnhancer:** Your own picture as your Go Live preview, and a higher Go Live bit rate cap. Linux only. *(off)*
 - **Toggle Video Bind:** A key that turns your camera on and off while you are in a call.
+- **Universal Volume:** Sets everyone in your voice channel to the same volume, new people too. *(off)*
 - **Voice Blacklist:** Server mutes, deafens and disconnects people you blacklist from a voice channel. *(off)*
 - **Voice Buttons:** `/voicebuttons` lists your call, with buttons to DM or mute each person. *(off)*
 - **Voice Channel Log:** Keeps a list of who joined, left and moved in voice channels.
@@ -352,6 +357,8 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Song Spotlight:** Shows the songs people pick for their profile. *(off)*
 - **Sort Friends:** `/friendrequests` lists your open friend requests, newest first, with dates. *(off)*
 - **Staff Tag:** A crown after the names of a server's owner, admins and moderators.
+- **Status Command:** /status sets your status for a while, then puts the old one back. *(off)*
+- **Steam Status Sync:** Your Discord status sets your Steam chat status too. *(off)*
 - **Streaks:** Shows a streak next to people you message every day. *(off)*
 - **Timezones:** Shows people's local time next to their messages and on their profile. *(off)*
 - **Typing Friends:** Shows which friends are typing right now, and where. *(off)*

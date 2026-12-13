@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+Anti Rickroll: new plugin. A warning under messages whose links are known rickrolls or match your own list.
+Silent Typing: new plugin. Hides that you are typing, with a button, /silenttype, and per-chat exceptions.
+Status Command: new plugin. /status sets your status for a set time, then puts your old one back, even across restarts.
+Steam Status Sync: new plugin. Your Discord status sets your Steam chat status too. Needs the newer Sunbird build for the Steam link.
+Super Reactions: new plugin. Every reaction you add is a super reaction. The playing-limit half of the original needs a fork hook and is not in yet.
+Surface Translate: new plugin. Server channel names in your chosen language, only you see them. Topics and search results need fork hooks and are not in yet.
+Universal Volume: new plugin. Everyone in your voice channel is set to one volume on this device, people who join later too.
 - **Plugin catalog:** every plugin now carries its human name, where it was ported from (HaloCord, TestCord, Equicord or Vencord) and who wrote the original, so Sunbird can show a proper name and filter and search by source and developer.
 - **Hide Attachments:** new plugin that hides one message's pictures, videos and embeds from its menu, just for you.
 - **AI Translate:** new plugin that rewrites your outgoing messages in another language with free OpenCode Zen models before they send. Off at first.
