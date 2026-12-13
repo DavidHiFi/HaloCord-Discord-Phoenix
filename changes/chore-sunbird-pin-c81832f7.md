@@ -1,1 +1,0 @@
-- **Sunbird pin:** the plugins now build against fork `c81832f7`, which lets plugins turn the camera on as well as off.

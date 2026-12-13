@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Sunbird pin:** the plugins now build against fork `c81832f7`, which lets plugins turn the camera on as well as off.
 **Message Colors:** Fixed a crash on messages with wide spaces (like non-breaking spaces) before a colour code, which stopped the plugin loading.
 **Message Link Embeds:** Fixed the same wide-space crash before a message link.
 - **Follow Me:** new plugin that pulls a chosen person along with you between voice channels.
