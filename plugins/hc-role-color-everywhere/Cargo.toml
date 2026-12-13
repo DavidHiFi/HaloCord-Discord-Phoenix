@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Chat"
 blurb   = '''**Role Colour Everywhere:** Colours whole messages by the author's top role colour, if you turn that setting on. Off at first.'''
+source    = "HaloCord"
+developer = "DavidHiFi"

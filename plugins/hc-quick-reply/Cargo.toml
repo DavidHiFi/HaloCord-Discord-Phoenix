@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Chat"
 blurb   = '''**Quick Reply:** Press Ctrl+Up or Ctrl+Down to reply to the next older or newer message in the channel.'''
+source    = "Vencord"
+developer = "fawn"

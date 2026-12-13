@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Look"
 blurb   = '''**Clean Channel Name:** Takes emoji and decoration out of channel names in the list, just for you.'''
+source    = "Equicord"
+developer = "AutumnVN"

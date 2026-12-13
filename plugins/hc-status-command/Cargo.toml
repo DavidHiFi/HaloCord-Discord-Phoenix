@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "People and servers"
 blurb   = '''**Status Command:** /status sets your status for a while, then puts the old one back. Off at first.'''
+source    = "TestCord"
+developer = "DavidHiFi"

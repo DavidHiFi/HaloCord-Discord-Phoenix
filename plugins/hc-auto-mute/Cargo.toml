@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Voice"
 blurb   = '''**Auto Mute:** Mutes you in voice after the silence timeout you set, or when someone who is not your friend joins your channel. Off at first.'''
+source    = "TestCord"
+developer = "x2b"

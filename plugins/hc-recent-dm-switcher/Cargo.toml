@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Chat"
 blurb   = '''**Recent DM Switcher:** Ctrl+Tab and Ctrl+Shift+Tab step through your most recent DMs, with a little picker showing where you are.'''
+source    = "Equicord"
+developer = "mmeta"

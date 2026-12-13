@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "People and servers"
 blurb   = '''**Guild Picker Dumper:** Right-click a server to download all its emojis or all its stickers as one zip file.'''
+source    = "Equicord"
+developer = "Cortex"
