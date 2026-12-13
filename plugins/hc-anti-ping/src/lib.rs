@@ -17,10 +17,10 @@ use sunbird::plugin::{
    commands::{
       Argument,
       Command,
-      CommandValue,
       Outcome,
       Parameter,
       ParameterKind,
+      Value as CommandValue,
       declare,
    },
    gateway::{
@@ -379,7 +379,11 @@ impl Plugin for AntiPing {
       if options.roles
          && let Some(roles) = json.get("mention_roles")
       {
-         let named: Vec<u64> = ids(Some(roles.clone()));
+         let named: Vec<u64> = roles
+            .items()
+            .iter()
+            .filter_map(|role| role.text().and_then(|text| text.parse().ok()).or_else(|| role.unsigned()))
+            .collect();
          let mine = STATE.with_borrow(|state| state.my_roles.get(&guild).cloned().unwrap_or_default());
          let kept = logic::roles_after(&named, &mine, true);
          if kept.len() != named.len() {
@@ -466,11 +470,12 @@ impl Plugin for AntiPing {
       }
       let until = if seconds == 0 { 0 } else { now() + seconds.saturating_mul(1000) };
       let _ = storage::set(SNOOZE_KEY, &until.to_string());
-      toast(if seconds == 0 {
+      let text: String = if seconds == 0 {
          "AntiPing: snooze ended".to_owned()
       } else {
          format!("AntiPing: pings hidden for {seconds} seconds")
-      });
+      };
+      toast(&text);
       Outcome::None
    }
 }
