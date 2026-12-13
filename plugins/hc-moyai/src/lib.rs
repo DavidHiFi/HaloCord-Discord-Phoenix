@@ -169,7 +169,7 @@ async fn seed_blocked() {
          .items()
          .iter()
          .filter(|item| item.get("type").and_then(|kind| kind.unsigned()) == Some(BLOCKED))
-         .filter_map(|item| item.get("id").and_then(snowflake))
+         .filter_map(|item| item.get("id").as_ref().and_then(snowflake))
          .collect();
       STATE.with_borrow_mut(|state| state.blocked = blocked);
    }
@@ -212,7 +212,7 @@ impl Plugin for Moyai {
       let options = Options::load();
       match tag {
          RELATIONSHIP..=RELATIONSHIP + 2 => {
-            let Some(user) = json.get("id").and_then(snowflake) else {
+            let Some(user) = json.get("id").as_ref().and_then(snowflake) else {
                return;
             };
             let blocked = json.get("type").and_then(|kind| kind.unsigned()) == Some(BLOCKED);
@@ -226,7 +226,7 @@ impl Plugin for Moyai {
             });
          },
          MESSAGE => {
-            if json.get("channel_id").and_then(snowflake) != current_place().channel {
+            if json.get("channel_id").as_ref().and_then(snowflake) != current_place().channel {
                return;
             }
             let Some(author) = json.get("author") else {
@@ -235,7 +235,7 @@ impl Plugin for Moyai {
             if options.ignore_bots && author.get("bot").and_then(|flag| flag.boolean()) == Some(true) {
                return;
             }
-            if options.ignore_blocked && is_blocked(author.get("id").and_then(snowflake)) {
+            if options.ignore_blocked && is_blocked(author.get("id").as_ref().and_then(snowflake)) {
                return;
             }
             let Some(content) = json.get("content").and_then(|value| value.text()) else {
@@ -247,7 +247,7 @@ impl Plugin for Moyai {
             }
          },
          REACTION => {
-            if json.get("channel_id").and_then(snowflake) != current_place().channel {
+            if json.get("channel_id").as_ref().and_then(snowflake) != current_place().channel {
                return;
             }
             let emoji = json.get("emoji").and_then(|emoji| name_of(emoji, "name")).unwrap_or_default();
@@ -255,12 +255,12 @@ impl Plugin for Moyai {
                return;
             }
             if options.ignore_bots
-               && let Some(user) = json.get("user_id").and_then(snowflake)
+               && let Some(user) = json.get("user_id").as_ref().and_then(snowflake)
                && user_is_bot(user).await
             {
                return;
             }
-            if options.ignore_blocked && is_blocked(json.get("message_author_id").and_then(snowflake)) {
+            if options.ignore_blocked && is_blocked(json.get("message_author_id").as_ref().and_then(snowflake)) {
                return;
             }
             boom(1).await;

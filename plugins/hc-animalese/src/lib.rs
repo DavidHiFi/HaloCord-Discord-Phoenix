@@ -142,7 +142,8 @@ impl Plugin for Animalese {
 
    async fn gateway_event(_tag: u32, payload: &Payload) {
       let json = payload.json();
-      let message = json.get("message").unwrap_or(&json);
+      let nested = json.get("message");
+      let message = nested.as_ref().unwrap_or(&json);
       let Some(content) = message.get("content").and_then(|value| value.text()) else {
          return;
       };
@@ -150,17 +151,17 @@ impl Plugin for Animalese {
          return;
       };
       let options = Options::load();
-      if flag(author, "bot") || logic::has_url(&content) || !logic::speakable(&content, options.message_length) {
+      if flag(&author, "bot") || logic::has_url(&content) || !logic::speakable(&content, options.message_length) {
          return;
       }
       let channel = json
          .get("channel_id")
-         .and_then(snowflake)
-         .or_else(|| message.get("channel_id").and_then(snowflake));
+         .as_ref().and_then(snowflake)
+         .or_else(|| message.get("channel_id").as_ref().and_then(snowflake));
       if channel != current_place().channel {
          return;
       }
-      let mine = author.get("id").and_then(snowflake) == sunbird::plugin::host::current_user();
+      let mine = author.get("id").as_ref().and_then(snowflake) == sunbird::plugin::host::current_user();
       if mine && !options.own {
          return;
       }
