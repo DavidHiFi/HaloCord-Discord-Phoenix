@@ -45,6 +45,16 @@ native library (`native/`), and Sunbird asks "Allow Native Code" the first time.
   and the plugin logs what it saw, numbers only, each time your camera turns on or off in a call.
   It raises nothing: a hook that raises the camera waits on what this shows.
 
+- **Stream video format** (Auto at first): which codec Go Live sends. Discord's voice server
+  picks one video codec every member of a stream can play (and picks again when someone joins or
+  leaves); the official apps send exactly that one, and a viewer's app drops video in any other.
+  Phoenix's media engine also keeps its own pick from what it knows of each viewer's codecs, and
+  while a stream has viewers its send codec plan tries that pick before the server's, so a
+  viewer whose app can't play AV1 can be sent AV1 anyway and sees "failed to start stream".
+  **Auto** runs the plan with that preference off, so it takes the server's codec when there is
+  one (and Phoenix's own pick when there isn't); **Phoenix's own pick** leaves Phoenix as it is.
+  Only on the checked media build (below); another build leaves Phoenix's own pick and logs why.
+
 Why native code: a wasm plugin can't read files (Sunbird's `http` grant reaches `http(s)` only),
 the bit rate limits live in the media engine's own code, and the picture matrix is built in the
 app's own code.
@@ -77,6 +87,7 @@ Phoenix runs the media engine inside its own process here (`voice engine mode: i
 | Record builder (the app) | app+0x112b57e9 | Builds a frame's nine-coefficient `ycbcr_to_rgb` record; reached only from Phoenix's GStreamer player for videos in chat (the "owned lane": vtable app+0x1807f478, thread `video-owned`), never from Go Live. Not hooked since 0.3.0. |
 | Camera budget | media+0x4505920 | "camera layer respecced for the pixel budget": on the camera send state (rdi; runs when +0x2c70 is 2) the budget is +0x3e58 × +0x3e5c, held under the pixel count at +0x37bc while the limit at +0x37b8 is set (and +0x41a0 clear), or the capture's size (+0x37ec or +0x3a8c) when +0x41a0 is set or +0x41af is 0; the frame rate +0x3e60, under +0x37c0. The limit is set from a video send command (media+0x4506c14). **Hooked for reading only** by the camera check (`native/src/camera.rs`): found by its start and the budget's reads; only on the checked media build. |
 | Camera size | media+0x58cbd70 (fit to a box, `video-capture/src/negotiate.rs:435`), media+0x58cbfb0 (format choice, `:609`) | The box and pixel count come from the app's `StreamParams { max_pixel_count, max_framerate }` (`SetLocalStreams`). |
+| Send codec plan | media+0x467aaa0 | Runs after every codec, encode offer or viewer change on a connection (from the codecs handler, media+0x4684c60 and media+0x4657fb0); takes the connection state in rdi and three more register arguments, no stack or float ones. Tries the engine's own pick (state+0x5a90, set by media+0x4657fb0 from the viewers' codecs) first while state+0x5a86 is set, else the server's negotiated codec (op 4 / op 14) first; a codec counts only when it is in the app's encode offer, hasn't failed and has an encoder (media+0x467d550). state+0x5a86 is written only by media+0x4657fb0 and media+0x45c25f0, never inside the plan. **Hooked** by the stream video format (`native/src/codec.rs`): found by its prologue and first field reads (unique) and the flag's two tests (the only two in the library, both inside it); only on the checked media build (`CODEC_VERIFIED_BUILDS`). |
 
 ShadowHook leaves every page it patched writable (`rwxp`), so after any hook the library's code
 shows in `/proc/self/maps` as several pieces. A locator that scans only the first `r-xp` piece, or
@@ -120,6 +131,11 @@ holding its landmarks, and the layers' GOT slot must point at a function's start
   library was checked against" and leaves them off until checked the same way
   (`native/tests/video_real.rs` prints its build id and what the locators find) and added. The
   bit rate cap's own hook is not gated.
+- The send codec plan's locator finds media+0x467aaa0 in 2.0.100825's library
+  (`native/tests/codec_real.rs`), and on Sunbird the plugin logs "hooked the send codec plan".
+  Seen in Phoenix's own log before the fix: the server negotiated H.265 for a Go Live (op 14)
+  and 0.24 s later the engine built its send core as AV1. A viewer who can't play AV1 watching
+  the stream switch to H.265 with this on is not yet seen.
 - The picture locator finds the surface uniform function at app+0x12f1f1f0 in 2.0.100825's app
   (`native/tests/picture_real.rs`). Until 0.3.0 it hooked the record builder at app+0x112b57e9,
   which Go Live never reaches. A watched stream's picture changing on screen is not yet seen.

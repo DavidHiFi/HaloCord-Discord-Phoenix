@@ -153,6 +153,15 @@ impl FrameRate {
    }
 }
 
+/// Which codec Go Live sends.
+#[derive(Clone, Copy, PartialEq, Eq, sunbird_sdk::Choice)]
+enum Format {
+   #[choice(value = "server", label = "Auto: one everyone watching can play")]
+   Server,
+   #[choice(value = "phoenix", label = "Phoenix's own pick")]
+   Phoenix,
+}
+
 #[derive(sunbird_sdk::Settings)]
 struct Options {
    #[setting(
@@ -223,6 +232,16 @@ struct Options {
       default = false
    )]
    camera_check:   bool,
+   #[setting(
+      key = "streamFormat",
+      title = "Stream video format",
+      description = "Auto sends the format (AV1, H.265 or H.264) Discord picks for everyone \
+                     watching, and switches when someone whose Discord can't play AV1 joins or \
+                     leaves, as the official apps do. Phoenix's own pick can keep AV1 for them, \
+                     and they see \"failed to start stream\". Hooks Phoenix's media engine",
+      default = Format::Server
+   )]
+   stream_format:  Format,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, sunbird_sdk::Tag)]
@@ -531,6 +550,12 @@ async fn library() -> Option<u32> {
    match loaded {
       Ok(id) => {
          LIBRARY.set(Some(id));
+         // A new library starts with Discord's own engine values: give it the settings as they
+         // are now, including a change made while this load ran (that `apply` found the load
+         // under way and stopped). Setting them again later is harmless.
+         let options = Options::load();
+         set_cap(id, &options);
+         set_video(id, &options);
          // A new library draws Discord's own picture: send it the one wanted, including any
          // change made while this load ran (that draw found the load under way and stopped).
          PICTURES.with_borrow_mut(|pictures| pictures.drawn = None);
@@ -587,6 +612,8 @@ fn set_video(id: u32, options: &Options) {
    set_engine(id, "frame rate", &format!("fps={fps}"), fps == 0);
    let camera = options.camera_check;
    set_engine(id, "camera check", if camera { "camera=probe" } else { "camera=off" }, !camera);
+   let server = options.stream_format == Format::Server;
+   set_engine(id, "stream video format", if server { "codec=server" } else { "codec=phoenix" }, !server);
 }
 
 /// Logs what the camera check saw, when it is on and this account's camera turned on or off.
@@ -599,12 +626,17 @@ fn on_own_camera(video: bool) {
    }
 }
 
-/// Loads the library when the preview, the cap or the frame rate needs it, then applies the
+/// Loads the library when the preview, the cap, the frame rate, the camera check or the stream
+/// format needs it, then applies the
 /// settings as they are after the wait, and logs whether each works.
 async fn apply() {
    let wanted = {
       let options = Options::load();
-      options.raise_cap || options.custom_preview || options.frame_rate.fps() != 0 || options.camera_check
+      options.raise_cap
+         || options.custom_preview
+         || options.frame_rate.fps() != 0
+         || options.camera_check
+         || options.stream_format == Format::Server
    };
    if !wanted && LIBRARY.get().is_none() {
       return;
@@ -696,11 +728,11 @@ struct StreamEnhancer;
    tags: Hook,
    grants: [discord_write, gateway, native],
    enabled: false,
-   warning: "Runs its own native library to read your preview picture and, if you raise the \
-             cap, change a stream's picture or turn the camera check on, hook Phoenix's media \
-             engine or video drawing (Sunbird asks first)",
-   description: "Your own picture as your Go Live preview, a higher Go Live bit rate cap, frame rates above 60, each streamer's picture and a camera check",
-   version: "0.3.0",
+   warning: "Runs its own native library to read your preview picture and to hook Phoenix's media \
+             engine (the stream video format, and the cap, frame rate and camera check when on) \
+             or its video drawing when a stream's picture changes (Sunbird asks first)",
+   description: "Your own picture as your Go Live preview, a stream format every viewer can play, a higher Go Live bit rate cap, frame rates above 60, each streamer's picture and a camera check",
+   version: "0.4.0",
    author: "Halo",
 )]
 impl Plugin for StreamEnhancer {

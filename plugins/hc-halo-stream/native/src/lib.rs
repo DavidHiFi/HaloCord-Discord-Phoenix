@@ -12,10 +12,12 @@
 //!
 //! `hc_stream_picture` folds a colour adjustment into the matrix Phoenix draws Go Live, cameras
 //! and its previews with ([`picture`]). `hc_stream_engine camera=probe` only looks at the camera's
-//! pixel budget ([`camera`]).
+//! pixel budget ([`camera`]). `hc_stream_engine codec=server` makes Go Live send the codec
+//! Discord's server picked for everyone watching ([`codec`]).
 
 pub mod camera;
 pub mod cap;
+pub mod codec;
 pub mod encoder;
 pub mod framerate;
 pub mod locate;
@@ -98,6 +100,20 @@ static LAST_RAISED: AtomicU64 = AtomicU64::new(0);
 type Found = Result<(locate::Limits, usize, usize), String>;
 static FOUND: Mutex<Option<Found>> = Mutex::new(None);
 static HOOKED: Mutex<bool> = Mutex::new(false);
+
+/// The send codec plan ([`codec`]): the connection state and three more register arguments,
+/// passed through whole; returns nothing its callers read. Takes no stack or float arguments.
+type PlanFn = unsafe extern "C" fn(state: *mut u8, b: u64, c: u64, d: u64);
+static PLAN_ORIGINAL: AtomicPtr<c_void> = AtomicPtr::new(std::ptr::null_mut());
+/// Whether the plan follows the server's codec (the flag cleared for it).
+static FOLLOW_SERVER: AtomicBool = AtomicBool::new(false);
+static PLAN_CALLS: AtomicU64 = AtomicU64::new(0);
+static PLAN_CLEARED: AtomicU64 = AtomicU64::new(0);
+/// The media library's load address and the plan's address once found and hooked.
+static PLAN_HOOKED: Mutex<Option<(usize, usize)>> = Mutex::new(None);
+/// The media library builds whose send codec plan was read instruction by instruction: Phoenix
+/// 2.0.100825 only. Another build leaves Phoenix's own codec choice.
+pub const CODEC_VERIFIED_BUILDS: [&str; 1] = ["ee5a57d0e8bb74d0e193fe72a2bc7c34473eaea6"];
 
 /// The video hooks' targets, as their own code takes and returns (2.0.100825; none takes stack
 /// or float arguments):
@@ -227,6 +243,8 @@ pub unsafe extern "C" fn sunbird_native_init(api: *const Api) -> i32 {
    set_picture(None);
    CAMERA_PROBE.store(false, Ordering::Release);
    *CAMERA_HOOKED.lock().unwrap_or_else(PoisonError::into_inner) = None;
+   FOLLOW_SERVER.store(false, Ordering::Release);
+   *PLAN_HOOKED.lock().unwrap_or_else(PoisonError::into_inner) = None;
    0
 }
 
@@ -238,6 +256,7 @@ pub extern "C" fn sunbird_native_unload() {
    FPS.store(0, Ordering::Release);
    set_picture(None);
    CAMERA_PROBE.store(false, Ordering::Release);
+   FOLLOW_SERVER.store(false, Ordering::Release);
    // Let calls already inside the detour leave before Sunbird detaches the hook. One that enters
    // later still finds its trampoline: ShadowHook keeps a freed trampoline 15 s before reusing it.
    for _ in 0..1000 {
@@ -250,6 +269,7 @@ pub extern "C" fn sunbird_native_unload() {
    *VIDEO_HOOKED.lock().unwrap_or_else(PoisonError::into_inner) = VideoHooked::default();
    *PICTURE_HOOKED.lock().unwrap_or_else(PoisonError::into_inner) = None;
    *CAMERA_HOOKED.lock().unwrap_or_else(PoisonError::into_inner) = None;
+   *PLAN_HOOKED.lock().unwrap_or_else(PoisonError::into_inner) = None;
    LOG.store(0, Ordering::Release);
 }
 
@@ -1095,6 +1115,135 @@ fn unhook_camera() -> i32 {
    status
 }
 
+/// The detour on the send codec plan: runs Discord's own with the viewers' codec flag cleared
+/// while following the server, and puts the flag back after.
+unsafe extern "C" fn plan_detour(state: *mut u8, b: u64, c: u64, d: u64) {
+   INSIDE.fetch_add(1, Ordering::AcqRel);
+   PLAN_CALLS.fetch_add(1, Ordering::Relaxed);
+   let original = PLAN_ORIGINAL.load(Ordering::Acquire);
+   let mut restore = None;
+   if !state.is_null() && !original.is_null() {
+      // SAFETY: `state` is the connection state the plan takes in rdi (checked by
+      // `codec::find_in_file`: its own code reads this byte as the flag); the plan and the code
+      // that writes the flag run on the media control thread, which is this one.
+      unsafe {
+         let flag = state.add(codec::FLAG);
+         let was = flag.read_volatile();
+         if let Some(clear) = codec::cleared(was, FOLLOW_SERVER.load(Ordering::Acquire)) {
+            flag.write_volatile(clear);
+            restore = Some((flag, was, clear));
+            PLAN_CLEARED.fetch_add(1, Ordering::Relaxed);
+         }
+      }
+   }
+   if !original.is_null() {
+      // SAFETY: the plan's trampoline, of its signature, with its own arguments.
+      unsafe { std::mem::transmute::<*mut c_void, PlanFn>(original)(state, b, c, d) };
+   }
+   if let Some((flag, was, clear)) = restore {
+      // SAFETY: as above; the plan never writes the flag, so a value other than ours is someone
+      // else's and stays.
+      unsafe {
+         if flag.read_volatile() == clear {
+            flag.write_volatile(was);
+         }
+      }
+   }
+   INSIDE.fetch_sub(1, Ordering::AcqRel);
+}
+
+/// Finds the send codec plan in the media library's file (only on a checked build) and hooks it.
+/// The library's load address and the plan's address.
+fn hook_plan() -> Result<(usize, usize), String> {
+   let mut hooked = PLAN_HOOKED.lock().unwrap_or_else(PoisonError::into_inner);
+   if let Some(found) = *hooked {
+      return Ok(found);
+   }
+   let mappings = media_mappings()?;
+   let base = mappings.iter().find(|map| map.offset == 0).map(|map| map.start).ok_or("libdiscord_media_core.so is not loaded")?;
+   let (path, inode) = mappings.first().map(|map| (map.path.clone(), map.inode)).ok_or("no path")?;
+   let library = scan::Library::open(std::path::Path::new(&path), inode)?;
+   let build = library.build_id();
+   if !build.as_deref().is_some_and(|build| CODEC_VERIFIED_BUILDS.contains(&build)) {
+      return Err(format!(
+         "Phoenix's media library (build {}) is not one the codec choice was checked against",
+         build.as_deref().unwrap_or("unknown")
+      ));
+   }
+   let plan = codec::find_in_file(&library)?;
+   let target = base
+      .checked_add(usize::try_from(plan.function).map_err(|_| "address out of range")?)
+      .ok_or("address out of range")?;
+   if !in_exec(&mappings, target) {
+      return Err("the send codec plan is not mapped executable".to_owned());
+   }
+   hook_one(target, plan_detour as *mut c_void, &PLAN_ORIGINAL)?;
+   log(
+      INFO,
+      &format!(
+         "stream: hooked the send codec plan at media+{:#x}; Go Live sends the codec Discord's server \
+          picks for everyone watching",
+         plan.function
+      ),
+   );
+   *hooked = Some((base, target));
+   Ok((base, target))
+}
+
+/// `codec=server` sends the codec Discord's server picked for everyone watching (hooking the plan
+/// on first use); `codec=phoenix` leaves Phoenix's own pick (never hooks; a hook already on
+/// passes through); `codec` answers what is set.
+fn codec_command(arg: &str) -> String {
+   let status = |follow: bool| {
+      let hooked = PLAN_HOOKED.lock().unwrap_or_else(PoisonError::into_inner).map(|(base, target)| target - base);
+      format!(
+         "{{\"codec\":\"{}\",\"hooked\":{},\"function\":{},\"calls\":{},\"cleared\":{}}}",
+         if follow { "server" } else { "phoenix" },
+         hooked.is_some(),
+         hooked.map_or_else(|| "null".to_owned(), |at| format!("\"media+{at:#x}\"")),
+         PLAN_CALLS.load(Ordering::Relaxed),
+         PLAN_CLEARED.load(Ordering::Relaxed),
+      )
+   };
+   match arg {
+      "phoenix" => {
+         FOLLOW_SERVER.store(false, Ordering::Release);
+         status(false)
+      },
+      "server" => match hook_plan() {
+         Ok(_) => {
+            FOLLOW_SERVER.store(true, Ordering::Release);
+            status(true)
+         },
+         Err(err) => {
+            log(WARN, &format!("stream: the stream video format can't follow the server here ({err}); Phoenix picks"));
+            format!("{{\"codec\":\"phoenix\",\"hooked\":false,\"why\":{err:?}}}")
+         },
+      },
+      _ => status(FOLLOW_SERVER.load(Ordering::Relaxed)),
+   }
+}
+
+/// Takes the plan's hook off (for a check run from the debug console); Sunbird's status.
+fn unhook_plan() -> i32 {
+   FOLLOW_SERVER.store(false, Ordering::Release);
+   let mut hooked = PLAN_HOOKED.lock().unwrap_or_else(PoisonError::into_inner);
+   let Some((_, target)) = *hooked else {
+      return 0;
+   };
+   for _ in 0..1000 {
+      if INSIDE.load(Ordering::Acquire) == 0 {
+         break;
+      }
+      std::thread::sleep(Duration::from_millis(1));
+   }
+   let status = unhook_one(target);
+   if status == 0 {
+      *hooked = None;
+   }
+   status
+}
+
 /// Takes the video hooks off (with the limits hook, for a check run from the debug console).
 fn unhook_video() -> String {
    ENCODER_ON.store(false, Ordering::Release);
@@ -1123,7 +1272,8 @@ fn unhook_video() -> String {
 /// `cap=KBPS` sets the Go Live cap (0 for Discord's own), `status` only reads; either hooks the
 /// limits on first use. `encoder=0|1` and `fps=N` set the encoder's ceiling and the frame rate
 /// ([`set_encoder`], [`set_fps`]); `video` reads them. `camera=probe|off` and `camera` run and
-/// read the camera check ([`camera_command`]). `unhook` takes every hook off. Answers JSON:
+/// read the camera check ([`camera_command`]). `codec=server|phoenix` and `codec` set and read
+/// which codec Go Live sends ([`codec_command`]). `unhook` takes every hook off. Answers JSON:
 /// what was found, Discord's own values read from its code, the cap, and the last most a stream
 /// was given.
 ///
@@ -1145,10 +1295,11 @@ pub unsafe extern "C" fn hc_stream_engine(
       } else if arg == "unhook" {
          let video = unhook_video();
          format!(
-            "{{\"limits\":{},\"video\":{video},\"picture\":{},\"camera\":{}}}",
+            "{{\"limits\":{},\"video\":{video},\"picture\":{},\"camera\":{},\"codec\":{}}}",
             unhook(),
             unhook_picture(),
-            unhook_camera()
+            unhook_camera(),
+            unhook_plan()
          )
       } else if let Some(kbps) = arg.strip_prefix("cap=").and_then(|v| v.parse::<u64>().ok()) {
          engine(Some(kbps))
@@ -1160,6 +1311,10 @@ pub unsafe extern "C" fn hc_stream_engine(
          camera_command("status")
       } else if let Some(what) = arg.strip_prefix("camera=").filter(|v| *v == "probe" || *v == "off") {
          camera_command(what)
+      } else if arg == "codec" {
+         codec_command("status")
+      } else if let Some(what) = arg.strip_prefix("codec=").filter(|v| *v == "server" || *v == "phoenix") {
+         codec_command(what)
       } else if arg == "video" {
          let hooked = VIDEO_HOOKED.lock().unwrap_or_else(PoisonError::into_inner);
          format!(
@@ -1177,7 +1332,7 @@ pub unsafe extern "C" fn hc_stream_engine(
             CAPTURE_REWRITES.load(Ordering::Relaxed),
          )
       } else {
-         "{\"error\":\"expected status, video, camera, unhook, cap=KBPS, encoder=0|1, fps=N or camera=probe|off\"}".to_owned()
+         "{\"error\":\"expected status, video, camera, codec, unhook, cap=KBPS, encoder=0|1, fps=N, camera=probe|off or codec=server|phoenix\"}".to_owned()
       }
    }))
    .unwrap_or_else(|_| "{\"error\":\"panicked\"}".to_owned());
