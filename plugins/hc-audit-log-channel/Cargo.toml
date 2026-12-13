@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "People and servers"
 blurb   = '''**Audit Log Channel:** Right-click a server to open its audit log as a page, with search and loading older entries.'''
+source    = "TestCord"
+developer = "x2b"

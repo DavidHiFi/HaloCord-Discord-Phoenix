@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "People and servers"
 blurb   = '''**Better Bios:** Right-click a person to see when they joined this server, and when their account was made.'''
+source    = "TestCord"
+developer = "x2b"

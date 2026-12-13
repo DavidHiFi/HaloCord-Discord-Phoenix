@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "People and servers"
 blurb   = '''**Better Ban Reasons:** Ban from /betterban with your own saved reasons, each deleting messages for the time you pick. Off at first.'''
+source    = "Equicord"
+developer = "Inbestigator"

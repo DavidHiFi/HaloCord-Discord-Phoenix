@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Chat"
 blurb   = '''**Client Side Block:** Hides messages from blocked people and from people you list, on your screen only.'''
+source    = "Equicord"
+developer = "Samwich"
