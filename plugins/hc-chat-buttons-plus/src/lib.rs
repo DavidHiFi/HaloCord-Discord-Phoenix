@@ -9,10 +9,7 @@ use sunbird::plugin::{
       WriteMethod,
       send,
    },
-   host::{
-      current_place,
-      now,
-   },
+   host::now,
    log::{
       Level,
       write,
@@ -46,6 +43,7 @@ use sunbird::plugin::{
       TextStyle,
       Toggle,
       UiError,
+      current_place,
       mount,
       open_page,
       toast,
