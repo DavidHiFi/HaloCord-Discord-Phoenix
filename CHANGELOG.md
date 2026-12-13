@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Hide Attachments:** new plugin that hides one message's pictures, videos and embeds from its menu, just for you.
 - **AI Translate:** new plugin that rewrites your outgoing messages in another language with free OpenCode Zen models before they send. Off at first.
 - **RPC Editor:** new plugin that edits what your running games and apps show as your activity. Off at first.
 - **Reply Timestamp:** new plugin that shows the time a replied-to message was sent, under the reply.

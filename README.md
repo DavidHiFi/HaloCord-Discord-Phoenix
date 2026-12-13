@@ -60,7 +60,7 @@ Adding the repository once is all it takes. New plugins and updates come from th
 <!-- plugins:start (made by `cargo hcs readme` from each plugin's [package.metadata.hcs]; edit those, not this list) -->
 
 <details>
-<summary><b>Every plugin (343)</b></summary>
+<summary><b>Every plugin (344)</b></summary>
 
 <br>
 
@@ -136,6 +136,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Google That:** `/googlethat` sends a search link for what you type. *(off)*
 - **Grammar Fix:** Fixes your own common typos and adds a capital and full stop when you send. *(off)*
 - **Grammar:** Adds capitals and apostrophes, like "dont" to "don't", as you send. *(off)*
+- **Hide Attachments:** Hide one message's pictures, videos and embeds from its menu, just for you.
 - **Hop On:** Opens Fortnite when someone says "hop on fortnite". You can change the game and the words. *(off)*
 - **I Love Spam:** Shows messages Discord hides as likely spam.
 - **ID Translater:** Turns bare ID numbers in messages into names and links you can click.
