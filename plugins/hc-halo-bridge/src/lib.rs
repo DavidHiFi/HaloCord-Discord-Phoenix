@@ -182,6 +182,31 @@ thread_local! {
    static STATE: RefCell<State> = RefCell::default();
 }
 
+/// Whether this Sunbird runs Discord's commands inside Discord's runtime, where one that waits on
+/// the network can't crash it: Halo's private build (its version ends in `-halo`), or any build
+/// whose command runner grants the `commands-in-runtime` capability tweak, which changes nothing
+/// and is let go at once. Asked once per start.
+fn commands_safe() -> bool {
+   capable(&["commands-in-runtime"])
+}
+
+/// Halo's build, or one that grants every capability tweak in `names`, cached for the plugin's
+/// life. A build without one refuses its name without asking Discord anything.
+fn capable(names: &[&str]) -> bool {
+   thread_local! {
+      static KNOWN: std::cell::Cell<Option<bool>> = const { std::cell::Cell::new(None) };
+   }
+   KNOWN.with(|known| {
+      if let Some(capable) = known.get() {
+         return capable;
+      }
+      let capable = logic::private_build(&sunbird_version())
+         || names.iter().all(|name| sunbird::plugin::tweaks::take(name).is_ok());
+      known.set(Some(capable));
+      capable
+   })
+}
+
 fn log(level: Level, text: &str) {
    write(level, &format!("HaloBridge: {text}"));
 }
@@ -760,7 +785,7 @@ async fn answer(body: &str) {
 
 /// Runs one of Discord's own commands and gives back its answer.
 async fn discord(name: &str, args: String) -> Result<String, String> {
-   if !logic::safe_on_stock(name) && !logic::private_build(&sunbird_version()) {
+   if !logic::safe_on_stock(name) && !commands_safe() {
       return Err(format!("{name} needs a Sunbird that runs commands inside Discord's runtime (loader patch #12)"));
    }
    command(name.to_owned(), args).await
@@ -904,7 +929,7 @@ async fn run(action: &str, args: Option<&Value>) -> Result<Option<String>, Strin
          // runs `select_channel` inside Discord's runtime; Sunbird's own would poll it once, and a
          // command that starts a task on that poll crashes Discord.
          let open_call = args.and_then(|args| args.get("openCall")).and_then(|open| open.boolean()) == Some(true);
-         if action == "show" && in_call && open_call && logic::private_build(&sunbird_version()) {
+         if action == "show" && in_call && open_call && commands_safe() {
             return Ok(Some(show_call().await));
          }
          Ok((action == "show" && in_call).then(|| "not-moved".to_owned()))
@@ -1019,7 +1044,7 @@ struct HaloBridge;
    tags: Hook,
    grants: [gateway, http, discord_read, discord_write],
    description: "Lets Halo's desktop tools (the halocord command, the bar's mic, the voice keys, the voice overlay and the Stream Deck) drive Discord through a small helper on this computer",
-   version: "0.2.0",
+   version: "0.2.1",
    author: "DavidHiFi",
 )]
 impl Plugin for HaloBridge {

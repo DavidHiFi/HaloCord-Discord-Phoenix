@@ -1,26 +1,12 @@
-AddAttachments	needs-fork:H	Allows you to add new attachments while editing messages
 BetterUploadButton	needs-fork:H	Upload with a single click, open menu with right click
-ShowHiddenThings	needs-fork:K	Displays various hidden & moderator-only things regardless of permissions.
 USRBG	needs-fork:K	Displays user banners from USRBG, allowing anyone to get a banner without Nitro
-Disguise	needs-fork:K	Make chosen people look like someone else on your screen. Name, avatar and profile are swa
 FakeConnections	needs-fork:K	Add fake connections to your own profile, visible only to you. Supports custom display nam
-AccountPanelServerProfile	needs-fork:new:account-panel-menu	Right click your account panel in the bottom left to view your profile in the current serv
-AdvancedPermissions	needs-fork:new:settings-page-view-hook	Show advanced permissions card by default.
-AlwaysTrust	needs-fork:new:link-open-hook	Removes the annoying untrusted domain and suspicious file popup
 BetterAudioPlayer	needs-fork:new:attachment-canvas-slot	Adds a spectrograph and oscilloscope visualizer to audio attachment players.
 ClickableRoles	needs-fork:new:profile-role-click	Click on roles in user profiles and the member list to see which members have them.
-FixImagesQuality	needs-fork:new:image-url-rewrite	Improves quality of images by loading them at their original resolution
 FullSearchContext	needs-fork:new:search-result-menu	Makes the message context menu in message search results have all options you'd expect
-HomeTyping	needs-fork:new:home-button-decoration	Changes the home button to a typing indicator if someone in your dms is typing
 ImageZoom	needs-fork:new:image-viewer-hook	Lets you zoom in to images and gifs. Use scroll wheel to zoom in and shift + scroll wheel 
-InviteDefaults	needs-fork:new:invite-dialog-hook	Allows you to edit the default values when creating server invites.
 NotificationTitle	needs-fork:new:notification-text-hook	Makes desktop notifications more informative
-PinDMs	needs-fork:new:dm-list-order	Allows you to pin private channels to the top of your DM list. To pin/unpin or re-order pi
-ShowHiddenChannels	needs-fork:new:channel-list-inject	Shows hidden channels. Discord heavily limited this functionality. More info in the plugin
-ShowMessageEmbeds	needs-fork:new:embed-inject	Adds a context menu option to show embeds for links that don't have one
-ShowResourceChannels	needs-fork:new:channel-list-inject	shows the channels hidden behind the server resources in the channel list
 SortFriends	needs-fork:new:friends-list-order	Sorts friend requests by date of receipt
 VoiceButtons	needs-fork:new:voice-user-row-slot	Quickly DM, mute, or deafen any user right from the voice-call panel.
 VoiceMessages	needs-fork:new:voice-message-record	Allows you to send voice messages like on mobile. To do so, right click the upload button 
-WhosWatching	needs-fork:new:stream-icon-hover-slot	Hover over the screenshare icon to view what users are watching your stream
 HaloCord: in-game overlay	needs-fork:new	Voice, quick actions and friends' activity widgets plus toasts over games

@@ -132,10 +132,29 @@ fn say(level: Level, text: &str) {
    write(level, &format!("open-in-app: {text}"));
 }
 
-/// Whether this Sunbird opens `discord.com/channels` links in itself: only Halo's build does,
-/// stock Sunbird would hand them to the browser.
+/// Whether this Sunbird opens app links and `discord.com/channels` links in itself, through a
+/// command runner inside Discord's runtime: Halo's build (its version ends in `-halo`), or any
+/// build that grants the `app-links` and `commands-in-runtime` capability tweaks, which change
+/// nothing and are let go at once. Stock Sunbird would hand them to the browser.
 fn opens_channels() -> bool {
-   logic::private_build(&sunbird_version())
+   capable(&["app-links", "commands-in-runtime"])
+}
+
+/// Halo's build, or one that grants every capability tweak in `names`, cached for the plugin's
+/// life. A build without one refuses its name without asking Discord anything.
+fn capable(names: &[&str]) -> bool {
+   thread_local! {
+      static KNOWN: std::cell::Cell<Option<bool>> = const { std::cell::Cell::new(None) };
+   }
+   KNOWN.with(|known| {
+      if let Some(capable) = known.get() {
+         return capable;
+      }
+      let capable = logic::private_build(&sunbird_version())
+         || names.iter().all(|name| sunbird::plugin::tweaks::take(name).is_ok());
+      known.set(Some(capable));
+      capable
+   })
 }
 
 /// Adds a menu row for each app switched on, replacing the ones before.
@@ -264,7 +283,7 @@ struct OpenInApp;
    enabled: false,
    grants: [http, discord_read],
    description: "Open In App: Spotify, TIDAL, Apple Music, Deezer and Steam links open in their app, and Discord links in Sunbird, from the message's menu",
-   version: "0.1.0",
+   version: "0.1.1",
    author: "Halo",
    tags: Hook,
 )]

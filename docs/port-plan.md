@@ -6,6 +6,8 @@ Each one is rewritten as a small Rust plugin against Sunbird's plugin interface.
 
 ## How a Sunbird plugin works on Windows
 
+- Users install them from Sunbird's Plugin Catalog: the repository index on this repo's `catalog` branch is added once with + Repository. There are no releases; `cargo hcs install` is only for checking a build on your own machine.
+
 - A plugin is a Rust crate built for `wasm32-unknown-unknown` with the `sunbird-sdk` crate (toolchain `nightly-2026-11-20`, `build-std`, size-optimised).
 - Sunbird's `plugin-pack` tool runs binaryen's `wasm-opt`, wraps the module as a component and writes `<name>.wasm`.
 - Sunbird loads `<name>.wasm` from its plugin folder (`%LOCALAPPDATA%\DiscordPhoenix\sunbird\plugins` on Windows) at start, and the local debug shell takes a new copy live with `PUT http://127.0.0.1:4242/plugins/<name>` (header `X-Sunbird-Token` from `debug-shell-token`). No clicks needed.
@@ -147,6 +149,7 @@ Needs-fork rows from S to Z that Sunbird's script plugins can already do, as Jav
 Rows that waited on a fork hook, done once the hooks reached the fork's main.
 
 - Server Search (partial): a button at the top of the server list opens a search for your servers and the text, announcement and forum channels you can see, and opens the one you pick with the navigate call. Discord's own quick switcher cannot be opened from a plugin, so the search is the plugin's own: it finds no people, DMs or voice channels. A server opens on the channel you last had open there, or on a setting-chosen channel, and a shortcut can open the search.
+- Home Typing (switched off, `plugins/hc-home-typing`): while someone types to you in a DM or group DM, a button with typing dots sits right under Home in the server list, named for the typer or counting them when several type; it goes 10 seconds after their last typing or when their message arrives, and opens that DM. Phoenix has no spot to restyle the Home button itself, so it is a button under Home, not a new Home icon.
 
 ## Unlocked by the fork at 09630b2
 
@@ -154,7 +157,7 @@ Rows that waited on the fork's voice, window, global key, view hiding and typing
 - No Typing Animation (`plugins/hc-no-typing-animation`): the typing indicator's three dots stay still. Uses the fork's `no-animation-typing-dots` switch (DavidHiFi/sunbird#10), Windows only. Sunbird's own No Animations plugin from its catalog has no such switch yet, so this is its own small plugin.
 - Halo Keybinds, HaloCord's global keybinds and HaloKeybinds (partial, `plugins/hc-halo-keybinds`): mute, deafen, leave, rejoin the last call and camera off keys that work while another program is in front, through the fork's global shortcuts and voice calls. Windows only. Push to talk is left out: a plugin hears when a key goes down but not when it comes back up.
 - HaloCord app icon choice, Windows acrylic backdrop (mcblur) and CustomAppIcons: no plugin needed. The fork's Window card in Sunbird's General tab (DavidHiFi/sunbird#5) has the Windows title bar, glass with tint, strength and shade, and an app icon picker (stock, green, Mocha or your own .ico or .png) for the window, taskbar, Alt+Tab, tray and shortcuts.
-- HaloCord mic engine (partial): the fork's Stereo voice section in Discord's own Voice & Video page (DavidHiFi/sunbird#2, from Zak's Phoenix Stereo) covers stereo send up to 510 kbps, the Opus controls, gain with a soft limiter and the raw voice switches. The equaliser, voice effects and extra mics and speakers stay in still-missing as `HaloCord: mic EQ and effects`. StereoMode and Force Mono stay too: plugins cannot switch the stereo section or the output to mono.
+- HaloCord mic engine (partial): the fork's Stereo voice section in Discord's own Voice & Video page (DavidHiFi/sunbird#2, from Zak's Phoenix Stereo) covers stereo send up to 510 kbps, the Opus controls, gain with a soft limiter and the raw voice switches. The equaliser, voice effects and extra mics and speakers stay in still-missing as `HaloCord: mic EQ and effects`. Force Mono stays too: plugins cannot switch the output to mono. StereoMode is now `plugins/hc-stereo-mode` (switched off): a button by your name puts the mic on Phoenix's studio input profile (no echo cancelling, noise suppression or auto gain) and back to the profile it saved, on every desktop. It does not flip the Stereo voice section, which plugins cannot reach, so turn stereo on there once.
 
 ## Cannot port (and why)
 
@@ -249,3 +252,12 @@ Rows the triage in `docs/handoff/triage-2026-12-10.md` found buildable with fork
 - Custom RPC (switched off, `plugins/hc-custom-rpc`): an activity built from settings (kind, two lines, two pictures with tips, two buttons, a timer) shown through `show-activity` under the app ID you give. The original's preview card and Twitch streaming kind are not ported.
 - Animated Status (switched off, `plugins/hc-animated-status`): cycles the custom status through a list, one line each, with an optional emoji before a `|`; writes `settings-proto/1` like Status Presets, at least 10 seconds apart, in order or shuffled.
 - Keep Current Channel (switched off, `plugins/hc-keep-current-channel`): saves `current-place` every 5 seconds per account in storage and `navigate`s back to it on start and on account switch.
+- No Onboarding, NoOnboarding (switched off, `plugins/hc-halo-no-onboarding`): a Skip Onboarding row on servers, and on a fresh join (a `GUILD_CREATE` under 10 minutes old), answers the onboarding questions with `POST /guilds/{id}/onboarding-responses` (random answers like TestCord, or the last choice of required questions). Skipping Phoenix's onboarding screen itself needs a screen hook.
+- Fake Friends (switched off, `plugins/hc-halo-fake-friends`): `/fakefriend` feeds a local `RELATIONSHIP_ADD` through `enqueue`, saves the fakes and shows them again after `READY`, and drops every relationship request that names a fake. The profile friend count needs hook K.
+
+## Upload commands (12 December 2026)
+
+Rows the triage listed as partly buildable, done as commands with `send-multipart` and Discord's upload route.
+- Auto Zipper (partial, switched off, `plugins/hc-auto-zipper`): `/zip 1` to `/zip 10` pack the picked files into one zip (deflate through `miniz_oxide`, stored for files that are already packed) and send it; `/zip auto` zips one file only when its ending is listed or it is over the upload limit; `/zip pick` uses the several-files picker, which fork `df168463` has on Linux desktop only. Zipping in the message box as files are dropped, and folders, need the upload hook (fork I).
+- Clip Upload (partial, switched off, `plugins/hc-clip-upload`): `/clipupload` reserves an upload with the clip fields (`is_clip`, title, time, people), puts the bytes and sends the message, as Equicord does. MP4 only, no ffmpeg conversion, no reading of Discord's recorded clip data, and no plus menu button (fork H). Files too big for Discord are left to Big File Upload, which already covers the file host route.
+- Disable Compression, DisableCompression (partial, switched off, `plugins/hc-disable-compression`): the web plugin skipped `tryConvertToWebP`. Phoenix has the same step natively (`CloudUpload.maybeConvertToWebP` behind the `2025-09-image-attachment-mezzanine-v2` experiment, `libdiscord_media` `compress.rs`, `gif_compress.rs` and `video_upload.rs` transcoding), and the upload bytes can't be reached (fork I). `/sendraw 1` to `/sendraw 10` and `/sendraw pick` read the picked files and send them with `send-multipart`, so they skip that step. Files staged in the message box still go through Discord's path.

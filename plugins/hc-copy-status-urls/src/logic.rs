@@ -144,6 +144,7 @@ impl Cache {
       self.people.clear();
    }
 
+   /// Only tests read the size; the plugin itself never needs it.
    #[cfg(test)]
    #[must_use]
    pub fn len(&self) -> usize {

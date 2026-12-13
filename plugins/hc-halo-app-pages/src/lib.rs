@@ -126,6 +126,31 @@ thread_local! {
    static STATE: RefCell<State> = RefCell::new(State::default());
 }
 
+/// Whether this Sunbird runs Discord's commands inside Discord's runtime, where one that waits on
+/// the network can't crash it: Halo's private build (its version ends in `-halo`), or any build
+/// whose command runner grants the `commands-in-runtime` capability tweak, which changes nothing
+/// and is let go at once. Asked once per start.
+fn commands_safe() -> bool {
+   capable(&["commands-in-runtime"])
+}
+
+/// Halo's build, or one that grants every capability tweak in `names`, cached for the plugin's
+/// life. A build without one refuses its name without asking Discord anything.
+fn capable(names: &[&str]) -> bool {
+   thread_local! {
+      static KNOWN: std::cell::Cell<Option<bool>> = const { std::cell::Cell::new(None) };
+   }
+   KNOWN.with(|known| {
+      if let Some(capable) = known.get() {
+         return capable;
+      }
+      let capable = logic::private_build(&sunbird_version())
+         || names.iter().all(|name| sunbird::plugin::tweaks::take(name).is_ok());
+      known.set(Some(capable));
+      capable
+   })
+}
+
 fn cell_u64(cell: Option<&Cell>) -> u64 {
    match cell {
       Some(Cell::Integer(number)) => u64::try_from(*number).unwrap_or(0),
@@ -216,7 +241,7 @@ async fn measure(performance: bool) -> Vec<String> {
       for (table, count, bytes) in found.iter().take(4) {
          lines.push(format!("  {}: {} rows, {}", logic::table_name(table), logic::count(*count), logic::bytes(*bytes)));
       }
-      if options.phoenix && !logic::private_build(&sunbird_version()) {
+      if options.phoenix && !commands_safe() {
          lines.push("Phoenix's own numbers need a Sunbird that runs commands inside Discord's runtime (loader patch #12).".to_owned());
       } else if options.phoenix {
          lines.extend(ask_phoenix("store_memory_report", "{}").await);
@@ -234,7 +259,7 @@ async fn measure(performance: bool) -> Vec<String> {
       lines.push(String::new());
       lines.push("Pictures, avatars and videos sit in Phoenix's own image caches, which a plugin can't read or clear.".to_owned());
       lines.push("Phoenix's \"Small image caches\" setting keeps a quarter as much.".to_owned());
-      if options.phoenix && !logic::private_build(&sunbird_version()) {
+      if options.phoenix && !commands_safe() {
          lines.push("Phoenix's own numbers need a Sunbird that runs commands inside Discord's runtime (loader patch #12).".to_owned());
       } else if options.phoenix {
          lines.extend(ask_phoenix("store_disk_usage", "{}").await);
@@ -341,7 +366,7 @@ struct AppPages;
    grants: [gateway, discord_write],
    enabled: false,
    description: "Performance and Caches: /performance and /caches pages of Sunbird's and Discord's numbers",
-   version: "0.1.0",
+   version: "0.1.1",
    author: "Halo",
 )]
 impl Plugin for AppPages {

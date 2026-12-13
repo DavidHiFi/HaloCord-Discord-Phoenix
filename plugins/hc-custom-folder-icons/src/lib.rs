@@ -2,7 +2,10 @@ mod logic;
 
 use std::{
    cell::RefCell,
-   collections::BTreeMap,
+   collections::{
+      BTreeMap,
+      BTreeSet,
+   },
 };
 
 use exports::sunbird::plugin::ui_handler::Event as UiEvent;
@@ -139,10 +142,20 @@ fn store(saved: &BTreeMap<u64, Icon>) {
    }
 }
 
-/// Draws what should be drawn: the menu's pictures, with the typed lines on top.
+/// Draws what should be drawn: the menu's pictures, with the typed lines on
+/// top. Only folders that still hold a server get a call: the host's picture
+/// layer crashes on an empty or vanished folder tile, so a picture waits until
+/// the folder list shows its folder again.
 fn draw(state: &mut State, options: &Options) {
-   let mut wanted: BTreeMap<u64, String> = state.saved.iter().map(|(id, icon)| (*id, icon.url.clone())).collect();
-   wanted.extend(logic::parse_lines(&options.typed).into_iter().map(|(id, icon)| (id, icon.url)));
+   let live: BTreeSet<u64> = state.folders.values().copied().collect();
+   let mut wanted: BTreeMap<u64, String> =
+      state.saved.iter().filter(|(id, _)| live.contains(id)).map(|(id, icon)| (*id, icon.url.clone())).collect();
+   wanted.extend(
+      logic::parse_lines(&options.typed)
+         .into_iter()
+         .filter(|(id, _)| live.contains(id))
+         .map(|(id, icon)| (id, icon.url)),
+   );
    state.drawn.retain(|folder, (url, _)| wanted.get(folder) == Some(url));
    let mut failed = None;
    for (folder, url) in wanted.into_iter().take(logic::MOST_ICONS) {
@@ -247,6 +260,7 @@ fn save() {
       };
       if state.saved.len() >= logic::MOST_ICONS && !state.saved.contains_key(&open.folder) {
          toast(&format!("Custom Folder Icons: {} folders already have a picture", logic::MOST_ICONS));
+         state.open = Some(open);
          return;
       }
       state.saved.insert(open.folder, Icon { url, size: open.size });
@@ -316,7 +330,13 @@ impl Plugin for CustomFolderIcons {
          _ => None,
       };
       if let Some(found) = proto.and_then(|p| logic::folders(&p)) {
-         STATE.with_borrow_mut(|state| state.folders = found);
+         // The folder list only arrives here, after the first draw, so draw
+         // again with it: this is what turns a saved picture on once its
+         // folder is live.
+         STATE.with_borrow_mut(|state| {
+            state.folders = found;
+            draw(state, &Options::load());
+         });
       }
    }
 

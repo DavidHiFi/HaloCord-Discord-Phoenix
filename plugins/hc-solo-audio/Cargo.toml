@@ -13,4 +13,4 @@ sunbird-sdk = { workspace = true }
 
 [package.metadata.hcs]
 section = "Voice"
-blurb   = '''**Solo Audio:** Right-click someone in your voice channel and pick Solo to hear only them, or keep a Solo group and solo them all from a button in your account row. Pick Stop solo, or press the button again, to hear everyone. Only you hear the change.'''
+blurb   = '''**Solo Audio:** Right-click someone in voice and pick Solo to hear only them. Only you hear the change.'''

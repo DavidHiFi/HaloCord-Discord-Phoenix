@@ -20,8 +20,11 @@ pub enum Slot {
    Lower,
    /// The main chat area.
    Low,
-   /// A raised surface: menus, popouts, modals and cards.
+   /// A raised surface: buttons, banners, badges and small chips.
    High,
+   /// A menu, pop-out, tooltip, modal or card: a surface over other content.
+   /// It takes the glass's own colour so a menu reads as the blur behind it.
+   Popout,
    /// Normal text and icons.
    Text,
    /// Muted text, placeholders and quiet icons.
@@ -90,6 +93,7 @@ impl Slot {
          Self::Lower => colour_or(&palette.bg_secondary, MOCHA[1].1),
          Self::Low => colour_or(&palette.bg_primary, MOCHA[2].1),
          Self::High => colour_or(&palette.bg_elevated, MOCHA[3].1),
+         Self::Popout => colour_or(&palette.popout, MOCHA[8].1),
          Self::Text => colour_or(&palette.text, MOCHA[5].1),
          Self::Muted => colour_or(&palette.text_muted, MOCHA[6].1),
          Self::Accent => colour_or(&palette.accent, MOCHA[4].1),
@@ -126,10 +130,10 @@ const COLOURS: &[(&str, Slot)] = &[
    ("background-base-lower", Slot::Lower),
    ("background-base-lowest", Slot::Lowest),
    ("background-secondary-alt", Slot::Lower),
-   ("background-surface-high", Slot::High),
-   ("background-surface-higher", Slot::High),
-   ("background-surface-highest", Slot::High),
-   ("bg-surface-raised", Slot::High),
+   ("background-surface-high", Slot::Popout),
+   ("background-surface-higher", Slot::Popout),
+   ("background-surface-highest", Slot::Popout),
+   ("bg-surface-raised", Slot::Popout),
    ("background-accent", Slot::High),
    ("background-brand", Slot::Accent),
    ("background-app-launcher-card-default", Slot::High),
@@ -145,15 +149,15 @@ const COLOURS: &[(&str, Slot)] = &[
    ("legacy-blur-fallback-ultra-thin", Slot::Lower),
    ("legacy-android-blur-overlay-default", Slot::Scrim),
    ("legacy-android-blur-overlay-ultra-thin", Slot::Scrim),
-   ("card-background-default", Slot::High),
+   ("card-background-default", Slot::Popout),
    ("card-border-default", Slot::Edge),
    ("card-muted-bg", Slot::Lower),
    ("card-muted-pressed-bg", Slot::RowSelected),
    ("card-primary-pressed-bg", Slot::Lower),
    ("card-secondary-pressed-bg", Slot::Lower),
    ("card-secondary-background-active", Slot::RowSelected),
-   ("card-secondary-background-default", Slot::Lower),
-   ("card-secondary-bg", Slot::Lower),
+   ("card-secondary-background-default", Slot::Popout),
+   ("card-secondary-bg", Slot::Popout),
    ("channel-background-default", Slot::Lower),
    ("panel-bg", Slot::Lower),
    ("standalone-channel-content-background", Slot::Lower),
@@ -223,8 +227,8 @@ const COLOURS: &[(&str, Slot)] = &[
    ("embed-background", Slot::High),
    ("embed-background-alternate", Slot::High),
    ("app-message-embed-secondary-text", Slot::Muted),
-   ("modal-background", Slot::High),
-   ("modal-footer-background", Slot::High),
+   ("modal-background", Slot::Popout),
+   ("modal-footer-background", Slot::Popout),
    ("tablerow-background-default", Slot::Lower),
    ("tablerow-background-pressed", Slot::RowSelected),
    ("tablerow-icon-color-default", Slot::Muted),
@@ -232,7 +236,7 @@ const COLOURS: &[(&str, Slot)] = &[
    ("tab-label-text-default", Slot::Muted),
    ("tabs-indicator-default", Slot::Accent),
    ("tabs-indicator-overlay", Slot::Text),
-   ("custom-status-bubble-bg", Slot::High),
+   ("custom-status-bubble-bg", Slot::Popout),
    ("guild-notifications-bottom-sheet-pill-background", Slot::High),
    ("guild-profile-banner-background-default", Slot::High),
    ("user-profile-activity-toolbar-background", Slot::High),
@@ -241,7 +245,7 @@ const COLOURS: &[(&str, Slot)] = &[
    ("user-profile-container-background", Slot::Lower),
    ("user-profile-gradient-background", Slot::Lower),
    ("user-profile-note-background-focus", Slot::Lower),
-   ("user-profile-overlay-background", Slot::High),
+   ("user-profile-overlay-background", Slot::Popout),
    ("user-profile-overlay-background-hover", Slot::RowHover),
    ("user-profile-toolbar-background", Slot::High),
    ("user-profile-toolbar-border", Slot::Edge),
@@ -634,11 +638,11 @@ const COLOURS: &[(&str, Slot)] = &[
    ("mobile-embed-background-default", Slot::High),
    ("mobile-emoji-button-background", Slot::Control),
    ("mobile-expression-picker-background-default", Slot::High),
-   ("mobile-floating-accessory-background", Slot::High),
+   ("mobile-floating-accessory-background", Slot::Popout),
    ("mobile-floating-accessory-border", Slot::Edge),
-   ("mobile-floatingbar-background", Slot::High),
-   ("mobile-floatingbar-background-higher", Slot::High),
-   ("mobile-floatingbar-background-nameplate", Slot::High),
+   ("mobile-floatingbar-background", Slot::Popout),
+   ("mobile-floatingbar-background-higher", Slot::Popout),
+   ("mobile-floatingbar-background-nameplate", Slot::Popout),
    ("mobile-guildbar-icon-background-default", Slot::Control),
    ("mobile-guildbar-icon-default", Slot::Muted),
    ("mobile-header-border", Slot::Edge),
@@ -883,7 +887,37 @@ mod tests {
          );
       }
       let popout = all.iter().find(|(name, _)| name == "modal-background").map(|(_, c)| c);
-      assert_eq!(popout.map(String::as_str), Some("#313244"));
+      assert_eq!(popout.map(String::as_str), Some("#1e1e2e"));
+   }
+
+   #[test]
+   fn popup_surfaces_follow_the_popout_setting() {
+      let mut palette = mocha_palette(MOCHA_RADIUS);
+      palette.popout = "#123456".into();
+      let all = tokens(&palette, Some(&States::mocha()));
+      let colour = |name: &str| {
+         all.iter().find(|(n, _)| n == name).map(|(_, c)| c.as_str()).unwrap_or("missing")
+      };
+      for name in [
+         "background-surface-high",
+         "background-surface-highest",
+         "bg-surface-raised",
+         "modal-background",
+         "modal-footer-background",
+         "card-background-default",
+         "card-secondary-bg",
+         "user-profile-overlay-background",
+         "custom-status-bubble-bg",
+      ] {
+         assert_eq!(colour(name), "#123456", "{name} ignores the popout colour");
+      }
+      // A surface that is not a pop-up keeps the raised colour.
+      assert_eq!(colour("background-accent"), "#313244");
+      // A bad popout colour falls back to MochaCord's acrylic fill.
+      palette.popout = "not a colour".into();
+      let all = tokens(&palette, Some(&States::mocha()));
+      let modal = all.iter().find(|(n, _)| n == "modal-background").map(|(_, c)| c);
+      assert_eq!(modal.map(String::as_str), Some("#1e1e2e"));
    }
 
    #[test]

@@ -19,8 +19,9 @@ their desktop app, and `discord.com/channels` links open in Sunbird itself, neve
 - A Discord link opens only when its channel is a text channel, DM, group DM or announcement
   channel (`GET /channels/<id>`, types 0, 1, 3, 5): #5 runs `select_channel` on whatever the link
   names, and opening a voice or stage channel could join its call.
-- The Discord row shows only on a build with #5 (Sunbird's version ending `-halo`); stock Sunbird
-  would hand the link to the browser.
+- The Discord row shows only on a build that grants the `app-links` and `commands-in-runtime`
+  capability tweaks (or whose version ends in `-halo`); stock Sunbird would hand the link to the
+  browser.
 
 ## Settings
 

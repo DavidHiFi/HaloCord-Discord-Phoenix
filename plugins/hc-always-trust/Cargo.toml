@@ -1,0 +1,16 @@
+[package]
+name              = "hc-always-trust"
+version           = "0.1.0"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = [ "cdylib" ]
+
+[dependencies]
+sunbird-sdk = { workspace = true }
+
+[package.metadata.hcs]
+section = "Chat"
+blurb   = '''**Always Trust:** Opens links without the "Leaving Discord" popup and the suspicious file popup. Off at first. Windows only.'''

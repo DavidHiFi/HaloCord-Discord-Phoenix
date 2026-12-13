@@ -1,7 +1,8 @@
-//! In Role: who has a role, from `/inrole` or a message that mentions the role.
+//! In Role: who has a role, from `/inrole`, a message that mentions the role, or the Roles row on
+//! a person's menu (Equicord's ClickableRoles).
 //!
-//! The list comes from the members the client has cached, like Equicord's: in a big server where
-//! you cannot see the member list, people who have not been loaded are missing.
+//! The list is the members the client has cached plus the ones Discord names when asked, which is at
+//! most 100 a role. For @everyone, or when Discord refuses, it is the cached members alone.
 
 mod logic;
 
@@ -19,7 +20,13 @@ use sunbird::plugin::{
       Outcome,
       declare_command,
    },
+   discord::get,
    entities::Message,
+   json::Value,
+   log::{
+      Level,
+      write,
+   },
    stores::{
       Cell,
       sql,
@@ -32,6 +39,8 @@ use sunbird::plugin::{
       ButtonStyle,
       Choice,
       Component,
+      MenuAction,
+      MenuTarget,
       MessageAction,
       Mounted,
       Node,
@@ -40,7 +49,9 @@ use sunbird::plugin::{
       Stack,
       Text,
       TextStyle,
+      add_menu_action,
       add_message_action,
+      choose,
       copy,
       current_place,
       insert_composer,
@@ -66,6 +77,14 @@ struct Options {
    )]
    row:     bool,
    #[setting(
+      key = "personRow",
+      title = "Person menu row",
+      description = "Add a Roles row to a person's right-click menu in a server. Pick one of their \
+                     roles to see who else has it",
+      default = true
+   )]
+   person:  bool,
+   #[setting(
       key = "maxPeople",
       title = "Most people shown",
       description = "How many rows the page shows at most",
@@ -85,6 +104,7 @@ const COMMAND: u32 = 1;
 const PAGE: u32 = 2;
 const STATIC: u32 = 3;
 const MESSAGE_ROW: u32 = 4;
+const PERSON_ROW: u32 = 5;
 /// Row buttons: two tags per person from here, mention then copy.
 const ROWS: u32 = 1000;
 
@@ -103,6 +123,20 @@ const ROLE_NAME: &str = "SELECT json_extract(r.value, '$.name')
    FROM guilds g, json_each(CAST(g.v AS TEXT), '$.roles') r
    WHERE g.k = printf('%020d', ?1) AND json_extract(r.value, '$.id') = ?2";
 
+/// The users of JSON id list ?1 the cache can name. User keys are zero-padded to 20 digits.
+const NAMES: &str = "SELECT ltrim(u.k, '0'),
+   json_extract(CAST(u.v AS TEXT), '$.global_name'),
+   json_extract(CAST(u.v AS TEXT), '$.username')
+   FROM json_each(?1) want JOIN users u ON u.k = substr('00000000000000000000' || want.value, -20)";
+
+/// The id and name of each role member ?2 holds in server ?1, highest first.
+const THEIR_ROLES: &str = "SELECT json_extract(r.value, '$.id'), json_extract(r.value, '$.name')
+   FROM guilds g, json_each(CAST(g.v AS TEXT), '$.roles') r, members m
+   WHERE g.k = printf('%020d', ?1) AND m.k = printf('%020d:%020d', ?1, ?2)
+   AND EXISTS (SELECT 1 FROM json_each(CAST(m.v AS TEXT), '$.roles') held
+      WHERE held.value = json_extract(r.value, '$.id'))
+   ORDER BY json_extract(r.value, '$.position') DESC";
+
 struct Page {
    _mounted: Mounted,
    ids:      Vec<String>,
@@ -112,6 +146,7 @@ struct Page {
 struct State {
    command: Option<Command>,
    row:     Option<Action>,
+   person:  Option<Action>,
    page:    Option<Page>,
 }
 
@@ -156,6 +191,53 @@ fn add_row(on: bool) -> Result<(), String> {
    Ok(())
 }
 
+fn add_person_row(on: bool) -> Result<(), String> {
+   STATE.with_borrow_mut(|state| state.person = None);
+   if !on {
+      return Ok(());
+   }
+   let row = MenuAction {
+      row:         Choice {
+         label:  "Roles".to_owned(),
+         icon:   None,
+         danger: false,
+      },
+      priority:    0,
+      conditional: true,
+      children:    Vec::new(),
+   };
+   let action = add_menu_action(PERSON_ROW, MenuTarget::User, &row)
+      .map_err(|err| format!("person row: {}", err.name()))?;
+   STATE.with_borrow_mut(|state| state.person = Some(action));
+   Ok(())
+}
+
+/// Asks which of `user`'s roles in `guild` to look at, then opens its page.
+async fn pick_role(guild: u64, user: u64) -> Result<(), String> {
+   let rows = sql(THEIR_ROLES.to_owned(), vec![guild.to_string(), user.to_string()]).await?.rows;
+   let roles: Vec<(u64, String)> = rows
+      .iter()
+      .filter_map(|row| Some((text(row.first())?.parse().ok()?, text(row.get(1))?)))
+      .collect();
+   if roles.is_empty() {
+      toast("No roles loaded for this person here");
+      return Ok(());
+   }
+   let choices = roles
+      .iter()
+      .map(|(_, name)| Choice {
+         label:  name.clone(),
+         icon:   None,
+         danger: false,
+      })
+      .collect();
+   let picked = choose(Some("Who else has this role?".to_owned()), None, choices).await;
+   match picked.and_then(|index| roles.get(index as usize)) {
+      Some(&(role, _)) => show(guild, role).await,
+      None => Ok(()),
+   }
+}
+
 fn text(cell: Option<&Cell>) -> Option<String> {
    match cell {
       Some(Cell::Text(text)) => Some(text.clone()),
@@ -195,6 +277,38 @@ fn button(tag: u32, label: &str) -> Result<Node, String> {
    }))
 }
 
+/// The ids Discord lists for `role`, at most [`logic::SERVER_MOST`].
+async fn server_ids(guild: u64, role: u64) -> Result<Vec<String>, String> {
+   let reply = get(format!("/guilds/{guild}/roles/{role}/member-ids"))
+      .await
+      .map_err(|err| err.name().to_owned())?;
+   if reply.status != 200 {
+      return Err(format!("Discord answered {}", reply.status));
+   }
+   let list = Value::parse(&reply.body).ok_or("Discord's answer was not readable")?.items();
+   Ok(list.iter().filter_map(|id| id.text()).filter(|id| logic::is_id(id)).collect())
+}
+
+/// `ids` with the best name the cache has for each.
+async fn named(ids: Vec<String>) -> Vec<(String, String)> {
+   let wanted = format!("[{}]", ids.iter().map(|id| format!("\"{id}\"")).collect::<Vec<_>>().join(","));
+   let rows = match sql(NAMES.to_owned(), vec![wanted]).await {
+      Ok(rows) => rows.rows,
+      Err(err) => {
+         write(Level::Warn, &format!("in-role: names: {err}"));
+         Vec::new()
+      },
+   };
+   ids.into_iter()
+      .map(|id| {
+         let row = rows.iter().find(|row| text(row.first()).as_deref() == Some(id.as_str()));
+         let cell = |n: usize| row.and_then(|row| text(row.get(n)));
+         let name = logic::label(None, cell(1).as_deref(), cell(2).as_deref(), &id);
+         (id, name)
+      })
+      .collect()
+}
+
 /// Opens the page of members of `guild` who hold `role`.
 async fn show(guild: u64, role: u64) -> Result<(), String> {
    let options = Options::load();
@@ -222,6 +336,23 @@ async fn show(guild: u64, role: u64) -> Result<(), String> {
          Some((id, name))
       })
       .collect();
+   let asked = if guild == role {
+      None
+   } else {
+      match server_ids(guild, role).await {
+         Ok(ids) => Some(ids),
+         Err(err) => {
+            write(Level::Warn, &format!("in-role: member ids: {err}"));
+            None
+         },
+      }
+   };
+   let note = logic::note(asked.as_ref().map(Vec::len));
+   let mut missing = asked.unwrap_or_default();
+   missing.retain(|id| !people.iter().any(|(known, _)| known == id));
+   if !missing.is_empty() {
+      people.extend(named(missing).await);
+   }
    people.sort_by_key(|(_, name)| name.to_lowercase());
    let total = people.len();
    #[expect(clippy::cast_possible_truncation, clippy::cast_sign_loss, reason = "clamped")]
@@ -230,19 +361,14 @@ async fn show(guild: u64, role: u64) -> Result<(), String> {
 
    let root = node(PAGE, &Component::Column(stack(Space::Md, Align::Stretch)))?;
    let heading = match total {
-      0 => format!("Nobody loaded has @{role_name}."),
+      0 => format!("Nobody found with @{role_name}."),
       1 => format!("1 member has @{role_name}"),
       n if n > limit => format!("{n} members have @{role_name}, first {limit} shown"),
       n => format!("{n} members have @{role_name}"),
    };
    root.insert(&label_node(heading, TextStyle::Heading)?, None);
    root.insert(
-      &label_node(
-         "Only members this client has loaded are listed. In big servers, scroll the member \
-          list to load more."
-            .to_owned(),
-         TextStyle::Muted,
-      )?,
+      &label_node(note.to_owned(), TextStyle::Muted)?,
       None,
    );
    let list = node(STATIC, &Component::Scroll(Scroll {
@@ -274,21 +400,28 @@ struct InRole;
 #[sunbird_sdk::plugin(
    platform: "desktop",
    settings: Options,
-   grants: [gateway],
-   description: "See who has a role, with /inrole or from a message that mentions the role",
+   grants: [gateway, discord_read],
+   description: "See who has a role, with /inrole, from a message that mentions it or from a person's menu",
    version: "0.1.0",
    author: "DavidHiFi",
 )]
 impl Plugin for InRole {
    async fn init() -> Result<(), String> {
       declare()?;
-      add_row(Options::load().row)
+      let options = Options::load();
+      add_row(options.row)?;
+      // The command and message row work without it.
+      if let Err(err) = add_person_row(options.person) {
+         write(Level::Warn, &format!("in-role: {err}"));
+      }
+      Ok(())
    }
 
    async fn setting_changed(key: OptionsKey, settings: Options) {
       let done = match key {
          OptionsKey::Name => declare(),
          OptionsKey::Row => add_row(settings.row),
+         OptionsKey::Person => add_person_row(settings.person),
          _ => Ok(()),
       };
       if let Err(err) = done {
@@ -326,6 +459,24 @@ impl Plugin for InRole {
          return;
       };
       if let Err(err) = show(guild, role).await {
+         toast(&format!("Could not open the list: {err}"));
+      }
+   }
+
+   fn menu_action_visible(_tag: u32, target: MenuTarget, _id: u64) -> bool {
+      target == MenuTarget::User && current_place().guild.is_some()
+   }
+
+   fn menu_children(_tag: u32, _target: MenuTarget, _id: u64) -> Vec<Choice> {
+      Vec::new()
+   }
+
+   async fn menu_action(_tag: u32, _child: Option<u32>, _target: MenuTarget, id: u64) {
+      let Some(guild) = current_place().guild else {
+         toast("Open a server first");
+         return;
+      };
+      if let Err(err) = pick_role(guild, id).await {
          toast(&format!("Could not open the list: {err}"));
       }
    }

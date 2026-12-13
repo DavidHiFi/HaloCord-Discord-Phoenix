@@ -13,4 +13,4 @@ sunbird-sdk = { workspace = true }
 
 [package.metadata.hcs]
 section = "Chat"
-blurb   = '''**First Message Guard:** Holds your first message in a new channel until you press Enter again, so it can't go to the wrong place. Off at first.'''
+blurb   = '''**First Message Guard:** Asks you to press Enter twice for your first message in a new channel. Off at first.'''

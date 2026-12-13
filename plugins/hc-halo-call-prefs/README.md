@@ -15,8 +15,7 @@ Calls behave the way they did in HaloCord Yapfast. Ships switched off.
   with the switch above off. Empty by default.
 - **Opening streams**: Discord's `watch_stream` goes through Sunbird's one-poll command runner,
   which can close Discord until loader patch #12 (commands inside Discord's runtime). "Only on Halo's own Sunbird build"
-  (the default) sends it only when `host.sunbird-version` ends in `-halo` or `-halo<n>`, which
-  the private loader's `build.sh` sets (`SUNBIRD_VERSION=...-halo`). Otherwise, and with "Never",
+  (the default) sends it only on a build that grants the `commands-in-runtime` capability tweak (its command runner runs commands inside Discord's runtime; Sunbird's version ending in `-halo` counts too). Otherwise, and with "Never",
   a toast says "Watch NAME's stream: it's live in your call". There is no "always": a crash in
   the middle of a call is never acceptable. A stream waiting for one of the 4 slots gets one if an open
   fails.
@@ -63,7 +62,7 @@ Levels are Yapfast's gain times 100, Discord's saved unit (100 as they come, 199
 200%). Above 199.5 a level is capped here and left to the engine's call-voice boost.
 
 Without patch #12 these commands may close Discord, and nothing on the standard build can stop a
-call starting under one, so the carry-over runs only on the private build (version ending in `-halo`); on the standard build
+call starting under one, so the carry-over runs only on a build that grants the `commands-in-runtime` capability tweak (its command runner runs commands inside Discord's runtime; Sunbird's version ending in `-halo` counts too); on other builds
 it says so and does nothing.
 
 ## Not established
@@ -78,5 +77,4 @@ live when you join. None has been tried by a person yet.
 - Mic on and deafen on join use `toggle_self_mute` and `toggle_self_deaf`, which answer safely from
   plugins on stock Sunbird on Linux.
 - Opening streams (`watch_stream`) and the carry-over (`set_local_volume`, `set_local_mute`,
-  `set_local_video_disabled`) run only when Sunbird's version ends in `-halo`, a build with loader
-  patch #12 (being offered to Sunbird). Elsewhere a toast points at the stream instead.
+  `set_local_video_disabled`) run only on a build that grants the `commands-in-runtime` capability tweak (its command runner runs commands inside Discord's runtime; Sunbird's version ending in `-halo` counts too). Elsewhere a toast points at the stream instead.

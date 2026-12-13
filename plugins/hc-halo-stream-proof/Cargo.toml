@@ -13,4 +13,4 @@ sunbird-sdk = { workspace = true }
 
 [package.metadata.hcs]
 section = "Privacy"
-blurb   = '''**StreamProof:** A shield in the chat header that turns Streamer Mode on and off, and a switch that stops Discord from uploading a still of your Go Live as its preview.'''
+blurb   = '''**StreamProof:** A shield button for Streamer Mode, and stops Discord uploading a still of your Go Live.'''

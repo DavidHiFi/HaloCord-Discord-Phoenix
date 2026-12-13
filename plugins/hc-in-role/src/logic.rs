@@ -25,6 +25,29 @@ pub fn label(nick: Option<&str>, global: Option<&str>, username: Option<&str>, i
    }
 }
 
+/// The most ids Discord lists for a role.
+pub const SERVER_MOST: usize = 100;
+
+/// Whether `text` is a Discord id, so it can go into a query as it is.
+pub fn is_id(text: &str) -> bool {
+   (1..=20).contains(&text.len()) && text.bytes().all(|byte| byte.is_ascii_digit())
+}
+
+/// The note under the heading, from how many ids Discord listed, or none when it listed nothing.
+pub const fn note(listed: Option<usize>) -> &'static str {
+   match listed {
+      Some(count) if count < SERVER_MOST => "Everyone with this role is listed.",
+      Some(_) => {
+         "Discord names at most 100 people, and the rest are members this client has loaded. \
+          Scroll the member list to load more."
+      },
+      None => {
+         "Only members this client has loaded are listed. In big servers, scroll the member list \
+          to load more."
+      },
+   }
+}
+
 /// A command name Discord accepts: 1 to 32 of lowercase letters, digits, - and _.
 pub fn command_name(raw: &str) -> Option<String> {
    let name = raw.trim().trim_start_matches('/').to_lowercase();
@@ -49,6 +72,22 @@ mod tests {
       assert_eq!(label(None, Some("Glob"), Some("user"), "1"), "Glob (@user)");
       assert_eq!(label(None, None, Some("user"), "1"), "@user");
       assert_eq!(label(None, None, None, "1"), "Unknown member 1");
+   }
+
+   #[test]
+   fn checks_ids() {
+      assert!(is_id("123456789012345678"));
+      assert!(!is_id(""));
+      assert!(!is_id("12\"]"));
+      assert!(!is_id("123456789012345678901"));
+   }
+
+   #[test]
+   fn notes_say_how_complete_the_list_is() {
+      assert!(note(Some(0)).starts_with("Everyone"));
+      assert!(note(Some(99)).starts_with("Everyone"));
+      assert!(note(Some(100)).starts_with("Discord names at most"));
+      assert!(note(None).starts_with("Only members"));
    }
 
    #[test]

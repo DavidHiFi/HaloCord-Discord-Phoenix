@@ -14,6 +14,11 @@ use sunbird::plugin::{
       Outcome,
       declare_command,
    },
+   discord_write::{
+      Write,
+      WriteMethod,
+      send,
+   },
    host::now,
    http::{
       Method,
@@ -85,6 +90,27 @@ struct Options {
       default = true
    )]
    put_in_box: bool,
+   #[setting(
+      key = "autoSend",
+      title = "Send the link right away",
+      description = "Sends the link as a message in the chat you ran /bigupload in, instead of the message box",
+      default = false
+   )]
+   auto_send:  bool,
+   #[setting(
+      key = "showDestinationPreview",
+      title = "Show where the file goes",
+      description = "Names the upload site and its address when asking, or as uploading starts",
+      default = true
+   )]
+   show_where: bool,
+   #[setting(
+      key = "wrapVideoEmbeds",
+      title = "Wrap video links so they play in chat",
+      description = "Puts embeds.video in front of a video's link, a third-party site that plays it",
+      default = false
+   )]
+   wrap_video: bool,
 }
 
 thread_local! {
@@ -128,12 +154,7 @@ fn declare() -> Result<(), String> {
    Ok(())
 }
 
-async fn confirm(host: Host, filename: &str, bytes: usize) -> bool {
-   let text = format!(
-      "Upload {filename} ({}) to {}? Anyone with the link can download it.",
-      logic::size(bytes as u64),
-      host.name()
-   );
+async fn confirm(text: String) -> bool {
    let options = vec![
       Choice {
          label: "Upload".to_owned(),
@@ -163,10 +184,13 @@ async fn upload(invocation: Invocation, place: Place) -> Result<String, String> 
    if file.bytes.len() as u64 > host.limit() {
       return Err(format!("{} takes files up to {}", host.name(), logic::size(host.limit())));
    }
-   if options.ask_first && !confirm(host, &file.filename, file.bytes.len()).await {
-      return Ok("Nothing was uploaded.".to_owned());
+   if options.ask_first {
+      let question = logic::question(host, &file.filename, file.bytes.len() as u64, options.show_where);
+      if !confirm(question).await {
+         return Ok("Nothing was uploaded.".to_owned());
+      }
    }
-   toast(&format!("Uploading {} to {}...", file.filename, host.name()));
+   toast(&logic::starting(host, &file.filename, options.show_where));
    let (boundary, body) = logic::form(host, &file.filename, &file.content_type, &file.bytes, now());
    let request = Request {
       method:  Method::Post,
@@ -179,6 +203,23 @@ async fn upload(invocation: Invocation, place: Place) -> Result<String, String> 
       other => format!("the upload failed ({other:?})"),
    })?;
    let link = logic::link(host, response.status, &response.body)?;
+   let link = logic::shared_link(&link, &file.filename, options.wrap_video);
+   if options.auto_send
+      && let Some(channel) = place.channel
+   {
+      let write = Write {
+         method: WriteMethod::Post,
+         path:   format!("/channels/{channel}/messages"),
+         body:   Some(logic::message_body(&link)),
+      };
+      match send(write).await {
+         Ok(response) if response.status < 300 => {
+            return Ok(format!("{} is on {}; its link is sent.", file.filename, host.name()));
+         },
+         Ok(response) => log(&format!("Discord refused the link message ({})", response.status)),
+         Err(err) => log(&format!("the link message failed ({err:?})")),
+      }
+   }
    // Only into the chat it was asked from: a link typed into another chat could end up sent there.
    let same_chat = place.channel.is_some() && current_place().channel == place.channel;
    if options.put_in_box && same_chat && insert_composer(&format!("{link} ")).is_ok() {
@@ -194,11 +235,11 @@ struct BigUpload;
 #[sunbird_sdk::plugin(
    platform: "desktop",
    settings: Options,
-   grants: [http],
+   grants: [http, discord_write],
    enabled: false,
    warning: "/bigupload sends the file you pick to Catbox or Litterbox, where anyone with the link can download it",
    description: "Big file upload: /bigupload puts a file too big for Discord on Catbox or Litterbox and gives you its link",
-   version: "0.1.0",
+   version: "0.2.0",
    author: "Halo",
 )]
 impl Plugin for BigUpload {

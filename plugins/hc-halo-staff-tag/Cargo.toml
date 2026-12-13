@@ -13,4 +13,4 @@ sunbird-sdk = { workspace = true }
 
 [package.metadata.hcs]
 section = "People and servers"
-blurb   = '''**Staff Tag:** A crown after the names of a server's owner, admins and moderators, in chat, the member list and voice channels, and a badge on their profile.'''
+blurb   = '''**Staff Tag:** A crown after the names of a server's owner, admins and moderators.'''

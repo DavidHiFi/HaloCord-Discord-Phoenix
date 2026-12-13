@@ -1,0 +1,16 @@
+[package]
+name              = "hc-voice-messages"
+version           = "0.1.0"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = [ "cdylib" ]
+
+[dependencies]
+sunbird-sdk = { workspace = true }
+
+[package.metadata.hcs]
+section = "Chat"
+blurb   = '''**Voice Messages:** `/voicemessage` sends a WAV, Ogg or MP3 file you pick as a Discord voice message. Off at first.'''

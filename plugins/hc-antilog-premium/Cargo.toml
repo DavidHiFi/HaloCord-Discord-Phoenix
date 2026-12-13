@@ -13,4 +13,4 @@ sunbird-sdk = { workspace = true }
 
 [package.metadata.hcs]
 section = "Account tools"
-blurb   = '''**AntiLog Premium:** Swaps your message for harmless text before deleting it, so message loggers only keep the harmless text. Also `/silentpurgeenhanced`. Off at first.'''
+blurb   = '''**AntiLog Premium:** Swaps a message for harmless text before deleting it, so loggers keep nothing. Off at first.'''

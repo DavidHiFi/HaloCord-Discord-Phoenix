@@ -110,13 +110,15 @@ pub fn mention_insert(user: u64, trailing_space: bool) -> String {
    text
 }
 
-/// The nine values a Sunbird desktop theme can set.
+/// The values a Sunbird desktop theme can set, plus the floating surface.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Palette {
    pub bg_tertiary:  String,
    pub bg_secondary: String,
    pub bg_primary:   String,
    pub bg_elevated:  String,
+   /// Menus, pop-outs, tooltips, modals and cards: the surfaces over content.
+   pub popout:       String,
    pub accent:       String,
    pub text:         String,
    pub text_muted:   String,
@@ -125,7 +127,8 @@ pub struct Palette {
 }
 
 /// MochaCord's colours: Catppuccin Mocha surfaces with MochaCord's blue accent.
-pub const MOCHA: [(&str, &str); 8] = [
+/// The popout is its acrylic popup fill, the Mocha base the glass is tinted with.
+pub const MOCHA: [(&str, &str); 9] = [
    ("bgTertiary", "#11111b"),
    ("bgSecondary", "#181825"),
    ("bgPrimary", "#1e1e2e"),
@@ -134,6 +137,7 @@ pub const MOCHA: [(&str, &str); 8] = [
    ("text", "#cdd6f4"),
    ("textMuted", "#7f849c"),
    ("border", "#45475a"),
+   ("popout", "#1e1e2e"),
 ];
 
 /// Discord's own corners. Any other scale turns on Sunbird's corner
@@ -198,6 +202,7 @@ pub fn mocha_palette(radius_scale: f64) -> Palette {
       text: value(5),
       text_muted: value(6),
       border: value(7),
+      popout: value(8),
       radius_scale,
    }
 }
@@ -240,6 +245,10 @@ pub fn radius(scale: f64) -> f64 {
 fn colour_or(value: &str, fallback: &str) -> String {
    hex_colour(value).unwrap_or_else(|| fallback.to_owned())
 }
+
+/// Put before a theme's CSS, this tells Sunbird the theme is dark, so on a
+/// light Discord it turns every colour the theme does not name dark too.
+pub const DARK_MODE_TAG: &str = "/* @mode dark */\n";
 
 /// The CSS Sunbird's `theme-css` takes. A colour that is not a hex colour
 /// falls back to its MochaCord default, so a typo or a cleared box never
@@ -425,6 +434,7 @@ mod tests {
          text:         MOCHA[5].1.into(),
          text_muted:   MOCHA[6].1.into(),
          border:       MOCHA[7].1.into(),
+         popout:       MOCHA[8].1.into(),
          radius_scale: MOCHA_RADIUS,
       }
    }
@@ -498,7 +508,7 @@ mod tests {
          "--text-normal: #cdd6f4;",
          "--text-muted: #7f849c;",
          "--ui-border-color: #45475a;",
-         "--modal-background: #313244;",
+         "--modal-background: #1e1e2e;",
          "--panel-bg: #181825;",
          "--text-default: #cdd6f4;",
       ] {

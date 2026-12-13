@@ -14,4 +14,4 @@ sunbird-sdk = { workspace = true }
 
 [package.metadata.hcs]
 section = "Voice"
-blurb   = '''**Random Voice:** A dice button by your name joins a random voice channel that has people in it. You can limit it to some servers and to channels of a certain size. Off at first.'''
+blurb   = '''**Random Voice:** A dice button that joins a random voice channel with people in it. Off at first.'''

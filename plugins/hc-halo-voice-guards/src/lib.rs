@@ -147,6 +147,31 @@ thread_local! {
    static STATE: RefCell<State> = RefCell::new(State::default());
 }
 
+/// Whether this Sunbird runs Discord's commands inside Discord's runtime, where one that waits on
+/// the network can't crash it: Halo's private build (its version ends in `-halo`), or any build
+/// whose command runner grants the `commands-in-runtime` capability tweak, which changes nothing
+/// and is let go at once. Asked once per start.
+fn commands_safe() -> bool {
+   capable(&["commands-in-runtime"])
+}
+
+/// Halo's build, or one that grants every capability tweak in `names`, cached for the plugin's
+/// life. A build without one refuses its name without asking Discord anything.
+fn capable(names: &[&str]) -> bool {
+   thread_local! {
+      static KNOWN: std::cell::Cell<Option<bool>> = const { std::cell::Cell::new(None) };
+   }
+   KNOWN.with(|known| {
+      if let Some(capable) = known.get() {
+         return capable;
+      }
+      let capable = logic::private_build(&sunbird_version())
+         || names.iter().all(|name| sunbird::plugin::tweaks::take(name).is_ok());
+      known.set(Some(capable));
+      capable
+   })
+}
+
 fn snowflake(value: &Value) -> Option<u64> {
    value.text().and_then(|text| text.parse().ok()).or_else(|| value.unsigned())
 }
@@ -245,7 +270,7 @@ async fn resend(channel: u64, mute: bool, deaf: bool) -> Result<(), String> {
       format!("{{\"self_mute\":{mute},\"self_deaf\":{deaf}}}"),
       format!("{{\"mute\":{mute},\"deaf\":{deaf}}}"),
    ];
-   if !logic::private_build(&sunbird_version()) {
+   if !commands_safe() {
       return Err("needs a Sunbird that runs commands inside Discord's runtime (loader patch #12)".to_owned());
    }
    let mut last = String::new();
@@ -315,7 +340,7 @@ async fn joined(user: u64, guild: Option<u64>, channel: u64) {
    if !camera_still_due(user, channel, rank).await {
       return;
    }
-   if !logic::private_build(&sunbird_version()) {
+   if !commands_safe() {
       write(Level::Warn, "hc-halo-voice-guards: Auto camera off needs a Sunbird that runs commands inside Discord's runtime (loader patch #12)");
       return;
    }
@@ -433,7 +458,7 @@ struct VoiceGuards;
    enabled: false,
    warning: "Voice state fix sends your mute and deafen again, and Auto camera off turns your camera off, by themselves",
    description: "Voice state fix, Auto camera off and Fake detector: Yapfast's call guards",
-   version: "0.1.0",
+   version: "0.1.1",
    author: "Halo",
 )]
 impl Plugin for VoiceGuards {

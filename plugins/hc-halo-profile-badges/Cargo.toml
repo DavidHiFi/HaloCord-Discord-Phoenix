@@ -13,4 +13,4 @@ sunbird-sdk = { workspace = true }
 
 [package.metadata.hcs]
 section = "People and servers"
-blurb   = '''**Profile Badges:** Badges on profiles for the voice channel someone is in, a new account, the day and time the account was made, and each account they linked, which opens its page.'''
+blurb   = '''**Profile Badges:** Badges on profiles for someone's voice channel, account age and linked accounts.'''
