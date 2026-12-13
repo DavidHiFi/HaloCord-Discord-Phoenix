@@ -192,7 +192,7 @@ async fn revert(at: u64) {
    let already_due = saved().is_some_and(|revert| logic::due(&revert, now()));
    loop {
       let Some(pending) = saved() else { return };
-      if pending.revert_at != at || pending.user != current_user() {
+      if pending.revert_at != at || current_user() != Some(pending.user) {
          return;
       }
       let Some(remaining) = pending.revert_at.checked_sub(now()) else {
@@ -204,7 +204,7 @@ async fn revert(at: u64) {
       sleep(remaining.min(u64::from(STEP_MS)) as u32).await;
    }
    let Some(pending) = saved() else { return };
-   if pending.revert_at != at || pending.user != current_user() {
+   if pending.revert_at != at || current_user() != Some(pending.user) {
       return;
    }
    match set(&pending.original).await {
@@ -242,7 +242,7 @@ impl Plugin for StatusCommand {
    async fn init() -> Result<(), String> {
       declare()?;
       if let Some(pending) = saved() {
-         if pending.user == current_user() {
+         if current_user() == Some(pending.user) {
             defer(REVERT, pending.revert_at);
          }
       }
