@@ -60,7 +60,7 @@ Adding the repository once is all it takes. New plugins and updates come from th
 <!-- plugins:start (made by `cargo hcs readme` from each plugin's [package.metadata.hcs]; edit those, not this list) -->
 
 <details>
-<summary><b>Every plugin (371)</b></summary>
+<summary><b>Every plugin (381)</b></summary>
 
 <br>
 
@@ -113,6 +113,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **ChatGPT Writing:** Fixes typos and adds a face or emoji that fits your mood.
 - **ChatGPT:** `/chatgpt` asks ChatGPT a question using your own key.
 - **Chinese Whispers:** `/whisper` runs your text through a chain of languages for a garbled result.
+- **Client Side Block:** Hides messages from blocked people and from people you list, on your screen only.
 - **Clip Upload:** `/clipupload` sends a video file to the chat as a Discord clip. *(off)*
 - **Compose Mode:** Enter starts a new line instead of sending. Ctrl+Enter sends.
 - **Content Warning:** Hides messages with words you pick behind a spoiler.
@@ -138,6 +139,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Flood Panel:** Sends a flood of messages in a channel at a pace you pick. *(off)*
 - **Forward Details:** Shows where a forwarded message came from and when it was first sent.
 - **Freaky:** `/freakytransform` sends your text in curly letters. *(off)*
+- **Full Search Context:** Right-click a search result to get your plugins' message options, plus Copy Text. *(off)*
 - **Ghosted:** Shows a ghost next to people whose DMs you haven't answered.
 - **GIF Collections:** Sort your GIFs into your own collections. *(off)*
 - **GIF Maker:** `/gifmaker` turns pictures you pick into one looping GIF and sends it. *(off)*
@@ -176,6 +178,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **No Masked URL Paste:** Pasting a link over selected text pastes the plain link, not a hidden one.
 - **No Unblock to Jump:** Jump to a message by its link, or to the message a reply answers, without unblocking anyone.
 - **Normalize Links:** Turns Canary and PTB message links into normal ones that open for everyone.
+- **Notification Title:** Desktop notifications say who wrote, who they replied to, and the channel and server. *(off)*
 - **Nyaaa:** Turns what you send into cute nya speak. *(off)*
 - **Open In App:** Opens music, Steam and Discord links from a message in their own app. *(off)*
 - **OpSec:** Fixes spelling, capitals and full stops in messages you send. *(off)*
@@ -192,6 +195,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Quick Mention:** Mention a message's author in one click.
 - **Quick Reply:** Press Ctrl+Up or Ctrl+Down to reply to the next older or newer message in the channel.
 - **Realtime Timestamps:** Shows the exact second each message was sent. *(off)*
+- **Recent Channel Switcher:** Jumps back to chats you were just in, with stars and unread counts.
 - **Recent DM Switcher:** Ctrl+Tab and Ctrl+Shift+Tab step through your most recent DMs, with a little picker showing where you are.
 - **Replace Google Search:** Searches a message's text on the search site you pick.
 - **Reply Timestamp:** Shows the time a replied-to message was sent, under the reply. *(off)*
@@ -213,6 +217,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Song Link:** Opens a shared song in the music app you use.
 - **Sort Reactions:** Puts the most-used reaction first on every message.
 - **Space Out:** `/spaceout` puts spaces between every letter. *(off)*
+- **Spoof System Messages:** Puts fake Discord system messages only you can see in the open chat, like a fake boost.
 - **Spotify Share Commands:** `/track`, `/album` and `/artist` share what you're playing on Spotify. *(off)*
 - **Starify:** `/starify` wraps your message in sparkles. *(off)*
 - **Sticker Blocker:** Hides any sticker you block. [How to add it](plugins/hc-sticker-blocker/README.md).
@@ -267,6 +272,8 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Random Voice:** A dice button that joins a random voice channel with people in it. *(off)*
 - **Share VC Ban:** Lets people you trust post a voice ban command with one short message. *(off)*
 - **Solo Audio:** Right-click someone in voice and pick Solo to hear only them. Only you hear the change.
+- **Sound Triggers:** Plays a sound when a watched word appears in the chat you are reading.
+- **SoundCloud RPC:** Shows the track SoundCloud says you played last as a listening activity. *(off)*
 - **Status While Active:** Changes your status while you're in voice and puts it back after. *(off)*
 - **Stereo Loader:** True stereo microphone audio at up to 510 kbit/s, from 99f9's PhoenixStereo. Windows only. *(off)*
 - **Stereo Mode:** A button by your name that turns your mic's voice processing off and back on. *(off)*
@@ -323,6 +330,9 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Advanced Permissions:** Opens a channel's permissions in the advanced view and lists what you can do there. *(off)*
 - **All Connections Enabled:** Shows every connection on a profile as usable, and marks the ones Discord had switched off.
 - **AntiGroup:** Leaves group chats as soon as someone else adds you to them. *(off)*
+- **Audit Log Channel:** Right-click a server to open its audit log as a page, with search and loading older entries.
+- **Better Ban Reasons:** Ban from /betterban with your own saved reasons, each deleting messages for the time you pick. *(off)*
+- **Better Bios:** Right-click a person to see when they joined this server, and when their account was made.
 - **Better Joined Date:** Right-click someone to see the exact day and time they joined Discord.
 - **Blocked List:** A searchable list of everyone you blocked.
 - **Boost Counts:** Right-click a server to see who boosts it and how many times.

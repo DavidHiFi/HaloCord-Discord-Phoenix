@@ -15,13 +15,13 @@ DavidHiFi is the main author. [VISION.md](../../VISION.md) is the short version,
 ## The goal
 
 Every HaloCord, TestCord, Equicord and Vencord plugin DavidHiFi used should work in Sunbird (Discord's native Phoenix client), none missing, with enhanced versions where Sunbird's own plugin does less.
-On top of that: the stereo patcher inside Voice & Video, the Stream Deck functions, a native title bar with glass and the Catppuccin Mocha icon, and no white-out or see-through glitches.
+On top of that: the Stereo Loader plugin, the Stream Deck functions, a native title bar with glass and the Catppuccin Mocha icon, and no white-out or see-through glitches.
 
 ## Where it stands
 
-Updated 12 December 2026.
+Updated 13 December 2026.
 
-- `main` has 289 plugin folders (280 Rust plugins, 9 script plugins), all building and passing the checks.
+- `main` has 371 plugin folders (362 Rust plugins, 9 script plugins), all building and passing the checks.
 - The plugins still missing are in [still-missing.tsv](still-missing.tsv). The triage in [triage-2026-12-10.md](triage-2026-12-10.md) sorts each row into buildable now, partly buildable, or needs a new fork hook (and names the hook).
 - [queue-x.tsv](queue-x.tsv) and [queue-y.tsv](queue-y.tsv) are the next two work queues, split so two people or agents can work side by side without touching the same files.
 - The plugins build against one commit of the fork `DavidHiFi/sunbird`, pinned in `plugins/Cargo.toml` and `crates/hcs/src/main.rs`. A new hook lands in the fork first, then the pin moves in its own pull request.

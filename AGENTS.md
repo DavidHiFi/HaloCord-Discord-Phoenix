@@ -172,15 +172,15 @@ What this means for you:
 - An open pull request that conflicts with `main` waits for you to rebase it; the job does not merge it.
 - Your PR is read by a person; the job only flags it.
 
-## Stereo and voice: the Sunbird fork
+## Stereo and voice: the Stereo Loader plugin
 
-Stereo voice cannot be a wasm plugin: it hooks Phoenix's Opus voice encoder, which needs Sunbird's own runtime. It lives in the maintainer's Sunbird fork, [DavidHiFi/sunbird](https://github.com/DavidHiFi/sunbird), on the branch `halocord-voice`, kept as a few commits on top of upstream `main`.
+Stereo and lossless audio come only from the Stereo Loader plugin (`plugins/hc-stereo-loader`, off at first), based on 99f9's [PhoenixStereo](https://github.com/99f9/PhoenixStereo). It is not built into the Sunbird fork, and nothing is added to Discord's own Voice & Video page.
 
-- The encoder is found by pattern at start (`crates/sigs/src/locate/opus.rs`), never by fixed address. If a step fails the feature logs "not found" and stays off.
-- The controls (on or off, stereo, bitrate 8 to 510 kbps, encoder effort, sample depth, gain, music mode and more, each with its own reset) sit in Discord's own Voice & Video page (`crates/runtime-desktop/src/stereo.rs`).
-- `scripts/halocord-update.ps1` in the fork fetches upstream, rebases `halocord-voice` onto `upstream/main`, builds `phoenix-loader` with `stable-x86_64-pc-windows-msvc` (statically linked, `clang-cl` from LLVM for ShadowHook) and installs the new `phoenix.dll`, keeping the last three as backups. `-NoRebase` skips the rebase, `-NoInstall` only builds, `-Rollback` puts the newest backup back. A rebase conflict is undone and reported; it is never forced.
-- Work in the fork follows upstream Sunbird's own [AGENTS.md](https://github.com/sunbird-tools/sunbird/blob/main/AGENTS.md): its rustfmt and clippy rules, its `// SAFETY:` comments on `unsafe`, and its rule never to log or save anything that carries the Discord token.
-- Anything useful to every Sunbird user (for example a mount slot inside the Voice & Video page) is offered upstream as a pull request to `sunbird-tools/sunbird`. Upstream reviews on Gerrit, squashes each PR into one change and rejects merge commits, so send one clean commit per change.
+- All of its settings (stereo on or off, gain, constant bit rate, CELT only, music signal, full band, DTX off, encoder effort, sample depth and more, each with its own reset) sit behind the plugin's cogwheel, on the plugin's own settings page. There is no standalone window: the hook's own floating overlay is never shown.
+- The plugin loads a small native library (`native/`, through Sunbird's `native` grant) that carries the PhoenixStereo hook. Until Stereo Loader is on, the native library is never loaded and Discord's voice is left exactly as it is.
+- The hook finds the encoder setup in `discord_media_core.dll` by pattern on every start, never by fixed address, and keeps the left and right channels apart at a fixed 510 kbit/s.
+- Work in the fork (for the hooks plugins need) follows upstream Sunbird's own [AGENTS.md](https://github.com/sunbird-tools/sunbird/blob/main/AGENTS.md): its rustfmt and clippy rules, its `// SAFETY:` comments on `unsafe`, and its rule never to log or save anything that carries the Discord token.
+- Anything useful to every Sunbird user is offered upstream as a pull request to `sunbird-tools/sunbird`. Upstream reviews on Gerrit, squashes each PR into one change and rejects merge commits, so send one clean commit per change.
 
 ## Stream Deck keys and the hc-deck bridge
 

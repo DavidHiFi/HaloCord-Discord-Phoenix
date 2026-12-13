@@ -161,7 +161,7 @@ Rows that waited on the fork's voice, window, global key, view hiding and typing
 - No Typing Animation (`plugins/hc-no-typing-animation`): the typing indicator's three dots stay still. Uses the fork's `no-animation-typing-dots` switch (DavidHiFi/sunbird#10), Windows only. Sunbird's own No Animations plugin from its catalog has no such switch yet, so this is its own small plugin.
 - Halo Keybinds, HaloCord's global keybinds and HaloKeybinds (partial, `plugins/hc-halo-keybinds`): mute, deafen, leave, rejoin the last call and camera off keys that work while another program is in front, through the fork's global shortcuts and voice calls. Windows only. Push to talk is left out: a plugin hears when a key goes down but not when it comes back up.
 - HaloCord app icon choice, Windows acrylic backdrop (mcblur) and CustomAppIcons: no plugin needed. The fork's Window card in Sunbird's General tab (DavidHiFi/sunbird#5) has the Windows title bar, glass with tint, strength and shade, and an app icon picker (stock, green, Mocha or your own .ico or .png) for the window, taskbar, Alt+Tab, tray and shortcuts.
-- HaloCord mic engine (partial): the fork's Stereo voice section in Discord's own Voice & Video page (DavidHiFi/sunbird#2, from Zak's Phoenix Stereo) covers stereo send up to 510 kbps, the Opus controls, gain with a soft limiter and the raw voice switches. The equaliser, voice effects and extra mics and speakers stay in still-missing as `HaloCord: mic EQ and effects`. Force Mono stays too: plugins cannot switch the output to mono. StereoMode is now `plugins/hc-stereo-mode` (switched off): a button by your name puts the mic on Phoenix's studio input profile (no echo cancelling, noise suppression or auto gain) and back to the profile it saved, on every desktop. It does not flip the Stereo voice section, which plugins cannot reach, so turn stereo on there once.
+- HaloCord mic engine (partial): the Stereo Loader plugin (`plugins/hc-stereo-loader`, off at first, from 99f9's PhoenixStereo) covers stereo send up to 510 kbit/s, the Opus controls, gain and the raw voice switches, all behind the plugin's cogwheel. Nothing sits in Discord's own Voice & Video page. The equaliser, voice effects and extra mics and speakers stay in still-missing as `HaloCord: mic EQ and effects`. Force Mono stays too: plugins cannot switch the output to mono. StereoMode is now `plugins/hc-stereo-mode` (switched off): a button by your name puts the mic on Phoenix's studio input profile (no echo cancelling, noise suppression or auto gain) and back to the profile it saved, on every desktop. Stereo Loader itself is a separate switch in its own settings.
 
 ## Cannot port (and why)
 
@@ -172,23 +172,12 @@ Rows that waited on the fork's voice, window, global key, view hiding and typing
 
 ## Where the coming voice settings module plugs in
 
-Update: DavidHiFi/sunbird#2 built the stereo and Opus half of this into Sunbird itself, as a Stereo voice section in Discord's Voice & Video page, so no `halocord-voice` plugin is needed for it. The plan below is kept for the equaliser and extra devices.
+Update: stereo shipped as the Stereo Loader plugin (`plugins/hc-stereo-loader`), not as a section in Discord's Voice & Video page and not as a `halocord-voice` plugin. The plugin's cogwheel settings are the only controls, and there is no standalone window. What is still to come is the rest of the voice module: the equaliser, voice effects and extra mics and speakers, which need Phoenix audio graph hooks.
 
-The stereo patcher (stereo, multi-channel, unlocked bitrate, flat pass-through) becomes one HaloCord-Sunbird plugin, `halocord-voice`, in two halves:
-
-- The audio half is a native library loaded through Sunbird's `native` grant. It hooks Phoenix's voice encoder setup to set channels, bitrate and the voice processing switches. This part is being written separately.
-- The settings half is the plugin's controls: stereo on or off, channel count, bitrate slider (with marks at 64, 96, 128, 256 and 510 kbps), and switches for echo cancellation, noise suppression and auto gain (all off means flat pass-through). Each is a Sunbird setting with a default and a reset.
-
-Placement, in order of preference:
-
-1. Inside Discord's Voice & Video page. Sunbird has no way to put controls there today. This needs change A below. Once it lands the plugin mounts its section under Discord's own input and output controls, the way the voice panel sat in the old HaloCord.
-2. Until then, the same controls draw on the plugin's own page under Sunbird Settings.
-
-The old HaloCord voice panel had: echo cancellation, noise suppression, auto gain, stereo, adaptive packet time, Opus bitrate (min, target, max), constant bitrate, DTX, encoder complexity, error correction, packet time limits, capture rate, extra mics and speakers with gain, and an equaliser. The voice module should cover the first nine; extra devices and the equaliser need Phoenix audio graph hooks and come later.
+The old HaloCord voice panel had: echo cancellation, noise suppression, auto gain, stereo, adaptive packet time, Opus bitrate (min, target, max), constant bitrate, DTX, encoder complexity, error correction, packet time limits, capture rate, extra mics and speakers with gain, and an equaliser. The stereo, bit rate and processing switches now come from Stereo Loader; extra devices and the equaliser need Phoenix audio graph hooks and come later.
 
 ## Sunbird changes that would help (not sent upstream yet)
 
-- A. A `voice-settings` mount slot: let `ui::mount("voice-settings", node)` draw a plugin's nodes inside Discord's Voice & Video settings page. Sunbird already finds GPUI views by type name and already draws native settings pages, so this joins those two. Blocks item 1 of the voice module placement.
 - B. Typed user flags in member and author decorations, so tag plugins need not read raw JSON. Helps items 9 and 10.
 - C. A typed `PRESENCE_UPDATE` payload. Helps item 9.
 - AG. A call that opens Sunbird's own plugins page (and one plugin's settings). Done in the fork (`open-sunbird-settings`, DavidHiFi/sunbird#6); Plugins Shortcut Button is ported as `plugins/hc-plugins-shortcut`.
@@ -317,3 +306,10 @@ From the p10 list (statuscommand to ZIPplus). Quest Completer was already ported
 - AntiSnitch (`plugins/hc-anti-snitch`): the original's built-in list of watched ids is not shipped; yours comes from the settings or a person's menu, stored on this device. Joins and typing in your open chat alarm, with the original volume and typing settings (typing alerts are throttled per person, which the web original did not need because its toasts replaced each other).
 - AutoDeco (`plugins/hc-auto-deco`, switched off): a person's menu picks the one person; when they join your voice channel you leave it.
 - Auto Jump to Message (`plugins/hc-auto-jump-to-message`): RPC_NOTIFICATION_CREATE jumps to its chat unless muted. The unfocused-only setting cannot read true window focus (no fork query yet), so it currently means "unless that chat is already open".
+
+## Swarm 40 p06 ports, batch 3 (13 December 2026)
+
+- Better Bios (`plugins/hc-better-bios`): desktop profiles have no plugin section slot, so the Member Since line is a row on the person's menu, with the account date under it. The original had no settings; the label and clock ones here match Better Joined Date.
+- Better Ban Reasons (`plugins/hc-better-ban-reasons`, switched off): Phoenix has no ban modal for plugins, so `/betterban <person> [reason]` picks from your saved reasons (each with its delete window), Discord's plain ones, or a written reason, then confirms before banning.
+- Audit Log Channel (`plugins/hc-audit-log-channel`): the channel-list row waits on a sidebar hook, so the page opens from the server's menu instead, with search over the loaded entries, loading older entries, and the name-hiding the original page did in Streamer Mode.
+- Client Side Block (`plugins/hc-client-side-block`): the message-hiding core (blocked people and your list, server lists, a person's menu toggle) through the rewrite hide hook. Hiding voice channels, member list entries, empty role headings and reply bars waits on fork hooks; those settings stay and say so.
