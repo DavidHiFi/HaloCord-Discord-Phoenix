@@ -60,7 +60,7 @@ Adding the repository once is all it takes. New plugins and updates come from th
 <!-- plugins:start (made by `cargo hcs readme` from each plugin's [package.metadata.hcs]; edit those, not this list) -->
 
 <details>
-<summary><b>Every plugin (372)</b></summary>
+<summary><b>Every plugin (376)</b></summary>
 
 <br>
 
@@ -113,6 +113,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **ChatGPT Writing:** Fixes typos and adds a face or emoji that fits your mood.
 - **ChatGPT:** `/chatgpt` asks ChatGPT a question using your own key.
 - **Chinese Whispers:** `/whisper` runs your text through a chain of languages for a garbled result.
+- **Client Side Block:** Hides messages from blocked people and from people you list, on your screen only.
 - **Clip Upload:** `/clipupload` sends a video file to the chat as a Discord clip. *(off)*
 - **Compose Mode:** Enter starts a new line instead of sending. Ctrl+Enter sends.
 - **Content Warning:** Hides messages with words you pick behind a spoiler.
@@ -324,6 +325,9 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Advanced Permissions:** Opens a channel's permissions in the advanced view and lists what you can do there. *(off)*
 - **All Connections Enabled:** Shows every connection on a profile as usable, and marks the ones Discord had switched off.
 - **AntiGroup:** Leaves group chats as soon as someone else adds you to them. *(off)*
+- **Audit Log Channel:** Right-click a server to open its audit log as a page, with search and loading older entries.
+- **Better Ban Reasons:** Ban from /betterban with your own saved reasons, each deleting messages for the time you pick. *(off)*
+- **Better Bios:** Right-click a person to see when they joined this server, and when their account was made.
 - **Better Joined Date:** Right-click someone to see the exact day and time they joined Discord.
 - **Blocked List:** A searchable list of everyone you blocked.
 - **Boost Counts:** Right-click a server to see who boosts it and how many times.

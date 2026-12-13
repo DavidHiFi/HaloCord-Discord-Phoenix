@@ -1,1 +1,0 @@
-- **Better Bios:** new plugin that shows when someone joined this server, and when their account was made, from their right-click menu.

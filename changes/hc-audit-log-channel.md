@@ -1,1 +1,0 @@
-- **Audit Log Channel:** new plugin that opens a server's audit log as a searchable page, with loading older entries, from the server menu.

@@ -1,1 +1,0 @@
-- **Better Ban Reasons:** new plugin that bans with /betterban using your saved reasons, each with its own message-delete window.
