@@ -106,7 +106,7 @@ impl Maker {
       self.at += 1;
       let mut canvas: RgbaImage = ImageBuffer::from_pixel(self.size, self.size, Rgba([0, 0, 0, 0]));
       let fitted_picture = fitted(picture, width, height);
-      imageops::overlay(&mut canvas, &fitted_picture, i64::try_from(x).unwrap_or(0), i64::try_from(y).unwrap_or(0));
+      imageops::overlay(&mut canvas, &fitted_picture, i64::from(x), i64::from(y));
       let fitted_hand = fitted(hand, self.size, self.size);
       imageops::overlay(&mut canvas, &fitted_hand, 0, 0);
       if self.encoder.is_none() {
