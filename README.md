@@ -60,7 +60,7 @@ Adding the repository once is all it takes. New plugins and updates come from th
 <!-- plugins:start (made by `cargo hcs readme` from each plugin's [package.metadata.hcs]; edit those, not this list) -->
 
 <details>
-<summary><b>Every plugin (317)</b></summary>
+<summary><b>Every plugin (319)</b></summary>
 
 <br>
 
@@ -221,6 +221,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Click to Unmute:** Right-click someone in a call to mute or unmute them for yourself.
 - **Fake Voice:** Others see you as muted, deafened or on camera while your mic, sound and camera keep working. *(off)*
 - **Follow Majority:** When most of the people in your voice channel move to another channel, it moves you with them. *(off)*
+- **Follow Me:** Right-click someone and pick Follow Me, and they come with you when you change voice channel. *(off)*
 - **Follow User:** Right-click someone and pick Follow to join every voice channel they go to. *(off)*
 - **Halo Keybinds:** Keys that mute, deafen or leave your call even while another program is in front.
 - **HaloBridge:** Lets desktop tools (a mute key, a bar mic, a voice overlay) drive Discord through a local helper.
@@ -244,6 +245,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Voice Stats:** Shows how long you've spent in voice with each person.
 - **Voice VU Meters:** Shows a live sound meter beside everyone in your voice call.
 - **Volume Booster:** Lets the User Volume slider in a person's menu go to 400%. Off at first, because loud voices clip.
+- **Wait for Slot:** Join the queue for a full voice channel, and get in when a spot opens. *(off)*
 - **Webcam Start Notifier:** Tells you when someone in your call turns their camera on or off. *(off)*
 - **Who's Watching:** Shows who is watching your stream and tells you when someone joins. *(off)*
 
