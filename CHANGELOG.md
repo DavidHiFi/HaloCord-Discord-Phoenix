@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Bypass Status:** banners show again. It misread who sent a message, so it never showed one.
+- **Advanced Permissions:** finds the channel you have open again, so it shows your permissions there.
+- **AtSomeone:** picks from the people in a DM or group again, and keeps a server's list up to date.
 - **Hook:** new plugin that brings a hooked person back to your voice channel when they leave it, and returns you to an anchored person's channel when you are moved.
 - **AntiSnitch:** new plugin that alarms when a person you pick joins your voice channel or starts typing where you are.
 - **AutoDeco:** new plugin that disconnects you from voice when a person you pick joins your channel.

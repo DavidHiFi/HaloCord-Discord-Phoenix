@@ -1,3 +1,0 @@
-- **Bypass Status:** banners show again. It misread who sent a message, so it never showed one.
-- **Advanced Permissions:** finds the channel you have open again, so it shows your permissions there.
-- **AtSomeone:** picks from the people in a DM or group again, and keeps a server's list up to date.
