@@ -1,1 +1,0 @@
-- Auto Jump to Mention, Sort Reactions and Pin to Voice Channel: three TestCord ports. Being mentioned takes you to the message, reactions show most-used first, and pinning a voice channel puts you back when you are moved or dropped.
