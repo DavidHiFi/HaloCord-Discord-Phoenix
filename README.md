@@ -60,7 +60,7 @@ Adding the repository once is all it takes. New plugins and updates come from th
 <!-- plugins:start (made by `cargo hcs readme` from each plugin's [package.metadata.hcs]; edit those, not this list) -->
 
 <details>
-<summary><b>Every plugin (356)</b></summary>
+<summary><b>Every plugin (360)</b></summary>
 
 <br>
 
@@ -185,7 +185,9 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Profanity Filter:** Takes words you list out of messages you send. *(off)*
 - **Pronouns:** Shows people's pronouns next to their name in chat. *(off)*
 - **Quick Mention:** Mention a message's author in one click.
+- **Quick Reply:** Press Ctrl+Up or Ctrl+Down to reply to the next older or newer message in the channel.
 - **Realtime Timestamps:** Shows the exact second each message was sent. *(off)*
+- **Recent DM Switcher:** Ctrl+Tab and Ctrl+Shift+Tab step through your most recent DMs, with a little picker showing where you are.
 - **Replace Google Search:** Searches a message's text on the search site you pick.
 - **Reply Timestamp:** Shows the time a replied-to message was sent, under the reply. *(off)*
 - **Reveal All Spoilers:** Uncovers every spoiler in a message at once. [How to add it](plugins/hc-reveal-all-spoilers/README.md).
@@ -240,6 +242,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 **Voice**
 
 - **Anti Move:** Takes you back when someone else moves you or kicks you out of voice. *(off)*
+- **Auto Mute:** Mutes you in voice after the silence timeout you set, or when someone who is not your friend joins your channel. *(off)*
 - **Better User Tools:** Adds mic test and go quiet buttons beside your mute and deafen buttons. *(off)*
 - **Call Preferences:** Opens streams in your call and joins calls unmuted or deafened, as you choose. *(off)*
 - **Click to Unmute:** Right-click someone in a call to mute or unmute them for yourself.
@@ -435,6 +438,7 @@ These act as you on your account.
 
 - **Auto Theme Switcher:** Switches between your light and dark theme by the time of day.
 - **Channel Badges:** Coloured tags on channels showing what kind they are, like Voice, Forum or NSFW.
+- **Clean Channel Name:** Takes emoji and decoration out of channel names in the list, just for you.
 - **Custom App Icons:** Changes Discord's taskbar icon on Windows to a PNG of your own, with up to 10 kept to switch between.
 - **Custom User Colors:** Marks anyone with a colour you pick from their menu, after their name in lists and chat.
 - **IRC Colors:** Gives everyone their own name colour, like an old IRC chat. [How to add it](plugins/hc-irc-colors/README.md).

@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Chat"
 blurb   = '''**AI Translate:** Rewrites your messages in another language before they send, with free OpenCode Zen models. Off at first.'''
+source    = "TestCord"
+developer = "DavidHiFi"

@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "People and servers"
 blurb   = '''**Steam Status Sync:** Your Discord status sets your Steam chat status too. Off at first.'''
+source    = "Equicord"
+developer = "DavidHiFi"

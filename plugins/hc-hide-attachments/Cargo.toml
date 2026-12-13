@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Chat"
 blurb   = '''**Hide Attachments:** Hide one message's pictures, videos and embeds from its menu, just for you.'''
+source    = "HaloCord"
+developer = "DavidHiFi"

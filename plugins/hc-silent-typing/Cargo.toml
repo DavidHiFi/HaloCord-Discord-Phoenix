@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Chat"
 blurb   = '''**Silent Typing:** Hides that you are typing, everywhere or in chats you pick. Off at first.'''
+source    = "TestCord"
+developer = "DavidHiFi"
