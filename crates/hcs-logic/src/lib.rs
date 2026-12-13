@@ -636,6 +636,47 @@ mod tests {
    }
 
    #[test]
+   fn shipped_theme_file_is_dark_and_complete() {
+      // themes/MochaCord.theme.css is the file the Themes tab loads. It must
+      // pin dark mode and name every token theme_css_with sets, or an unnamed
+      // token keeps Discord's own colour, white on a light Discord.
+      const THEME: &str = include_str!("../../../themes/MochaCord.theme.css");
+      assert!(THEME.contains("@mode dark"), "the theme file does not pin dark mode");
+      assert!(!THEME.contains("radius-scale"), "the theme file reshapes corners");
+      let palette = mocha();
+      let states = States::mocha();
+      let mut expected: Vec<(String, String)> = [
+         ("bg-tertiary", &palette.bg_tertiary),
+         ("bg-secondary", &palette.bg_secondary),
+         ("bg-primary", &palette.bg_primary),
+         ("bg-elevated", &palette.bg_elevated),
+         ("accent-color", &palette.accent),
+         ("text-normal", &palette.text),
+         ("text-muted", &palette.text_muted),
+         ("ui-border-color", &palette.border),
+      ]
+      .into_iter()
+      .map(|(name, colour)| (name.to_owned(), colour_or(colour, "#000000")))
+      .collect();
+      expected.extend(state_tokens(&palette, &states));
+      expected.extend(mana::tokens(&palette, Some(&states)));
+      for (name, colour) in &expected {
+         let line = format!("--{name}: {colour};");
+         assert!(THEME.contains(&line), "{line} is missing from the theme file");
+         assert!(
+            !matches!(colour.as_str(), "#fff" | "#ffffff" | "#ffffffff"),
+            "{name} is white"
+         );
+      }
+      for (name, colour) in extra_tokens(THEME) {
+         assert!(
+            expected.iter().any(|(n, c)| n == &name && c == &colour),
+            "--{name}: {colour} in the theme file is not a MochaCord colour"
+         );
+      }
+   }
+
+   #[test]
    fn state_and_surface_tokens_do_not_overlap() {
       let palette = mocha();
       let states = States::mocha();
