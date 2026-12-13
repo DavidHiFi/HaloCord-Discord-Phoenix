@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Voice"
 blurb   = '''**AutoDeco:** Disconnects you from voice when a person you pick joins your channel. Off at first.'''
+source    = "TestCord"
+developer = "x2b"

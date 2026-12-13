@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Notifications"
 blurb   = '''**AntiSnitch:** Plays an alarm and shows a notice when a person you pick joins your voice channel or starts typing where you are.'''
+source    = "TestCord"
+developer = "dot"

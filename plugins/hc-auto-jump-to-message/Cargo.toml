@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Chat"
 blurb   = '''**Auto Jump to Message:** Opens the chat a desktop notification came from.'''
+source    = "Equicord"
+developer = "k304"
