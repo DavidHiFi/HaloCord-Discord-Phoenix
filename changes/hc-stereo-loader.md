@@ -1,1 +1,0 @@
-- **Stereo Loader:** the main switch now says plainly that stereo is 2 channels at a fixed 510 kbit/s and that the microphone must be set to 2 channels at 48,000 Hz in Windows sound settings.

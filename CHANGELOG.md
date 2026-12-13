@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Stereo Loader:** the main switch now says plainly that stereo is 2 channels at a fixed 510 kbit/s and that the microphone must be set to 2 channels at 48,000 Hz in Windows sound settings.
 - **Account Panel Server Profile:** shows nothing in a server where you have no nickname or server picture (as HaloCord did), and draws one line so it no longer clips at a larger text size. The "Only where I set one" switch goes, since that is now always so.
 - **Custom Folder Icons:** the icon box stays open with its message when the folder limit is reached, instead of closing itself.
 - **Stereo Loader:** true stereo microphone audio at up to 510 kbit/s, from 99f9's PhoenixStereo. Windows only. Off at first.
