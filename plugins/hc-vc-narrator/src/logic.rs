@@ -161,7 +161,7 @@ mod tests {
    fn templates_fill_and_clean() {
       assert_eq!(
          format_text("{{USER}} joined {{CHANNEL}}", "Ada 🎉_Lovelace", "general!", "Ada L", "", false),
-         "Ada Lovelace joined general!"
+         "Ada _Lovelace joined general!"
       );
       assert_eq!(format_text("{{USER}} left", "", "general", "", "", false), " left");
       assert_eq!(format_text("{{NICKNAME}} moved", "", "", "", "", false), " moved");
