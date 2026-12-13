@@ -1,7 +1,6 @@
 USRBG	needs-fork:K	Displays user banners from USRBG, allowing anyone to get a banner without Nitro
 FakeConnections	needs-fork:K	Add fake connections to your own profile, visible only to you. Supports custom display nam
 BetterAudioPlayer	needs-fork:new:attachment-canvas-slot	Adds a spectrograph and oscilloscope visualizer to audio attachment players.
-ClickableRoles	needs-fork:new:profile-role-click	Click on roles in user profiles and the member list to see which members have them.
 FullSearchContext	needs-fork:new:search-result-menu	Makes the message context menu in message search results have all options you'd expect
 ImageZoom	needs-fork:new:image-viewer-hook	Lets you zoom in to images and gifs. Use scroll wheel to zoom in and shift + scroll wheel 
 NotificationTitle	needs-fork:new:notification-text-hook	Makes desktop notifications more informative

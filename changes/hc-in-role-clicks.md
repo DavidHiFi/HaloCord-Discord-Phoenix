@@ -1,0 +1,1 @@
+- **In Role:** a click on a role in someone's profile now shows who else has it. Windows only for now.
