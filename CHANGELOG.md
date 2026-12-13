@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Full Search Context:** new plugin that puts your plugins' message options, Copy Text, Jump to Message and Open Image in Browser on the menu of a search result.
 - **Sunbird pin:** the plugins now build against fork `c70a6991`, which lets plugins add options to the menu on a search result.
 - SoundCloud RPC, Sound Triggers, Spoof System Messages and Recent Channel Switcher: a SoundCloud listening activity, sounds for watched words, nine commands that drop fake Discord system messages only you can see, and a shortcut switcher back to recent chats.
 - **Docs:** the guides and port plan now describe stereo and lossless as coming from the Stereo Loader plugin, with its settings behind the plugin's cogwheel, not from a fork section in Discord's Voice & Video page.

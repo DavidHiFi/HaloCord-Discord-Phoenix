@@ -60,7 +60,7 @@ Adding the repository once is all it takes. New plugins and updates come from th
 <!-- plugins:start (made by `cargo hcs readme` from each plugin's [package.metadata.hcs]; edit those, not this list) -->
 
 <details>
-<summary><b>Every plugin (380)</b></summary>
+<summary><b>Every plugin (381)</b></summary>
 
 <br>
 
@@ -139,6 +139,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Flood Panel:** Sends a flood of messages in a channel at a pace you pick. *(off)*
 - **Forward Details:** Shows where a forwarded message came from and when it was first sent.
 - **Freaky:** `/freakytransform` sends your text in curly letters. *(off)*
+- **Full Search Context:** Right-click a search result to get your plugins' message options, plus Copy Text. *(off)*
 - **Ghosted:** Shows a ghost next to people whose DMs you haven't answered.
 - **GIF Collections:** Sort your GIFs into your own collections. *(off)*
 - **GIF Maker:** `/gifmaker` turns pictures you pick into one looping GIF and sends it. *(off)*

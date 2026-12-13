@@ -1,1 +1,0 @@
-- **Full Search Context:** new plugin that puts your plugins' message options, Copy Text, Jump to Message and Open Image in Browser on the menu of a search result.
