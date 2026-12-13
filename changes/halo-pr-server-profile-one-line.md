@@ -1,1 +1,0 @@
-- **Account Panel Server Profile:** shows nothing in a server where you have no nickname or server picture (as HaloCord did), and draws one line so it no longer clips at a larger text size. The "Only where I set one" switch goes, since that is now always so.

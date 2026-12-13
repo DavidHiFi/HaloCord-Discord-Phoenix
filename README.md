@@ -271,7 +271,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 
 **People and servers**
 
-- **Account Panel Server Profile:** In a server, shows your nickname and picture there above your account row.
+- **Account Panel Server Profile:** In a server where you set a nickname or server picture, shows them above your account row.
 - **Advanced Permissions:** Opens a channel's permissions in the advanced view and lists what you can do there. *(off)*
 - **Better Joined Date:** Right-click someone to see the exact day and time they joined Discord.
 - **Blocked List:** A searchable list of everyone you blocked.

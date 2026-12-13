@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Account Panel Server Profile:** shows nothing in a server where you have no nickname or server picture (as HaloCord did), and draws one line so it no longer clips at a larger text size. The "Only where I set one" switch goes, since that is now always so.
 - **Custom Folder Icons:** the icon box stays open with its message when the folder limit is reached, instead of closing itself.
 - **Stereo Loader:** true stereo microphone audio at up to 510 kbit/s, from 99f9's PhoenixStereo. Windows only. Off at first.
 - **Mocha Look:** stays dark when Discord itself is set to light. A new "Stay dark on a light Discord" setting, on by default, tells Sunbird the look is dark, so every colour MochaCord does not name turns dark instead of showing white (needs Sunbird with the matching change).
