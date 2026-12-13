@@ -2,7 +2,7 @@ plugin	what it needs	what it does
 BetterAudioPlayer	needs-fork:new:attachment-canvas-slot	Adds a spectrograph and oscilloscope visualizer to audio attachment players.
 BetterUploadButton	needs-fork:H	Upload with a single click, open menu with right click
 ClickableRoles	needs-fork:new:profile-role-click	Click on roles in user profiles and the member list to see which members have them. hc-in-role covers picking a role from a person's right-click menu and lists up to 100 people Discord names as well as loaded ones; clicking the role itself in profiles and the member list is missing
-FullSearchContext	needs-fork:new:search-result-menu	Makes the message context menu in message search results have all options you'd expect
+FullSearchContext	needs-fork:new:message-reply-and-forward	Makes the message context menu in message search results have all options you'd expect. hc-full-search-context adds the message rows of other plugins, Copy Text, Jump to Message and Open Image in Browser; Reply, Forward, reactions and Edit are missing
 ImageZoom	needs-fork:new:image-viewer-hook	Lets you zoom in to images and gifs. Use scroll wheel to zoom in and shift + scroll wheel 
 SortFriends	needs-fork:new:friends-list-order	Sorts friend requests by date of receipt. hc-sort-friends covers a page with the requests newest first, opened with /friendrequests; the order of Discord's own Pending list is missing
 VoiceButtons	needs-fork:new:voice-user-row-slot	Quickly DM, mute, or deafen any user right from the voice-call panel. hc-voice-buttons covers a /voicebuttons box listing your call with Open DM, mute for yourself, and server mute and deafen on each person; the buttons on the voice panel itself and the original's settings are missing
@@ -11,7 +11,6 @@ HaloCord: in-game overlay	impossible:no overlay window API; a plugin cannot draw
 HaloCord: mic EQ and effects	needs-fork:A	16-band EQ, voice effects, second and third mics and extra speakers with gain. hc-halo-engine already has the 16-band EQ, reverb and output boost/pan (Linux only); the second and third mics, extra speakers with gain and Windows support are missing
 HaloCord: MochaCord theme (CSS)	needs-fork:new	Colours done in hc-mocha-look (every Mana colour, button and row states). Still missing, each a layout hook: panels split apart with gaps, the chat bar lined up with the user panel, round avatars, per-part corners
 HaloCord: voice panel config (117 values)	needs-fork:A	Every voice, video and screen share value in config.json. hc-halo-engine covers only the EQ, reverb, bit rate and pan (Linux); second and third mics and speakers, spatial audio, VST chains, the limiter, video and screen share values are missing
-AllConnectionsEnabled	needs-fork:new	Enables all connections
 CrashHandlerEnhanced	not-needed:Sunbird already recovers from plugin crashes	Advanced crash handling with detailed logging, statistics, preventive measures, and intell
 deraculpanellayout	impossible:no source exists anywhere, nothing to port	(no description in source)
 FakeDM	needs-fork:new	Injects fake local messages and calls into any channel or DM with persistence across clien
