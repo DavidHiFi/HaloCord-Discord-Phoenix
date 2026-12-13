@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Chat"
 blurb   = '''**Hide Soap:** Hides messages from people you list, and ones with Hebrew letters or words if you turn that on.'''
+source    = "TestCord"
+developer = "x2b"

@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Chat"
 blurb   = '''**Local Message Edit:** Changes or hides a message on your screen only, like a demo. Off at first.'''
+source    = "TestCord"
+developer = "nobody"

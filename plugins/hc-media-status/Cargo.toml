@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Look"
 blurb   = '''**Media Status:** Shows what your Jellyfin or Plex server is playing as your status. Off at first.'''
+source    = "TestCord"
+developer = "x2b"

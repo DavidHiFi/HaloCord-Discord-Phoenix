@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Chat"
 blurb   = '''**Markdown Tables:** Lines a message's table up neatly under it, since Discord shows it as plain text.'''
+source    = "Equicord"
+developer = "yafyx"

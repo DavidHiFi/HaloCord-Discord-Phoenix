@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Chat"
 blurb   = '''**More React:** Shows more quick reactions beside a message, the number is in its settings. Off at first.'''
+source    = "TestCord"
+developer = "x2b"
