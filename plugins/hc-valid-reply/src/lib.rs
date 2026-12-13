@@ -265,7 +265,7 @@ impl Plugin for ValidReply {
       let Some(fetched) = fetched else { return };
       let Some(reply) = Value::parse(&pending.reply_text) else { return };
       if reply.set("referenced_message", &fetched.to_text())
-         && let Err(err) = enqueue("MESSAGE_UPDATE", reply.to_text())
+         && let Err(err) = enqueue("MESSAGE_UPDATE", &reply.to_text())
       {
          write(Level::Warn, &format!("Valid Reply: redraw failed: {err:?}"));
       }
