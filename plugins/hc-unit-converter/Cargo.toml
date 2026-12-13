@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Chat"
 blurb   = '''**Unit Converter:** Converts amounts in a message between metric and imperial. Off at first.'''
+source    = "Equicord"
+developer = "sadan"

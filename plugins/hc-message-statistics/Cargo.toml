@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Chat"
 blurb   = '''**Message Statistics:** `/mystats` shows how many messages you send each day, week and year.'''
+source    = "TestCord"
+developer = "Dann"

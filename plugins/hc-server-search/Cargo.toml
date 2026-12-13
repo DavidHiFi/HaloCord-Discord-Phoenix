@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "People and servers"
 blurb   = '''**Server Search:** a search button at the top of the server list that finds and opens any server or channel.'''
+source    = "Equicord"
+developer = "camila314"

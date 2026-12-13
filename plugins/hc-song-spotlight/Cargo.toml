@@ -15,3 +15,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "People and servers"
 blurb   = '''**Song Spotlight:** Shows the songs people pick for their profile. Off at first.'''
+source    = "Equicord"
+developer = "Nexpid"

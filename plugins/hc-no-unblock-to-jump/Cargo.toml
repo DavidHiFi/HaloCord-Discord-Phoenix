@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Chat"
 blurb   = '''**No Unblock to Jump:** Jump to a message by its link, or to the message a reply answers, without unblocking anyone.'''
+source    = "Vencord"
+developer = "rini"

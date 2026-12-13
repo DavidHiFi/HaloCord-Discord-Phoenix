@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Chat"
 blurb   = '''**Export DM:** saves the open DM or channel as a web page, text, markdown, JSON or spreadsheet file.'''
+source    = "TestCord"
+developer = "Nightcord"

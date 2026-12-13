@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Look"
 blurb   = '''**Auto Theme Switcher:** Switches between your light and dark theme by the time of day.'''
+source    = "TestCord"
+developer = "maddie480"

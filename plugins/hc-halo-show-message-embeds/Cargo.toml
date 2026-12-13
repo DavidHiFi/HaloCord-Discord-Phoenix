@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Chat"
 blurb   = '''**Show Message Embeds:** Show Embed on a message brings back the link previews Discord left out.'''
+source    = "Equicord"
+developer = "Suffocate"

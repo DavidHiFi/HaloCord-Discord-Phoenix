@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Chat"
 blurb   = '''**Forward Details:** Shows where a forwarded message came from and when it was first sent.'''
+source    = "HaloCord"
+developer = "DavidHiFi"

@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Account tools"
 blurb   = '''**Husk:** Reacts with the husk emoji in one click. Off at first.'''
+source    = "Equicord"
+developer = "nin0dev"

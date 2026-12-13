@@ -15,3 +15,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Chat"
 blurb   = '''**Trivia AI:** Asks an AI about a message, using your own key. Off at first.'''
+source    = "Equicord"
+developer = "yash"

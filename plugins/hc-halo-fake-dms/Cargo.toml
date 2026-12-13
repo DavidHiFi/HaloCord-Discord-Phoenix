@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Chat"
 blurb   = '''**Fake DMs:** `/fakedm` adds a message only you can see, as if someone sent it, and nothing about it is ever sent. Off at first.'''
+source    = "HaloCord"
+developer = "DavidHiFi"

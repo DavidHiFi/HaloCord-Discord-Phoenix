@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Chat"
 blurb   = '''**Clip Upload:** `/clipupload` sends a video file to the chat as a Discord clip. Off at first.'''
+source    = "Equicord"
+developer = "qdnx"

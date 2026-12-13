@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Chat"
 blurb   = '''**Message Cleaner:** Deletes your own messages in a channel, newest first. Off at first.'''
+source    = "TestCord"
+developer = "x2b"

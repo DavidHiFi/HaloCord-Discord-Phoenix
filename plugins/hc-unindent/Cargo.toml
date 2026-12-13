@@ -15,3 +15,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Chat"
 blurb   = '''**Unindent:** Lines up pasted code in the code blocks you send. Off at first.'''
+source    = "Vencord"
+developer = "V"

@@ -15,3 +15,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Copy things"
 blurb   = '''**Zip Preview:** Shows what's inside a ZIP file sent in chat.'''
+source    = "Equicord"
+developer = "justjxke"

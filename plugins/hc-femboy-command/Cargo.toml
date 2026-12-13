@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Chat"
 blurb   = '''**Femboy Command:** `/femboy` posts a random safe femboy picture. Off at first.'''
+source    = "TestCord"
+developer = "x2b"

@@ -2,3 +2,5 @@
 [hcs]
 section = "Notifications"
 blurb   = '''**Ignore Calls:** Stops calls from people you pick from ringing. You can still join from the chat. [How to add it](plugins/hc-ignore-calls/README.md).'''
+source    = "Equicord"
+developer = "TheArmagan"

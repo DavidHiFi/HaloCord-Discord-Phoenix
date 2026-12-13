@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Account tools"
 blurb   = '''**Profile Sets:** Save your profile as a set and switch back to it later. Off at first.'''
+source    = "Equicord"
+developer = "omaw"

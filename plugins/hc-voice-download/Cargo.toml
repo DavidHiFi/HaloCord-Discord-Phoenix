@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Copy things"
 blurb   = '''**Voice Download:** Downloads a voice message.'''
+source    = "Vencord"
+developer = "puv"

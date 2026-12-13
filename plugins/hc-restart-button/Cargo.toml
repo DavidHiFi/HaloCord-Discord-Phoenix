@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Look"
 blurb   = '''**Restart Button:** A button in the top corner that restarts Discord.'''
+source    = "HaloCord"
+developer = "DavidHiFi"

@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Voice"
 blurb   = '''**Voice Fake Detector:** Marks people in your voice channel who show as muted or deafened but are still talking. Off at first.'''
+source    = "TestCord"
+developer = "SirPhantom89"

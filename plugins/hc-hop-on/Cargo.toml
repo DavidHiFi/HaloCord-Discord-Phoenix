@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Chat"
 blurb   = '''**Hop On:** Opens Fortnite when someone says "hop on fortnite". You can change the game and the words. Off at first.'''
+source    = "Equicord"
+developer = "lillith <3"

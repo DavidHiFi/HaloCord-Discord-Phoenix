@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "People and servers"
 blurb   = '''**Freeze Presence:** Freezes everyone's status so the member list stops jumping while you read it.'''
+source    = "TestCord"
+developer = "nnenaza"

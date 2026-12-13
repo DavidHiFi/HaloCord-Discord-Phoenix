@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Chat"
 blurb   = '''**Trigger Warning:** Hides files and GIFs with words you pick behind a spoiler.'''
+source    = "TestCord"
+developer = "x2b"

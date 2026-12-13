@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "People and servers"
 blurb   = '''**Friendship Ranks:** Shows how long you've been friends with someone as a fun rank.'''
+source    = "Equicord"
+developer = "Samwich"

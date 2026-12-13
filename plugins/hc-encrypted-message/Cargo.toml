@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Chat"
 blurb   = '''**Encrypted Message:** Scrambles your messages so only people with this plugin can read them. It is not real security. Off at first.'''
+source    = "TestCord"
+developer = "Nightcord and x2b"

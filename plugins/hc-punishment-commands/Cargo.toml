@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "People and servers"
 blurb   = '''**Punishment Commands:** Right-click someone to send your mod bot's mute command for them. Off at first.'''
+source    = "TestCord"
+developer = "x2b"

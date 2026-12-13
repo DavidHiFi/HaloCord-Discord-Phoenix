@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "People and servers"
 blurb   = '''**Server Diff:** Shows what changed in a server's channels, roles and settings since you last looked. Off at first.'''
+source    = "HaloCord"
+developer = "DavidHiFi"
