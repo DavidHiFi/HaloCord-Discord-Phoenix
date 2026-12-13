@@ -42,7 +42,7 @@ pub fn server(text: &str) -> Option<String> {
 #[must_use]
 #[expect(clippy::cast_possible_truncation, clippy::cast_sign_loss, reason = "clamped first")]
 pub const fn poll_ms(seconds: f64) -> u64 {
-   let seconds = if seconds != seconds { 10.0 } else { seconds };
+   let seconds = if seconds.is_nan() { 10.0 } else { seconds };
    let seconds = if seconds < 5.0 { 5.0 } else if seconds > 60.0 { 60.0 } else { seconds };
    (seconds * 1000.0) as u64
 }

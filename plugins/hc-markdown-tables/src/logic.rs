@@ -24,7 +24,7 @@ pub struct Table {
 #[must_use]
 #[expect(clippy::cast_possible_truncation, clippy::cast_sign_loss, reason = "clamped first")]
 pub const fn max_rows(value: f64) -> usize {
-   let value = if value != value { 50.0 } else { value.round() };
+   let value = if value.is_nan() { 50.0 } else { value.round() };
    let value = if value < 5.0 { 5.0 } else if value > 500.0 { 500.0 } else { value };
    value as usize
 }
@@ -106,7 +106,7 @@ pub fn split_row(line: &str) -> Vec<String> {
       }
       if letter == '|' && !escaped_at(&chars, at) {
          cells.push(current.trim().to_owned());
-         current = String::new();
+         current.clear();
       } else {
          current.push(letter);
       }

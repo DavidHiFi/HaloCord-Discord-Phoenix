@@ -11,7 +11,7 @@ pub const MOST: u8 = 20;
    reason = "rounded and clamped first"
 )]
 pub const fn reactions(value: f64) -> u8 {
-   let count = if value != value {
+   let count = if value.is_nan() {
       1.0
    } else {
       value.round()

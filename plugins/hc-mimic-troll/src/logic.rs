@@ -61,6 +61,12 @@ pub fn base_normalize(text: &str) -> String {
    let swapped = text.replace("()", "o").replace("[]", "o");
    let mut out = String::new();
    for letter in swapped.to_lowercase().chars() {
+      // Digits stay digits here; the leet pass folds them. Folding them in
+      // both passes turns "13" into "ie", which then matches inside words.
+      if letter.is_ascii_digit() {
+         out.push(letter);
+         continue;
+      }
       match folded(letter) {
          Some('\0') => {},
          Some(to) => out.push(to),
@@ -130,7 +136,7 @@ fn suspicious(base: &str) -> bool {
    (trailing && (has("im") || before("i", "am")))
       || (digit_somewhere && has("years") && has("old"))
       || (digit_somewhere && base.contains("yo"))
-      || before("age", &tokens.iter().find(|token| token.chars().any(|letter| letter.is_ascii_digit())).unwrap_or(&"").to_string())
+      || before("age", tokens.iter().find(|token| token.chars().any(|letter| letter.is_ascii_digit())).unwrap_or(&"").as_ref())
       || born_year
 }
 
@@ -147,7 +153,7 @@ pub fn contains_blocked(text: &str, custom: &[String]) -> bool {
       .copied()
       .chain(BLOCKED_MORE.iter().copied())
       .chain(custom.iter().map(String::as_str))
-      .map(|term| base_normalize(term))
+      .map(base_normalize)
       .filter(|term| !term.is_empty())
       .collect();
    if terms.iter().any(|term| base.contains(term.as_str()) || leet.contains(term.as_str())) {
@@ -176,7 +182,7 @@ pub fn templated(template: &str, content: &str) -> String {
 #[must_use]
 #[expect(clippy::cast_sign_loss, reason = "clamped first")]
 pub const fn delay_ms(value: f64) -> u64 {
-   let value = if value != value { 1000.0 } else { value };
+   let value = if value.is_nan() { 1000.0 } else { value };
    let value = if value < 500.0 { 500.0 } else if value > 10_000.0 { 10_000.0 } else { value };
    value as u64
 }
@@ -224,6 +230,8 @@ mod tests {
       assert!(contains_blocked("ch1ld", &[]));
       assert!(contains_blocked("n1gger", &[]));
       assert!(!contains_blocked("hello there friend", &[]));
+      assert!(!contains_blocked("this guy is fine", &[]));
+      assert!(contains_blocked("turning 13 soon", &[]));
    }
 
    #[test]

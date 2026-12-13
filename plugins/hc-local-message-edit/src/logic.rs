@@ -21,7 +21,7 @@ impl Edit {
 
 /// The edited text for a message, if it was edited locally.
 #[must_use]
-pub fn edited<'a>(edits: &'a [Edit], channel: u64, message: u64) -> Option<&'a str> {
+pub fn edited(edits: &[Edit], channel: u64, message: u64) -> Option<&str> {
    edits.iter().find(|edit| edit.is(channel, message)).map(|edit| edit.edited.as_str())
 }
 

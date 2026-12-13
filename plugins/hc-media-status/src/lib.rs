@@ -39,7 +39,7 @@ use sunbird::plugin::{
    ui::toast,
 };
 
-const APP_ID: u64 = 133_349_311_952_572_008_2;
+const APP_ID: u64 = 1_333_493_119_525_720_082;
 const FAILS: u32 = 3;
 const AGENT: &str = "HaloCord-MediaStatus/0.1";
 
@@ -288,7 +288,6 @@ async fn plex(options: &Options, server: &str) -> Result<Option<Media>, String> 
       photographer: text(&metadata, "originalTitle"),
       duration_ms: duration,
       position_ms: position,
-      ..Default::default()
    }))
 }
 
