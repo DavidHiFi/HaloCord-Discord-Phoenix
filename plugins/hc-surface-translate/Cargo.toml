@@ -15,4 +15,4 @@ sunbird-sdk = { workspace = true }
 section = "Chat"
 blurb   = '''**Surface Translate:** Channel names in your language, only you see them. Off at first.'''
 source    = "TestCord"
-developer = "MasuRii"
+developer = "DavidHiFi"

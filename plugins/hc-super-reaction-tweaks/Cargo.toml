@@ -15,4 +15,4 @@ sunbird-sdk = { workspace = true }
 section = "Chat"
 blurb   = '''**Super Reactions:** Every reaction you add is a super reaction. Off at first.'''
 source    = "Vencord"
-developer = "FieryFlames"
+developer = "DavidHiFi"

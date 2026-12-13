@@ -15,4 +15,4 @@ sunbird-sdk = { workspace = true }
 section = "Account tools"
 blurb   = '''**RPC Editor:** Changes what your running games and apps show as your activity. Off at first.'''
 source    = "Equicord"
-developer = "Nyako"
+developer = "DavidHiFi"

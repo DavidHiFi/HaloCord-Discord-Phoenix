@@ -54,7 +54,8 @@ Left out for now:
 - BigFileUploadEnhanced: plugins cannot hook Discord's upload flow, and Discord writes only send JSON text, so no file can be uploaded to an outside host and posted in its place. Needs change I.
 - Download All Attachments saving straight to a folder: needs change AH. The port hands files to the browser meanwhile.
 - AntiPing: plugins can read the gateway but not change it, and the request hooks never see incoming pings, so a mention cannot be silenced. Needs change AL.
-- AMRPCStatusDisplayType (G), AnonLi (I and AI), AutoJumpToMention (E), AutoMute (F), BetterDownload (AH), ChannelWallpaper and DisplayServersAsChannels (N to Q), ChatGPTWriting (H): each needs the change named.
+- AMRPCStatusDisplayType (G), AnonLi (I and AI), AutoJumpToMention (E), BetterDownload (AH), ChannelWallpaper and DisplayServersAsChannels (N to Q), ChatGPTWriting (H): each needs the change named.
+- Swarm 40 p03 (this pass): Animalese, Moyai, Guild Picker Dumper, Clean Channel Name (using the rewrite interface's rename-channel), Recent DM Switcher (rebuilt for press-only shortcuts) and Auto Mute are ported, each with host tests in `src/logic.rs`. Quick Reply is ported for replying only: opening the editor to edit a message needs the chat pane's edit command exposed to plugins, which Sunbird does not do yet.
 - CustomDNS: needs native networking inside Discord, which plugins cannot reach.
 - CursorMacOS: changes the cursors of the whole PC, not Discord, so it does not belong in a Discord plugin.
 - Not ported on purpose, because they track people, run the account like a bot, send automated or mass messages, or handle tokens: AntiDeleteMessage, AntiNameChange, AntiNickname, AutoNickname, ApiSniper, AutoBanMenu, AutoChannelReact, AutoReact, AutoDeleteDMs, AutoMessageSender, AutoRedeem, AutoReplyContent, DMAway, BetterGodMode, ClanSwitcher, ContextLarp, DsaWarnings and DXTokenImporter.
@@ -302,3 +303,10 @@ From the p10 list (statuscommand to ZIPplus). Quest Completer was already ported
 - Mod Alert (`plugins/hc-mod-alert` 0.3.0): AntiMod's alarm sound and volume join its notices, and MOVE_MEMBERS counts as a moderator under the broad rule, as AntiMod's permission list had it. AntiMod itself was already ported here.
 - Do Not Disturb While Gaming (`plugins/hc-halo-game-dnd` 0.2.0): the status to set while playing is now a choice (Online, Idle, Do Not Disturb, Invisible), AutoDNDWhilePlaying's one setting. Holds saved before stored the old choice as Do Not Disturb.
 - Anti Move (`plugins/hc-anti-move` 0.2.0): a wait before going back after a forced move or disconnect, AntiDeco's pause, with a recheck so a channel you pick yourself during the wait wins. AntiDeco itself was already ported here as the disconnect half.
+
+## Swarm 40 p06 ports, batch 1 (13 December 2026)
+
+- All Connections Enabled (`plugins/hc-all-connections-enabled`): every connection on a profile is switched on as it arrives, and the ones Discord had off get the original's `(Disabled)` mark. Two small settings of ours (the mark text and a note when one switches on) join the original, which had none.
+- AntiGroup (`plugins/hc-anti-group`, switched off): a new group chat someone else made is left after the wait, with the leaving message first, unless its owner or anyone in it is whitelisted. Every original setting is kept; the wait is in seconds here.
+- AntiPing (`plugins/hc-anti-ping`): the plan's AL hook exists now, so incoming server messages are rewritten before Discord handles them: everyone flag, mentions of you and of your roles come out as the settings say, with friend, server and person bypasses. The snooze the original hid in its toolbox menu is `/antiping-snooze`, and the whitelist toggles are rows on the server and person menus.
+- Anti-Antilog (`plugins/hc-anti-antilog`): nonce lookalikes lose their nonce before Discord handles them, and embeds or attachments an edit removed are put back from the messages this client has seen, including the suppressed-embeds case.

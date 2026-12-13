@@ -15,4 +15,4 @@ sunbird-sdk = { workspace = true }
 section = "Chat"
 blurb   = '''**Anti Rickroll:** Warns under a message when a link is a known rickroll or matches your own list.'''
 source    = "Vencord"
-developer = "x2b"
+developer = "DavidHiFi"
