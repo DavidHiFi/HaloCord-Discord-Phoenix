@@ -244,7 +244,7 @@ async fn refresh(channel: u64, id: u64) {
    if is_hidden(id) && !strip(&json, Options::load().hide_buttons) {
       return;
    }
-   if let Err(err) = enqueue("MESSAGE_UPDATE", json.to_text()) {
+   if let Err(err) = enqueue("MESSAGE_UPDATE", &json.to_text()) {
       write(Level::Warn, &format!("Hide Attachments: redraw failed: {err:?}"));
    }
    STATE.with_borrow(|state| {
