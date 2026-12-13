@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **In Role:** a click on a role in someone's profile now shows who else has it. Windows only for now.
+- **Sunbird pin:** the plugins now build against fork `dc7c5ba3`, which lets a plugin zoom pictures with the plain mouse wheel.
 - **Sunbird pin:** the plugins now build against fork `7ba1cbf4`, which lets a plugin act on a click on a role in a profile.
 - **VC Narrator:** new plugin that announces voice joins, leaves, moves and your own mute changes, with editable messages.
 - **XSOverlay:** new plugin that forwards Discord notifications to XSOverlay, for easy viewing in VR.

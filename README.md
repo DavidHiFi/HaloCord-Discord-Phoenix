@@ -369,7 +369,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Guild Picker Dumper:** Right-click a server to download all its emojis or all its stickers as one zip file.
 - **I Remember You:** Keeps a list of the people you talk to, so you still have their names if you lose a server.
 - **Implicit Relationships:** `/implicit` lists people you talk to a lot who aren't on your friends list.
-- **In Role:** See who has a role, with `/inrole` or from a person's right-click menu.
+- **In Role:** See who has a role, with `/inrole`, a person's menu or a click on a role in their profile.
 - **Invite Defaults:** The invite dialog's first link never expires and has no use limit. *(off)*
 - **Leave All Groups:** Leaves all your group DMs at once, after asking first. *(off)*
 - **More User Tags:** Owner, Admin, Staff, Mod, VC Mod or Chat Mod after member names. *(off)*
