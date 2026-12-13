@@ -1,0 +1,1 @@
+- **Sunbird pin:** the plugins now build against fork `7ba1cbf4`, which lets a plugin act on a click on a role in a profile.
