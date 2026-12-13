@@ -2,6 +2,31 @@
 
 ## Unreleased
 
+- **Reply Timestamp:** new plugin that shows the time a replied-to message was sent, under the reply.
+- **Role Colour Everywhere:** new plugin that colours whole messages by the author's top role colour, at the strength you pick.
+- **Who Reacted:** new plugin that names the people who reacted under each reacted message.
+- Auto Jump to Mention, Sort Reactions and Pin to Voice Channel: three TestCord ports. Being mentioned takes you to the message, reactions show most-used first, and pinning a voice channel puts you back when you are moved or dropped.
+- Voice Spam Ban, Voice Blacklist and Share VC Ban: voice guard ports. A join counter posts your ban command, a per-channel blacklist server-mutes and disconnects people, and trusted people can post the ban command for you.
+- **PetPet:** new plugin that pats a picture you attach, a linked picture, or a person's avatar into a looping GIF with /petpet and sends it here. Sunbird cannot put the file in your message box, so it sends after asking.
+- **AntiFilter:** new plugin that sends your words in lookalike letters, or with hidden invisible marks, so filters miss them.
+- **Auto Reply:** new plugin that answers one-to-one DMs with a line from your list, after a short wait. Off at first.
+- **ChatGPT Writing:** new plugin that fixes typos in your messages and adds a face or emoji to match the mood.
+- **Valid Reply:** new plugin that loads reply previews Discord could not show, instead of "Message could not be loaded".
+- **Anti Move:** now waits a short time before going back after a forced move or disconnect, like AntiDeco did, and a channel you pick yourself during the wait wins.
+- **Do Not Disturb While Gaming:** you can now pick which status to set while playing (Online, Idle, Do Not Disturb or Invisible), like AutoDNDWhilePlaying; Do Not Disturb stays the default.
+- **Mod alert:** now plays AntiMod's alarm sound with each notice, with its own on/off and volume settings, and moving members counts as a moderator under the broad rule.
+- **Image Filename:** new plugin that shows each picture's file name under its message (whole link for GIF sites), as a line because Sunbird has no hover tooltip for pictures yet.
+- **Toggle Video Bind:** new plugin with a key that turns your camera on and off in a call.
+- **Disconnect User:** new plugin that disconnects a chosen person from voice every time they join one, in servers where you can move people.
+- **Export Message:** new plugin that saves one message as a text file from its menu, and your contacts lists to the clipboard on request.
+- **File Preview:** new plugin that opens PDF, Office and 3D files from a message in a viewer page.
+- **Custom Timestamps:** new plugin that writes the time on messages in a format you choose, like [Today at] HH:mm:ss.
+- **Decibel Limiter:** new plugin that mutes anyone suddenly shouting in voice for a moment, then puts their sound back.
+- **Disable Cameras:** new plugin that starts every voice join with your camera off.
+- **Voice Buttons:** the original's settings (which buttons show, server mute/deafen, your own row, which name, button side), a deafen-for-you button that also hides their camera, and Open DM / Mute for me / Server rows on a person's menu while you share a call. The buttons on the voice list rows themselves still need a fork hook.
+- **Sunbird pin:** the plugins now build against fork `c81832f7`, which lets plugins turn the camera on as well as off.
+**Message Colors:** Fixed a crash on messages with wide spaces (like non-breaking spaces) before a colour code, which stopped the plugin loading.
+**Message Link Embeds:** Fixed the same wide-space crash before a message link.
 - **Follow Me:** new plugin that pulls a chosen person along with you between voice channels.
 - **Wait for Slot:** new plugin that queues for a full voice channel and joins when a spot opens.
 - **Fake DMs:** new plugin: `/fakedm` adds a message only you can see, as if someone sent it; nothing about it is ever sent. Needs a Sunbird with `rewrite.mark-local`.
