@@ -232,7 +232,7 @@ impl Options {
    /// token map does not name take it too, ahead of the user's own lines.
    fn look(self) -> (Palette, Option<States>, String) {
       let radius_scale = self.radius;
-      let glass_opacity = u32::try_from(self.menu_glass_opacity.round()).unwrap_or(u32::MAX);
+      let glass_opacity = self.menu_glass_opacity.round().clamp(0.0, 100.0) as u32;
       if self.use_defaults {
          let mut palette = hcs_logic::mocha_palette(radius_scale);
          palette.popout =
