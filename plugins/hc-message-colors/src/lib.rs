@@ -237,7 +237,7 @@ struct MessageColors;
    tags: Hook,
    grants: [gateway, discord_read],
    description: "Shows color codes like #FF0042, rgb() and hsl() in messages as colored swatches under the message",
-   version: "0.1.0",
+   version: "0.1.1",
    author: "DavidHiFi",
 )]
 impl Plugin for MessageColors {
