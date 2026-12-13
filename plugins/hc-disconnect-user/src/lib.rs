@@ -133,7 +133,7 @@ async fn disconnect(guild: u64, user: u64) {
       .filter(|reply| (200..300).contains(&reply.status))
       .and_then(|reply| Value::parse(&reply.body))
       .and_then(|member| member.get("permissions").and_then(|bits| bits.text()))
-      .map_or(false, |bits| logic::can_move(&bits));
+      .is_some_and(|bits| logic::can_move(&bits));
    if !allowed {
       toast("Missing MOVE_MEMBERS permission to disconnect user");
       return;

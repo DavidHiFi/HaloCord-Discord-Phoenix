@@ -4,7 +4,6 @@ use std::cell::RefCell;
 
 use sunbird::plugin::{
    entities::Message,
-   json::Value,
    ui::{
       Action,
       Choice,

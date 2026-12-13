@@ -12,7 +12,7 @@ pub fn sent_ms(id: u64) -> u64 {
 }
 
 fn date_parts(ms: u64, offset_minutes: i32) -> (i64, u32, u32, u32, u32, u32) {
-   let local = i128::try_from(ms).unwrap_or(0) + i128::from(offset_minutes) * 60_000;
+   let local = i128::from(ms) + i128::from(offset_minutes) * 60_000;
    let days = local.div_euclid(DAY_MS);
    let within = local.rem_euclid(DAY_MS);
    let shifted = days + 719_468;

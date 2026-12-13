@@ -13,7 +13,7 @@ pub fn target(saved: &str) -> Option<u64> {
 /// Whether a member permission string (a decimal bitfield) holds MOVE_MEMBERS.
 #[must_use]
 pub fn can_move(permissions: &str) -> bool {
-   permissions.trim().parse::<u64>().map_or(false, |bits| bits & MOVE_MEMBERS != 0)
+   permissions.trim().parse::<u64>().is_ok_and(|bits| bits & MOVE_MEMBERS != 0)
 }
 
 /// Whether `user` just joined or moved voice channels (`old` to `new`), so

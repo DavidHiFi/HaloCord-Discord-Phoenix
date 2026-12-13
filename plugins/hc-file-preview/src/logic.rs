@@ -26,7 +26,7 @@ pub fn viewer(url: &str, force_google: bool, size: Option<u64>) -> Option<(Strin
    } else {
       return None;
    };
-   Some((view, size.map_or(false, |bytes| bytes > TOO_BIG)))
+   Some((view, size.is_some_and(|bytes| bytes > TOO_BIG)))
 }
 
 /// `text` ready to sit inside another address's query.
