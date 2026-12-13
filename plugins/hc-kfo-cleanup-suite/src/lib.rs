@@ -218,14 +218,14 @@ async fn my_id() -> Option<u64> {
 }
 
 fn seen(message: &Value) -> Option<Seen> {
-   let id = message.get("id").and_then(snowflake)?;
+   let id = message.get("id").and_then(|value| snowflake(&value))?;
    let author = message.get("author");
    let author_id = author.as_ref().and_then(|a| a.get("id")).and_then(|value| snowflake(&value)).unwrap_or(0);
    let author_bot = author.as_ref().and_then(|a| a.get("bot")).and_then(|value| value.boolean()).unwrap_or(false);
    let at = message
       .get("timestamp")
       .and_then(|stamp| stamp.text())
-      .and_then(|stamp| parse_rfc3339_ms(stamp));
+      .and_then(|stamp| parse_rfc3339_ms(&stamp));
    let media = message
       .get("attachments")
       .map(|list| !list.items().is_empty())
@@ -235,7 +235,7 @@ fn seen(message: &Value) -> Option<Seen> {
       id,
       author: author_id,
       bot: author_bot,
-      channel: message.get("channel_id").and_then(snowflake).unwrap_or(0),
+      channel: message.get("channel_id").and_then(|value| snowflake(&value)).unwrap_or(0),
       content: message.get("content").and_then(|c| c.text()).unwrap_or_default(),
       at_ms: at,
       has_media: media,
