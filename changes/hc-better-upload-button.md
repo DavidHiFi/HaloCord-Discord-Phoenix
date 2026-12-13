@@ -1,0 +1,1 @@
+- **Better Upload Button:** new plugin that opens the file picker when you click the "+" on the message box, and its menu when you right click.
