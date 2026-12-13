@@ -17,7 +17,7 @@ pub const HEBREW: [&str; 18] = [
 
 /// Whether `letter` is in the Hebrew block (U+0590 to U+05FF).
 #[must_use]
-pub const fn is_hebrew_letter(letter: char) -> bool {
+pub fn is_hebrew_letter(letter: char) -> bool {
    ('\u{0590}'..='\u{05FF}').contains(&letter)
 }
 

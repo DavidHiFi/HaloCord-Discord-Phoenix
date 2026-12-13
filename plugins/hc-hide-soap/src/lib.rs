@@ -137,7 +137,7 @@ fn embed_text(json: &Value) -> String {
    for embed in json.get("embeds").map(|list| list.items()).unwrap_or_default() {
       for key in ["title", "description"] {
          if let Some(part) = embed.get(key).and_then(|part| part.text()) {
-            text.push_str(part);
+            text.push_str(&part);
             text.push('\n');
          }
       }
