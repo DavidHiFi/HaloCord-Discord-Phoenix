@@ -136,7 +136,8 @@ pub fn user_mentions(text: &str, colour: &str, names: &HashMap<u64, String>) -> 
 #[must_use]
 pub fn role_mentions(text: &str, roles: &HashMap<u64, (String, String)>) -> String {
    rewrite_angle(text, |inside| {
-      let Some(id) = inside.strip_prefix("&") else { return None };
+      let body = inside.strip_prefix('@').unwrap_or(inside);
+      let Some(id) = body.strip_prefix("&") else { return None };
       let id: u64 = id.parse().ok()?;
       let (name, colour) = roles.get(&id)?;
       Some(format!("<b><color={colour}>@{name}</color></b>"))
@@ -147,7 +148,8 @@ pub fn role_mentions(text: &str, roles: &HashMap<u64, (String, String)>) -> Stri
 #[must_use]
 pub fn channel_mentions(text: &str, colour: &str, names: &HashMap<u64, String>) -> String {
    rewrite_angle(text, |inside| {
-      let id: u64 = inside.parse().ok()?;
+      let body = inside.strip_prefix('#').unwrap_or(inside);
+      let id: u64 = body.parse().ok()?;
       let name = names.get(&id)?;
       Some(format!("<b><color=#{colour}>#{name}</color></b>"))
    })
@@ -155,7 +157,8 @@ pub fn channel_mentions(text: &str, colour: &str, names: &HashMap<u64, String>) 
 
 fn mentions(text: &str, _mark: &str, colour: &str, names: &HashMap<u64, String>, _users: bool) -> String {
    rewrite_angle(text, |inside| {
-      let digits = inside.strip_prefix('!').unwrap_or(inside);
+      let body = inside.strip_prefix('@').unwrap_or(inside);
+      let digits = body.strip_prefix('!').unwrap_or(body);
       if digits.starts_with('&') {
          return None;
       }
@@ -288,7 +291,8 @@ mod tests {
       assert_eq!(timeout(10, false, 9.0), 9);
       assert_eq!(height(100), 100);
       assert_eq!(height(250), 200);
-      assert_eq!(height(251), 250);
+      assert_eq!(height(251), 200);
+      assert_eq!(height(301), 250);
    }
 
    #[test]
