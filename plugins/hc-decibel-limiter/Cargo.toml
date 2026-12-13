@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Voice"
 blurb   = '''**Decibel Limiter:** Mutes anyone suddenly shouting in voice for a moment, then puts their sound back. Off at first.'''
+source    = "TestCord"
+developer = "Bash"

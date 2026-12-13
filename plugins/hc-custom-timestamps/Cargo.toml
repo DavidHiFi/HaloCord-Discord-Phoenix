@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Chat"
 blurb   = '''**Custom Timestamps:** Writes the time on messages in a format you choose, like [Today at] HH:mm:ss. Off at first.'''
+source    = "Equicord"
+developer = "rini"

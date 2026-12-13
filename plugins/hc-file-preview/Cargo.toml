@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Chat"
 blurb   = '''**File Preview:** Opens PDF, Office and 3D files from a message in a viewer page.'''
+source    = "TestCord"
+developer = "x2b"
