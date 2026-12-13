@@ -60,7 +60,7 @@ Adding the repository once is all it takes. New plugins and updates come from th
 <!-- plugins:start (made by `cargo hcs readme` from each plugin's [package.metadata.hcs]; edit those, not this list) -->
 
 <details>
-<summary><b>Every plugin (381)</b></summary>
+<summary><b>Every plugin (386)</b></summary>
 
 <br>
 
@@ -352,6 +352,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Fast PFP:** Right-click a picture in chat to make it your profile picture or banner. *(off)*
 - **Freeze Presence:** Freezes everyone's status so the member list stops jumping while you read it.
 - **Friend Invites:** Make, see and cancel friend invite links with slash commands. *(off)*
+- **Friend Pruner:** Goes through your friends one by one so you can pick which to unfriend. *(off)*
 - **Friendship Ranks:** Shows how long you've been friends with someone as a fun rank.
 - **GitHub Repos:** Shows someone's public GitHub projects on their profile. *(off)*
 - **Guild Picker Dumper:** Right-click a server to download all its emojis or all its stickers as one zip file.
@@ -408,6 +409,7 @@ These act as you on your account.
 - **Abbreviation:** Writes out short forms like brb and idk in full when you send. You can add your own. *(off)*
 - **Animated Status:** Cycles your custom status through a list of lines you write, one every so many seconds. *(off)*
 - **AntiLog Premium:** Swaps a message for harmless text before deleting it, so loggers keep nothing. *(off)*
+- **AudioBookShelf RPC:** Shows the book you are listening to on your AudioBookShelf server as your Listening to status. *(off)*
 - **Auto Vaporwave:** Sends every message in wide letters. *(off)*
 - **Bring Them Along:** When you join a voice channel, moves the friends you pick in with you. *(off)*
 - **Bulk Friend Remove:** Tick friends from a list and remove them all at once. *(off)*
@@ -417,11 +419,13 @@ These act as you on your account.
 - **Custom RPC:** Shows an activity you write yourself on your profile. Needs a Discord app ID. *(off)*
 - **Do Not Disturb While Gaming:** Your status goes to the one you pick while you play, and back after. *(off)*
 - **Fake URL:** `/fakeurl` sends a link that shows one text but opens another page. *(off)*
+- **Gensokyo Radio RPC:** Shows the song Gensokyo Radio is playing now as your Listening to status. *(off)*
 - **Ghost Typing:** Keeps "is typing" showing under your name until you turn it off. *(off)*
 - **GIF Transfer:** Saves your favourite GIFs to a file and adds them back from one. *(off)*
 - **Husk:** Reacts with the husk emoji in one click. *(off)*
 - **Ignore Activities:** Hides the games, music and streams you pick from your status. [How to add it](plugins/hc-ignore-activities/README.md).
 - **Ingtoninator:** Adds "ington" to a word in your messages. *(off)*
+- **Jellyfin RPC:** Shows what you are playing on your Jellyfin server as your status. *(off)*
 - **Last.fm Rich Presence:** Shows the track you scrobble on Last.fm as your Listening to status. *(off)*
 - **Lyrics Status:** Shows the song lyric you're hearing in Dopamine, Spotify or TIDAL as your status. *(off)*
 - **Message Burst:** Messages you send quickly in a row get added to your last message. *(off)*
@@ -447,6 +451,7 @@ These act as you on your account.
 - **Split Large Messages:** Sends a message that's too long as several smaller ones. *(off)*
 - **Spotify Activity Toggle:** A button that shows or hides your Spotify on your profile. *(off)*
 - **Spotify Controls:** A small Spotify player above your account panel. *(off)*
+- **Stats.fm RPC:** Shows the track Stats.fm says you are playing as your Listening to status. *(off)*
 - **Status Presets:** Save custom statuses and switch back to one in a click. *(off)*
 - **Talk In Reverse:** Sends your messages backwards. *(off)*
 - **Testfetch:** `/testfetch` shows a card about your setup, handy for bug reports. *(off)*

@@ -1,1 +1,0 @@
-- AudioBookShelf RPC, Jellyfin RPC, Stats.fm RPC and Gensokyo Radio RPC: four more listening and watching activities from the rich presence hub, joining the Navidrome, Last.fm, SoundCloud and custom ones already ported. All off at first.
