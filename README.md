@@ -60,7 +60,7 @@ Adding the repository once is all it takes. New plugins and updates come from th
 <!-- plugins:start (made by `cargo hcs readme` from each plugin's [package.metadata.hcs]; edit those, not this list) -->
 
 <details>
-<summary><b>Every plugin (331)</b></summary>
+<summary><b>Every plugin (332)</b></summary>
 
 <br>
 
@@ -167,6 +167,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Open In App:** Opens music, Steam and Discord links from a message in their own app. *(off)*
 - **OpSec:** Fixes spelling, capitals and full stops in messages you send. *(off)*
 - **Personify:** `/persona` rewrites what you type in a voice you describe, using an AI and your own key. *(off)*
+- **PetPet:** `/petpet` pats a picture, link or person's avatar into a looping GIF and sends it. *(off)*
 - **Pin Icon:** Marks pinned messages with a small pin.
 - **Pin Without Asking:** Pin and unpin messages without the "are you sure" box. *(off)*
 - **Plus Reacts:** Type `+:emoji:` to react to the last message. More plus signs go further back. *(off)*

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **PetPet:** new plugin that pats a picture you attach, a linked picture, or a person's avatar into a looping GIF with /petpet and sends it here. Sunbird cannot put the file in your message box, so it sends after asking.
 - **AntiFilter:** new plugin that sends your words in lookalike letters, or with hidden invisible marks, so filters miss them.
 - **Auto Reply:** new plugin that answers one-to-one DMs with a line from your list, after a short wait. Off at first.
 - **ChatGPT Writing:** new plugin that fixes typos in your messages and adds a face or emoji to match the mood.
