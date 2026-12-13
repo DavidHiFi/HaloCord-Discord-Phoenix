@@ -136,7 +136,7 @@ fn suspicious(base: &str) -> bool {
    (trailing && (has("im") || before("i", "am")))
       || (digit_somewhere && has("years") && has("old"))
       || (digit_somewhere && base.contains("yo"))
-      || before("age", tokens.iter().find(|token| token.chars().any(|letter| letter.is_ascii_digit())).unwrap_or(&"").as_ref())
+      || before("age", tokens.iter().find(|token| token.chars().any(|letter| letter.is_ascii_digit())).unwrap_or(&""))
       || born_year
 }
 
