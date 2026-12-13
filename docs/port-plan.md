@@ -314,3 +314,10 @@ From the p10 list (statuscommand to ZIPplus). Quest Completer was already ported
 - AntiSnitch (`plugins/hc-anti-snitch`): the original's built-in list of watched ids is not shipped; yours comes from the settings or a person's menu, stored on this device. Joins and typing in your open chat alarm, with the original volume and typing settings (typing alerts are throttled per person, which the web original did not need because its toasts replaced each other).
 - AutoDeco (`plugins/hc-auto-deco`, switched off): a person's menu picks the one person; when they join your voice channel you leave it.
 - Auto Jump to Message (`plugins/hc-auto-jump-to-message`): RPC_NOTIFICATION_CREATE jumps to its chat unless muted. The unfocused-only setting cannot read true window focus (no fork query yet), so it currently means "unless that chat is already open".
+
+## Swarm 40 p06 ports, batch 3 (13 December 2026)
+
+- Better Bios (`plugins/hc-better-bios`): desktop profiles have no plugin section slot, so the Member Since line is a row on the person's menu, with the account date under it. The original had no settings; the label and clock ones here match Better Joined Date.
+- Better Ban Reasons (`plugins/hc-better-ban-reasons`, switched off): Phoenix has no ban modal for plugins, so `/betterban <person> [reason]` picks from your saved reasons (each with its delete window), Discord's plain ones, or a written reason, then confirms before banning.
+- Audit Log Channel (`plugins/hc-audit-log-channel`): the channel-list row waits on a sidebar hook, so the page opens from the server's menu instead, with search over the loaded entries, loading older entries, and the name-hiding the original page did in Streamer Mode.
+- Client Side Block (`plugins/hc-client-side-block`): the message-hiding core (blocked people and your list, server lists, a person's menu toggle) through the rewrite hide hook. Hiding voice channels, member list entries, empty role headings and reply bars waits on fork hooks; those settings stay and say so.

@@ -1,0 +1,1 @@
+- **Client Side Block:** new plugin that hides messages from blocked people and from people you list, on your screen only.
