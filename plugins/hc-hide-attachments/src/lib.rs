@@ -172,10 +172,10 @@ fn walk(value: &Value, hidden: &HashSet<u64>, hide_buttons: bool) -> bool {
       return false;
    }
    let mut changed = false;
-   if let Some(id) = value.get("id").and_then(|id| id.unsigned()) {
-      if hidden.contains(&id) {
-         changed |= strip(value, hide_buttons);
-      }
+   if let Some(id) = value.get("id").and_then(|id| id.unsigned())
+      && hidden.contains(&id)
+   {
+      changed |= strip(value, hide_buttons);
    }
    for (key, child) in value.entries() {
       let child_changed = walk(&child, hidden, hide_buttons);
