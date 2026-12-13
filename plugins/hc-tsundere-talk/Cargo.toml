@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Chat"
 blurb   = '''**Tsundere Talk:** Rewrites your messages in a tsundere voice with AI, using your own key. Off at first.'''
+source    = "TestCord"
+developer = "x2b"

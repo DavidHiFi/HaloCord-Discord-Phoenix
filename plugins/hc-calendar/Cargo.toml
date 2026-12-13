@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Notifications"
 blurb   = '''**Calendar:** A monthly calendar with notes and reminders for each day.'''
+source    = "TestCord"
+developer = "x2b"

@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Chat"
 blurb   = '''**ID Translater:** Turns bare ID numbers in messages into names and links you can click.'''
+source    = "TestCord"
+developer = "Nightcord"

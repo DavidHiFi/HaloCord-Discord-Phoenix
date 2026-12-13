@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Account tools"
 blurb   = '''**Quest Completer:** Finishes the Discord quests you accept and plays a sound when each is ready. Off at first.'''
+source    = "TestCord"
+developer = "DavidHiFi"

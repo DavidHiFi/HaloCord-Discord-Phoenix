@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Account tools"
 blurb   = '''**Polish Wording:** Tidies your messages as you send them, like fixing apostrophes and adding full stops. Off at first.'''
+source    = "Equicord"
+developer = "Samwich"

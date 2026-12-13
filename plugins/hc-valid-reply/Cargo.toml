@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Chat"
 blurb   = '''**Valid Reply:** Loads reply previews Discord could not show, instead of "Message could not be loaded".'''
+source    = "Vencord"
+developer = "newwares"

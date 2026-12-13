@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Chat"
 blurb   = '''**Keep Current Channel:** Opens the channel you were in when Discord starts again or you switch accounts, each account its own. Off at first.'''
+source    = "Vencord"
+developer = "Nuckyz"

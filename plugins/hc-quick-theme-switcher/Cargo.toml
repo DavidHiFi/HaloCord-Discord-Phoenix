@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Look"
 blurb   = '''**Quick Theme Switcher:** Flick between your themes with a shortcut or `/theme`. Off at first.'''
+source    = "Equicord"
+developer = "prism"

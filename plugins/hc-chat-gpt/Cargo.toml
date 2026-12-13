@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Chat"
 blurb   = '''**ChatGPT:** `/chatgpt` asks ChatGPT a question using your own key.'''
+source    = "TestCord"
+developer = "x2b"

@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Chat"
 blurb   = '''**Message Colors:** Shows a colour swatch next to colour codes like #FF0042.'''
+source    = "Equicord"
+developer = "Hen"

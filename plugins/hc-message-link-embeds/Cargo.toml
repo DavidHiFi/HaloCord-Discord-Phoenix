@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Chat"
 blurb   = '''**Message Link Embeds:** Shows a preview of the message a Discord message link points to.'''
+source    = "Vencord"
+developer = "sunnie"

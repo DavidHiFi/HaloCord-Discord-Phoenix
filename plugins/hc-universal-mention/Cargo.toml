@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Chat"
 blurb   = '''**Universal Mention:** `/mention` finds anyone and mentions them, even if they can't see the channel.'''
+source    = "Equicord"
+developer = "justjxke"

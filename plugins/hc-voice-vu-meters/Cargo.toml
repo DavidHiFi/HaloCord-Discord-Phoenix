@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Voice"
 blurb   = '''**Voice VU Meters:** Shows a live sound meter beside everyone in your voice call.'''
+source    = "TestCord"
+developer = "Kurtzon Audio"

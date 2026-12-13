@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Voice"
 blurb   = '''**Who's Watching:** Shows who is watching your stream and tells you when someone joins. Off at first.'''
+source    = "Equicord"
+developer = "fres"

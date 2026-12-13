@@ -15,3 +15,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Look"
 blurb   = '''**Mocha Look:** MochaCord's Catppuccin Mocha colours on every part of Discord, so nothing flashes white.'''
+source    = "HaloCord"
+developer = "DavidHiFi"

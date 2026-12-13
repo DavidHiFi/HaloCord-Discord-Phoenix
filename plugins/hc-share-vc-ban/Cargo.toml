@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Voice"
 blurb   = '''**Share VC Ban:** Lets people you trust post a voice ban command with one short message. Off at first.'''
+source    = "TestCord"
+developer = "dot"

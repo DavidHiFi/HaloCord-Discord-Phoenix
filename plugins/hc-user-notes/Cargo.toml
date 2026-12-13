@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "People and servers"
 blurb   = '''**User Notes:** Notes on people with no limit, searchable with `/notes`. Off at first.'''
+source    = "TestCord"
+developer = "x2b"

@@ -15,3 +15,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Voice"
 blurb   = '''**Anti Move:** Takes you back when someone else moves you or kicks you out of voice. Off at first.'''
+source    = "HaloCord"
+developer = "DavidHiFi"

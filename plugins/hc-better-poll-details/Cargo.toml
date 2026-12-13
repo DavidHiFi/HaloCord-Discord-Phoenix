@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Chat"
 blurb   = '''**Poll Details:** Shows the votes on each poll answer before you vote.'''
+source    = "Equicord"
+developer = "DavidHiFi"

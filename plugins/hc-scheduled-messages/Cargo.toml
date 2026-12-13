@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Account tools"
 blurb   = '''**Scheduled Messages:** Write a message now and have it sent later. Off at first.'''
+source    = "Equicord"
+developer = "mmeta and prism"

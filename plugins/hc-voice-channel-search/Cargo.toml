@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Voice"
 blurb   = '''**Voice Channel Search:** `/vcsearch` finds voice channels across all your servers.'''
+source    = "TestCord"
+developer = "Nightcord"

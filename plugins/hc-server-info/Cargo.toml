@@ -15,3 +15,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "People and servers"
 blurb   = '''**Server Info:** Right-click a server to see facts about it.'''
+source    = "Vencord"
+developer = "V"

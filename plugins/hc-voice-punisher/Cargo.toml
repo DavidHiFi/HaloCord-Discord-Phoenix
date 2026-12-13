@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Voice"
 blurb   = '''**Voice Spam Ban:** Bans people who keep rejoining a voice channel by posting your ban command. Off at first.'''
+source    = "HaloCord"
+developer = "dot"

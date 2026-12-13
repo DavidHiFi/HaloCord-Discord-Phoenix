@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Voice"
 blurb   = '''**StreamEnhancer:** Your own picture as your Go Live preview, and a higher Go Live bit rate cap. Linux only. Off at first.'''
+source    = "TestCord"
+developer = "omaw"

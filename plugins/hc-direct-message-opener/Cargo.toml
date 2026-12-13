@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "People and servers"
 blurb   = '''**Direct Message Opener:** A button or `/opendm` opens a DM with anyone from their user ID.'''
+source    = "TestCord"
+developer = "SirPhantom89"

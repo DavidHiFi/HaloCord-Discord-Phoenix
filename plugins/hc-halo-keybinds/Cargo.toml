@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Voice"
 blurb   = '''**Halo Keybinds:** Keys that mute, deafen or leave your call even while another program is in front.'''
+source    = "HaloCord"
+developer = "Biszare"

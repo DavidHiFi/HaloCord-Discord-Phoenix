@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Voice"
 blurb   = '''**Call Preferences:** Opens streams in your call and joins calls unmuted or deafened, as you choose. Off at first.'''
+source    = "HaloCord"
+developer = "DavidHiFi"

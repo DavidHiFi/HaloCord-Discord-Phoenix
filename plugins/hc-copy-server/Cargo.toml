@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "People and servers"
 blurb   = '''**Copy Server:** Copies a server's info, roles and channels, or its emoji.'''
+source    = "HaloCord"
+developer = "DavidHiFi"

@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "People and servers"
 blurb   = '''**Show Connections:** Shows the accounts someone has linked to Discord.'''
+source    = "Vencord"
+developer = "TheKodeToad"

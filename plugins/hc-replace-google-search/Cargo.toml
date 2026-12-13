@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Chat"
 blurb   = '''**Replace Google Search:** Searches a message's text on the search site you pick.'''
+source    = "Vencord"
+developer = "Moxxie"

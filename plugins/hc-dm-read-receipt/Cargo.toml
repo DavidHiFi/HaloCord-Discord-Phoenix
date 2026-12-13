@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Chat"
 blurb   = '''**DM Read Receipt:** Shows Seen under your last DM once the other person writes back.'''
+source    = "TestCord"
+developer = "Sharp"

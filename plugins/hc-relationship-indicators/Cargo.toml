@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "People and servers"
 blurb   = '''**Relationship Indicators:** Marks friends and blocked people next to their names. Off at first.'''
+source    = "TestCord"
+developer = "x2b"

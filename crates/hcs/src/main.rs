@@ -498,10 +498,59 @@ const INDEX_FILE: &str = "index.json";
 /// One plugin as the catalog index lists it.
 struct IndexEntry {
    name:        String,
+   title:       String,
    description: String,
+   source:      String,
+   developer:   String,
    platform:    Option<Vec<String>>,
    format:      &'static str,
    sha256:      String,
+}
+
+/// One catalog entry from a plugin's manifest text: its human name from the
+/// blurb's `**Name:**` (else its id tidied up), where it was ported from and
+/// who wrote the original, both from `[package.metadata.hcs]`.
+fn index_entry(
+   name: String,
+   manifest: &str,
+   platform: Option<Vec<String>>,
+   format: &'static str,
+   sha256: String,
+) -> IndexEntry {
+   let blurb = value(manifest, "blurb").unwrap_or_default();
+   IndexEntry {
+      title: title_of(&name, &blurb),
+      name,
+      description: describe(&blurb),
+      source: value(manifest, "source").unwrap_or_default(),
+      developer: value(manifest, "developer").unwrap_or_default(),
+      platform,
+      format,
+      sha256,
+   }
+}
+
+/// A blurb's leading `**Name:**` as a plain title, or the plugin id without
+/// its `hc-` and dashes when the blurb has none.
+fn title_of(name: &str, blurb: &str) -> String {
+   let trimmed = blurb.trim();
+   if let Some(rest) = trimmed.strip_prefix("**")
+      && let Some(end) = rest.find(":**")
+   {
+      return plain(rest[..end].trim()).trim().to_owned();
+   }
+   name.strip_prefix("hc-")
+      .unwrap_or(name)
+      .split('-')
+      .map(|word| {
+         let mut chars = word.chars();
+         match chars.next() {
+            Some(first) => first.to_ascii_uppercase().to_string() + chars.as_str(),
+            None => String::new(),
+         }
+      })
+      .collect::<Vec<_>>()
+      .join(" ")
 }
 
 /// Writes `dist/index.json` for Sunbird's catalog, staging the script plugins
@@ -530,13 +579,13 @@ fn index(root: &Path, args: &[String]) -> Result {
          .filter_map(|file| fs::read_to_string(plugin.join(file)).ok())
          .collect::<Vec<_>>()
          .join("\n");
-      entries.push(IndexEntry {
+      entries.push(index_entry(
          name,
-         description: describe(&value(&manifest, "blurb").unwrap_or_default()),
-         platform: declared_platform(plugin),
-         format: "wasm",
-         sha256: sha256(&bytes),
-      });
+         &manifest,
+         declared_platform(plugin),
+         "wasm",
+         sha256(&bytes),
+      ));
    }
    for (folder, manifest) in plugin_folders(root) {
       let name = name(&folder);
@@ -558,13 +607,13 @@ fn index(root: &Path, args: &[String]) -> Result {
       } else {
          fs::write(&served, &text).map_err(|err| format!("{}: {err}", served.display()))?;
       }
-      entries.push(IndexEntry {
+      entries.push(index_entry(
          name,
-         description: describe(&value(&manifest, "blurb").unwrap_or_default()),
-         platform: None,
-         format: "js",
-         sha256: sha256(text.as_bytes()),
-      });
+         &manifest,
+         None,
+         "js",
+         sha256(text.as_bytes()),
+      ));
    }
    entries.sort_by(|a, b| a.name.cmp(&b.name));
    if let Some(missing) = wanted.iter().find(|want| !entries.iter().any(|entry| &entry.name == *want)) {
@@ -573,6 +622,15 @@ fn index(root: &Path, args: &[String]) -> Result {
    if let Some(entry) = entries.iter().find(|entry| entry.description.is_empty()) {
       return Err(format!(
          "{} has no [package.metadata.hcs] blurb, which the catalog shows",
+         entry.name
+      ));
+   }
+   if let Some(entry) = entries
+      .iter()
+      .find(|entry| entry.source.is_empty() || entry.developer.is_empty())
+   {
+      return Err(format!(
+         "{} has no source and developer in [package.metadata.hcs], which the catalog filters by",
          entry.name
       ));
    }
@@ -649,7 +707,16 @@ fn index_json(entries: &[IndexEntry]) -> String {
    for (position, entry) in entries.iter().enumerate() {
       out.push_str("   {\n");
       out.push_str(&format!("      \"name\": {},\n", json_string(&entry.name)));
+      if !entry.title.is_empty() {
+         out.push_str(&format!("      \"title\": {},\n", json_string(&entry.title)));
+      }
       out.push_str(&format!("      \"description\": {},\n", json_string(&entry.description)));
+      if !entry.source.is_empty() {
+         out.push_str(&format!("      \"source\": {},\n", json_string(&entry.source)));
+      }
+      if !entry.developer.is_empty() {
+         out.push_str(&format!("      \"developer\": {},\n", json_string(&entry.developer)));
+      }
       if let Some(platform) = &entry.platform {
          let values = platform.iter().map(|value| json_string(value)).collect::<Vec<_>>().join(", ");
          out.push_str(&format!("      \"platform\": [{values}],\n"));
@@ -951,25 +1018,33 @@ mod tests {
       let entries = vec![
          IndexEntry {
             name:        "hc-a".to_owned(),
+            title:       "A".to_owned(),
             description: "Says \"hi\".".to_owned(),
+            source:      "Vencord".to_owned(),
+            developer:   "zt".to_owned(),
             platform:    Some(vec!["desktop".to_owned()]),
             format:      "wasm",
             sha256:      "ab".repeat(32),
          },
          IndexEntry {
             name:        "hc-b".to_owned(),
+            title:       "B".to_owned(),
             description: "Quiet.".to_owned(),
+            source:      "HaloCord".to_owned(),
+            developer:   "DavidHiFi".to_owned(),
             platform:    None,
             format:      "js",
             sha256:      "cd".repeat(32),
          },
       ];
       let expected = format!(
-         "[\n   {{\n      \"name\": \"hc-a\",\n      \"description\": \"Says \\\"hi\\\".\",\n      \
-          \"platform\": [\"desktop\"],\n      \"format\": \"wasm\",\n      \"url\": \
-          \"hc-a.wasm\",\n      \"sha256\": \"{}\"\n   }},\n   {{\n      \"name\": \"hc-b\",\n      \
-          \"description\": \"Quiet.\",\n      \"format\": \"js\",\n      \"url\": \
-          \"hc-b.js\",\n      \"sha256\": \"{}\"\n   }}\n]",
+         "[\n   {{\n      \"name\": \"hc-a\",\n      \"title\": \"A\",\n      \
+          \"description\": \"Says \\\"hi\\\".\",\n      \"source\": \"Vencord\",\n      \
+          \"developer\": \"zt\",\n      \"platform\": [\"desktop\"],\n      \"format\": \"wasm\",\n      \
+          \"url\": \"hc-a.wasm\",\n      \"sha256\": \"{}\"\n   }},\n   {{\n      \"name\": \"hc-b\",\n      \
+          \"title\": \"B\",\n      \"description\": \"Quiet.\",\n      \"source\": \"HaloCord\",\n      \
+          \"developer\": \"DavidHiFi\",\n      \"format\": \"js\",\n      \"url\": \"hc-b.js\",\n      \
+          \"sha256\": \"{}\"\n   }}\n]",
          "ab".repeat(32),
          "cd".repeat(32)
       );
@@ -991,12 +1066,12 @@ mod tests {
       .unwrap();
       std::fs::write(
          plugins.join("hc-a").join("Cargo.toml"),
-         "[package.metadata.hcs]\nsection = \"Chat\"\nblurb = '''**A:** Does a.'''\n",
+         "[package.metadata.hcs]\nsection = \"Chat\"\nblurb = '''**A:** Does a.'''\nsource = \"Vencord\"\ndeveloper = \"zt\"\n",
       )
       .unwrap();
       std::fs::write(
          plugins.join("hc-b").join("hcs.toml"),
-         "[hcs]\nblurb = '''**B:** Does b.'''\n",
+         "[hcs]\nblurb = '''**B:** Does b.'''\nsource = \"HaloCord\"\ndeveloper = \"DavidHiFi\"\n",
       )
       .unwrap();
       std::fs::write(plugins.join("hc-b").join("hc-b.js"), "// @description Does b\n").unwrap();
@@ -1004,6 +1079,9 @@ mod tests {
       index(&root, &[]).unwrap();
       let text = std::fs::read_to_string(root.join("dist").join("index.json")).unwrap();
       assert!(text.contains("\"name\": \"hc-a\""));
+      assert!(text.contains("\"title\": \"A\""));
+      assert!(text.contains("\"source\": \"Vencord\""));
+      assert!(text.contains("\"developer\": \"zt\""));
       assert!(text.contains("\"description\": \"Does a.\""));
       assert!(text.contains("\"format\": \"js\""));
       assert!(text.contains("\"url\": \"hc-b.js\""));

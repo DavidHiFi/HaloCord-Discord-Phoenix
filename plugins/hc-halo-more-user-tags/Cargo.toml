@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "People and servers"
 blurb   = '''**More User Tags:** Owner, Admin, Staff, Mod, VC Mod or Chat Mod after member names. Off at first.'''
+source    = "Equicord"
+developer = "Cynosphere"

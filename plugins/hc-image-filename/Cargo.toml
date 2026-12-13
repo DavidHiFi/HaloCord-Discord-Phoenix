@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Chat"
 blurb   = '''**Image Filename:** Shows each picture's file name under its message, instead of only on hover.'''
+source    = "Vencord"
+developer = "V"

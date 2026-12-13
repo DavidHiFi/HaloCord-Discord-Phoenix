@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Notifications"
 blurb   = '''**Ping Notifications:** Pops up a desktop alert when you're pinged or get a DM. Off at first.'''
+source    = "Equicord"
+developer = "smuki"
