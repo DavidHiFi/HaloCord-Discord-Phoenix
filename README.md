@@ -60,7 +60,7 @@ Adding the repository once is all it takes. New plugins and updates come from th
 <!-- plugins:start (made by `cargo hcs readme` from each plugin's [package.metadata.hcs]; edit those, not this list) -->
 
 <details>
-<summary><b>Every plugin (368)</b></summary>
+<summary><b>Every plugin (371)</b></summary>
 
 <br>
 
@@ -99,6 +99,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **At Someone:** Typing @someone mentions a random person in the channel. *(off)*
 - **Auto Jump to Mention:** Takes you to a message when someone mentions you.
 - **Auto Jump to Message:** Opens the chat a desktop notification came from.
+- **Auto Message Repeater:** Sends your messages over and over on a timer. *(off)*
 - **Auto Reply:** Answers DMs for you from a list of messages you write. *(off)*
 - **Auto Zipper:** `/zip` packs files you pick into one zip and sends it to the chat. *(off)*
 - **AutoResponder:** Answers DMs for you in your style, using an AI service. *(off)*
@@ -113,6 +114,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **ChatGPT:** `/chatgpt` asks ChatGPT a question using your own key.
 - **Chinese Whispers:** `/whisper` runs your text through a chain of languages for a garbled result.
 - **Clip Upload:** `/clipupload` sends a video file to the chat as a Discord clip. *(off)*
+- **Compose Mode:** Enter starts a new line instead of sending. Ctrl+Enter sends.
 - **Content Warning:** Hides messages with words you pick behind a spoiler.
 - **Custom Commands:** Make your own slash commands that send a saved message. *(off)*
 - **Custom Timestamps:** Writes the time on messages in a format you choose, like [Today at] HH:mm:ss. *(off)*
@@ -133,6 +135,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **First Message Guard:** Asks you to press Enter twice for your first message in a new channel. *(off)*
 - **Fix File Extensions:** Renames files with odd endings like .mkv or .bmp before they upload, so Discord can preview them. *(off)*
 - **Fix Images Quality:** Loads chat images at the size they were uploaded at, so they look sharp instead of scaled down. Off at first. Windows only.
+- **Flood Panel:** Sends a flood of messages in a channel at a pace you pick. *(off)*
 - **Forward Details:** Shows where a forwarded message came from and when it was first sent.
 - **Freaky:** `/freakytransform` sends your text in curly letters. *(off)*
 - **Ghosted:** Shows a ghost next to people whose DMs you haven't answered.

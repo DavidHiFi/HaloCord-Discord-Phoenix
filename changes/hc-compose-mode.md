@@ -1,1 +1,0 @@
-- **Compose Mode:** new plugin where Enter starts a new line and Ctrl+Enter sends.

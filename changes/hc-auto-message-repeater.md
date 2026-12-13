@@ -1,1 +1,0 @@
-- **Auto Message Repeater:** new plugin that repeats your messages in the open channel on a timer. Off at first.

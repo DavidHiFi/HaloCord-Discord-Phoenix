@@ -1,1 +1,0 @@
-- **Flood Panel:** new plugin that sends a flood of messages in a channel at a pace you pick. Off at first.
