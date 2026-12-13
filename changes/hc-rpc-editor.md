@@ -1,0 +1,1 @@
+- **RPC Editor:** new plugin that edits what your running games and apps show as your activity. Off at first.
