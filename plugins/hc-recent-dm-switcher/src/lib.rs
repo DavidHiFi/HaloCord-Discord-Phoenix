@@ -198,7 +198,7 @@ fn bind(tag: u32, text: &str, held: &mut Option<Mounted>) {
       }
       return;
    };
-   match add_shortcut(tag.into(), &Shortcut { key: keys.key, ctrl: keys.ctrl, shift: keys.shift, alt: keys.alt }) {
+   match add_shortcut(tag, &Shortcut { key: keys.key, ctrl: keys.ctrl, shift: keys.shift, alt: keys.alt }) {
       Ok(mounted) => *held = Some(mounted),
       Err(err) => write(Level::Info, &format!("hc-recent-dm-switcher: no keys for {text}: {}", err.name())),
    }
@@ -353,7 +353,7 @@ async fn step(forward: bool, place: Place) {
    }
    let (snapshot, current) = STATE.with_borrow(|state| (state.snapshot.clone(), state.index));
    let Some(index) = logic::stepped(current, snapshot.len(), forward) else {
-      let placed = snapshot.first().is_some();
+      let placed = !snapshot.is_empty();
       toast(if placed {
          "Recent DM Switcher: only one recent DM so far"
       } else {
@@ -446,14 +446,14 @@ impl Plugin for RecentDmSwitcher {
             record(current_place().channel, &Options::load());
          },
          x if (READ + 1..=READ + 2).contains(&x) => {
-            if let Some(channel) = json.get("id").as_ref().and_then(snowflake) {
-               if let Some(kind) = json.get("type").and_then(|value| value.unsigned()) {
-                  STATE.with_borrow_mut(|state| {
-                     state.types.insert(channel, kind);
-                  });
-                  if DM_TYPES.contains(&kind) {
-                     learn_dm(channel);
-                  }
+            if let Some(channel) = json.get("id").as_ref().and_then(snowflake)
+               && let Some(kind) = json.get("type").and_then(|value| value.unsigned())
+            {
+               STATE.with_borrow_mut(|state| {
+                  state.types.insert(channel, kind);
+               });
+               if DM_TYPES.contains(&kind) {
+                  learn_dm(channel);
                }
             }
          },

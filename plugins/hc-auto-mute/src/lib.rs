@@ -168,10 +168,11 @@ async fn maybe_mute(options: &Options, untrusted: &[u64], in_voice: bool, muted:
       return;
    }
    let spoken_at = STATE.with_borrow(|state| state.spoken_at);
-   if options.enabled && logic::due(spoken_at, now(), logic::timeout_ms(options.timeout), true, false) {
-      if voice::set_self_mute(true).await.is_ok() {
-         say(options, "You have been silent for a while, so your mic has been automatically muted");
-      }
+   if options.enabled
+      && logic::due(spoken_at, now(), logic::timeout_ms(options.timeout), true, false)
+      && voice::set_self_mute(true).await.is_ok()
+   {
+      say(options, "You have been silent for a while, so your mic has been automatically muted");
    }
 }
 
