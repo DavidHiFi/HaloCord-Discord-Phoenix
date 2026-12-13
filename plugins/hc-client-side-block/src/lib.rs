@@ -45,7 +45,7 @@ use sunbird::plugin::{
 use sunbird_sdk::Event;
 
 const MANUAL_KEY: &str = "usersToBlock";
-const ROW: u32 = 10;
+
 /// Discord's relationship type for a block.
 const BLOCKED: u64 = 2;
 
@@ -127,6 +127,7 @@ enum Hook {
    RelationshipRemove,
    MessageCreate,
    MessageUpdate,
+   MenuRow,
 }
 
 struct State {
@@ -243,7 +244,7 @@ impl Plugin for ClientSideBlock {
          conditional: true,
          children:    Vec::new(),
       };
-      let placed = match add_menu_action(ROW, MenuTarget::User, &row) {
+      let placed = match add_menu_action(Hook::MenuRow.into(), MenuTarget::User, &row) {
          Ok(placed) => Some(placed),
          Err(err) => {
             write(Level::Warn, &format!("Client Side Block: no person menu row here ({})", err.name()));
@@ -345,11 +346,11 @@ impl Plugin for ClientSideBlock {
       }
    }
 
-   fn menu_action_visible(_tag: u32, _target: MenuTarget, id: u64) -> bool {
+   fn menu_action_visible(_tag: Hook, _target: MenuTarget, id: u64) -> bool {
       current_user().is_some_and(|me| me != id)
    }
 
-   fn menu_children(_tag: u32, _target: MenuTarget, id: u64) -> Vec<Choice> {
+   fn menu_children(_tag: Hook, _target: MenuTarget, id: u64) -> Vec<Choice> {
       let on = manual_list(&Options::load()).contains(&id);
       vec![Choice {
          label: if on {
@@ -362,7 +363,7 @@ impl Plugin for ClientSideBlock {
       }]
    }
 
-   async fn menu_action(_tag: u32, _child: Option<u32>, _target: MenuTarget, id: u64) {
+   async fn menu_action(_tag: Hook, _child: Option<u32>, _target: MenuTarget, id: u64) {
       let current = stored_manual();
       let (next, added) = if manual_list(&Options::load()).contains(&id) {
          (current.iter().copied().filter(|each| *each != id).collect::<Vec<u64>>(), false)
