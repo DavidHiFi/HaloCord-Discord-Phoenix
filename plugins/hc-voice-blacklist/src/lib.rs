@@ -106,7 +106,7 @@ fn snowflake(value: &Value) -> Option<u64> {
 }
 
 fn field(json: &Value, key: &str) -> Option<u64> {
-   json.get(key).and_then(snowflake)
+   json.get(key).and_then(|value| snowflake(&value))
 }
 
 fn save() {

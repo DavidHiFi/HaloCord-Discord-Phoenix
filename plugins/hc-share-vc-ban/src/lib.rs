@@ -120,7 +120,7 @@ fn snowflake(value: &Value) -> Option<u64> {
 }
 
 fn field(json: &Value, key: &str) -> Option<u64> {
-   json.get(key).and_then(snowflake)
+   json.get(key).and_then(|value| snowflake(&value))
 }
 
 fn save() {
@@ -148,7 +148,7 @@ async fn drain(options: &Options) {
       let Some((channel, command)) = next else {
          return;
       };
-      let body = format!("{{\"content\":{},\"tts\":false,\"flags\":0}}", sunbird::plugin::json::string(&command));
+      let body = format!("{{\"content\":{},\"tts\":false,\"flags\":0}}", logic::quoted(&command));
       match send(Write {
          method: WriteMethod::Post,
          path:   format!("/channels/{channel}/messages"),

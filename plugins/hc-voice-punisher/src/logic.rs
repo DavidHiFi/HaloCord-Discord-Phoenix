@@ -2,6 +2,28 @@ use std::collections::{
    HashMap,
    HashSet,
 };
+use std::fmt::Write as _;
+
+/// A string as a JSON string, quotes included.
+#[must_use]
+pub fn quoted(value: &str) -> String {
+   let mut out = String::from("\"");
+   for ch in value.chars() {
+      match ch {
+         '"' => out.push_str("\\\""),
+         '\\' => out.push_str("\\\\"),
+         '\n' => out.push_str("\\n"),
+         '\r' => out.push_str("\\r"),
+         '\t' => out.push_str("\\t"),
+         c if c.is_control() => {
+            let _ = write!(out, "\\u{:04x}", u32::from(c));
+         },
+         c => out.push(c),
+      }
+   }
+   out.push('"');
+   out
+}
 
 /// Counts voice joins per person and says when the count reaches the limit.
 #[derive(Default)]

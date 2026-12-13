@@ -90,7 +90,7 @@ fn snowflake(value: &Value) -> Option<u64> {
 }
 
 fn field(json: &Value, key: &str) -> Option<u64> {
-   json.get(key).and_then(snowflake)
+   json.get(key).and_then(|value| snowflake(&value))
 }
 
 async fn post_ban(channel: u64, user: u64, options: &Options) {
@@ -103,7 +103,7 @@ async fn post_ban(channel: u64, user: u64, options: &Options) {
    let sent = send(Write {
       method: WriteMethod::Post,
       path:   format!("/channels/{channel}/messages"),
-      body:   Some(format!("{{\"content\":{},\"nonce\":{}}}", sunbird::plugin::json::string(&body), sunbird::plugin::json::string(&nonce))),
+      body:   Some(format!("{{\"content\":{},\"nonce\":{}}}", logic::quoted(&body), logic::quoted(&nonce))),
    })
    .await;
    match sent {
