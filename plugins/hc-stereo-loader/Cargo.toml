@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Voice"
 blurb   = '''**Stereo Loader:** True stereo microphone audio at up to 510 kbit/s, from 99f9's PhoenixStereo. Windows only. Off at first.'''
+source    = "TestCord"
+developer = "SirPhantom89"

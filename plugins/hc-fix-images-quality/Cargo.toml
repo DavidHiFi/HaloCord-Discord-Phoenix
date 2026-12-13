@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Chat"
 blurb   = '''**Fix Images Quality:** Loads chat images at the size they were uploaded at, so they look sharp instead of scaled down. Off at first. Windows only.'''
+source    = "Vencord"
+developer = "Nuckyz"

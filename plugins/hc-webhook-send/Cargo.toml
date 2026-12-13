@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Chat"
 blurb   = '''**Webhook Send:** Post messages through a webhook link. Off at first.'''
+source    = "TestCord"
+developer = "x2b"

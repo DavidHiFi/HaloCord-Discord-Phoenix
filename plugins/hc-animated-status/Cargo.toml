@@ -15,3 +15,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Account tools"
 blurb   = '''**Animated Status:** Cycles your custom status through a list of lines you write, one every so many seconds. Off at first.'''
+source    = "TestCord"
+developer = "shxdes69"

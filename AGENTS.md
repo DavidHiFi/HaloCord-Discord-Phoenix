@@ -99,8 +99,10 @@ GitHub runs the same three checks on every pull request (the `Checks` workflow).
 
    ```toml
    [package.metadata.hcs]
-   section = "Chat"   # Copy things, Chat, Voice, Notifications, People and servers, Account tools, Look or Stream Deck
-   blurb   = '''**Plain Name:** What it does, in one short plain sentence.'''
+   section   = "Chat"   # Copy things, Chat, Voice, Notifications, People and servers, Account tools, Look or Stream Deck
+   blurb     = '''**Plain Name:** What it does, in one short plain sentence.'''
+   source    = "Vencord"   # HaloCord, TestCord, Equicord, Vencord or Sunbird: where this plugin was ported from
+   developer = "zt"   # Who wrote the original plugin
    ```
 
    Keep the blurb under about 20 words, with no code words, and end it with `Off at first.` when the plugin starts switched off (the README shows that as *(off)*).
@@ -219,7 +221,7 @@ Rules while checking:
 Sunbird's catalog reads the plugins from this repository's `catalog` branch, which the `Catalog` workflow rewrites on every push to `main`. There are no GitHub releases, tags or `external.json` for these plugins, so never create one.
 
 - `catalog` holds build output only: every packed plugin and `index.json`, nothing from the source tree.
-- `index.json` is a JSON array, one entry per plugin: `name`, `description`, `platform` (left out when the plugin runs everywhere), `format` (`wasm`), `url` (relative to the index) and `sha256`. `cargo hcs index` writes it. Sunbird's `crates/runtime/src/repos.rs` reads it.
+- `index.json` is a JSON array, one entry per plugin: `name`, `title` (the human name from the blurb), `description`, `source` and `developer` (from `[package.metadata.hcs]`), `platform` (left out when the plugin runs everywhere), `format` (`wasm`), `url` (relative to the index) and `sha256`. `cargo hcs index` writes it and fails when a plugin has no source or developer. Sunbird's `crates/runtime/src/repos.rs` reads it.
 - An address of `owner/repo` in Sunbird means that GitHub repo's latest release `external.json`. This repo never uses that form; its link is the full `https://raw.githubusercontent.com/DavidHiFi/HaloCord-Sunbird/catalog/index.json`.
 - Users add that link once with + Repository in Sunbird's Plugin Catalog, and every plugin and update comes from it.
 - The weekly `Catalog health` workflow rebuilds against the newest commit of [DavidHiFi/sunbird](https://github.com/DavidHiFi/sunbird) and opens an issue when a plugin fails to build or the published index no longer matches the source.

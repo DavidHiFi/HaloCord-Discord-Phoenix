@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Chat"
 blurb   = '''**Native Translate:** Translates messages, and what you send if you like, using Google Translate. Off at first.'''
+source    = "TestCord"
+developer = "x2b"

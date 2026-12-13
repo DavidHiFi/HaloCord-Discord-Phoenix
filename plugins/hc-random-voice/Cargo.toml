@@ -15,3 +15,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Voice"
 blurb   = '''**Random Voice:** A dice button that joins a random voice channel with people in it. Off at first.'''
+source    = "Equicord"
+developer = "xijexo"

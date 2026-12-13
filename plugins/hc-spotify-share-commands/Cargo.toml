@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Chat"
 blurb   = '''**Spotify Share Commands:** `/track`, `/album` and `/artist` share what you're playing on Spotify. Off at first.'''
+source    = "Vencord"
+developer = "katlyn"

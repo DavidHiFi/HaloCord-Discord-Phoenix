@@ -2,3 +2,5 @@
 [hcs]
 section = "Account tools"
 blurb   = '''**Ignore Activities:** Hides the games, music and streams you pick from your status. [How to add it](plugins/hc-ignore-activities/README.md).'''
+source    = "Vencord"
+developer = "Nuckyz"

@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Chat"
 blurb   = '''**Better Formatting:** Wrap text in marks like `^^small^^`, or style selected text from a button menu.'''
+source    = "TestCord"
+developer = "x2b"

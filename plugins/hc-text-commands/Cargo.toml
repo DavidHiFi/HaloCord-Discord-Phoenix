@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Account tools"
 blurb   = '''**Text Commands:** `/clap`, `/bold` and `/annoil` change your text before it's sent. Off at first.'''
+source    = "TestCord"
+developer = "DavidHiFi"

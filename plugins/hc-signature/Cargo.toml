@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Account tools"
 blurb   = '''**Signature:** Adds your signature to the end of your messages. Off at first.'''
+source    = "Equicord"
+developer = "Ven, Rini, ImBanana and KrystalSkull"

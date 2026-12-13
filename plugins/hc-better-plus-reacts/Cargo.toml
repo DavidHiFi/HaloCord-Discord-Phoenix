@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Chat"
 blurb   = '''**Plus Reacts:** Type `+:emoji:` to react to the last message. More plus signs go further back. Off at first.'''
+source    = "Equicord"
+developer = "Joona"

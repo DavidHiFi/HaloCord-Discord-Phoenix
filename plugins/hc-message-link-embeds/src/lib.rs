@@ -270,7 +270,7 @@ struct MessageLinkEmbeds;
    tags: Hook,
    grants: [gateway, discord_read],
    description: "Shows a preview of the message a Discord message link points to, under the message with the link",
-   version: "0.1.0",
+   version: "0.1.1",
    author: "DavidHiFi",
 )]
 impl Plugin for MessageLinkEmbeds {

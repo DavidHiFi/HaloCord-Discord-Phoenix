@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "People and servers"
 blurb   = '''**Fast PFP:** Right-click a picture in chat to make it your profile picture or banner. Off at first.'''
+source    = "TestCord"
+developer = "Unknown"

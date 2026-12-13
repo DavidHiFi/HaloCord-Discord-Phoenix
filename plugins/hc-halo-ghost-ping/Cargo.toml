@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Notifications"
 blurb   = '''**Ghost Ping:** Tells you when someone pings you and then deletes the message.'''
+source    = "HaloCord"
+developer = "DavidHiFi"

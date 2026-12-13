@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Copy things"
 blurb   = '''**View Raw Variant:** Shows the full hidden details of a person, channel or server. Off at first.'''
+source    = "TestCord"
+developer = "King Fish"

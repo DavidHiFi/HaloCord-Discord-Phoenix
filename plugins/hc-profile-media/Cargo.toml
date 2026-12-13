@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "People and servers"
 blurb   = '''**Profile Media:** Right-click someone to open or copy their avatar or banner at full size.'''
+source    = "TestCord"
+developer = "SirPhantom89"

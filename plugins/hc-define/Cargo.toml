@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Chat"
 blurb   = '''**Define:** `/define` looks up what a word means.'''
+source    = "TestCord"
+developer = "Sharp"

@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Chat"
 blurb   = '''**Message Load Timer:** Shows how long a channel took to load.'''
+source    = "Equicord"
+developer = "GroupXyz"

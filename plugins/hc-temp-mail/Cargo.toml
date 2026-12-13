@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Privacy"
 blurb   = '''**Temp Mail:** `/tempmail` makes a throwaway email address and shows its inbox. Off at first.'''
+source    = "TestCord"
+developer = "SirPhantom89"

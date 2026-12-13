@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Chat"
 blurb   = '''**Last Active:** Right-click someone or a channel to jump to the last message they or you sent there.'''
+source    = "Equicord"
+developer = "Crxa"

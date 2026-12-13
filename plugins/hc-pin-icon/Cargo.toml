@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Chat"
 blurb   = '''**Pin Icon:** Marks pinned messages with a small pin.'''
+source    = "Equicord"
+developer = "i am me"

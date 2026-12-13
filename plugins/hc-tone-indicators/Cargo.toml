@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Chat"
 blurb   = '''**Tone Indicators:** Explains tone tags like /j or /srs under the message. Off at first.'''
+source    = "Equicord"
+developer = "justjxke"
