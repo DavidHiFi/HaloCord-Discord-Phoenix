@@ -217,6 +217,7 @@ impl Plugin for AutoDeco {
                decide(&seat, None).await;
             }
          },
+         Hook::MenuRow => {},
       }
    }
 
@@ -253,7 +254,7 @@ impl Plugin for AutoDeco {
 fn seed(json: &Value) {
    let guilds = match json.get("guilds") {
       Some(guilds) => guilds.items(),
-      None => vec![json.clone()],
+      None => vec![(*json).clone()],
    };
    STATE.with_borrow_mut(|state| {
       for guild in &guilds {

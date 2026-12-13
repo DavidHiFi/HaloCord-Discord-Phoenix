@@ -269,7 +269,7 @@ async fn voice(json: &Value, guild_hint: Option<u64>) {
       return;
    }
    let me = current_user();
-   let (user, before, now) = if id(json, "channel_id").is_none() {
+   let (user, before, seat_now) = if id(json, "channel_id").is_none() {
       let Some(user) = id(json, "user_id") else {
          return;
       };
@@ -286,12 +286,12 @@ async fn voice(json: &Value, guild_hint: Option<u64>) {
    let mine = STATE.with_borrow(|state| my_seat(state));
 
    if Some(user) == anchored && options.anchor_on {
-      if now.is_none() {
+      if seat_now.is_none() {
          if options.anchor_notices {
             let name = person_name(user).await;
             notify("Anchor: suspended", Some(&format!("{name} left the voice channel")), false);
          }
-      } else if mine.is_some() && mine != now {
+      } else if mine.is_some() && mine != seat_now {
          sleep(logic_ms_anchor(&options)).await;
          STATE.with_borrow_mut(|state| state.last_anchor = now());
          if STATE.with_borrow(|state| state.anchored) == anchored {
@@ -301,7 +301,7 @@ async fn voice(json: &Value, guild_hint: Option<u64>) {
    }
 
    if Some(user) == hooked {
-      match now {
+      match seat_now {
          None => {
             if options.notices {
                let name = person_name(user).await;
@@ -309,7 +309,7 @@ async fn voice(json: &Value, guild_hint: Option<u64>) {
             }
          },
          Some(_) => {
-            if logic::hook_move(mine, now).is_some() {
+            if logic::hook_move(mine, seat_now).is_some() {
                say(&options, "hooked person changed channel, bringing them back after the wait");
                sleep(logic_ms_reconnect(&options)).await;
                let again = STATE.with_borrow(|state| {
@@ -332,10 +332,10 @@ async fn voice(json: &Value, guild_hint: Option<u64>) {
 
    if Some(user) == me
       && let Some(hooked_id) = hooked
-      && before != now
+      && before != seat_now
    {
       let theirs = STATE.with_borrow(|state| state.seats.get(&hooked_id).copied());
-      if logic::hook_move(now, theirs).is_some() {
+      if logic::hook_move(seat_now, theirs).is_some() {
          say(&options, "you changed channel, bringing the hooked person with you after the wait");
          sleep(logic_ms_reconnect(&options)).await;
          let again = STATE.with_borrow(|state| {
@@ -472,7 +472,7 @@ impl Plugin for Accroche {
                voice(&seat, None).await;
             }
          },
-         Hook::Tick => {},
+         Hook::Tick | Hook::MenuHook | Hook::MenuAnchor | Hook::Send => {},
       }
    }
 
@@ -522,15 +522,12 @@ impl Plugin for Accroche {
             store(HOOKED_KEY, next);
             STATE.with_borrow_mut(|state| state.hooked = next);
             if options.notices {
-               notify(
-                  "Hook",
-                  Some(if on {
-                     &format!("{name} unhooked")
-                  } else {
-                     &format!("{name} hooked: they will be brought back to your channel if they leave it")
-                  }),
-                  false,
-               );
+               let body = if on {
+                  format!("{name} unhooked")
+               } else {
+                  format!("{name} hooked: they will be brought back to your channel if they leave it")
+               };
+               notify("Hook", Some(&body), false);
             }
          },
          Hook::MenuAnchor => {
@@ -542,15 +539,12 @@ impl Plugin for Accroche {
                state.last_anchor = 0;
             });
             if options.anchor_notices {
-               notify(
-                  "Anchor",
-                  Some(if on {
-                     &format!("Unanchored from {name}")
-                  } else {
-                     &format!("Anchored to {name}: you will return to their channel if you are moved")
-                  }),
-                  false,
-               );
+               let body = if on {
+                  format!("Unanchored from {name}")
+               } else {
+                  format!("Anchored to {name}: you will return to their channel if you are moved")
+               };
+               notify("Anchor", Some(&body), false);
             }
          },
          _ => {},
@@ -561,7 +555,7 @@ impl Plugin for Accroche {
 fn seed(json: &Value) {
    let guilds = match json.get("guilds") {
       Some(guilds) => guilds.items(),
-      None => vec![json.clone()],
+      None => vec![(*json).clone()],
    };
    STATE.with_borrow_mut(|state| {
       for guild in &guilds {

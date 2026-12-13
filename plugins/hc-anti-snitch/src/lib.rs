@@ -252,6 +252,7 @@ impl Plugin for AntiSnitch {
             }
             alert(user, "is typing").await;
          },
+         Hook::MenuRow => {},
       }
    }
 
@@ -299,7 +300,7 @@ impl Plugin for AntiSnitch {
 fn seed(json: &Value) {
    let guilds = match json.get("guilds") {
       Some(guilds) => guilds.items(),
-      None => vec![json.clone()],
+      None => vec![(*json).clone()],
    };
    STATE.with_borrow_mut(|state| {
       for guild in &guilds {
