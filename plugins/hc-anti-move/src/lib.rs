@@ -19,6 +19,7 @@ use sunbird::plugin::{
    host::{
       current_user,
       now,
+      sleep,
    },
    log::{
       Level,
@@ -42,6 +43,13 @@ struct Options {
    moves:      bool,
    #[setting(key = "preventDisconnect", title = "Undo disconnects", description = "Go back when someone disconnects you from voice", default = true)]
    disconnect: bool,
+   #[setting(
+      key = "rejoinDelay",
+      title = "Wait before going back (seconds)",
+      description = "How long to wait before rejoining after a forced move or disconnect, so a channel you pick yourself during the wait wins",
+      default = 0.2
+   )]
+   delay:      f64,
 }
 
 const SEND: u32 = 1;
@@ -71,7 +79,7 @@ struct AntiMove;
    settings: Options,
    grants: [gateway, gateway_send, voice],
    description: "Takes you back when someone else moves you or disconnects you from voice",
-   version: "0.1.0",
+   version: "0.2.0",
    author: "DavidHiFi",
    enabled: false,
 )]
@@ -108,7 +116,7 @@ impl Plugin for AntiMove {
       let options = Options::load();
       let rules = Rules { moves: options.moves, disconnect: options.disconnect };
       let at = now();
-      let target = STATE.with_borrow_mut(|state| {
+      let decided = STATE.with_borrow_mut(|state| {
          let moved = state.tracker.read(index as usize, &json);
          let mine = moved.iter().rev().find(|moved| moved.user == me)?;
          // A whole server going away (READY, GUILD_DELETE) is no move by anyone.
@@ -117,17 +125,34 @@ impl Plugin for AntiMove {
          }
          let old = mine.old.map(|seat| (mine.guild, seat.channel));
          let new = mine.new.map(|seat| (mine.guild, seat.channel));
-         let target = logic::back_to(old, new, state.own_at, at, rules)?;
+         let (guild, channel) = logic::back_to(old, new, state.own_at, at, rules)?;
          if !logic::room_for_trip(&state.trips, at) {
             return None;
          }
          state.trips.retain(|trip| at.saturating_sub(*trip) < logic::BURST_MS);
          state.trips.push(at);
-         Some(target)
+         Some((guild, channel, state.own_at))
       });
-      let Some((guild, channel)) = target else {
+      let Some((guild, channel, own_at)) = decided else {
          return;
       };
+      let wait = logic::delay_ms(options.delay);
+      if wait > 0 {
+         sleep(wait).await;
+         // A move you made yourself during the wait, or arriving back there
+         // yourself, wins over the trip back.
+         let cancelled = STATE.with_borrow(|state| {
+            state.own_at != own_at
+               || state
+                  .tracker
+                  .seats
+                  .seat(guild, me)
+                  .is_some_and(|seat| seat.channel == channel)
+         });
+         if cancelled {
+            return;
+         }
+      }
       if let Err(err) = voice::join((guild != 0).then_some(guild), channel).await {
          write(Level::Info, &format!("hc-anti-move: {}", err.name()));
          toast("Anti Move: could not take you back");

@@ -1,1 +1,0 @@
-- **Disconnect User:** new plugin that disconnects a chosen person from voice every time they join one, in servers where you can move people.

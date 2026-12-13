@@ -1,1 +1,0 @@
-- **File Preview:** new plugin that opens PDF, Office and 3D files from a message in a viewer page.
