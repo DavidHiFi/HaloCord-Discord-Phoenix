@@ -62,9 +62,6 @@ use sunbird_sdk::Event;
 const SNOOZE_KEY: &str = "snoozeUntil";
 const GUILD_EXTRA: &str = "guildWhitelist";
 const USER_EXTRA: &str = "userWhitelist";
-const USER_ROW: u32 = 10;
-const GUILD_ROW: u32 = 11;
-const COMMAND: u32 = 12;
 #[derive(Clone, Copy, PartialEq, Eq, sunbird_sdk::Tag)]
 enum Hook {
    Ready,
@@ -73,6 +70,9 @@ enum Hook {
    MemberUpdate,
    MessageCreate,
    MessageUpdate,
+   MenuUser,
+   MenuGuild,
+   Snooze,
 }
 
 #[derive(sunbird_sdk::Settings)]
@@ -172,8 +172,8 @@ fn snoozing() -> bool {
 
 fn place_rows(state: &mut State) {
    for (tag, target, label) in [
-      (USER_ROW, MenuTarget::User, "Always allow their pings"),
-      (GUILD_ROW, MenuTarget::Guild, "Allow pings on this server"),
+      (Hook::MenuUser, MenuTarget::User, "Always allow their pings"),
+      (Hook::MenuGuild, MenuTarget::Guild, "Allow pings on this server"),
    ] {
       let row = MenuAction {
          row:         Choice { label: label.to_owned(), icon: None, danger: false },
@@ -181,7 +181,7 @@ fn place_rows(state: &mut State) {
          conditional: true,
          children:    Vec::new(),
       };
-      match add_menu_action(tag, target, &row) {
+      match add_menu_action(tag.into(), target, &row) {
          Ok(placed) => state.rows.push(placed),
          Err(err) => write(Level::Warn, &format!("AntiPing: no menu row ({})", err.name())),
       }
@@ -251,7 +251,7 @@ impl Plugin for AntiPing {
          state.hooks = hooks;
          place_rows(state);
       });
-      let command = declare(COMMAND, "antiping-snooze", "Snooze AntiPing pings for a number of seconds (0 ends it)", None, &[
+      let command = declare(Hook::Snooze.into(), "antiping-snooze", "Snooze AntiPing pings for a number of seconds (0 ends it)", None, &[
          Parameter {
             name:        "seconds".to_owned(),
             description: "Seconds to hide pings for".to_owned(),
@@ -395,23 +395,23 @@ impl Plugin for AntiPing {
       rewrite_handler::Verdict::Keep
    }
 
-   fn menu_action_visible(tag: u32, _target: MenuTarget, id: u64) -> bool {
+   fn menu_action_visible(tag: Hook, _target: MenuTarget, id: u64) -> bool {
       match tag {
-         USER_ROW => current_user().is_some_and(|me| me != id),
-         GUILD_ROW => true,
+         Hook::MenuUser => current_user().is_some_and(|me| me != id),
+         Hook::MenuGuild => true,
          _ => false,
       }
    }
 
-   fn menu_children(tag: u32, _target: MenuTarget, id: u64) -> Vec<Choice> {
+   fn menu_children(tag: Hook, _target: MenuTarget, id: u64) -> Vec<Choice> {
       let options = Options::load();
       let (listed, on, off) = match tag {
-         USER_ROW => (
+         Hook::MenuUser => (
             user_list(&options).contains(&id),
             "Their pings always come through",
             "Pings from them are hidden again",
          ),
-         GUILD_ROW => (
+         Hook::MenuGuild => (
             guild_list(&options).contains(&id),
             "Pings on this server come through",
             "Pings on this server are hidden again",
@@ -425,16 +425,16 @@ impl Plugin for AntiPing {
       }]
    }
 
-   async fn menu_action(tag: u32, _child: Option<u32>, _target: MenuTarget, id: u64) {
+   async fn menu_action(tag: Hook, _child: Option<u32>, _target: MenuTarget, id: u64) {
       let options = Options::load();
       let (extra, current) = match tag {
-         USER_ROW => (USER_EXTRA, stored_ids(USER_EXTRA)),
-         GUILD_ROW => (GUILD_EXTRA, stored_ids(GUILD_EXTRA)),
+         Hook::MenuUser => (USER_EXTRA, stored_ids(USER_EXTRA)),
+         Hook::MenuGuild => (GUILD_EXTRA, stored_ids(GUILD_EXTRA)),
          _ => return,
       };
       // A setting can already list it; the stored list only needs the change
       // when the merged view flips, which toggling the stored list does.
-      let merged_now = if tag == USER_ROW {
+      let merged_now = if tag == Hook::MenuUser {
          user_list(&options).contains(&id)
       } else {
          guild_list(&options).contains(&id)
@@ -445,7 +445,7 @@ impl Plugin for AntiPing {
          logic::toggled(&current, id)
       };
       let _ = storage::set(extra, &format!("[{}]", logic::format_ids(&next)));
-      let done = if tag == USER_ROW {
+      let done = if tag == Hook::MenuUser {
          if added { "Pings from them will come through" } else { "Their pings are hidden again" }
       } else if added {
          "Pings on this server will come through"
@@ -455,7 +455,7 @@ impl Plugin for AntiPing {
       toast(&format!("AntiPing: {done}"));
    }
 
-   async fn command_with(_tag: u32, arguments: Vec<Argument>, _place: Place) -> Outcome {
+   async fn command_with(_tag: Hook, arguments: Vec<Argument>, _place: Place) -> Outcome {
       let mut seconds: u64 = 0;
       for argument in arguments {
          if argument.name == "seconds"
