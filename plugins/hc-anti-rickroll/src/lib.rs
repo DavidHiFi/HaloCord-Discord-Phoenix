@@ -90,7 +90,7 @@ struct State {
 }
 
 thread_local! {
-   static STATE: std::cell::RefCell<State> = const { std::cell::RefCell::new(State { texts: HashMap::new(), order: VecDeque::new(), row: None, hooks: Vec::new(), subs: Vec::new() }) };
+   static STATE: std::cell::RefCell<State> = std::cell::RefCell::new(State::default());
 }
 
 fn redraw(id: Option<u64>) {
