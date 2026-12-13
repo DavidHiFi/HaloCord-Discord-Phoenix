@@ -1,0 +1,1 @@
+- **Hide Attachments:** new plugin that hides one message's pictures, videos and embeds from its menu, just for you.
