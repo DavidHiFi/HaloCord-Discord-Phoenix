@@ -34,6 +34,10 @@ pub struct Tracker {
 }
 
 impl Tracker {
+   pub const fn new() -> Self {
+      Self { counts: HashMap::new(), banned: HashSet::new(), last_ban_ms: 0 }
+   }
+
    /// Records one join to `channel` at `now_ms`. True when this join reaches
    /// `threshold` inside the reset window and the person was not banned yet.
    /// The window starts at the first join and restarts after `reset_ms`.

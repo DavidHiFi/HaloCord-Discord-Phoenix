@@ -82,7 +82,7 @@ struct State {
 }
 
 thread_local! {
-   static STATE: RefCell<State> = const { RefCell::new(State { hooks: Vec::new(), tracker: Tracker::default(), mine: None }) };
+   static STATE: RefCell<State> = const { RefCell::new(State { hooks: Vec::new(), tracker: Tracker::new(), mine: None }) };
 }
 
 fn snowflake(value: &Value) -> Option<u64> {
@@ -110,7 +110,7 @@ async fn post_ban(channel: u64, user: u64, options: &Options) {
       Ok(reply) if reply.status < 300 => {
          toast(&format!("Voice Spam Ban: posted the ban command for {user}"));
          if options.silent_delete {
-            let id = Value::parse(&reply.body).and_then(|one| one.get("id")).and_then(snowflake);
+            let id = Value::parse(&reply.body).and_then(|one| one.get("id")).and_then(|value| snowflake(&value));
             if let Some(id) = id {
                sleep(u32::try_from(logic::seconds_ms(options.delete_delay, 0.0, 30.0)).unwrap_or(1_500)).await;
                let _ = send(Write {
