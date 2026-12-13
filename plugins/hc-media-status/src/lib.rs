@@ -187,10 +187,6 @@ fn text(entry: &Value, key: &str) -> String {
    entry.get(key).and_then(|value| value.text()).unwrap_or_default()
 }
 
-fn flag(entry: &Value, key: &str) -> bool {
-   entry.get(key).and_then(|value| value.boolean()).unwrap_or(false)
-}
-
 async fn get(url: String, headers: Vec<(String, String)>) -> Result<Value, String> {
    let mut headers = headers;
    headers.push(("User-Agent".to_owned(), AGENT.to_owned()));
@@ -215,16 +211,24 @@ async fn jellyfin(options: &Options, server: &str) -> Result<Option<Media>, Stri
    let Some(session) = sessions.iter().find(|session| session.get("NowPlayingItem").is_some()) else {
       return Ok(None);
    };
-   let item = session.get("NowPlayingItem").cloned().unwrap_or_default();
-   let play = session.get("PlayState").cloned().unwrap_or_default();
+   let Some(item) = session.get("NowPlayingItem") else {
+      return Ok(None);
+   };
    let kind = text(&item, "Type").to_ascii_lowercase();
    let runtime = item.get("RunTimeTicks").and_then(|ticks| ticks.unsigned());
-   let position = play.get("PositionTicks").and_then(|ticks| ticks.unsigned());
+   let position = session
+      .get("PlayState")
+      .and_then(|play| play.get("PositionTicks"))
+      .and_then(|ticks| ticks.unsigned());
    Ok(Some(Media {
       title:        text(&item, "Name"),
       is_audio:     kind == "audio",
       is_episode:   kind == "episode",
-      is_paused:    flag(&play, "IsPaused"),
+      is_paused:    session
+         .get("PlayState")
+         .and_then(|play| play.get("IsPaused"))
+         .and_then(|paused| paused.boolean())
+         .unwrap_or(false),
       series:       text(&item, "SeriesName"),
       season:       item.get("ParentIndexNumber").and_then(|n| n.unsigned()),
       episode:      item.get("IndexNumber").and_then(|n| n.unsigned()),
@@ -261,7 +265,11 @@ async fn plex(options: &Options, server: &str) -> Result<Option<Media>, String> 
    let kind = text(&metadata, "type").to_ascii_lowercase();
    let duration = metadata.get("duration").and_then(|n| n.unsigned());
    let position = metadata.get("viewOffset").and_then(|n| n.unsigned());
-   let paused = text(&metadata.get("Player").cloned().unwrap_or_default(), "state") != "playing";
+   let paused = metadata
+      .get("Player")
+      .and_then(|player| player.get("state"))
+      .and_then(|state| state.text())
+      .is_none_or(|state| state != "playing");
    Ok(Some(Media {
       title:       text(&metadata, "title"),
       is_audio:    kind == "track",
