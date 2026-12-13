@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Plugin catalog:** every plugin now carries its human name, where it was ported from (HaloCord, TestCord, Equicord or Vencord) and who wrote the original, so Sunbird can show a proper name and filter and search by source and developer.
 - **Hide Attachments:** new plugin that hides one message's pictures, videos and embeds from its menu, just for you.
 - **AI Translate:** new plugin that rewrites your outgoing messages in another language with free OpenCode Zen models before they send. Off at first.
 - **RPC Editor:** new plugin that edits what your running games and apps show as your activity. Off at first.
