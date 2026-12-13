@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Anti Move:** now waits a short time before going back after a forced move or disconnect, like AntiDeco did, and a channel you pick yourself during the wait wins.
+- **Do Not Disturb While Gaming:** you can now pick which status to set while playing (Online, Idle, Do Not Disturb or Invisible), like AutoDNDWhilePlaying; Do Not Disturb stays the default.
+- **Mod alert:** now plays AntiMod's alarm sound with each notice, with its own on/off and volume settings, and moving members counts as a moderator under the broad rule.
 - **Image Filename:** new plugin that shows each picture's file name under its message (whole link for GIF sites), as a line because Sunbird has no hover tooltip for pictures yet.
 - **Toggle Video Bind:** new plugin with a key that turns your camera on and off in a call.
 - **Disconnect User:** new plugin that disconnects a chosen person from voice every time they join one, in servers where you can move people.

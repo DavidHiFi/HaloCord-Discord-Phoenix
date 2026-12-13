@@ -1,1 +1,0 @@
-- **Mod alert:** now plays AntiMod's alarm sound with each notice, with its own on/off and volume settings, and moving members counts as a moderator under the broad rule.

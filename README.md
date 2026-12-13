@@ -266,7 +266,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Home Typing:** Shows typing dots under Home when someone is typing to you in your DMs. *(off)*
 - **Ignore Calls:** Stops calls from people you pick from ringing. You can still join from the chat. [How to add it](plugins/hc-ignore-calls/README.md).
 - **Last Online:** Shows how long ago someone went offline, in your DM list.
-- **Mod alert:** Tells you when an admin or moderator joins your voice channel, and can turn your camera off when they do.
+- **Mod alert:** Tells you when an admin or moderator joins your voice channel, with an alarm, and can turn your camera off when they do.
 - **Mute Unmute Servers:** Mutes or unmutes every server or DM at once. *(off)*
 - **Notify User Changes:** Tells you when someone changes their status, moves in voice or sends a message.
 - **Ping Notifications:** Pops up a desktop alert when you're pinged or get a DM. *(off)*
@@ -363,7 +363,7 @@ These act as you on your account.
 - **Clone Emoji:** Copies a custom emoji from a message into your own server. *(off)*
 - **Close All DMs:** Closes every one-to-one DM at once from a button, keeping people you pick. *(off)*
 - **Custom RPC:** Shows an activity you write yourself on your profile. Needs a Discord app ID. *(off)*
-- **Do Not Disturb While Gaming:** Your status goes to Do Not Disturb while you play, and back after. *(off)*
+- **Do Not Disturb While Gaming:** Your status goes to the one you pick while you play, and back after. *(off)*
 - **Fake URL:** `/fakeurl` sends a link that shows one text but opens another page. *(off)*
 - **Ghost Typing:** Keeps "is typing" showing under your name until you turn it off. *(off)*
 - **GIF Transfer:** Saves your favourite GIFs to a file and adds them back from one. *(off)*
