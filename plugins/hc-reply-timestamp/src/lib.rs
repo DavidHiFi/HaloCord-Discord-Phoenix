@@ -195,7 +195,7 @@ impl Plugin for ReplyTimestamp {
 
    fn render(_tag: Hook, id: u64) -> Option<Rendered> {
       let (reference_ms, own_ms) = STATE.with_borrow(|state| state.times.get(&id).copied())?;
-      let offset = local_offset(reference_ms).unwrap_or(0);
+      let offset = i64::from(local_offset(reference_ms).unwrap_or(0));
       Some(Rendered {
          pieces: vec![Piece {
             text:  logic::line(&Options::load().prefix, reference_ms, own_ms, offset),
