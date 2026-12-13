@@ -1,1 +1,0 @@
-- **Docs:** the guides and port plan now describe stereo and lossless as coming from the Stereo Loader plugin, with its settings behind the plugin's cogwheel, not from a fork section in Discord's Voice & Video page.
