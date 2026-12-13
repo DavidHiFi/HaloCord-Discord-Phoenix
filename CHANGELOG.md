@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+**Message Colors:** Fixed a crash on messages with wide spaces (like non-breaking spaces) before a colour code, which stopped the plugin loading.
+**Message Link Embeds:** Fixed the same wide-space crash before a message link.
 - **Follow Me:** new plugin that pulls a chosen person along with you between voice channels.
 - **Wait for Slot:** new plugin that queues for a full voice channel and joins when a spot opens.
 - **Fake DMs:** new plugin: `/fakedm` adds a message only you can see, as if someone sent it; nothing about it is ever sent. Needs a Sunbird with `rewrite.mark-local`.
