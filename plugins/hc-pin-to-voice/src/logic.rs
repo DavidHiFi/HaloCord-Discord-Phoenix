@@ -41,6 +41,10 @@ pub struct Guard {
 }
 
 impl Guard {
+   pub const fn new() -> Self {
+      Self { last_channel: None, pinned: None, last_move_ms: 0, cooldown_to_ms: 0 }
+   }
+
    #[must_use]
    pub fn pinned(&self) -> Option<u64> {
       self.pinned

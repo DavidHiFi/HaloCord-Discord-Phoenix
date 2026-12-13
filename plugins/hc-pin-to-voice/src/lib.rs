@@ -90,7 +90,7 @@ struct State {
 }
 
 thread_local! {
-   static STATE: RefCell<State> = const { RefCell::new(State { hooks: Vec::new(), row: None, guard: Guard::default() }) };
+   static STATE: RefCell<State> = const { RefCell::new(State { hooks: Vec::new(), row: None, guard: Guard::new() }) };
 }
 
 fn snowflake(value: &Value) -> Option<u64> {
@@ -98,7 +98,7 @@ fn snowflake(value: &Value) -> Option<u64> {
 }
 
 fn field(json: &Value, key: &str) -> Option<u64> {
-   json.get(key).and_then(snowflake)
+   json.get(key).and_then(|value| snowflake(&value))
 }
 
 fn place_row() {
