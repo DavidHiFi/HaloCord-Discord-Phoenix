@@ -318,7 +318,7 @@ struct AiTranslate;
    settings: Options,
    grants: [messages, discord_write, http],
    description: "Rewrites your outgoing messages in another language with free OpenCode Zen models",
-   version: "0.1.0",
+   version: "0.1.1",
    author: "HaloCord (from TestCord's AITranslate)",
    enabled: false,
 )]

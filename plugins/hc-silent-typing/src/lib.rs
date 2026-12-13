@@ -126,12 +126,13 @@ struct State {
    calls:    Vec<Interceptor>,
    command:  Option<Command>,
    button:   Option<(Node, Mounted)>,
-   /// Channel id to its guild id, none for DMs.
-   guilds:   HashMap<u64, Option<u64>>,
 }
 
 thread_local! {
    static STATE: std::cell::RefCell<State> = std::cell::RefCell::new(State::default());
+   /// Channel id to its guild id, none for DMs. Kept apart from `STATE`
+   /// because drawing the button reads it while `STATE` is held.
+   static GUILDS: std::cell::RefCell<HashMap<u64, Option<u64>>> = std::cell::RefCell::new(HashMap::new());
 }
 
 fn id(json: &Value, key: &str) -> Option<u64> {
@@ -145,15 +146,15 @@ fn items(json: &Value, key: &str) -> Vec<Value> {
 
 fn learn_guild(guild: &Value) {
    let Some(guild_id) = id(guild, "id") else { return };
-   STATE.with_borrow_mut(|state| {
+   GUILDS.with_borrow_mut(|guilds| {
       for channel in items(guild, "channels") {
          if let Some(channel) = id(&channel, "id") {
-            state.guilds.insert(channel, Some(guild_id));
+            guilds.insert(channel, Some(guild_id));
          }
       }
       for thread in items(guild, "threads") {
          if let Some(thread) = id(&thread, "id") {
-            state.guilds.insert(thread, Some(guild_id));
+            guilds.insert(thread, Some(guild_id));
          }
       }
    });
@@ -163,10 +164,10 @@ fn learn_ready(json: &Value) {
    for guild in items(json, "guilds") {
       learn_guild(&guild);
    }
-   STATE.with_borrow_mut(|state| {
+   GUILDS.with_borrow_mut(|guilds| {
       for channel in items(json, "private_channels") {
          if let Some(channel) = id(&channel, "id") {
-            state.guilds.insert(channel, None);
+            guilds.insert(channel, None);
          }
       }
    });
@@ -174,7 +175,7 @@ fn learn_ready(json: &Value) {
 
 /// The guild-or-channel id the original keyed its list on.
 fn chat_id(channel: u64) -> u64 {
-   STATE.with_borrow(|state| state.guilds.get(&channel).copied().flatten().unwrap_or(channel))
+   GUILDS.with_borrow(|guilds| guilds.get(&channel).copied().flatten().unwrap_or(channel))
 }
 
 fn silent_here(channel: u64) -> bool {
@@ -261,7 +262,7 @@ struct SilentTyping;
    grants: [gateway, discord_write],
    enabled: false,
    description: "Silent Typing: hides that you are typing, everywhere or in chats you pick",
-   version: "0.1.0",
+   version: "0.1.1",
    author: "Halo (from TestCord's SilentTypingEnhanced)",
 )]
 impl Plugin for SilentTyping {
@@ -305,8 +306,8 @@ impl Plugin for SilentTyping {
             let json = payload.json();
             if let Some(channel) = id(&json, "id") {
                let guild = id(&json, "guild_id");
-               STATE.with_borrow_mut(|state| {
-                  state.guilds.insert(channel, guild);
+               GUILDS.with_borrow_mut(|guilds| {
+                  guilds.insert(channel, guild);
                });
             }
          },

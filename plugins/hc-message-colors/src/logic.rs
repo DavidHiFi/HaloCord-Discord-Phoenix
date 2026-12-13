@@ -31,7 +31,7 @@ pub fn find(text: &str, kinds: Kinds, most: usize) -> Vec<Found> {
          continue;
       }
       if in_code || in_link(text, at) {
-         at += 1;
+         at += char_len(text, at);
          continue;
       }
       let hit = match byte {
@@ -51,10 +51,15 @@ pub fn find(text: &str, kinds: Kinds, most: usize) -> Vec<Found> {
             }
             at += len;
          },
-         None => at += text[at..].chars().next().map_or(1, char::len_utf8),
+         None => at += char_len(text, at),
       }
    }
    found
+}
+
+/// Bytes in the character at `at`, so a step never lands inside a wide one.
+fn char_len(text: &str, at: usize) -> usize {
+   text[at..].chars().next().map_or(1, char::len_utf8)
 }
 
 fn word_start(bytes: &[u8], at: usize) -> bool {
@@ -67,7 +72,7 @@ fn in_link(text: &str, at: usize) -> bool {
    // byte, so the word starts past the whole character, not one byte in.
    let start = text[..at]
       .rfind(char::is_whitespace)
-      .map_or(0, |space| space + text[space..].chars().next().map_or(1, char::len_utf8));
+      .map_or(0, |space| space + char_len(text, space));
    let end = text[at..].find(char::is_whitespace).map_or(text.len(), |space| at + space);
    text[start..end].contains("://")
 }
@@ -218,6 +223,12 @@ mod tests {
       assert_eq!(colors("\u{3000}rgb(255, 0, 66)"), vec![0xFFFF_0042]);
       assert_eq!(colors("see\u{a0}https://example.com/#fff and #000"), vec![0xFF00_0000]);
       assert_eq!(colors("see\u{202f}https://example.com/#fff and #000"), vec![0xFF00_0000]);
+   }
+
+   #[test]
+   fn wide_letters_in_links_and_code() {
+      assert_eq!(colors("https://example.com/\u{130}?x=\u{e9}#\u{e9} #000"), vec![0xFF00_0000]);
+      assert_eq!(colors("`\u{e9}\u{1f600}` #000"), vec![0xFF00_0000]);
    }
 
    #[test]

@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- **All Connections Enabled:** new plugin that shows every connection on a profile as usable and marks the ones Discord had switched off.
+- **Anti-Antilog:** new plugin that blocks nonce antilog and puts back embeds and attachments an edit tried to remove.
+- **AntiGroup:** new plugin that leaves group chats as soon as someone else adds you to them, with your leaving message first.
+- **AntiPing:** new plugin that hides server ping badges and sounds, with whitelists for servers and people and a snooze command.
+- **Song Spotlight:** the profile tab and the song manager open again instead of crashing the plugin.
+- **Timezones:** changing a timezone while someone's profile is open no longer crashes the plugin.
+- **Message Colors, ZIP Preview, Better Time Mention:** accented letters and wide spaces in links, file names and typed times no longer crash them.
+- **AntiFilter, Custom Timestamps:** very long messages and formats no longer make them freeze and restart.
+- **Silent Typing:** no longer crashes when it starts with a chat open or when you change its settings.
+- **AI Translate:** long messages no longer freeze it, and unusual capital letters in an answer no longer crash it.
 - **Quick Reply:** new plugin that replies to the next older or newer message with Ctrl+Up and Ctrl+Down. Off at first.
 - **Recent DM Switcher:** new plugin that steps through your most recent DMs with Ctrl+Tab and Ctrl+Shift+Tab. Off at first.
 - **Clean Channel Name:** new plugin that takes emoji and decoration out of channel names in the list, only for you.

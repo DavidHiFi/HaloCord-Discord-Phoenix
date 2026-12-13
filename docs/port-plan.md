@@ -300,3 +300,10 @@ From the p10 list (statuscommand to ZIPplus). Quest Completer was already ported
 - Mod Alert (`plugins/hc-mod-alert` 0.3.0): AntiMod's alarm sound and volume join its notices, and MOVE_MEMBERS counts as a moderator under the broad rule, as AntiMod's permission list had it. AntiMod itself was already ported here.
 - Do Not Disturb While Gaming (`plugins/hc-halo-game-dnd` 0.2.0): the status to set while playing is now a choice (Online, Idle, Do Not Disturb, Invisible), AutoDNDWhilePlaying's one setting. Holds saved before stored the old choice as Do Not Disturb.
 - Anti Move (`plugins/hc-anti-move` 0.2.0): a wait before going back after a forced move or disconnect, AntiDeco's pause, with a recheck so a channel you pick yourself during the wait wins. AntiDeco itself was already ported here as the disconnect half.
+
+## Swarm 40 p06 ports, batch 1 (13 December 2026)
+
+- All Connections Enabled (`plugins/hc-all-connections-enabled`): every connection on a profile is switched on as it arrives, and the ones Discord had off get the original's `(Disabled)` mark. Two small settings of ours (the mark text and a note when one switches on) join the original, which had none.
+- AntiGroup (`plugins/hc-anti-group`, switched off): a new group chat someone else made is left after the wait, with the leaving message first, unless its owner or anyone in it is whitelisted. Every original setting is kept; the wait is in seconds here.
+- AntiPing (`plugins/hc-anti-ping`): the plan's AL hook exists now, so incoming server messages are rewritten before Discord handles them: everyone flag, mentions of you and of your roles come out as the settings say, with friend, server and person bypasses. The snooze the original hid in its toolbox menu is `/antiping-snooze`, and the whitelist toggles are rows on the server and person menus.
+- Anti-Antilog (`plugins/hc-anti-antilog`): nonce lookalikes lose their nonce before Discord handles them, and embeds or attachments an edit removed are put back from the messages this client has seen, including the suppressed-embeds case.
