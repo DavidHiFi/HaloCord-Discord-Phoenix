@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Hook:** new plugin that brings a hooked person back to your voice channel when they leave it, and returns you to an anchored person's channel when you are moved.
+- **AntiSnitch:** new plugin that alarms when a person you pick joins your voice channel or starts typing where you are.
+- **AutoDeco:** new plugin that disconnects you from voice when a person you pick joins your channel.
+- **Auto Jump to Message:** new plugin that opens the chat a desktop notification came from.
 - **All Connections Enabled:** new plugin that shows every connection on a profile as usable and marks the ones Discord had switched off.
 - **Anti-Antilog:** new plugin that blocks nonce antilog and puts back embeds and attachments an edit tried to remove.
 - **AntiGroup:** new plugin that leaves group chats as soon as someone else adds you to them, with your leaving message first.

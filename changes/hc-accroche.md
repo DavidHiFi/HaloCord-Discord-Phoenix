@@ -1,1 +1,0 @@
-- **Hook:** new plugin that brings a hooked person back to your voice channel when they leave it, and returns you to an anchored person's channel when you are moved.

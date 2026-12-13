@@ -60,7 +60,7 @@ Adding the repository once is all it takes. New plugins and updates come from th
 <!-- plugins:start (made by `cargo hcs readme` from each plugin's [package.metadata.hcs]; edit those, not this list) -->
 
 <details>
-<summary><b>Every plugin (364)</b></summary>
+<summary><b>Every plugin (368)</b></summary>
 
 <br>
 
@@ -98,6 +98,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **AntiFilter:** Sends your words in lookalike letters so filters miss them. *(off)*
 - **At Someone:** Typing @someone mentions a random person in the channel. *(off)*
 - **Auto Jump to Mention:** Takes you to a message when someone mentions you.
+- **Auto Jump to Message:** Opens the chat a desktop notification came from.
 - **Auto Reply:** Answers DMs for you from a list of messages you write. *(off)*
 - **Auto Zipper:** `/zip` packs files you pick into one zip and sends it to the chat. *(off)*
 - **AutoResponder:** Answers DMs for you in your style, using an AI service. *(off)*
@@ -244,6 +245,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 
 - **Anti Move:** Takes you back when someone else moves you or kicks you out of voice. *(off)*
 - **Auto Mute:** Mutes you in voice after the silence timeout you set, or when someone who is not your friend joins your channel. *(off)*
+- **AutoDeco:** Disconnects you from voice when a person you pick joins your channel. *(off)*
 - **Better User Tools:** Adds mic test and go quiet buttons beside your mute and deafen buttons. *(off)*
 - **Call Preferences:** Opens streams in your call and joins calls unmuted or deafened, as you choose. *(off)*
 - **Click to Unmute:** Right-click someone in a call to mute or unmute them for yourself.
@@ -257,6 +259,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Halo Keybinds:** Keys that mute, deafen or leave your call even while another program is in front.
 - **HaloBridge:** Lets desktop tools (a mute key, a bar mic, a voice overlay) drive Discord through a local helper.
 - **HaloCord Engine:** Higher microphone quality, an equalizer and loudness guards inside Discord's voice. Linux only.
+- **Hook:** Brings a hooked person back to your voice channel when they leave it, and returns you to an anchored person's channel when you are moved. *(off)*
 - **Pin to Voice Channel:** Stay in one voice channel. It puts you back if you are moved or dropped.
 - **Random Voice:** A dice button that joins a random voice channel with people in it. *(off)*
 - **Share VC Ban:** Lets people you trust post a voice ban command with one short message. *(off)*
@@ -289,6 +292,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 **Notifications**
 
 - **AntiPing:** Hides ping badges and sounds on servers, with whitelists for servers and people and a snooze.
+- **AntiSnitch:** Plays an alarm and shows a notice when a person you pick joins your voice channel or starts typing where you are.
 - **Break Reminder:** Reminds you to take a break after a while on Discord.
 - **Calendar:** A monthly calendar with notes and reminders for each day.
 - **Friend joins note:** Tells you when a friend joins a voice channel.
