@@ -41,7 +41,7 @@ struct Moment {
 }
 
 fn at(ms: u64, offset_minutes: i32) -> Moment {
-   let local = i128::try_from(ms).unwrap_or(0) + i128::from(offset_minutes) * 60_000;
+   let local = i128::from(ms) + i128::from(offset_minutes) * 60_000;
    let days = local.div_euclid(DAY_MS);
    let within = local.rem_euclid(DAY_MS);
    // Civil date from days since 1970-01-01 (Howard Hinnant's algorithm).
@@ -71,7 +71,7 @@ fn at(ms: u64, offset_minutes: i32) -> Moment {
 }
 
 fn day_number(ms: u64, offset_minutes: i32) -> i128 {
-   (i128::try_from(ms).unwrap_or(0) + i128::from(offset_minutes) * 60_000).div_euclid(DAY_MS)
+   (i128::from(ms) + i128::from(offset_minutes) * 60_000).div_euclid(DAY_MS)
 }
 
 fn hour12(hour: u32) -> u32 {
