@@ -144,7 +144,8 @@ pub fn contains_blocked(text: &str, custom: &[String]) -> bool {
    let leet = leet_normalize(&base);
    let terms: Vec<String> = BLOCKED
       .iter()
-      .chain(BLOCKED_MORE.iter())
+      .copied()
+      .chain(BLOCKED_MORE.iter().copied())
       .chain(custom.iter().map(String::as_str))
       .map(|term| base_normalize(term))
       .filter(|term| !term.is_empty())
