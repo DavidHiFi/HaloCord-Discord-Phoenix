@@ -1,1 +1,0 @@
-- **Voice Buttons:** the original's settings (which buttons show, server mute/deafen, your own row, which name, button side), a deafen-for-you button that also hides their camera, and Open DM / Mute for me / Server rows on a person's menu while you share a call. The buttons on the voice list rows themselves still need a fork hook.
