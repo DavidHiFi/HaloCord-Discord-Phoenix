@@ -63,7 +63,11 @@ fn word_start(bytes: &[u8], at: usize) -> bool {
 
 /// Whether `at` sits inside a word that is a link.
 fn in_link(text: &str, at: usize) -> bool {
-   let start = text[..at].rfind(char::is_whitespace).map_or(0, |space| space + 1);
+   // A wide space (a non-breaking or ideographic space) is more than one
+   // byte, so the word starts past the whole character, not one byte in.
+   let start = text[..at]
+      .rfind(char::is_whitespace)
+      .map_or(0, |space| space + text[space..].chars().next().map_or(1, char::len_utf8));
    let end = text[at..].find(char::is_whitespace).map_or(text.len(), |space| at + space);
    text[start..end].contains("://")
 }
@@ -93,7 +97,9 @@ fn hex(text: &str, short: bool) -> Option<(usize, u32)> {
 /// and the length up to and including the closing bracket.
 fn call<'a>(text: &'a str, name: &str) -> Option<(usize, Vec<&'a str>)> {
    let head = text.get(..name.len() + 1)?;
-   if !head[..name.len()].eq_ignore_ascii_case(name) || !head.ends_with('(') {
+   // `get`, not a slice: the name's end can sit inside a wide character.
+   let named = head.get(..name.len()).is_some_and(|start| start.eq_ignore_ascii_case(name));
+   if !named || !head.ends_with('(') {
       return None;
    }
    let close = text.find(')')?;
@@ -202,6 +208,33 @@ mod tests {
       assert_eq!(colors("hsl(0, 100%, 50%)"), vec![0xFFFF_0000]);
       assert_eq!(colors("hsl(120deg 100% 25%)"), vec![0xFF00_8000]);
       assert!(colors("rgb(300, 0, 0) hsl(1, 2) grgb(1,2,3)").is_empty());
+   }
+
+   #[test]
+   fn wide_spaces() {
+      // Non-breaking and ideographic spaces are more than one byte: a word
+      // starting after one must not slice in the middle of the character.
+      assert_eq!(colors("\u{a0}#fff"), vec![0xFFFF_FFFF]);
+      assert_eq!(colors("\u{3000}rgb(255, 0, 66)"), vec![0xFFFF_0042]);
+      assert_eq!(colors("see\u{a0}https://example.com/#fff and #000"), vec![0xFF00_0000]);
+      assert_eq!(colors("see\u{202f}https://example.com/#fff and #000"), vec![0xFF00_0000]);
+   }
+
+   #[test]
+   fn any_text_is_safe() {
+      // A fixed pseudo-random sweep of color-ish text with wide spaces, emoji
+      // and backticks: finding colors in any of it must never panic.
+      let alphabet: Vec<char> =
+         "ab #`rgbhsl(),.%/0123456789\u{a0}\u{3000}\u{1f600}\u{e9}\tdeg".chars().collect();
+      let mut seed = 1_234_567_89_u64;
+      for _ in 0..2000 {
+         let mut text = String::new();
+         for _ in 0..seed % 48 {
+            seed = seed.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+            text.push(alphabet[(seed >> 33) as usize % alphabet.len()]);
+         }
+         assert!(find(&text, ALL, 8).len() <= 8);
+      }
    }
 
    #[test]

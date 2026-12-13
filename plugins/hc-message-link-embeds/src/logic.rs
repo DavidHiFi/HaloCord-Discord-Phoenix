@@ -32,7 +32,10 @@ pub fn links(text: &str, most: usize) -> Vec<Link> {
    while let Some(at) = rest.find("/channels/") {
       let start = offset + at;
       let head = &text[..start];
-      let word_start = head.rfind(|c: char| c.is_whitespace() || c == '<').map_or(0, |i| i + 1);
+      // Past the whole separator character: a wide space is more than one byte.
+      let word_start = head
+         .rfind(|c: char| c.is_whitespace() || c == '<')
+         .map_or(0, |i| i + head[i..].chars().next().map_or(1, char::len_utf8));
       let host = &text[word_start..start];
       let wrapped = head[..word_start].ends_with('<');
       let after = &text[start + "/channels/".len()..];
@@ -181,6 +184,38 @@ mod tests {
       assert!(links(&channel_only, 5).is_empty());
       let twice = format!("https://discord.com/channels/{SERVER}/{CHANNEL}/{MESSAGE} ").repeat(3);
       assert_eq!(links(&twice, 5).len(), 1);
+   }
+
+   #[test]
+   fn wide_spaces() {
+      // A word after a wide space (more than one byte) starts past the whole
+      // character, so the link after it is still found.
+      for space in ["\u{a0}", "\u{3000}", "\u{202f}"] {
+         let text =
+            format!("see{space}https://discord.com/channels/{SERVER}/{CHANNEL}/{MESSAGE}");
+         assert_eq!(links(&text, 5), vec![Link {
+            guild:   Some(SERVER),
+            channel: CHANNEL,
+            message: MESSAGE,
+         }]);
+      }
+   }
+
+   #[test]
+   fn any_text_is_safe() {
+      // A fixed pseudo-random sweep of link-ish text with wide spaces and
+      // emoji: looking for links in any of it must never panic.
+      let alphabet: Vec<char> =
+         "https:/channels@me0123456789 \u{a0}\u{3000}\u{1f600}<>".chars().collect();
+      let mut seed = 123_456_789_u64;
+      for _ in 0..2000 {
+         let mut text = String::new();
+         for _ in 0..seed % 64 {
+            seed = seed.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+            text.push(alphabet[(seed >> 33) as usize % alphabet.len()]);
+         }
+         let _ = links(&text, 5);
+      }
    }
 
    #[test]

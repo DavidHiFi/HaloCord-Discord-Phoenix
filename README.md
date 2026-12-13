@@ -60,7 +60,7 @@ Adding the repository once is all it takes. New plugins and updates come from th
 <!-- plugins:start (made by `cargo hcs readme` from each plugin's [package.metadata.hcs]; edit those, not this list) -->
 
 <details>
-<summary><b>Every plugin (316)</b></summary>
+<summary><b>Every plugin (327)</b></summary>
 
 <br>
 
@@ -104,6 +104,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Clip Upload:** `/clipupload` sends a video file to the chat as a Discord clip. *(off)*
 - **Content Warning:** Hides messages with words you pick behind a spoiler.
 - **Custom Commands:** Make your own slash commands that send a saved message. *(off)*
+- **Custom Timestamps:** Writes the time on messages in a format you choose, like [Today at] HH:mm:ss. *(off)*
 - **Dead Members:** Marks messages from people who have left the server.
 - **Define:** `/define` looks up what a word means.
 - **Disable Compression:** `/sendraw` sends files you pick exactly as they are, never shrunk or converted. *(off)*
@@ -111,9 +112,12 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Embed Builder:** `/embedbuild` builds a fancy embed message and copies it for sites like Discohook.
 - **Encrypted Message:** Scrambles your messages so only people with this plugin can read them. It is not real security. *(off)*
 - **Export DM:** Saves the open DM or channel as a web page, text, markdown, JSON or spreadsheet file.
+- **Export Message:** Saves one message as a text file from its menu, and your contacts lists to the clipboard on request.
+- **Fake DMs:** `/fakedm` adds a message only you can see, as if someone sent it, and nothing about it is ever sent. *(off)*
 - **Fake DMs:** Puts a message in any chat that only you can see, from yourself or anyone you name.
 - **Fake Perm:** Hides a message or a person on your screen only, and keeps it hidden after a restart.
 - **Femboy Command:** `/femboy` posts a random safe femboy picture. *(off)*
+- **File Preview:** Opens PDF, Office and 3D files from a message in a viewer page.
 - **Find Reply:** A Find reply row on messages that jumps to the first reply to it, so you can follow old conversations.
 - **First Message Guard:** Asks you to press Enter twice for your first message in a new channel. *(off)*
 - **Fix File Extensions:** Renames files with odd endings like .mkv or .bmp before they upload, so Discord can preview them. *(off)*
@@ -130,6 +134,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Hop On:** Opens Fortnite when someone says "hop on fortnite". You can change the game and the words. *(off)*
 - **I Love Spam:** Shows messages Discord hides as likely spam.
 - **ID Translater:** Turns bare ID numbers in messages into names and links you can click.
+- **Image Filename:** Shows each picture's file name under its message, instead of only on hover.
 - **Invisible Chat:** Hide a secret message inside a normal one, locked with a password. Works with Vencord's InvisibleChat.
 - **Invite Size Filter:** Hides invites to big servers so invites to small ones stand out. *(off)*
 - **Jump to Start:** A button or `/jumptostart` takes you to the first message in a chat.
@@ -218,8 +223,12 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Better User Tools:** Adds mic test and go quiet buttons beside your mute and deafen buttons. *(off)*
 - **Call Preferences:** Opens streams in your call and joins calls unmuted or deafened, as you choose. *(off)*
 - **Click to Unmute:** Right-click someone in a call to mute or unmute them for yourself.
+- **Decibel Limiter:** Mutes anyone suddenly shouting in voice for a moment, then puts their sound back. *(off)*
+- **Disable Cameras:** Your camera starts off every time you join a voice channel. *(off)*
+- **Disconnect User:** Disconnects a chosen person from voice every time they join one, where you can move people. *(off)*
 - **Fake Voice:** Others see you as muted, deafened or on camera while your mic, sound and camera keep working. *(off)*
 - **Follow Majority:** When most of the people in your voice channel move to another channel, it moves you with them. *(off)*
+- **Follow Me:** Right-click someone and pick Follow Me, and they come with you when you change voice channel. *(off)*
 - **Follow User:** Right-click someone and pick Follow to join every voice channel they go to. *(off)*
 - **Halo Keybinds:** Keys that mute, deafen or leave your call even while another program is in front.
 - **HaloBridge:** Lets desktop tools (a mute key, a bar mic, a voice overlay) drive Discord through a local helper.
@@ -230,6 +239,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Stereo Loader:** True stereo microphone audio at up to 510 kbit/s, from 99f9's PhoenixStereo. Windows only. *(off)*
 - **Stereo Mode:** A button by your name that turns your mic's voice processing off and back on. *(off)*
 - **StreamEnhancer:** Your own picture as your Go Live preview, and a higher Go Live bit rate cap. Linux only. *(off)*
+- **Toggle Video Bind:** A key that turns your camera on and off while you are in a call.
 - **Voice Buttons:** `/voicebuttons` lists your call, with buttons to DM or mute each person. *(off)*
 - **Voice Channel Log:** Keeps a list of who joined, left and moved in voice channels.
 - **Voice Channel Search:** `/vcsearch` finds voice channels across all your servers.
@@ -243,6 +253,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Voice Stats:** Shows how long you've spent in voice with each person.
 - **Voice VU Meters:** Shows a live sound meter beside everyone in your voice call.
 - **Volume Booster:** Lets the User Volume slider in a person's menu go to 400%. Off at first, because loud voices clip.
+- **Wait for Slot:** Join the queue for a full voice channel, and get in when a spot opens. *(off)*
 - **Webcam Start Notifier:** Tells you when someone in your call turns their camera on or off. *(off)*
 - **Who's Watching:** Shows who is watching your stream and tells you when someone joins. *(off)*
 
