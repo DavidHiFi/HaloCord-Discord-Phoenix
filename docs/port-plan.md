@@ -307,3 +307,10 @@ From the p10 list (statuscommand to ZIPplus). Quest Completer was already ported
 - AntiGroup (`plugins/hc-anti-group`, switched off): a new group chat someone else made is left after the wait, with the leaving message first, unless its owner or anyone in it is whitelisted. Every original setting is kept; the wait is in seconds here.
 - AntiPing (`plugins/hc-anti-ping`): the plan's AL hook exists now, so incoming server messages are rewritten before Discord handles them: everyone flag, mentions of you and of your roles come out as the settings say, with friend, server and person bypasses. The snooze the original hid in its toolbox menu is `/antiping-snooze`, and the whitelist toggles are rows on the server and person menus.
 - Anti-Antilog (`plugins/hc-anti-antilog`): nonce lookalikes lose their nonce before Discord handles them, and embeds or attachments an edit removed are put back from the messages this client has seen, including the suppressed-embeds case.
+
+## Swarm 40 p06 ports, batch 2 (13 December 2026)
+
+- Hook, accroche (`plugins/hc-accroche`, switched off): a person's menu hooks them, and they are moved back to your channel when they change channels, or you change yours; anchoring returns you to their channel when you are moved, on the events and a five-second check. Every original setting is kept, with waits in seconds.
+- AntiSnitch (`plugins/hc-anti-snitch`): the original's built-in list of watched ids is not shipped; yours comes from the settings or a person's menu, stored on this device. Joins and typing in your open chat alarm, with the original volume and typing settings (typing alerts are throttled per person, which the web original did not need because its toasts replaced each other).
+- AutoDeco (`plugins/hc-auto-deco`, switched off): a person's menu picks the one person; when they join your voice channel you leave it.
+- Auto Jump to Message (`plugins/hc-auto-jump-to-message`): RPC_NOTIFICATION_CREATE jumps to its chat unless muted. The unfocused-only setting cannot read true window focus (no fork query yet), so it currently means "unless that chat is already open".

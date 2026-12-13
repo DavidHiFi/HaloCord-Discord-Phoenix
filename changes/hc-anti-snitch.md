@@ -1,0 +1,1 @@
+- **AntiSnitch:** new plugin that alarms when a person you pick joins your voice channel or starts typing where you are.
