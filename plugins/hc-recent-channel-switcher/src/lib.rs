@@ -16,12 +16,12 @@ use sunbird::plugin::{
    },
    discord::get,
    gateway::{
-      sql,
       subscribe,
       Filter,
       Payload,
       Subscription,
    },
+   stores::sql,
    host::{
       current_user,
       defer,
@@ -178,7 +178,7 @@ async fn name_of(loc: Loc) -> Option<String> {
    }
    let body = Value::parse(&reply.body)?;
    let channel_name = body.get("name").and_then(|one| one.text()).unwrap_or_default();
-   let guild_id = body.get("guild_id").and_then(|one| one.unsigned().or_else(|| one.text()?.parse().ok()));
+   let guild_id = body.get("guild_id").and_then(|one| snowflake(&one));
    let text = match guild_id {
       Some(guild) if guild != loc.guild && loc.guild != 0 => channel_name,
       Some(guild) => {
@@ -231,63 +231,65 @@ fn button(tag: u32, label: &str, style: ButtonStyle) -> Result<Node, UiError> {
    }))
 }
 
-fn row_label(state: &State, loc: &Loc, badges: bool) -> String {
-   let mut label = state.names.get(&loc.channel).cloned().unwrap_or_else(|| format!("Chat {}", loc.channel));
-   if badges {
-      if let Some(count) = state.mentions.get(&loc.channel).filter(|count| **count > 0) {
-         label = format!("{label} ({count} mentions)");
-      }
-   }
-   if state.starred.contains(loc) {
-      label = format!("★ {label}");
-   }
-   label
+fn snowflake(value: &Value) -> Option<u64> {
+   value.unsigned().or_else(|| value.text()?.parse().ok())
 }
 
 fn redraw() {
    let options = Options::load();
-   let built = (|| -> Result<Node, UiError> {
+   let (places, names, starred, mentions, filter) = STATE.with_borrow(|state| {
+      (
+         logic::ordered(&state.recents, &state.starred, options.starred_first),
+         state.names.clone(),
+         state.starred.clone(),
+         state.mentions.clone(),
+         state.filter.clone(),
+      )
+   });
+   let name_of = |loc: &Loc| names.get(&loc.channel).cloned();
+   let places = logic::filtered(&places, &name_of, &filter);
+   let built = (|| -> Result<(Node, HashMap<u32, (Loc, Act)>), UiError> {
       let body = Node::create(ROOT, &Component::Column(stack(Space::Sm, Align::Stretch)))?;
       let mut targets: HashMap<u32, (Loc, Act)> = HashMap::new();
-      STATE.with_borrow_mut(|state| {
-         state.targets.clear();
-         let names = |loc: &Loc| state.names.get(&loc.channel).cloned();
-         let places = logic::filtered(
-            &logic::ordered(&state.recents.clone(), &state.starred.clone(), options.starred_first),
-            &names,
-            &state.filter.clone(),
-         );
-         for loc in places {
-            let mut next = |targets: &mut HashMap<u32, (Loc, Act)>, act: Act| {
-               let tag = TAG_BASE + targets.len() as u32;
-               targets.insert(tag, (loc, act));
-               tag
-            };
-            let go = next(&mut targets, Act::Go);
-            let star = next(&mut targets, Act::Star);
-            let remove = next(&mut targets, Act::Remove);
-            let row = Node::create(ROOT, &Component::Row(stack(Space::Sm, Align::Center)))?;
-            row.insert(&button(go, &row_label(state, &loc, options.badges), ButtonStyle::Primary)?, None);
-            row.insert(&button(star, if state.starred.contains(&loc) { "Unstar" } else { "Star" }, ButtonStyle::Secondary)?, None);
-            row.insert(&button(remove, "Remove", ButtonStyle::Danger)?, None);
-            body.insert(&row, None)?;
+      let mut next = |targets: &mut HashMap<u32, (Loc, Act)>, loc: Loc, act: Act| {
+         let tag = TAG_BASE + targets.len() as u32;
+         targets.insert(tag, (loc, act));
+         tag
+      };
+      for loc in places {
+         let go = next(&mut targets, loc, Act::Go);
+         let star = next(&mut targets, loc, Act::Star);
+         let remove = next(&mut targets, loc, Act::Remove);
+         let mut label = names.get(&loc.channel).cloned().unwrap_or_else(|| format!("Chat {}", loc.channel));
+         if options.badges {
+            if let Some(count) = mentions.get(&loc.channel).filter(|count| **count > 0) {
+               label = format!("{label} ({count} mentions)");
+            }
          }
-         if targets.is_empty() {
-            body.insert(
-               &Node::create(ROOT, &Component::Text(Text {
-                  value: "No chats here yet. Visit a chat and it lands in this list.".to_owned(),
-                  style: TextStyle::Muted,
-                  color: None,
-               }))?,
-               None,
-            )?;
+         if starred.contains(&loc) {
+            label = format!("★ {label}");
          }
-         state.targets = targets;
-      });
-      Ok(body)
+         let row = Node::create(ROOT, &Component::Row(stack(Space::Sm, Align::Center)))?;
+         row.insert(&button(go, &label, ButtonStyle::Primary)?, None);
+         row.insert(&button(star, if starred.contains(&loc) { "Unstar" } else { "Star" }, ButtonStyle::Secondary)?, None);
+         row.insert(&button(remove, "Remove", ButtonStyle::Danger)?, None);
+         body.insert(&row, None)?;
+      }
+      if targets.is_empty() {
+         body.insert(
+            &Node::create(ROOT, &Component::Text(Text {
+               value: "No chats here yet. Visit a chat and it lands in this list.".to_owned(),
+               style: TextStyle::Muted,
+               color: None,
+            }))?,
+            None,
+         )?;
+      }
+      Ok((body, targets))
    })();
    match built {
-      Ok(body) => STATE.with_borrow_mut(|state| {
+      Ok((body, targets)) => STATE.with_borrow_mut(|state| {
+         state.targets = targets;
          if let Some(root) = &state.root {
             if let Some(old) = state.body.take() {
                let _ = root.remove(&old);
@@ -447,7 +449,7 @@ impl Plugin for RecentChannelSwitcher {
       }
       let me = current_user();
       let json = payload.json();
-      let author = json.get("author").and_then(|one| one.get("id")).and_then(|one| one.unsigned().or_else(|| one.text()?.parse().ok()));
+      let author = json.get("author").and_then(|one| one.get("id")).and_then(|one| snowflake(&one));
       if author.is_some() && author == me {
          return;
       }
@@ -455,7 +457,7 @@ impl Plugin for RecentChannelSwitcher {
          .get("mentions")
          .map(|list| {
             list.items().iter().any(|one| {
-               one.get("id").and_then(|id| id.unsigned().or_else(|| id.text()?.parse().ok())) == me && me.is_some()
+               one.get("id").and_then(|id| snowflake(&id)) == me && me.is_some()
             })
          })
          .unwrap_or(false);
@@ -503,7 +505,7 @@ impl Plugin for RecentChannelSwitcher {
                state
                   .targets
                   .iter()
-                  .find(|(_, (_, act))| *act == Act::Go)
+                  .filter(|(_, (_, act))| *act == Act::Go)
                   .map(|(tag, _)| *tag)
                   .min()
             });
