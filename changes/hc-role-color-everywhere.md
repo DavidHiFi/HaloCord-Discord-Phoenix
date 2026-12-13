@@ -1,0 +1,1 @@
+- **Role Colour Everywhere:** new plugin that colours whole messages by the author's top role colour, at the strength you pick.
