@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Notification Title:** new plugin. Desktop notifications say who wrote, who they replied to, and the channel and server. Off at first.
 - **Sunbird pin:** the plugins now build against fork `8041524a`, which lets plugins speak, use a local websocket and reword desktop notifications.
 - **Auto Message Repeater:** new plugin that repeats your messages in the open channel on a timer. Off at first.
 - **Compose Mode:** new plugin where Enter starts a new line and Ctrl+Enter sends.

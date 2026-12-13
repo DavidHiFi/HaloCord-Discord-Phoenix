@@ -60,7 +60,7 @@ Adding the repository once is all it takes. New plugins and updates come from th
 <!-- plugins:start (made by `cargo hcs readme` from each plugin's [package.metadata.hcs]; edit those, not this list) -->
 
 <details>
-<summary><b>Every plugin (371)</b></summary>
+<summary><b>Every plugin (372)</b></summary>
 
 <br>
 
@@ -176,6 +176,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **No Masked URL Paste:** Pasting a link over selected text pastes the plain link, not a hidden one.
 - **No Unblock to Jump:** Jump to a message by its link, or to the message a reply answers, without unblocking anyone.
 - **Normalize Links:** Turns Canary and PTB message links into normal ones that open for everyone.
+- **Notification Title:** Desktop notifications say who wrote, who they replied to, and the channel and server. *(off)*
 - **Nyaaa:** Turns what you send into cute nya speak. *(off)*
 - **Open In App:** Opens music, Steam and Discord links from a message in their own app. *(off)*
 - **OpSec:** Fixes spelling, capitals and full stops in messages you send. *(off)*
