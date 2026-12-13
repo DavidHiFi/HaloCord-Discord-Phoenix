@@ -134,9 +134,7 @@ impl Plugin for WaitForSlot {
       let json = payload.json();
       let opened = STATE.with_borrow_mut(|state| {
          let _ = state.tracker.read(index as usize, &json);
-         let Some(channel) = state.waiting else {
-            return None;
-         };
+         let channel = state.waiting?;
          let Some(room) = state.tracker.rooms.get(&channel) else {
             state.waiting = None;
             return None;

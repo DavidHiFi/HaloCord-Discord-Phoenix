@@ -14,8 +14,7 @@ pub enum Slot {
 /// The step for a channel holding `count` people with room for `limit`.
 #[must_use]
 pub fn slot(limit: u64, count: usize) -> Slot {
-   #[expect(clippy::cast_possible_truncation, reason = "a channel never holds that many")]
-   let count = count as u64;
+   let count = u64::try_from(count).unwrap_or(u64::MAX);
    if limit == 0 {
       Slot::Clear
    } else if count < limit {
@@ -85,7 +84,7 @@ mod tests {
    fn the_chime_is_a_whole_wav() {
       let wav = wav();
       assert_eq!(&wav[0..4], b"RIFF");
-      assert_eq!(&wav[8..12], b"WAVEfmt ");
+      assert_eq!(&wav[8..16], b"WAVEfmt ");
       assert_eq!(&wav[36..40], b"data");
       let data = u32::from_le_bytes(wav[40..44].try_into().expect("four bytes"));
       assert_eq!(wav.len(), 44 + data as usize);
