@@ -294,7 +294,7 @@ impl Plugin for HideAttachments {
          author:  None,
       };
       let hooks = vec![
-         intercept(Hook::MessagesGet.into(), Event::MessageCreate.name(), all.clone())
+         intercept(Hook::MessagesGet.into(), Event::MessageCreate.name(), all)
             .map_err(|err| format!("{err:?}"))?,
          intercept(Hook::MessagesGet.into(), Event::MessageUpdate.name(), all).map_err(|err| format!("{err:?}"))?,
       ];
