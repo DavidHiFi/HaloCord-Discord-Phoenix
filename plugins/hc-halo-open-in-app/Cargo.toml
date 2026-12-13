@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Chat"
 blurb   = '''**Open In App:** Opens music, Steam and Discord links from a message in their own app. Off at first.'''
+source    = "Vencord"
+developer = "V"

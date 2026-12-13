@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "People and servers"
 blurb   = '''**No Onboarding:** Answers a server's welcome questions for you, so you get straight in. Off at first.'''
+source    = "TestCord"
+developer = "omaw"

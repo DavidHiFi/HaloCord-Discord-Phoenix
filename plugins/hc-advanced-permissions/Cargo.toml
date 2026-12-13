@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "People and servers"
 blurb   = '''**Advanced Permissions:** Opens a channel's permissions in the advanced view and lists what you can do there. Off at first.'''
+source    = "Equicord"
+developer = "bastih18"

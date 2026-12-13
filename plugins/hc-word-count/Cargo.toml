@@ -15,3 +15,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Chat"
 blurb   = '''**Word Count:** Shows how many words a long message has. Off at first.'''
+source    = "TestCord"
+developer = "x2b"

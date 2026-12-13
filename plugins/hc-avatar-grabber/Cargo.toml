@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Copy things"
 blurb   = '''**Avatar Grabber:** `/avatar` gives you the full-size picture of anyone's avatar.'''
+source    = "TestCord"
+developer = "Sharp"

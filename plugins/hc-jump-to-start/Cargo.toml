@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Chat"
 blurb   = '''**Jump to Start:** a button or `/jumptostart` takes you to the first message in a chat.'''
+source    = "HaloCord"
+developer = "DavidHiFi"

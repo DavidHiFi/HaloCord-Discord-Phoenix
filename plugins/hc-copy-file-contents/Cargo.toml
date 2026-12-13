@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Copy things"
 blurb   = '''**Copy File Contents:** Copies the text inside an attached text or code file.'''
+source    = "Vencord"
+developer = "Obsidian"

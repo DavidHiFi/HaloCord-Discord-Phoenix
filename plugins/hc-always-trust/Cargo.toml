@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Chat"
 blurb   = '''**Always Trust:** Opens links without the "Leaving Discord" popup and the suspicious file popup. Off at first. Windows only.'''
+source    = "Vencord"
+developer = "zt"

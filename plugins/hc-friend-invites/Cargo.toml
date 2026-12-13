@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "People and servers"
 blurb   = '''**Friend Invites:** Make, see and cancel friend invite links with slash commands. Off at first.'''
+source    = "Vencord"
+developer = "afn"

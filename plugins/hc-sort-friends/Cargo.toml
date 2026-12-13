@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "People and servers"
 blurb   = '''**Sort Friends:** `/friendrequests` lists your open friend requests, newest first, with dates. Off at first.'''
+source    = "Vencord"
+developer = "Megumin"

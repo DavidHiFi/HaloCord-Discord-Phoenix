@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "People and servers"
 blurb   = '''**Pin DMs:** Pin people's DMs: a pin after their name and `/pinned` to open them.'''
+source    = "Vencord"
+developer = "V"

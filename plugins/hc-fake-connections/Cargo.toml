@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "People and servers"
 blurb   = '''**Fake Connections:** Adds made-up connections like GitHub or Steam to your own profile, only on your screen. Off at first.'''
+source    = "TestCord"
+developer = "lastclipped"

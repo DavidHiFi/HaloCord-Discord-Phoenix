@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "People and servers"
 blurb   = '''**Server Profiles Toolbox:** Copy, paste or reset your server profile from a server's menu. Off at first.'''
+source    = "TestCord"
+developer = "x2b"

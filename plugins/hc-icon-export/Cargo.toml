@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Copy things"
 blurb   = '''**Icon Export:** `/icons` copies a list of every emoji and sticker in the server.'''
+source    = "TestCord"
+developer = "SirPhantom89"

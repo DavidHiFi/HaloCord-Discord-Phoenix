@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Chat"
 blurb   = '''**Chinese Whispers:** `/whisper` runs your text through a chain of languages for a garbled result.'''
+source    = "TestCord"
+developer = "x2b"

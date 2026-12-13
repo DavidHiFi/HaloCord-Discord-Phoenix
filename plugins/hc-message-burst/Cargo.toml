@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Account tools"
 blurb   = '''**Message Burst:** Messages you send quickly in a row get added to your last message. Off at first.'''
+source    = "Equicord"
+developer = "port"

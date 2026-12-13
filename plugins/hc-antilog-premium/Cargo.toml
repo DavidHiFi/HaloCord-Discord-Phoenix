@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Account tools"
 blurb   = '''**AntiLog Premium:** Swaps a message for harmless text before deleting it, so loggers keep nothing. Off at first.'''
+source    = "TestCord"
+developer = "x2b"

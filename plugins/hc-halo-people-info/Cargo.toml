@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "People and servers"
 blurb   = '''**People Info:** A Mod View page of what a server knows about a member. Off at first.'''
+source    = "HaloCord"
+developer = "DavidHiFi"

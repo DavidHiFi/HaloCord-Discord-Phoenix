@@ -15,3 +15,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Copy things"
 blurb   = '''**Copy Status URLs:** Copies the links behind someone's activity buttons, stream or song.'''
+source    = "Equicord"
+developer = "sadan"

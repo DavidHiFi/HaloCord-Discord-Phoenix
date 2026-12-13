@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "People and servers"
 blurb   = '''**Custom Folder Icons:** Set your own picture on any server folder.'''
+source    = "Equicord"
+developer = "sadan"

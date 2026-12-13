@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Account tools"
 blurb   = '''**Custom RPC:** Shows an activity you write yourself on your profile. Needs a Discord app ID. Off at first.'''
+source    = "Vencord"
+developer = "Captain"

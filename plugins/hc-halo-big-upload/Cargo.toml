@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Chat"
 blurb   = '''**Big File Upload:** `/bigupload` puts a file too big for Discord on Catbox or Litterbox. Off at first.'''
+source    = "TestCord"
+developer = "ScattrdBlade"

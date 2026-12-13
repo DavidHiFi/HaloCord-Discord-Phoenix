@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Copy things"
 blurb   = '''**Copy Profile Colors:** Copies the two colours of someone's profile.'''
+source    = "Equicord"
+developer = "Crxa"

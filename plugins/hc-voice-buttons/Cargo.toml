@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Voice"
 blurb   = '''**Voice Buttons:** `/voicebuttons` lists your call, with buttons to DM or mute each person. Off at first.'''
+source    = "Equicord"
+developer = "nicola02nb"

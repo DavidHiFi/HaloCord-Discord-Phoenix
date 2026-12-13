@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "People and servers"
 blurb   = '''**Mutual Server Members:** Lists everyone who is in both of two servers you pick.'''
+source    = "TestCord"
+developer = "soriita"

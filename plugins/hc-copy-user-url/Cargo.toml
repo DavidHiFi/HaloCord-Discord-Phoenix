@@ -15,3 +15,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Copy things"
 blurb   = '''**Copy User URL:** Copies a link to someone's profile.'''
+source    = "HaloCord"
+developer = "DavidHiFi"

@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Chat"
 blurb   = '''**Silly Kitten:** Turns your messages into cute kitten talk :3 Off at first.'''
+source    = "TestCord"
+developer = "x2b"

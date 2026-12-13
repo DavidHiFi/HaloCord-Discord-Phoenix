@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Notifications"
 blurb   = '''**Status Bypass:** Lets chosen people, channels and servers still reach you while you're on Do Not Disturb.'''
+source    = "Equicord"
+developer = "Inbestigator"

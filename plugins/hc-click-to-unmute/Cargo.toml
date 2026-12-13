@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Voice"
 blurb   = '''**Click to Unmute:** Right-click someone in a call to mute or unmute them for yourself.'''
+source    = "TestCord"
+developer = "DavidHiFi"

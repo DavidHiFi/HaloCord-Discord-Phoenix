@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Chat"
 blurb   = '''**Music Link:** `/musiclink` posts a song's link with a line for each music service it is on.'''
+source    = "HaloCord"
+developer = "DavidHiFi"

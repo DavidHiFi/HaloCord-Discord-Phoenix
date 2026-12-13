@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Chat"
 blurb   = '''**Ghosted:** Shows a ghost next to people whose DMs you haven't answered.'''
+source    = "Equicord"
+developer = "Vei"

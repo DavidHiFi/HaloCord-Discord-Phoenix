@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Chat"
 blurb   = '''**Jump To:** Right-click a channel, a person or a message to jump to the first or the latest message there.'''
+source    = "Equicord"
+developer = "Samwich"

@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Chat"
 blurb   = '''**No Edited Timestamp:** Hides the "(edited)" label on messages.'''
+source    = "TestCord"
+developer = "Sharp"

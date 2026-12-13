@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Chat"
 blurb   = '''**Translate Premium:** Translates every message from the people you pick. Off at first.'''
+source    = "TestCord"
+developer = "x2b"

@@ -60,7 +60,7 @@ Adding the repository once is all it takes. New plugins and updates come from th
 <!-- plugins:start (made by `cargo hcs readme` from each plugin's [package.metadata.hcs]; edit those, not this list) -->
 
 <details>
-<summary><b>Every plugin (327)</b></summary>
+<summary><b>Every plugin (356)</b></summary>
 
 <br>
 
@@ -90,15 +90,24 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **7TV Emotes:** Use 7TV emotes in your messages. *(off)*
 - **Add Attachments:** `/addfiles` adds a file to a message you already sent. *(off)*
 - **AI Chat:** `/ai` chats with an AI, using your own key. Only you see the answers. *(off)*
+- **AI Translate:** Rewrites your messages in another language before they send, with free OpenCode Zen models. *(off)*
 - **Always Trust:** Opens links without the "Leaving Discord" popup and the suspicious file popup. Off at first. Windows only.
+- **Animalese:** Yaps the Animalese sound under each new message in the channel open on screen. *(off)*
+- **Anti Rickroll:** Warns under a message when a link is a known rickroll or matches your own list.
+- **AntiFilter:** Sends your words in lookalike letters so filters miss them. *(off)*
 - **At Someone:** Typing @someone mentions a random person in the channel. *(off)*
+- **Auto Jump to Mention:** Takes you to a message when someone mentions you.
+- **Auto Reply:** Answers DMs for you from a list of messages you write. *(off)*
 - **Auto Zipper:** `/zip` packs files you pick into one zip and sends it to the chat. *(off)*
+- **AutoResponder:** Answers DMs for you in your style, using an AI service. *(off)*
 - **Better Formatting:** Wrap text in marks like `^^small^^`, or style selected text from a button menu.
 - **Better GIF Load:** The GIF picker loads smaller GIFs, so it uses less data and memory. Pick how small in its settings. Off at first. Windows only.
 - **Better Invites:** Shows who sent an invite and when it runs out, and lets you peek at the server first. *(off)*
 - **Big File Upload:** `/bigupload` puts a file too big for Discord on Catbox or Litterbox. *(off)*
 - **Bookmarks:** Save messages privately with no 50-pin limit, and find them again with `/bookmarks`.
 - **Character Counter:** Shows how long your message is beside the box, turning red near the limit.
+- **Chat Buttons Plus:** Your own buttons beside the message box, each sending a message you choose.
+- **ChatGPT Writing:** Fixes typos and adds a face or emoji that fits your mood.
 - **ChatGPT:** `/chatgpt` asks ChatGPT a question using your own key.
 - **Chinese Whispers:** `/whisper` runs your text through a chain of languages for a garbled result.
 - **Clip Upload:** `/clipupload` sends a video file to the chat as a Discord clip. *(off)*
@@ -131,6 +140,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Google That:** `/googlethat` sends a search link for what you type. *(off)*
 - **Grammar Fix:** Fixes your own common typos and adds a capital and full stop when you send. *(off)*
 - **Grammar:** Adds capitals and apostrophes, like "dont" to "don't", as you send. *(off)*
+- **Hide Attachments:** Hide one message's pictures, videos and embeds from its menu, just for you.
 - **Hop On:** Opens Fortnite when someone says "hop on fortnite". You can change the game and the words. *(off)*
 - **I Love Spam:** Shows messages Discord hides as likely spam.
 - **ID Translater:** Turns bare ID numbers in messages into names and links you can click.
@@ -152,6 +162,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Message Tags:** Put private labels on messages and find them later with `/tags`.
 - **Mini Games:** Play tic-tac-toe and rock, paper, scissors in DMs. *(off)*
 - **More Commands:** Adds 42 fun slash commands like `/lenny`, `/rolldice` and `/uwuify`. *(off)*
+- **Moyai:** Boom. Plays the moyai sound when a moyai emoji is sent, reacted with or used as a voice effect near you. *(off)*
 - **Music Link:** `/musiclink` posts a song's link with a line for each music service it is on.
 - **Native Translate:** Translates messages, and what you send if you like, using Google Translate. *(off)*
 - **New User Indicator:** Marks brand new accounts next to their name.
@@ -164,6 +175,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Open In App:** Opens music, Steam and Discord links from a message in their own app. *(off)*
 - **OpSec:** Fixes spelling, capitals and full stops in messages you send. *(off)*
 - **Personify:** `/persona` rewrites what you type in a voice you describe, using an AI and your own key. *(off)*
+- **PetPet:** `/petpet` pats a picture, link or person's avatar into a looping GIF and sends it. *(off)*
 - **Pin Icon:** Marks pinned messages with a small pin.
 - **Pin Without Asking:** Pin and unpin messages without the "are you sure" box. *(off)*
 - **Plus Reacts:** Type `+:emoji:` to react to the last message. More plus signs go further back. *(off)*
@@ -175,9 +187,11 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Quick Mention:** Mention a message's author in one click.
 - **Realtime Timestamps:** Shows the exact second each message was sent. *(off)*
 - **Replace Google Search:** Searches a message's text on the search site you pick.
+- **Reply Timestamp:** Shows the time a replied-to message was sent, under the reply. *(off)*
 - **Reveal All Spoilers:** Uncovers every spoiler in a message at once. [How to add it](plugins/hc-reveal-all-spoilers/README.md).
 - **Rich Magnet Links:** Shows the file name and size for magnet links.
 - **Roblox Filter:** Blocks or censors words in your messages that break Discord's rules. *(off)*
+- **Role Colour Everywhere:** Colours whole messages by the author's top role colour, if you turn that setting on. *(off)*
 - **Search Utility:** Search the web for a message, or reverse search its picture. *(off)*
 - **Sent From My Uname:** Signs your messages with "Sent from my" and your computer's name. *(off)*
 - **Ship Calc:** `/ship` gives two names a love score. *(off)*
@@ -185,15 +199,19 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Show Message Embeds:** Show Embed on a message brings back the link previews Discord left out.
 - **Show Roles In Chat:** Shows each person's top role, in its colour, on their messages. [How to add it](plugins/hc-show-roles-in-chat/README.md).
 - **Silent Edit:** Edit a message without the "(edited)" tag. *(off)*
+- **Silent Typing:** Hides that you are typing, everywhere or in chats you pick. *(off)*
 - **Silly Kitten:** Turns your messages into cute kitten talk :3 *(off)*
 - **Slowmode Queue:** Holds messages during slowmode and sends them when the wait is over. *(off)*
 - **Small Caps:** `/smallcaps` writes your message in small capitals. *(off)*
 - **Song Link:** Opens a shared song in the music app you use.
+- **Sort Reactions:** Puts the most-used reaction first on every message.
 - **Space Out:** `/spaceout` puts spaces between every letter. *(off)*
 - **Spotify Share Commands:** `/track`, `/album` and `/artist` share what you're playing on Spotify. *(off)*
 - **Starify:** `/starify` wraps your message in sparkles. *(off)*
 - **Sticker Blocker:** Hides any sticker you block. [How to add it](plugins/hc-sticker-blocker/README.md).
 - **Summarize AI:** `/summary` sums up a channel's recent chat with AI, using your own key. *(off)*
+- **Super Reactions:** Every reaction you add is a super reaction. *(off)*
+- **Surface Translate:** Channel names in your language, only you see them. *(off)*
 - **Time Alog:** `/timealog` makes your messages delete themselves after a set time. *(off)*
 - **Time Mention:** `/time` turns things like "in 2 hours" or "3pm Berlin" into a timestamp everyone sees in their own time.
 - **Tone Indicators:** Explains tone tags like /j or /srs under the message. *(off)*
@@ -205,11 +223,13 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Unindent:** Lines up pasted code in the code blocks you send. *(off)*
 - **Unit Converter:** Converts amounts in a message between metric and imperial. *(off)*
 - **Universal Mention:** `/mention` finds anyone and mentions them, even if they can't see the channel.
+- **Valid Reply:** Loads reply previews Discord could not show, instead of "Message could not be loaded".
 - **VAnalyzer:** Checks the links and files in a message for scams. *(off)*
 - **Vaporwave Text:** `/vaporwave` writes your message in wide letters. *(off)*
 - **Vibe Check:** `/vibe` picks a random mood. *(off)*
 - **Voice Messages:** `/voicemessage` sends a WAV, Ogg or MP3 file you pick as a Discord voice message. *(off)*
 - **Webhook Send:** Post messages through a webhook link. *(off)*
+- **Who Reacted:** Names the people who reacted under each reacted message. *(off)*
 - **Wiki Lookup:** `/wiki` shows the Wikipedia summary for a topic. *(off)*
 - **Word Bomb:** Finds words for word bomb games. *(off)*
 - **Word Count:** Shows how many words a long message has. *(off)*
@@ -233,13 +253,17 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Halo Keybinds:** Keys that mute, deafen or leave your call even while another program is in front.
 - **HaloBridge:** Lets desktop tools (a mute key, a bar mic, a voice overlay) drive Discord through a local helper.
 - **HaloCord Engine:** Higher microphone quality, an equalizer and loudness guards inside Discord's voice. Linux only.
+- **Pin to Voice Channel:** Stay in one voice channel. It puts you back if you are moved or dropped.
 - **Random Voice:** A dice button that joins a random voice channel with people in it. *(off)*
+- **Share VC Ban:** Lets people you trust post a voice ban command with one short message. *(off)*
 - **Solo Audio:** Right-click someone in voice and pick Solo to hear only them. Only you hear the change.
 - **Status While Active:** Changes your status while you're in voice and puts it back after. *(off)*
 - **Stereo Loader:** True stereo microphone audio at up to 510 kbit/s, from 99f9's PhoenixStereo. Windows only. *(off)*
 - **Stereo Mode:** A button by your name that turns your mic's voice processing off and back on. *(off)*
 - **StreamEnhancer:** Your own picture as your Go Live preview, and a higher Go Live bit rate cap. Linux only. *(off)*
 - **Toggle Video Bind:** A key that turns your camera on and off while you are in a call.
+- **Universal Volume:** Sets everyone in your voice channel to the same volume, new people too. *(off)*
+- **Voice Blacklist:** Server mutes, deafens and disconnects people you blacklist from a voice channel. *(off)*
 - **Voice Buttons:** `/voicebuttons` lists your call, with buttons to DM or mute each person. *(off)*
 - **Voice Channel Log:** Keeps a list of who joined, left and moved in voice channels.
 - **Voice Channel Search:** `/vcsearch` finds voice channels across all your servers.
@@ -250,6 +274,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Voice Quality Readout:** Shows your call's ping, who is speaking and your mic level above the account row.
 - **Voice Rejoin:** Puts you back in your voice channel if Discord closes or reloads. *(off)*
 - **Voice Server Info:** Shows where the voice server you're on is. *(off)*
+- **Voice Spam Ban:** Bans people who keep rejoining a voice channel by posting your ban command. *(off)*
 - **Voice Stats:** Shows how long you've spent in voice with each person.
 - **Voice VU Meters:** Shows a live sound meter beside everyone in your voice call.
 - **Volume Booster:** Lets the User Volume slider in a person's menu go to 400%. Off at first, because loud voices clip.
@@ -266,7 +291,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Home Typing:** Shows typing dots under Home when someone is typing to you in your DMs. *(off)*
 - **Ignore Calls:** Stops calls from people you pick from ringing. You can still join from the chat. [How to add it](plugins/hc-ignore-calls/README.md).
 - **Last Online:** Shows how long ago someone went offline, in your DM list.
-- **Mod alert:** Tells you when an admin or moderator joins your voice channel, and can turn your camera off when they do.
+- **Mod alert:** Tells you when an admin or moderator joins your voice channel, with an alarm, and can turn your camera off when they do.
 - **Mute Unmute Servers:** Mutes or unmutes every server or DM at once. *(off)*
 - **Notify User Changes:** Tells you when someone changes their status, moves in voice or sends a message.
 - **Ping Notifications:** Pops up a desktop alert when you're pinged or get a DM. *(off)*
@@ -305,6 +330,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Friend Invites:** Make, see and cancel friend invite links with slash commands. *(off)*
 - **Friendship Ranks:** Shows how long you've been friends with someone as a fun rank.
 - **GitHub Repos:** Shows someone's public GitHub projects on their profile. *(off)*
+- **Guild Picker Dumper:** Right-click a server to download all its emojis or all its stickers as one zip file.
 - **I Remember You:** Keeps a list of the people you talk to, so you still have their names if you lose a server.
 - **Implicit Relationships:** `/implicit` lists people you talk to a lot who aren't on your friends list.
 - **In Role:** See who has a role, with `/inrole` or from a person's right-click menu.
@@ -336,6 +362,8 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Song Spotlight:** Shows the songs people pick for their profile. *(off)*
 - **Sort Friends:** `/friendrequests` lists your open friend requests, newest first, with dates. *(off)*
 - **Staff Tag:** A crown after the names of a server's owner, admins and moderators.
+- **Status Command:** /status sets your status for a while, then puts the old one back. *(off)*
+- **Steam Status Sync:** Your Discord status sets your Steam chat status too. *(off)*
 - **Streaks:** Shows a streak next to people you message every day. *(off)*
 - **Timezones:** Shows people's local time next to their messages and on their profile. *(off)*
 - **Typing Friends:** Shows which friends are typing right now, and where. *(off)*
@@ -363,7 +391,7 @@ These act as you on your account.
 - **Clone Emoji:** Copies a custom emoji from a message into your own server. *(off)*
 - **Close All DMs:** Closes every one-to-one DM at once from a button, keeping people you pick. *(off)*
 - **Custom RPC:** Shows an activity you write yourself on your profile. Needs a Discord app ID. *(off)*
-- **Do Not Disturb While Gaming:** Your status goes to Do Not Disturb while you play, and back after. *(off)*
+- **Do Not Disturb While Gaming:** Your status goes to the one you pick while you play, and back after. *(off)*
 - **Fake URL:** `/fakeurl` sends a link that shows one text but opens another page. *(off)*
 - **Ghost Typing:** Keeps "is typing" showing under your name until you turn it off. *(off)*
 - **GIF Transfer:** Saves your favourite GIFs to a file and adds them back from one. *(off)*
@@ -386,6 +414,7 @@ These act as you on your account.
 - **Quick Msg:** `/quickmsg` sends a message that deletes itself after a while. *(off)*
 - **Quick React:** Your own quick list of emoji to react with from a message's right-click menu. *(off)*
 - **Repeat Messages:** Sends a message again, or as a reply to the original. *(off)*
+- **RPC Editor:** Changes what your running games and apps show as your activity. *(off)*
 - **Save Favorite GIFs:** Copies the links to all your favourite GIFs. *(off)*
 - **Scheduled Messages:** Write a message now and have it sent later. *(off)*
 - **Sed Enhanced:** Fix your last message by sending `s/old/new/`. *(off)*

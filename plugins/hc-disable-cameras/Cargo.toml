@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Voice"
 blurb   = '''**Disable Cameras:** Your camera starts off every time you join a voice channel. Off at first.'''
+source    = "Equicord"
+developer = "Joona"

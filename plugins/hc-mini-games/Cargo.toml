@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Chat"
 blurb   = '''**Mini Games:** Play tic-tac-toe and rock, paper, scissors in DMs. Off at first.'''
+source    = "TestCord"
+developer = "SirPhantom89"

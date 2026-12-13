@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Chat"
 blurb   = '''**Silent Edit:** Edit a message without the "(edited)" tag. Off at first.'''
+source    = "TestCord"
+developer = "soriita"
