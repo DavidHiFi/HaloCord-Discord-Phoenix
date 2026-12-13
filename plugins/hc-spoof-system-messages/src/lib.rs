@@ -234,6 +234,7 @@ async fn who(id: u64) -> Option<Who> {
    }
 }
 
+#[expect(clippy::too_many_arguments, reason = "one argument per part of the spoofed message")]
 fn post(kind: u64, who: &Who, content: &str, embeds: &str, components: &str, channel: u64, guild: Option<u64>, done: &str) -> Outcome {
    let seq = COUNTER.get() + 1;
    COUNTER.set(seq);
@@ -316,7 +317,7 @@ impl Plugin for SpoofSystemMessages {
          Hook::Call => {
             let id = user_arg(&args, "user").unwrap_or(0);
             let name = match who(id).await {
-               Some(person) => format!("<@{id}>"),
+               Some(_) => format!("<@{id}>"),
                None => "Someone".to_owned(),
             };
             let action = text_arg(&args, "action").unwrap_or_else(|| "start".to_owned());

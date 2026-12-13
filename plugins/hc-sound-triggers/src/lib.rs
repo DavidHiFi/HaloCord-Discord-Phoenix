@@ -150,12 +150,10 @@ impl Plugin for SoundTriggers {
             return;
          }
       }
-      if !options.own {
-         let me = sunbird::plugin::host::current_user();
-         let author = json.get("author").and_then(|one| one.get("id")).and_then(|one| one.unsigned().or_else(|| one.text()?.parse().ok()));
-         if author.is_some() && author == me {
-            return;
-         }
+      let me = sunbird::plugin::host::current_user();
+      let author = json.get("author").and_then(|one| one.get("id")).and_then(|one| one.unsigned().or_else(|| one.text()?.parse().ok()));
+      if !options.own && author.is_some() && author == me {
+         return;
       }
       let list = triggers(&options.triggers);
       for hit in logic::hits(&list, &content) {

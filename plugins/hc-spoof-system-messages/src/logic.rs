@@ -97,6 +97,7 @@ pub fn iso8601(ms: u64) -> String {
 /// One spoofed MESSAGE_CREATE payload, as JSON. `kind` is Discord's message
 /// type: 0 plain, 3 call, 6 pinned, 7 join, 8 boost.
 #[must_use]
+#[expect(clippy::too_many_arguments, reason = "one argument per part of the spoofed message")]
 pub fn message(kind: u64, who: &Who, content: &str, embeds: &str, components: &str, channel: u64, guild: Option<u64>, id: &str, at_ms: u64) -> String {
    let guild_json = guild.map_or_else(|| "null".to_owned(), |guild| guild.to_string());
    format!(
