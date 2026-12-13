@@ -107,7 +107,7 @@ struct State {
 }
 
 thread_local! {
-   static STATE: std::cell::RefCell<State> = const { std::cell::RefCell::new(State { hooks: Vec::new(), row: None, names: HashMap::new(), shown: HashMap::new(), cache: HashMap::new(), skipped: HashSet::new(), queue: VecDeque::new(), pending: HashSet::new(), run: 0, quiet_until: 0 }) };
+   static STATE: std::cell::RefCell<State> = std::cell::RefCell::new(State::default());
 }
 
 fn id(json: &Value, key: &str) -> Option<u64> {
@@ -304,7 +304,7 @@ impl Plugin for SurfaceTranslate {
             let json = payload.json();
             learn_channel(&json, None);
             if let Some(channel) = json.get("channel") {
-               learn_channel(channel, None);
+               learn_channel(&channel, None);
             }
          },
          DELETED => {
