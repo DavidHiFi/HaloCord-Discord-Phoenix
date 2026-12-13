@@ -1,0 +1,1 @@
+- **PetPet:** new plugin that pats a picture you attach, a linked picture, or a person's avatar into a looping GIF with /petpet and sends it here. Sunbird cannot put the file in your message box, so it sends after asking.
