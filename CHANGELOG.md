@@ -2,6 +2,24 @@
 
 ## Unreleased
 
+- **Image Filename:** new plugin that shows each picture's file name under its message (whole link for GIF sites), as a line because Sunbird has no hover tooltip for pictures yet.
+- **Toggle Video Bind:** new plugin with a key that turns your camera on and off in a call.
+- **Disconnect User:** new plugin that disconnects a chosen person from voice every time they join one, in servers where you can move people.
+- **Export Message:** new plugin that saves one message as a text file from its menu, and your contacts lists to the clipboard on request.
+- **File Preview:** new plugin that opens PDF, Office and 3D files from a message in a viewer page.
+- **Custom Timestamps:** new plugin that writes the time on messages in a format you choose, like [Today at] HH:mm:ss.
+- **Decibel Limiter:** new plugin that mutes anyone suddenly shouting in voice for a moment, then puts their sound back.
+- **Disable Cameras:** new plugin that starts every voice join with your camera off.
+- **Voice Buttons:** the original's settings (which buttons show, server mute/deafen, your own row, which name, button side), a deafen-for-you button that also hides their camera, and Open DM / Mute for me / Server rows on a person's menu while you share a call. The buttons on the voice list rows themselves still need a fork hook.
+- **Sunbird pin:** the plugins now build against fork `c81832f7`, which lets plugins turn the camera on as well as off.
+**Message Colors:** Fixed a crash on messages with wide spaces (like non-breaking spaces) before a colour code, which stopped the plugin loading.
+**Message Link Embeds:** Fixed the same wide-space crash before a message link.
+- **Follow Me:** new plugin that pulls a chosen person along with you between voice channels.
+- **Wait for Slot:** new plugin that queues for a full voice channel and joins when a spot opens.
+- **Fake DMs:** new plugin: `/fakedm` adds a message only you can see, as if someone sent it; nothing about it is ever sent. Needs a Sunbird with `rewrite.mark-local`.
+Mocha Look 0.6.0: menus, pop-ups, tooltips and dropdowns get a glass amount setting (80 to 100 percent, on by default, solid when off), laid on Sunbird's solid Mocha backing so words behind a menu never read through. The three floating colours Sunbird backs but the token map does not name now take the menu colour too.
+- **MochaCord theme:** the shipped theme file now pins dark mode and maps every Discord colour to Catppuccin Mocha, so no part stays white on a light Discord.
+- **Stereo Loader:** the main switch now says plainly that stereo is 2 channels at a fixed 510 kbit/s and that the microphone must be set to 2 channels at 48,000 Hz in Windows sound settings.
 - **Account Panel Server Profile:** shows nothing in a server where you have no nickname or server picture (as HaloCord did), and draws one line so it no longer clips at a larger text size. The "Only where I set one" switch goes, since that is now always so.
 - **Custom Folder Icons:** the icon box stays open with its message when the folder limit is reached, instead of closing itself.
 - **Stereo Loader:** true stereo microphone audio at up to 510 kbit/s, from 99f9's PhoenixStereo. Windows only. Off at first.

@@ -1,5 +1,7 @@
 use std::cell::RefCell;
 
+mod logic;
+
 use hcs_logic::{
    Palette,
    States,
@@ -51,12 +53,32 @@ struct Options {
    #[setting(
       key = "popout",
       title = "Menus and pop-ups",
-      description = "Menus, tooltips, pop-outs, modals and the cards inside them. MochaCord drew \
-                     these as glass over a blur; how see-through they are is set by Sunbird's \
-                     own window settings (menu opacity), this is the colour they take",
+      description = "Menus, tooltips, pop-outs, modals and the cards inside them. This is the \
+                     colour they take. How see-through they are is the glass amount below, \
+                     laid on Sunbird's solid menu backing",
       default = "#1e1e2e"
    )]
    popout:       String,
+   #[setting(
+      key = "menuGlass",
+      title = "Glass menus",
+      description = "Menus, pop-ups, tooltips, dropdowns and cards take the see-through \
+                     amount below. They draw inside Discord's window, where Windows cannot \
+                     blur the chat behind them, so Sunbird lays every see-through menu \
+                     colour on a solid Mocha backing and words behind never show through. \
+                     Off makes every menu solid in the colour above",
+      default = true
+   )]
+   menu_glass:   bool,
+   #[setting(
+      key = "menuGlassOpacity",
+      title = "Menu glass amount",
+      description = "How much of the menu colour shows over Sunbird's solid backing, 80 to \
+                     100 percent. 100 is the menu colour exactly as above. Below 80, words \
+                     behind a menu could read through it, so 80 is the lowest it goes",
+      default = 100.0
+   )]
+   menu_glass_opacity: f64,
    #[setting(
       key = "accent",
       title = "Accent",
@@ -205,20 +227,27 @@ struct Options {
 }
 
 impl Options {
-   /// The palette, the state colours (when on) and the extra lines.
+   /// The palette, the state colours (when on) and the extra lines. The
+   /// pop-out colour carries the glass amount, and the floating tokens the
+   /// token map does not name take it too, ahead of the user's own lines.
    fn look(self) -> (Palette, Option<States>, String) {
       let radius_scale = self.radius;
+      let glass_opacity = self.menu_glass_opacity.round().clamp(0.0, 100.0) as u32;
       if self.use_defaults {
-         let palette = hcs_logic::mocha_palette(radius_scale);
+         let mut palette = hcs_logic::mocha_palette(radius_scale);
+         palette.popout =
+            logic::glass_popout(&palette.popout, self.menu_glass, glass_opacity);
          let states = self.state_colours.then(States::mocha);
-         return (palette, states, String::new());
+         let extra = logic::floating_lines(&palette.popout);
+         return (palette, states, extra);
       }
+      let popout = logic::glass_popout(&self.popout, self.menu_glass, glass_opacity);
       let palette = Palette {
          bg_tertiary: self.bg_tertiary,
          bg_secondary: self.bg_secondary,
          bg_primary: self.bg_primary,
          bg_elevated: self.bg_elevated,
-         popout: self.popout,
+         popout: popout.clone(),
          accent: self.accent,
          text: self.text,
          text_muted: self.text_muted,
@@ -238,7 +267,8 @@ impl Options {
          warning:       self.warning,
          solid_buttons: self.solid_buttons,
       });
-      (palette, states, self.extra_colours)
+      let extra = format!("{}\n{}", logic::floating_lines(&popout), self.extra_colours);
+      (palette, states, extra)
    }
 }
 
@@ -280,7 +310,7 @@ struct MochaLook;
    grants: [],
    description: "MochaCord's colours for Discord's native client, with matching button, list and \
                  switch states, every colour adjustable",
-   version: "0.5.0",
+   version: "0.6.0",
    author: "DavidHiFi",
 )]
 impl Plugin for MochaLook {
