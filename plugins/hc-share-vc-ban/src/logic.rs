@@ -127,7 +127,6 @@ impl Rate {
 #[must_use]
 pub fn seconds_ms(seconds: f64, low: f64, high: f64) -> u64 {
    if seconds.is_finite() {
-      #[expect(clippy::cast_possible_truncation, clippy::cast_sign_loss, reason = "clamped first")]
       let ms = seconds.clamp(low, high) * 1000.0;
       ms as u64
    } else {
