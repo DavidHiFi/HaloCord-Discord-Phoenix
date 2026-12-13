@@ -1,0 +1,1 @@
+- **Sunbird pin:** the plugins now build against fork `375689b4`, which also tells a plugin when you click a role heading in the member list.

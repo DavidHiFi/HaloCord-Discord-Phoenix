@@ -16,7 +16,7 @@ publish = false
 [workspace.dependencies]
 hcs-logic   = { path = "../crates/hcs-logic" }
 # Pinned to a Sunbird commit; `cargo hcs build` uses plugin-pack from the same one.
-sunbird-sdk = { git = "https://github.com/DavidHiFi/sunbird", rev = "dc7c5ba3758043c87333cdda7a1634b043c08206" }
+sunbird-sdk = { git = "https://github.com/DavidHiFi/sunbird", rev = "375689b41646e2cb50e582969e5b73e645d14b73" }
 
 [profile.release]
 codegen-units = 1
