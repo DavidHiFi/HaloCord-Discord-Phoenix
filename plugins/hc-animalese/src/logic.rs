@@ -42,7 +42,6 @@ pub fn sounds_for(text: &str) -> Vec<u8> {
       } else if at > 0 && letters[at - 1] == letter {
          // A doubled letter yaps once.
       } else if letter.is_ascii_alphabetic() {
-         #[expect(clippy::cast_possible_truncation, reason = "a to z fits in u8")]
          sounds.push((letter as u8).wrapping_sub(b'a') + 1);
       }
       at += 1;
@@ -150,8 +149,7 @@ pub fn normalize(wav: &Wav) -> Vec<f32> {
    if wav.rate == RATE || wav.samples.is_empty() {
       return wav.samples.clone();
    }
-   #[expect(clippy::cast_precision_loss, reason = "small rates")]
-   let ratio = wav.rate as f64 / f64::from(RATE);
+   let ratio = f64::from(wav.rate) / f64::from(RATE);
    #[expect(clippy::cast_possible_truncation, reason = "short sounds")]
    let count = (wav.samples.len() as f64 / ratio) as usize;
    let mut out = Vec::with_capacity(count);

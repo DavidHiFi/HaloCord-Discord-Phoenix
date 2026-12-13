@@ -31,36 +31,14 @@ use sunbird::plugin::{
 };
 use sunbird_sdk::Event;
 
-#[derive(Clone, Copy, PartialEq, Eq, sunbird_sdk::Choice)]
-enum Quality {
-   #[choice(value = "normal", label = "Normal")]
-   Normal,
-   #[choice(value = "hd", label = "HD")]
-   Hd,
-}
-
 #[derive(sunbird_sdk::Settings)]
 struct Options {
    #[setting(key = "volume", title = "Volume", description = "How loud the boom is, from 0 to 1", default = 0.5)]
-   volume:                f64,
-   #[setting(
-      key = "quality",
-      title = "Quality",
-      description = "Which boom sound to load. Both use the WAV file, which is bigger than the old MP3 but plays the same here",
-      default = Quality::Normal
-   )]
-   quality:               Quality,
-   #[setting(
-      key = "triggerWhenUnfocused",
-      title = "Even when unfocused",
-      description = "Boom even when Discord is not the focused window",
-      default = true
-   )]
-   unfocused:             bool,
+   volume:         f64,
    #[setting(key = "ignoreBots", title = "Ignore bots", description = "Stay silent for bots", default = true)]
-   ignore_bots:           bool,
+   ignore_bots:    bool,
    #[setting(key = "ignoreBlocked", title = "Ignore blocked people", description = "Stay silent for people you blocked", default = true)]
-   ignore_blocked:        bool,
+   ignore_blocked: bool,
 }
 
 const MESSAGE: u32 = 100;

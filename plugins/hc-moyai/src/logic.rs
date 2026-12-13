@@ -28,12 +28,10 @@ fn custom_moyai(content: &str) -> usize {
    let mut found = 0;
    let mut at = 0;
    while at < bytes.len() {
-      if bytes[at] == b'<' {
-         if let Some(end) = custom_at(&content[at..]) {
-            found += 1;
-            at += end;
-            continue;
-         }
+      if bytes[at] == b'<' && let Some(end) = custom_at(&content[at..]) {
+         found += 1;
+         at += end;
+         continue;
       }
       at += 1;
    }
