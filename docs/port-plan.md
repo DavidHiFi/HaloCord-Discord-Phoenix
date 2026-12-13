@@ -275,3 +275,9 @@ Rows the triage listed as partly buildable, done as commands with `send-multipar
 - Disconnect User (`plugins/hc-disconnect-user`, switched off): menu rows on people set the watched person; joining or moving voice there disconnects them when your member permissions hold MOVE_MEMBERS, through the same member update the web original sent. A header button names the watched person and pressing it stops the watch (the web original's icon cleared on right-click).
 - File Preview (`plugins/hc-file-preview`): a Preview File row on messages with PDF, Office or 3D files opens the same Google, Microsoft or viewstl viewer pages the web original embedded in a pop-up frame, warns over 10 MB, and can force Google for Office files.
 - Export Messages (`plugins/hc-export-messages`): an Export message row saves the one message as the original's text file (`message-<id>-<date>.txt`, files and previews listed), and the optional `/exportcontacts` copies friends, blocked and requests (types 1 to 4) to the clipboard as JSON. The original's open-the-file-afterwards setting is left out: Phoenix's save call does not hand back where the file went.
+
+## Swarm 40 p06 ports, finishing touches (13 December 2026)
+
+- Mod Alert (`plugins/hc-mod-alert` 0.3.0): AntiMod's alarm sound and volume join its notices, and MOVE_MEMBERS counts as a moderator under the broad rule, as AntiMod's permission list had it. AntiMod itself was already ported here.
+- Do Not Disturb While Gaming (`plugins/hc-halo-game-dnd` 0.2.0): the status to set while playing is now a choice (Online, Idle, Do Not Disturb, Invisible), AutoDNDWhilePlaying's one setting. Holds saved before stored the old choice as Do Not Disturb.
+- Anti Move (`plugins/hc-anti-move` 0.2.0): a wait before going back after a forced move or disconnect, AntiDeco's pause, with a recheck so a channel you pick yourself during the wait wins. AntiDeco itself was already ported here as the disconnect half.
