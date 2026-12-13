@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Voice"
 blurb   = '''**Leash:** Keeps one person with you, moving them to your voice channel when you change. Off at first.'''
+source    = "TestCord"
+developer = "x2b"

@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Chat"
 blurb   = '''**Keyboard Sounds:** Plays a click as you type in the message box. Off at first. Windows only.'''
+source    = "Equicord"
+developer = "HypedDomi"
