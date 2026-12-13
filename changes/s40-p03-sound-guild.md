@@ -1,3 +1,0 @@
-- **Animalese:** new plugin that yaps the Animalese sound under each new message in the channel open on screen. Off at first.
-- **Moyai:** new plugin that plays the moyai boom when a moyai emoji is sent, reacted with, or used as a voice effect near you. Off at first.
-- **Guild Picker Dumper:** new plugin that downloads a server's emojis or stickers as one zip from its right-click menu. Off at first.

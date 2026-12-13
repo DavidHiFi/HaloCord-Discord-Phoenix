@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Animalese:** new plugin that yaps the Animalese sound under each new message in the channel open on screen. Off at first.
+- **Moyai:** new plugin that plays the moyai boom when a moyai emoji is sent, reacted with, or used as a voice effect near you. Off at first.
+- **Guild Picker Dumper:** new plugin that downloads a server's emojis or stickers as one zip from its right-click menu. Off at first.
 Anti Rickroll: new plugin. A warning under messages whose links are known rickrolls or match your own list.
 Silent Typing: new plugin. Hides that you are typing, with a button, /silenttype, and per-chat exceptions.
 Status Command: new plugin. /status sets your status for a set time, then puts your old one back, even across restarts.

@@ -60,7 +60,7 @@ Adding the repository once is all it takes. New plugins and updates come from th
 <!-- plugins:start (made by `cargo hcs readme` from each plugin's [package.metadata.hcs]; edit those, not this list) -->
 
 <details>
-<summary><b>Every plugin (351)</b></summary>
+<summary><b>Every plugin (354)</b></summary>
 
 <br>
 
@@ -92,6 +92,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **AI Chat:** `/ai` chats with an AI, using your own key. Only you see the answers. *(off)*
 - **AI Translate:** Rewrites your messages in another language before they send, with free OpenCode Zen models. *(off)*
 - **Always Trust:** Opens links without the "Leaving Discord" popup and the suspicious file popup. Off at first. Windows only.
+- **Animalese:** Yaps the Animalese sound under each new message in the channel open on screen. *(off)*
 - **Anti Rickroll:** Warns under a message when a link is a known rickroll or matches your own list.
 - **AntiFilter:** Sends your words in lookalike letters so filters miss them. *(off)*
 - **At Someone:** Typing @someone mentions a random person in the channel. *(off)*
@@ -159,6 +160,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Message Tags:** Put private labels on messages and find them later with `/tags`.
 - **Mini Games:** Play tic-tac-toe and rock, paper, scissors in DMs. *(off)*
 - **More Commands:** Adds 42 fun slash commands like `/lenny`, `/rolldice` and `/uwuify`. *(off)*
+- **Moyai:** Boom. Plays the moyai sound when a moyai emoji is sent, reacted with or used as a voice effect near you. *(off)*
 - **Music Link:** `/musiclink` posts a song's link with a line for each music service it is on.
 - **Native Translate:** Translates messages, and what you send if you like, using Google Translate. *(off)*
 - **New User Indicator:** Marks brand new accounts next to their name.
@@ -326,6 +328,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Friend Invites:** Make, see and cancel friend invite links with slash commands. *(off)*
 - **Friendship Ranks:** Shows how long you've been friends with someone as a fun rank.
 - **GitHub Repos:** Shows someone's public GitHub projects on their profile. *(off)*
+- **Guild Picker Dumper:** Right-click a server to download all its emojis or all its stickers as one zip file.
 - **I Remember You:** Keeps a list of the people you talk to, so you still have their names if you lose a server.
 - **Implicit Relationships:** `/implicit` lists people you talk to a lot who aren't on your friends list.
 - **In Role:** See who has a role, with `/inrole` or from a person's right-click menu.
