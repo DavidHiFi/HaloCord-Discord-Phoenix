@@ -211,7 +211,7 @@ impl Plugin for Moyai {
       let json = payload.json();
       let options = Options::load();
       match tag {
-         RELATIONSHIP..=RELATIONSHIP + 2 => {
+         x if (RELATIONSHIP..=RELATIONSHIP + 2).contains(&x) => {
             let Some(user) = json.get("id").as_ref().and_then(snowflake) else {
                return;
             };
