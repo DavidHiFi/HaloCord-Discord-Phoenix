@@ -130,22 +130,12 @@ enum Hook {
    MenuRow,
 }
 
+#[derive(Default)]
 struct State {
    blocked:   Vec<u64>,
    overrides: Vec<(u64, LocalOverride)>,
    hooks:     Vec<Subscription>,
    row:       Option<Action>,
-}
-
-impl Default for State {
-   fn default() -> Self {
-      Self {
-         blocked:   Vec::new(),
-         overrides: Vec::new(),
-         hooks:     Vec::new(),
-         row:       None,
-      }
-   }
 }
 
 thread_local! {
@@ -177,7 +167,7 @@ fn guild_lists(options: &Options) -> (Vec<u64>, Vec<u64>) {
 fn everywhere(options: &Options, blocked: &[u64]) -> Vec<u64> {
    let manual = manual_list(options);
    if options.hide_blocked {
-      logic::merged(&blocked, &manual)
+      logic::merged(blocked, &manual)
    } else {
       manual
    }

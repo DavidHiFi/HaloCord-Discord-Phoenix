@@ -161,7 +161,7 @@ async fn fetch(guild: u64, before: Option<u64>, hide_names: bool) -> Result<Vec<
       let haystack = logic::haystack(&line, actor, target);
       out.push(Entry { id: entry_id, line, haystack });
    }
-   out.sort_by(|a, b| b.id.cmp(&a.id));
+   out.sort_by_key(|entry| std::cmp::Reverse(entry.id));
    Ok(out)
 }
 
@@ -330,7 +330,7 @@ impl Plugin for AuditLogChannel {
                            page.entries.push(entry);
                         }
                      }
-                     page.entries.sort_by(|a, b| b.id.cmp(&a.id));
+                     page.entries.sort_by_key(|entry| std::cmp::Reverse(entry.id));
                   }
                   fill(state);
                }),
