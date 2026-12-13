@@ -73,7 +73,7 @@ fn saved() -> Option<Revert> {
 
 fn save(revert: &Revert) {
    if let Err(err) = storage::set(SAVED, &logic::encode(revert)) {
-      write(Level::Warn, &format!("status-command: could not save the revert ({err})"));
+      write(Level::Warn, &format!("status-command: could not save the revert ({})", err.name()));
    }
 }
 
