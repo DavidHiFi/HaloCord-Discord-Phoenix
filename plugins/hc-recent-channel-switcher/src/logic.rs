@@ -52,7 +52,7 @@ pub fn ordered(recents: &[Loc], starred: &[Loc], starred_first: bool) -> Vec<Loc
 
 /// Keeps places whose name contains the filter text, case-insensitively.
 #[must_use]
-pub fn filtered<'a>(places: &[Loc], names: &dyn Fn(&Loc) -> Option<String>, text: &str) -> Vec<Loc> {
+pub fn filtered(places: &[Loc], names: &dyn Fn(&Loc) -> Option<String>, text: &str) -> Vec<Loc> {
    let needle = text.trim().to_lowercase();
    if needle.is_empty() {
       return places.to_vec();
@@ -127,7 +127,6 @@ pub fn keys(text: &str) -> Option<Keys> {
 #[must_use]
 pub fn cap(value: f64) -> usize {
    if value.is_finite() {
-      #[expect(clippy::cast_possible_truncation, clippy::cast_sign_loss, reason = "clamped first")]
       let count = value.clamp(2.0, 100.0);
       count as usize
    } else {

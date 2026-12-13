@@ -178,15 +178,11 @@ async fn tick(options: &Options) {
    let title = track.get("title").and_then(|one| one.text()).unwrap_or_default();
    let artist = track.get("user").and_then(|one| one.get("username")).and_then(|one| one.text()).unwrap_or_default();
    let mut buttons = Vec::new();
-   if options.show_link {
-      if let Some(url) = track.get("permalink_url").and_then(|one| one.text()) {
-         buttons.push(("Listen on SoundCloud".to_owned(), url));
-      }
+   if options.show_link && let Some(url) = track.get("permalink_url").and_then(|one| one.text()) {
+      buttons.push(("Listen on SoundCloud".to_owned(), url));
    }
-   if options.share_profile {
-      if let Some(url) = track.get("user").and_then(|one| one.get("permalink_url")).and_then(|one| one.text()) {
-         buttons.push(("SoundCloud Profile".to_owned(), url));
-      }
+   if options.share_profile && let Some(url) = track.get("user").and_then(|one| one.get("permalink_url")).and_then(|one| one.text()) {
+      buttons.push(("SoundCloud Profile".to_owned(), url));
    }
    let look = Look {
       listening: options.listening,

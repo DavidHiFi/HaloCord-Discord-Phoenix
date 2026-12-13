@@ -4,7 +4,6 @@ use std::fmt::Write as _;
 #[must_use]
 pub fn poll_ms(seconds: f64) -> u32 {
    if seconds.is_finite() {
-      #[expect(clippy::cast_possible_truncation, clippy::cast_sign_loss, reason = "clamped first")]
       let ms = seconds.clamp(5.0, 60.0) * 1000.0;
       ms as u32
    } else {
@@ -42,7 +41,7 @@ pub fn epoch_ms(stamp: &str) -> Option<u64> {
       num(14..16)?,
       num(17..19)?,
    );
-   if !(1..=12).contains(&month) || day < 1 || day > 31 || hour > 23 || minute > 59 || second > 60 {
+   if !(1..=12).contains(&month) || !(1..=31).contains(&day) || hour > 23 || minute > 59 || second > 60 {
       return None;
    }
    // Days-from-civil (Howard Hinnant's algorithm), then the time of day.

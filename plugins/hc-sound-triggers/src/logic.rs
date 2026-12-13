@@ -54,7 +54,6 @@ pub fn hits(triggers: &[Trigger], content: &str) -> Vec<Hit> {
 #[must_use]
 pub fn percent(volume: f64) -> u8 {
    if volume.is_finite() {
-      #[expect(clippy::cast_possible_truncation, clippy::cast_sign_loss, reason = "clamped first")]
       let value = volume.clamp(0.0, 1.0) * 100.0;
       value as u8
    } else {

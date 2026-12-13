@@ -120,6 +120,8 @@ enum Act {
    Remove,
 }
 
+type Targets = HashMap<u32, (Loc, Act)>;
+
 struct State {
    hooks:    Vec<Subscription>,
    shortcut: Option<Mounted>,
@@ -130,7 +132,7 @@ struct State {
    mentions: HashMap<u64, u64>,
    here:     Option<Loc>,
    filter:   String,
-   targets:  HashMap<u32, (Loc, Act)>,
+   targets:  Targets,
    dialog:   Option<Mounted>,
    root:     Option<Node>,
    body:     Option<Node>,
@@ -211,12 +213,11 @@ async fn note_place(loc: Loc, max: usize) {
    });
    if changed {
       save_recents();
-      if STATE.with_borrow(|state| !state.names.contains_key(&loc.channel)) {
-         if let Some(name) = name_of(loc).await {
-            STATE.with_borrow_mut(|state| {
-               state.names.insert(loc.channel, name);
-            });
-         }
+      let missing = STATE.with_borrow(|state| !state.names.contains_key(&loc.channel));
+      if missing && let Some(name) = name_of(loc).await {
+         STATE.with_borrow_mut(|state| {
+            state.names.insert(loc.channel, name);
+         });
       }
    }
 }
@@ -257,10 +258,10 @@ fn redraw() {
    });
    let name_of = |loc: &Loc| names.get(&loc.channel).cloned();
    let places = logic::filtered(&places, &name_of, &filter);
-   let built = (|| -> Result<(Node, HashMap<u32, (Loc, Act)>), UiError> {
+   let built = (|| -> Result<(Node, Targets), UiError> {
       let body = Node::create(ROOT, &Component::Column(stack(Space::Sm, Align::Stretch)))?;
-      let mut targets: HashMap<u32, (Loc, Act)> = HashMap::new();
-      let mut next = |targets: &mut HashMap<u32, (Loc, Act)>, loc: Loc, act: Act| {
+      let mut targets: Targets = HashMap::new();
+      let next = |targets: &mut Targets, loc: Loc, act: Act| {
          let tag = TAG_BASE + targets.len() as u32;
          targets.insert(tag, (loc, act));
          tag
@@ -270,10 +271,8 @@ fn redraw() {
          let star = next(&mut targets, loc, Act::Star);
          let remove = next(&mut targets, loc, Act::Remove);
          let mut label = names.get(&loc.channel).cloned().unwrap_or_else(|| format!("Chat {}", loc.channel));
-         if options.badges {
-            if let Some(count) = mentions.get(&loc.channel).filter(|count| **count > 0) {
-               label = format!("{label} ({count} mentions)");
-            }
+         if options.badges && let Some(count) = mentions.get(&loc.channel).filter(|count| **count > 0) {
+            label = format!("{label} ({count} mentions)");
          }
          if starred.contains(&loc) {
             label = format!("★ {label}");
@@ -301,9 +300,9 @@ fn redraw() {
          state.targets = targets;
          if let Some(root) = &state.root {
             if let Some(old) = state.body.take() {
-               let _ = root.remove(&old);
+               root.remove(&old);
             }
-            let _ = root.insert(&body, None);
+            root.insert(&body, None);
          }
          state.body = Some(body);
       }),
@@ -409,10 +408,8 @@ struct RecentChannelSwitcher;
 impl Plugin for RecentChannelSwitcher {
    async fn init() -> Result<(), String> {
       let options = Options::load();
-      if options.persist {
-         if let Some(text) = storage::get(RECENTS_KEY).as_deref() {
-            STATE.with_borrow_mut(|state| state.recents = logic::decode(text));
-         }
+      if options.persist && let Some(text) = storage::get(RECENTS_KEY).as_deref() {
+         STATE.with_borrow_mut(|state| state.recents = logic::decode(text));
       }
       if let Some(text) = storage::get(STARRED_KEY).as_deref() {
          STATE.with_borrow_mut(|state| state.starred = logic::decode(text));
@@ -488,7 +485,7 @@ impl Plugin for RecentChannelSwitcher {
       });
       place_shortcut();
       if !options.persist {
-         let _ = storage::delete(RECENTS_KEY);
+         storage::delete(RECENTS_KEY);
       }
       save_recents();
    }
