@@ -1,1 +1,0 @@
-- **Reply Timestamp:** new plugin that shows the time a replied-to message was sent, under the reply.

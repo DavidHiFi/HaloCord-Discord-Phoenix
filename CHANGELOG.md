@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Reply Timestamp:** new plugin that shows the time a replied-to message was sent, under the reply.
+- **Role Colour Everywhere:** new plugin that colours whole messages by the author's top role colour, at the strength you pick.
+- **Who Reacted:** new plugin that names the people who reacted under each reacted message.
 - Auto Jump to Mention, Sort Reactions and Pin to Voice Channel: three TestCord ports. Being mentioned takes you to the message, reactions show most-used first, and pinning a voice channel puts you back when you are moved or dropped.
 - Voice Spam Ban, Voice Blacklist and Share VC Ban: voice guard ports. A join counter posts your ban command, a per-channel blacklist server-mutes and disconnects people, and trusted people can post the ban command for you.
 - **PetPet:** new plugin that pats a picture you attach, a linked picture, or a person's avatar into a looping GIF with /petpet and sends it here. Sunbird cannot put the file in your message box, so it sends after asking.

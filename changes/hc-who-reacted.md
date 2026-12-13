@@ -1,1 +1,0 @@
-- **Who Reacted:** new plugin that names the people who reacted under each reacted message.

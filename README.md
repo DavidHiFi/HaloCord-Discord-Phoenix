@@ -60,7 +60,7 @@ Adding the repository once is all it takes. New plugins and updates come from th
 <!-- plugins:start (made by `cargo hcs readme` from each plugin's [package.metadata.hcs]; edit those, not this list) -->
 
 <details>
-<summary><b>Every plugin (338)</b></summary>
+<summary><b>Every plugin (341)</b></summary>
 
 <br>
 
@@ -180,9 +180,11 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Quick Mention:** Mention a message's author in one click.
 - **Realtime Timestamps:** Shows the exact second each message was sent. *(off)*
 - **Replace Google Search:** Searches a message's text on the search site you pick.
+- **Reply Timestamp:** Shows the time a replied-to message was sent, under the reply. *(off)*
 - **Reveal All Spoilers:** Uncovers every spoiler in a message at once. [How to add it](plugins/hc-reveal-all-spoilers/README.md).
 - **Rich Magnet Links:** Shows the file name and size for magnet links.
 - **Roblox Filter:** Blocks or censors words in your messages that break Discord's rules. *(off)*
+- **Role Colour Everywhere:** Colours whole messages by the author's top role colour, if you turn that setting on. *(off)*
 - **Search Utility:** Search the web for a message, or reverse search its picture. *(off)*
 - **Sent From My Uname:** Signs your messages with "Sent from my" and your computer's name. *(off)*
 - **Ship Calc:** `/ship` gives two names a love score. *(off)*
@@ -217,6 +219,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Vibe Check:** `/vibe` picks a random mood. *(off)*
 - **Voice Messages:** `/voicemessage` sends a WAV, Ogg or MP3 file you pick as a Discord voice message. *(off)*
 - **Webhook Send:** Post messages through a webhook link. *(off)*
+- **Who Reacted:** Names the people who reacted under each reacted message. *(off)*
 - **Wiki Lookup:** `/wiki` shows the Wikipedia summary for a topic. *(off)*
 - **Word Bomb:** Finds words for word bomb games. *(off)*
 - **Word Count:** Shows how many words a long message has. *(off)*
