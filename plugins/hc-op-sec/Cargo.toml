@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Chat"
 blurb   = '''**OpSec:** Fixes spelling, capitals and full stops in messages you send. Off at first.'''
+source    = "TestCord"
+developer = "Solace"

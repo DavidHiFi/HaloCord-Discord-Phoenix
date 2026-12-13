@@ -15,3 +15,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Account tools"
 blurb   = '''**GIF Transfer:** Saves your favourite GIFs to a file and adds them back from one. Off at first.'''
+source    = "TestCord"
+developer = "soriita"

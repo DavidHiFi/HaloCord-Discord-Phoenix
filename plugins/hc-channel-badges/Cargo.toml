@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Look"
 blurb   = '''**Channel Badges:** Coloured tags on channels showing what kind they are, like Voice, Forum or NSFW.'''
+source    = "Equicord"
+developer = "creations"

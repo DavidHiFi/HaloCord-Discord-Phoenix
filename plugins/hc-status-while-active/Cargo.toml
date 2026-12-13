@@ -15,3 +15,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Voice"
 blurb   = '''**Status While Active:** Changes your status while you're in voice and puts it back after. Off at first.'''
+source    = "Equicord"
+developer = "smuki"

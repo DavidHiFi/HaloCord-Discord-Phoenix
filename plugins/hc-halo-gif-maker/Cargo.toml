@@ -15,3 +15,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Chat"
 blurb   = '''**GIF Maker:** `/gifmaker` turns pictures you pick into one looping GIF and sends it. Off at first.'''
+source    = "Equicord"
+developer = "Leon135"

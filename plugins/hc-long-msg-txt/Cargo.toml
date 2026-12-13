@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Chat"
 blurb   = '''**Long Message to File:** a message too long for Discord goes out as a .txt file instead. Off at first.'''
+source    = "TestCord"
+developer = "x2b"

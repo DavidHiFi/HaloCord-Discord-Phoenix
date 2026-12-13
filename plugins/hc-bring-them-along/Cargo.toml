@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Account tools"
 blurb   = '''**Bring Them Along:** When you join a voice channel, moves the friends you pick in with you. Off at first.'''
+source    = "HaloCord"
+developer = "DavidHiFi"

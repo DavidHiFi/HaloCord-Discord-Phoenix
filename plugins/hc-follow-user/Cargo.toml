@@ -15,3 +15,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Voice"
 blurb   = '''**Follow User:** Right-click someone and pick Follow to join every voice channel they go to. Off at first.'''
+source    = "TestCord"
+developer = "D3SOX"

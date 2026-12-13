@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Chat"
 blurb   = '''**Voice Messages:** `/voicemessage` sends a WAV, Ogg or MP3 file you pick as a Discord voice message. Off at first.'''
+source    = "Vencord"
+developer = "V"

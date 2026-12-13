@@ -668,7 +668,7 @@ struct ZipPreview;
    settings: Options,
    grants: [http],
    description: "Previews ZIP contents inside file attachments.",
-   version: "0.1.0",
+   version: "0.1.1",
    author: "DavidHiFi",
 )]
 impl Plugin for ZipPreview {

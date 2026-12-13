@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Chat"
 blurb   = '''**Sent From My Uname:** Signs your messages with "Sent from my" and your computer's name. Off at first.'''
+source    = "TestCord"
+developer = "x2b"

@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Account tools"
 blurb   = '''**Spotify Activity Toggle:** A button that shows or hides your Spotify on your profile. Off at first.'''
+source    = "Equicord"
+developer = "thororen"

@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Chat"
 blurb   = '''**I Love Spam:** Shows messages Discord hides as likely spam.'''
+source    = "Vencord"
+developer = "botato"

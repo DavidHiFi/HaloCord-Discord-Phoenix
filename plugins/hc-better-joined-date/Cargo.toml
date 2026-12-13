@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "People and servers"
 blurb   = '''**Better Joined Date:** Right-click someone to see the exact day and time they joined Discord.'''
+source    = "TestCord"
+developer = "x2b"

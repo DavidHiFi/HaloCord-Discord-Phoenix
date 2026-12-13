@@ -15,3 +15,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Voice"
 blurb   = '''**Voice Chat Utilities:** Mute, move or disconnect everyone in a voice channel at once. Off at first.'''
+source    = "Equicord"
+developer = "D3SOX"

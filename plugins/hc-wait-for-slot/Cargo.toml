@@ -15,3 +15,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Voice"
 blurb   = '''**Wait for Slot:** Join the queue for a full voice channel, and get in when a spot opens. Off at first.'''
+source    = "Equicord"
+developer = "omaw"

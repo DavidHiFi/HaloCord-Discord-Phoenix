@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Copy things"
 blurb   = '''**Metadata Scanner:** Shows hidden photo details, like the camera and where and when a picture was taken.'''
+source    = "TestCord"
+developer = "SirPhantom89"

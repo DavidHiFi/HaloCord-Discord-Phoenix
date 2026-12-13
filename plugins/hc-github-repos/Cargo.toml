@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "People and servers"
 blurb   = '''**GitHub Repos:** Shows someone's public GitHub projects on their profile. Off at first.'''
+source    = "Equicord"
+developer = "talhakf"

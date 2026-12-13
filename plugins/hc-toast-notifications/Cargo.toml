@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Notifications"
 blurb   = '''**Toast Notifications:** Pops up a small alert for new messages and friend requests.'''
+source    = "Equicord"
+developer = "Skully"

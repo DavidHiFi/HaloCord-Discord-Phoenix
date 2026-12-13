@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Notifications"
 blurb   = '''**Last Online:** Shows how long ago someone went offline, in your DM list.'''
+source    = "TestCord"
+developer = "x2b"

@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Chat"
 blurb   = '''**Grammar Fix:** Fixes your own common typos and adds a capital and full stop when you send. Off at first.'''
+source    = "TestCord"
+developer = "x2b"

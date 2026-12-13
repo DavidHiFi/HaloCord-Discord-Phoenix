@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Chat"
 blurb   = '''**Better GIF Load:** The GIF picker loads smaller GIFs, so it uses less data and memory. Pick how small in its settings. Off at first. Windows only.'''
+source    = "TestCord"
+developer = "Leon135 and nexpid"

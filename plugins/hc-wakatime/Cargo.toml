@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Account tools"
 blurb   = '''**Wakatime:** Tracks your time on Discord in WakaTime. Off at first.'''
+source    = "TestCord"
+developer = "DavidHiFi"

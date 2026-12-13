@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "People and servers"
 blurb   = '''**Detect Block:** Guesses who has blocked you and warns when they join your voice channel. Off at first.'''
+source    = "TestCord"
+developer = "justjxke"

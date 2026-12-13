@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Account tools"
 blurb   = '''**Sed Enhanced:** Fix your last message by sending `s/old/new/`. Off at first.'''
+source    = "Equicord"
+developer = "dawn, Willow and kat"

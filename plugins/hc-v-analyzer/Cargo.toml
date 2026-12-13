@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Chat"
 blurb   = '''**VAnalyzer:** Checks the links and files in a message for scams. Off at first.'''
+source    = "TestCord"
+developer = "nay-cat"

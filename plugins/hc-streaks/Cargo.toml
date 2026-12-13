@@ -17,3 +17,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "People and servers"
 blurb   = '''**Streaks:** Shows a streak next to people you message every day. Off at first.'''
+source    = "Equicord"
+developer = "Moowi"

@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Voice"
 blurb   = '''**Voice Guards:** Fixes a stuck mute, turns your camera off when staff join, spots fake mutes. Off at first.'''
+source    = "HaloCord"
+developer = "DavidHiFi"

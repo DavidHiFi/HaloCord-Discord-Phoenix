@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Chat"
 blurb   = '''**Find Reply:** A Find reply row on messages that jumps to the first reply to it, so you can follow old conversations.'''
+source    = "Equicord"
+developer = "newwares"

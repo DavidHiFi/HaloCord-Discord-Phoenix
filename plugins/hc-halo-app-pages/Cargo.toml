@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Account tools"
 blurb   = '''**Performance and Caches:** `/performance` and `/caches` pages of Sunbird's and Discord's numbers. Off at first.'''
+source    = "HaloCord"
+developer = "DavidHiFi"

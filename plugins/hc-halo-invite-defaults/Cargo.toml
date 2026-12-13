@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "People and servers"
 blurb   = '''**Invite Defaults:** The invite dialog's first link never expires and has no use limit. Off at first.'''
+source    = "Equicord"
+developer = "VillainsRule"

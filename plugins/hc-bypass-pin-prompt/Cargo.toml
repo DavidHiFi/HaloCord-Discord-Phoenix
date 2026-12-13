@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Chat"
 blurb   = '''**Pin Without Asking:** Pin and unpin messages without the "are you sure" box. Off at first.'''
+source    = "Equicord"
+developer = "thororen"

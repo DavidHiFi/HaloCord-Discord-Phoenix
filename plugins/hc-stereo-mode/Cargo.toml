@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Voice"
 blurb   = '''**Stereo Mode:** a button by your name that turns your mic's voice processing off and back on. Off at first.'''
+source    = "HaloCord"
+developer = "DavidHiFi"

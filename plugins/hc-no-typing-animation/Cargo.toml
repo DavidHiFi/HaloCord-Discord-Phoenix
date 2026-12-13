@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Look"
 blurb   = '''**No Typing Animation:** The three dots that show someone is typing stay still instead of bouncing.'''
+source    = "Vencord"
+developer = "AutumnVN"

@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "People and servers"
 blurb   = '''**Mutual Servers:** Right-click someone to see the servers you share, with their join date and top roles.'''
+source    = "Equicord"
+developer = "DavidHiFi"

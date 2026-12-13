@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Copy things"
 blurb   = '''**Download All Attachments:** Downloads every picture, video and sound in a message at once.'''
+source    = "Equicord"
+developer = "dhopcs"

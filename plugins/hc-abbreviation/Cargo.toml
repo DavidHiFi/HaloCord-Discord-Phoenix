@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Account tools"
 blurb   = '''**Abbreviation:** Writes out short forms like brb and idk in full when you send. You can add your own. Off at first.'''
+source    = "TestCord"
+developer = "x2b"

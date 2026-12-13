@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "People and servers"
 blurb   = '''**Server Pruner:** Goes through your servers one by one so you can pick which to leave. Off at first.'''
+source    = "TestCord"
+developer = "Samwich"

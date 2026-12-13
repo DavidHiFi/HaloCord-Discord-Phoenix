@@ -15,3 +15,5 @@ hcs-logic   = { workspace = true }
 [package.metadata.hcs]
 section = "Chat"
 blurb   = '''**Fake DMs:** Puts a message in any chat that only you can see, from yourself or anyone you name.'''
+source    = "HaloCord"
+developer = "DavidHiFi"

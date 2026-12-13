@@ -15,3 +15,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Notifications"
 blurb   = '''**Voice Join Messages:** Tells you in a friend's DM when they join a voice channel.'''
+source    = "Equicord"
+developer = "Sqaaakoi"

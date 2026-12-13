@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "People and servers"
 blurb   = '''**Duplicate Category:** Copies a channel category, with its permissions if you want. Off at first.'''
+source    = "Equicord"
+developer = "DavidHiFi"

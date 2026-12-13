@@ -206,7 +206,7 @@ pub fn zone(text: &str) -> Option<Zone> {
       };
       let (hours, minutes) = match digits.split_once(':') {
          Some((hours, minutes)) => (hours, minutes),
-         None if digits.len() > 2 => digits.split_at(digits.len() - 2),
+         None if digits.len() > 2 => digits.split_at_checked(digits.len() - 2)?,
          None => (digits, "0"),
       };
       let hours: i32 = hours.parse().ok().filter(|hours| *hours <= 14)?;
@@ -228,7 +228,7 @@ pub fn clock(text: &str) -> Option<(i64, i64)> {
    };
    let (hour, minute) = match digits.split_once(':') {
       Some((hour, minute)) => (hour, minute),
-      None if digits.len() > 2 => digits.split_at(digits.len() - 2),
+      None if digits.len() > 2 => digits.split_at_checked(digits.len() - 2)?,
       None => (digits, "0"),
    };
    if hour.is_empty() || hour.len() > 2 || (digits.contains(':') && minute.len() != 2) {
@@ -456,6 +456,14 @@ mod tests {
       assert_eq!(sunday(2026, 3, 0), days(2026, 3, 29));
       assert_eq!(sunday(2026, 3, 2), days(2026, 3, 8));
       assert_eq!(sunday(2026, 10, 1), days(2026, 10, 4));
+   }
+
+   #[test]
+   fn wide_letters_are_no_time() {
+      assert_eq!(clock("12\u{e9}a"), None);
+      assert_eq!(clock("\u{202e}"), None);
+      assert_eq!(zone("utc+1\u{20ac}"), None);
+      assert!(rows("wide\u{2003}space\u{a0}\u{2009}x", NOW, &|_| 0).is_empty());
    }
 
    #[test]
