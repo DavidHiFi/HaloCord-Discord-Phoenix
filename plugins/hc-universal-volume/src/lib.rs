@@ -55,17 +55,15 @@ thread_local! {
 async fn level() {
    let Ok(state) = voice::state().await else { return };
    let channel = state.channel;
-   let changed = STATE.with_borrow_mut(|state| {
-      let changed = state.channel != channel;
-      if changed {
+   STATE.with_borrow_mut(|state| {
+      if state.channel != channel {
          state.channel = channel;
          state.leveled.clear();
       }
-      changed
    });
-   let _ = changed;
-   let Some(channel) = channel else { return };
-   let _ = channel;
+   if channel.is_none() {
+      return;
+   }
    let Ok(people) = voice::participants(None).await else { return };
    let me = current_user();
    let target = logic::volume(Options::load().target);
