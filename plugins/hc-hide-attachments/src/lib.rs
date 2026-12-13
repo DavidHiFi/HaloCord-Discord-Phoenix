@@ -142,23 +142,23 @@ fn strip(message: &Value, hide_buttons: bool) -> bool {
    if hide_buttons {
       changed |= clear(message, "components");
    }
-   if let Some(snaps) = message.get("message_snapshots") {
-      if snaps.kind() == Kind::Array {
-         let items = snaps.items();
-         let mut inner_changed = false;
-         for snap in &items {
-            if let Some(inner) = snap.get("message") {
-               inner_changed |= strip(&inner, hide_buttons);
-               if inner_changed {
-                  snap.set("message", &inner.to_text());
-               }
+   if let Some(snaps) = message.get("message_snapshots")
+      && snaps.kind() == Kind::Array
+   {
+      let items = snaps.items();
+      let mut inner_changed = false;
+      for snap in &items {
+         if let Some(inner) = snap.get("message") {
+            inner_changed |= strip(&inner, hide_buttons);
+            if inner_changed {
+               snap.set("message", &inner.to_text());
             }
          }
-         if inner_changed {
-            changed = true;
-            let texts: Vec<String> = items.iter().map(Value::to_text).collect();
-            message.set("message_snapshots", &format!("[{}]", texts.join(",")));
-         }
+      }
+      if inner_changed {
+         changed = true;
+         let texts: Vec<String> = items.iter().map(Value::to_text).collect();
+         message.set("message_snapshots", &format!("[{}]", texts.join(",")));
       }
    }
    changed
@@ -198,15 +198,15 @@ fn array_len(message: &Value, key: &str) -> usize {
 fn message_has_media(message: &Message) -> bool {
    let json = message.json();
    let mut snapshot_media = false;
-   if let Some(snaps) = json.get("message_snapshots") {
-      if snaps.kind() == Kind::Array {
-         for snap in snaps.items() {
-            if let Some(inner) = snap.get("message") {
-               snapshot_media |= array_len(&inner, "attachments") > 0
-                  || array_len(&inner, "embeds") > 0
-                  || array_len(&inner, "sticker_items") > 0
-                  || array_len(&inner, "components") > 0;
-            }
+   if let Some(snaps) = json.get("message_snapshots")
+      && snaps.kind() == Kind::Array
+   {
+      for snap in snaps.items() {
+         if let Some(inner) = snap.get("message") {
+            snapshot_media |= array_len(&inner, "attachments") > 0
+               || array_len(&inner, "embeds") > 0
+               || array_len(&inner, "sticker_items") > 0
+               || array_len(&inner, "components") > 0;
          }
       }
    }

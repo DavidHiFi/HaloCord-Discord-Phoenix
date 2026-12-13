@@ -33,10 +33,10 @@ pub fn load_ids(text: &str) -> Vec<u64> {
          overflow = false;
       }
    }
-   if let Some(value) = current {
-      if !overflow {
-         ids.push(value);
-      }
+   if let Some(value) = current
+      && !overflow
+   {
+      ids.push(value);
    }
    ids
 }
