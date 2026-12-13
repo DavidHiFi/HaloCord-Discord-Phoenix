@@ -124,7 +124,7 @@ async fn apply(run: u64) {
 
 /// Learns one channel object from a gateway payload, if it has a name.
 fn learn(channel: &Value) {
-   let Some(id) = channel.get("id").and_then(snowflake) else {
+   let Some(id) = channel.get("id").as_ref().and_then(snowflake) else {
       return;
    };
    let name = text_of(channel, "name");
@@ -237,10 +237,10 @@ impl Plugin for CleanChannelName {
    async fn gateway_event(tag: u32, payload: &Payload) {
       let json = payload.json();
       match tag {
-         READ | READ + 1 | READ + 2 => learn_guilds(&json),
-         READ + 3 | READ + 4 | READ + 5 | READ + 6 => learn(&json),
-         READ + 7 => {
-            if let Some(id) = json.get("id").and_then(snowflake) {
+         x if (READ..=READ + 2).contains(&x) => learn_guilds(&json),
+         x if (READ + 3..=READ + 6).contains(&x) => learn(&json),
+         x if x == READ + 7 => {
+            if let Some(id) = json.get("id").as_ref().and_then(snowflake) {
                STATE.with_borrow_mut(|state| {
                   state.channels.remove(&id);
                });

@@ -108,7 +108,7 @@ async fn own_state() -> Option<(Option<u64>, bool)> {
       return Some((None, false));
    }
    Some((
-      json.get("channel_id").and_then(snowflake),
+      json.get("channel_id").as_ref().and_then(snowflake),
       flag(&json, "self_mute"),
    ))
 }
@@ -124,7 +124,7 @@ async fn participants(channel: u64) -> Vec<(u64, bool)> {
    list.items()
       .iter()
       .filter_map(|person| {
-         let user = person.get("user_id").and_then(snowflake)?;
+         let user = person.get("user_id").as_ref().and_then(snowflake)?;
          Some((user, flag(person, "speaking")))
       })
       .collect()
@@ -255,7 +255,7 @@ async fn seed_friends() {
          .items()
          .iter()
          .filter(|item| item.get("type").and_then(|kind| kind.unsigned()) == Some(FRIEND))
-         .filter_map(|item| item.get("id").and_then(snowflake))
+         .filter_map(|item| item.get("id").as_ref().and_then(snowflake))
          .collect();
       STATE.with_borrow_mut(|state| state.friends = friends);
    }
@@ -307,15 +307,15 @@ impl Plugin for AutoMute {
       match tag {
          READ => {
             let me = current_user();
-            if json.get("user_id").and_then(snowflake) == me && me.is_some() {
+            if json.get("user_id").as_ref().and_then(snowflake) == me && me.is_some() {
                STATE.with_borrow_mut(|state| {
                   state.channel = None;
                   state.spoken_at = now();
                });
             }
          },
-         READ + 1..=READ + 3 => {
-            let Some(user) = json.get("id").and_then(snowflake) else {
+         x if (READ + 1..=READ + 3).contains(&x) => {
+            let Some(user) = json.get("id").as_ref().and_then(snowflake) else {
                return;
             };
             let friend = json.get("type").and_then(|kind| kind.unsigned()) == Some(FRIEND);

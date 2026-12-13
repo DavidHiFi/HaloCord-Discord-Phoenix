@@ -154,7 +154,7 @@ async fn seed_hidden() {
          .items()
          .iter()
          .filter(|item| matches!(item.get("type").and_then(|kind| kind.unsigned()), Some(BLOCKED | IGNORED)))
-         .filter_map(|item| item.get("id").and_then(snowflake))
+         .filter_map(|item| item.get("id").as_ref().and_then(snowflake))
          .collect();
       STATE.with_borrow_mut(|state| state.hidden = hidden);
    }
@@ -176,12 +176,12 @@ async fn candidates(channel: u64, options: &Options) -> Vec<u64> {
    let mut fresh: HashMap<u64, u64> = HashMap::new();
    let mut ids: Vec<u64> = Vec::new();
    for message in list.items().iter().rev() {
-      let Some(id) = message.get("id").and_then(snowflake) else {
+      let Some(id) = message.get("id").as_ref().and_then(snowflake) else {
          continue;
       };
       let kind = message.get("type").and_then(|kind| kind.unsigned()).unwrap_or(0);
       let flags = message.get("flags").and_then(|flags| flags.unsigned()).unwrap_or(0);
-      let author = message.get("author").and_then(|author| author.get("id")).and_then(snowflake);
+      let author = message.get("author").and_then(|author| author.get("id")).as_ref().and_then(snowflake);
       if !logic::replyable(kind) || logic::ephemeral(flags) {
          continue;
       }
@@ -293,7 +293,7 @@ impl Plugin for QuickReply {
       let json = payload.json();
       match tag {
          READ => {
-            if let Some(gone) = json.get("id").and_then(snowflake) {
+            if let Some(gone) = json.get("id").as_ref().and_then(snowflake) {
                STATE.with_borrow_mut(|state| {
                   if state.reply_to == Some(gone) {
                      state.reply_to = None;
@@ -301,8 +301,8 @@ impl Plugin for QuickReply {
                });
             }
          },
-         READ + 1..=READ + 3 => {
-            let Some(user) = json.get("id").and_then(snowflake) else {
+         x if (READ + 1..=READ + 3).contains(&x) => {
+            let Some(user) = json.get("id").as_ref().and_then(snowflake) else {
                return;
             };
             let hidden = matches!(json.get("type").and_then(|kind| kind.unsigned()), Some(BLOCKED | IGNORED));

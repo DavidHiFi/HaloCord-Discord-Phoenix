@@ -244,7 +244,7 @@ async fn display(channel: u64) -> (String, String) {
          .get("recipients")
          .and_then(|list| list.items().first().cloned())
          .and_then(|user| {
-            let id = user.get("id").and_then(snowflake)?;
+            let id = user.get("id").as_ref().and_then(snowflake)?;
             Some((id, user))
          })
       {
@@ -446,15 +446,15 @@ impl Plugin for RecentDmSwitcher {
       let json = payload.json();
       match tag {
          READ => {
-            if let Some(channel) = json.get("channel_id").and_then(snowflake)
+            if let Some(channel) = json.get("channel_id").as_ref().and_then(snowflake)
                && json.get("guild_id").is_none()
             {
                learn_dm(channel);
             }
             record(current_place().channel, &Options::load());
          },
-         READ + 1 | READ + 2 => {
-            if let Some(channel) = json.get("id").and_then(snowflake) {
+         x if (READ + 1..=READ + 2).contains(&x) => {
+            if let Some(channel) = json.get("id").as_ref().and_then(snowflake) {
                if let Some(kind) = json.get("type").and_then(|value| value.unsigned()) {
                   STATE.with_borrow_mut(|state| {
                      state.types.insert(channel, kind);
