@@ -1,6 +1,6 @@
 [package]
 name              = "hc-mod-alert"
-version           = "0.2.0"
+version           = "0.3.0"
 edition.workspace = true
 license.workspace = true
 publish.workspace = true
@@ -13,4 +13,4 @@ sunbird-sdk = { workspace = true }
 
 [package.metadata.hcs]
 section = "Notifications"
-blurb   = '''**Mod alert:** Tells you when an admin or moderator joins your voice channel, and can turn your camera off when they do.'''
+blurb   = '''**Mod alert:** Tells you when an admin or moderator joins your voice channel, with an alarm, and can turn your camera off when they do.'''
