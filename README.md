@@ -60,7 +60,7 @@ Adding the repository once is all it takes. New plugins and updates come from th
 <!-- plugins:start (made by `cargo hcs readme` from each plugin's [package.metadata.hcs]; edit those, not this list) -->
 
 <details>
-<summary><b>Every plugin (386)</b></summary>
+<summary><b>Every plugin (390)</b></summary>
 
 <br>
 
@@ -148,6 +148,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Grammar Fix:** Fixes your own common typos and adds a capital and full stop when you send. *(off)*
 - **Grammar:** Adds capitals and apostrophes, like "dont" to "don't", as you send. *(off)*
 - **Hide Attachments:** Hide one message's pictures, videos and embeds from its menu, just for you.
+- **Hide Soap:** Hides messages from people you list, and ones with Hebrew letters or words if you turn that on.
 - **Hop On:** Opens Fortnite when someone says "hop on fortnite". You can change the game and the words. *(off)*
 - **I Love Spam:** Shows messages Discord hides as likely spam.
 - **ID Translater:** Turns bare ID numbers in messages into names and links you can click.
@@ -157,6 +158,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Jump to Start:** A button or `/jumptostart` takes you to the first message in a chat.
 - **Jump To:** Right-click a channel, a person or a message to jump to the first or the latest message there.
 - **Keep Current Channel:** Opens the channel you were in when Discord starts again or you switch accounts, each account its own. *(off)*
+- **Keyboard Sounds:** Plays a click as you type in the message box. Off at first. Windows only.
 - **Last Active:** Right-click someone or a channel to jump to the last message they or you sent there.
 - **Leet Text:** `/leet` sends your text in 1337 speak. *(off)*
 - **Long Message to File:** A message too long for Discord goes out as a .txt file instead. *(off)*
@@ -169,6 +171,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Message Tags:** Put private labels on messages and find them later with `/tags`.
 - **Mini Games:** Play tic-tac-toe and rock, paper, scissors in DMs. *(off)*
 - **More Commands:** Adds 42 fun slash commands like `/lenny`, `/rolldice` and `/uwuify`. *(off)*
+- **More React:** Shows more quick reactions beside a message, the number is in its settings. *(off)*
 - **Moyai:** Boom. Plays the moyai sound when a moyai emoji is sent, reacted with or used as a voice effect near you. *(off)*
 - **Music Link:** `/musiclink` posts a song's link with a line for each music service it is on.
 - **Native Translate:** Translates messages, and what you send if you like, using Google Translate. *(off)*
@@ -268,6 +271,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **HaloBridge:** Lets desktop tools (a mute key, a bar mic, a voice overlay) drive Discord through a local helper.
 - **HaloCord Engine:** Higher microphone quality, an equalizer and loudness guards inside Discord's voice. Linux only.
 - **Hook:** Brings a hooked person back to your voice channel when they leave it, and returns you to an anchored person's channel when you are moved. *(off)*
+- **Leash:** Keeps one person with you, moving them to your voice channel when you change. *(off)*
 - **Pin to Voice Channel:** Stay in one voice channel. It puts you back if you are moved or dropped.
 - **Random Voice:** A dice button that joins a random voice channel with people in it. *(off)*
 - **Share VC Ban:** Lets people you trust post a voice ban command with one short message. *(off)*
