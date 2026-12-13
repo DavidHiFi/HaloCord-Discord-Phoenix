@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Quick Reply:** new plugin that replies to the next older or newer message with Ctrl+Up and Ctrl+Down. Off at first.
+- **Recent DM Switcher:** new plugin that steps through your most recent DMs with Ctrl+Tab and Ctrl+Shift+Tab. Off at first.
+- **Clean Channel Name:** new plugin that takes emoji and decoration out of channel names in the list, only for you.
+- **Auto Mute:** new plugin that mutes you in voice after long silence, or when a non-friend joins your channel. Off at first.
 - **AutoResponder:** new plugin that answers your DMs (and server pings, if you switch it on) in your style, using Groq or another service you choose. Off at first.
 - **Chat Buttons Plus:** new plugin with your own buttons that each send a message you choose.
 - **Animalese:** new plugin that yaps the Animalese sound under each new message in the channel open on screen. Off at first.

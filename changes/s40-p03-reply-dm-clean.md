@@ -1,4 +1,0 @@
-- **Quick Reply:** new plugin that replies to the next older or newer message with Ctrl+Up and Ctrl+Down. Off at first.
-- **Recent DM Switcher:** new plugin that steps through your most recent DMs with Ctrl+Tab and Ctrl+Shift+Tab. Off at first.
-- **Clean Channel Name:** new plugin that takes emoji and decoration out of channel names in the list, only for you.
-- **Auto Mute:** new plugin that mutes you in voice after long silence, or when a non-friend joins your channel. Off at first.
