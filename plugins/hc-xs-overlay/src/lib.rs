@@ -432,7 +432,7 @@ async fn my_roles(guild: u64, me: u64) -> HashSet<u64> {
       return roles;
    }
    let key = format!("{}:{}", padded(guild), padded(me));
-   let roles = sql(MEMBER_ROLES.to_owned(), vec![key])
+   let roles: HashSet<u64> = sql(MEMBER_ROLES.to_owned(), vec![key])
       .await
       .ok()
       .and_then(|found| found.rows.first().and_then(|row| cell_text(row.first())))
@@ -769,7 +769,7 @@ impl Plugin for XsOverlay {
                   return;
                }
                let url = format!("ws://127.0.0.1:{}/?client=Equicord", port(&Options::load()));
-               match websocket_connect(&url).await {
+               match websocket_connect(url).await {
                   Ok(socket) => {
                      STATE.with_borrow_mut(|state| state.socket = Some(socket));
                      defer(Hook::Pump.into(), generation);
