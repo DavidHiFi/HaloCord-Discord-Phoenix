@@ -1,8 +1,8 @@
 # Account Panel Server Profile (hc-halo-account-panel-server-profile)
 
-HaloCord's AccountPanelServerProfile on Sunbird. In a server, a small panel above your account row
-shows the nickname and picture you have there. "Only where I set one" (on) hides it in servers where
-you use your normal name and picture; the picture is a setting too.
+HaloCord's AccountPanelServerProfile on Sunbird. In a server where you set a nickname or a server
+picture, a one-line panel above your account row shows them. Where you have no server profile it
+shows nothing, as HaloCord did. The picture is a setting.
 
 Phoenix gives plugins no slot inside the account row itself, so it is a panel just above it.
 
