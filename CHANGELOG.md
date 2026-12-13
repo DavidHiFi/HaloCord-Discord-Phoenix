@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **AutoResponder:** new plugin that answers your DMs (and server pings, if you switch it on) in your style, using Groq or another service you choose. Off at first.
+- **Chat Buttons Plus:** new plugin with your own buttons that each send a message you choose.
 - **Animalese:** new plugin that yaps the Animalese sound under each new message in the channel open on screen. Off at first.
 - **Moyai:** new plugin that plays the moyai boom when a moyai emoji is sent, reacted with, or used as a voice effect near you. Off at first.
 - **Guild Picker Dumper:** new plugin that downloads a server's emojis or stickers as one zip from its right-click menu. Off at first.

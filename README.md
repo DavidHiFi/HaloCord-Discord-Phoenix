@@ -60,7 +60,7 @@ Adding the repository once is all it takes. New plugins and updates come from th
 <!-- plugins:start (made by `cargo hcs readme` from each plugin's [package.metadata.hcs]; edit those, not this list) -->
 
 <details>
-<summary><b>Every plugin (354)</b></summary>
+<summary><b>Every plugin (356)</b></summary>
 
 <br>
 
@@ -99,12 +99,14 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Auto Jump to Mention:** Takes you to a message when someone mentions you.
 - **Auto Reply:** Answers DMs for you from a list of messages you write. *(off)*
 - **Auto Zipper:** `/zip` packs files you pick into one zip and sends it to the chat. *(off)*
+- **AutoResponder:** Answers DMs for you in your style, using an AI service. *(off)*
 - **Better Formatting:** Wrap text in marks like `^^small^^`, or style selected text from a button menu.
 - **Better GIF Load:** The GIF picker loads smaller GIFs, so it uses less data and memory. Pick how small in its settings. Off at first. Windows only.
 - **Better Invites:** Shows who sent an invite and when it runs out, and lets you peek at the server first. *(off)*
 - **Big File Upload:** `/bigupload` puts a file too big for Discord on Catbox or Litterbox. *(off)*
 - **Bookmarks:** Save messages privately with no 50-pin limit, and find them again with `/bookmarks`.
 - **Character Counter:** Shows how long your message is beside the box, turning red near the limit.
+- **Chat Buttons Plus:** Your own buttons beside the message box, each sending a message you choose.
 - **ChatGPT Writing:** Fixes typos and adds a face or emoji that fits your mood.
 - **ChatGPT:** `/chatgpt` asks ChatGPT a question using your own key.
 - **Chinese Whispers:** `/whisper` runs your text through a chain of languages for a garbled result.

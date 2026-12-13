@@ -1,1 +1,0 @@
-- **Chat Buttons Plus:** new plugin with your own buttons that each send a message you choose.
