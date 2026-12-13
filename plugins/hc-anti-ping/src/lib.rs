@@ -219,7 +219,7 @@ struct AntiPing;
 #[sunbird_sdk::plugin(
    settings: Options,
    tags: Hook,
-   grants: [rewrite, gateway, commands],
+   grants: [rewrite, gateway],
    description: "Hides server ping badges and sounds, with whitelists and a snooze",
    version: "0.1.0",
    author: "DavidHiFi",
@@ -325,7 +325,7 @@ impl Plugin for AntiPing {
                });
             }
          },
-         Hook::MessageCreate | Hook::MessageUpdate => {},
+         Hook::MessageCreate | Hook::MessageUpdate | Hook::MenuUser | Hook::MenuGuild | Hook::Snooze => {},
       }
    }
 
