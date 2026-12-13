@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Notifications"
 blurb   = '''**XSOverlay:** Sends Discord notifications to XSOverlay, for easy viewing in VR. Off at first.'''
+source    = "Vencord"
+developer = "Nyako"
