@@ -241,10 +241,10 @@ struct StatusCommand;
 impl Plugin for StatusCommand {
    async fn init() -> Result<(), String> {
       declare()?;
-      if let Some(pending) = saved() {
-         if current_user() == Some(pending.user) {
-            defer(REVERT, pending.revert_at);
-         }
+      if let Some(pending) = saved()
+         && current_user() == Some(pending.user)
+      {
+         defer(REVERT, pending.revert_at);
       }
       Ok(())
    }
