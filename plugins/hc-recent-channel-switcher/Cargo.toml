@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Chat"
 blurb   = '''**Recent Channel Switcher:** Jumps back to chats you were just in, with stars and unread counts.'''
+source    = "TestCord"
+developer = "x2b"

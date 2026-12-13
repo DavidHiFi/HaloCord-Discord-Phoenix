@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Chat"
 blurb   = '''**Spoof System Messages:** Puts fake Discord system messages only you can see in the open chat, like a fake boost.'''
+source    = "TestCord"
+developer = "x2b"

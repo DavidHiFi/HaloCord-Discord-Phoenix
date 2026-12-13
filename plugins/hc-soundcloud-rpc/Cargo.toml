@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Voice"
 blurb   = '''**SoundCloud RPC:** Shows the track SoundCloud says you played last as a listening activity. Off at first.'''
+source    = "TestCord"
+developer = "x2b"

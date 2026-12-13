@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Voice"
 blurb   = '''**Sound Triggers:** Plays a sound when a watched word appears in the chat you are reading.'''
+source    = "TestCord"
+developer = "x2b"
