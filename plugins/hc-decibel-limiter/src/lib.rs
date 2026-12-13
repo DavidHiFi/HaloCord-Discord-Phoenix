@@ -6,7 +6,7 @@ use std::collections::HashMap;
 use sunbird::plugin::{
    host::now,
    log::{
-      Level,
+      Level as LogLevel,
       write,
    },
    voice::{
@@ -87,7 +87,7 @@ fn sync_watch(options: &Options) {
       if options.enabled && state.watch.is_none() {
          match watch_levels(LEVELS, FPS, false) {
             Ok(watch) => state.watch = Some(watch),
-            Err(err) => write(Level::Info, &format!("hc-decibel-limiter: no level watch: {}", err.name())),
+            Err(err) => write(LogLevel::Info, &format!("hc-decibel-limiter: no level watch: {}", err.name())),
          }
       }
    });
@@ -95,7 +95,7 @@ fn sync_watch(options: &Options) {
 
 async fn restore(user: u64, volume: u32, options: &Options) {
    if set_local_volume(user, volume).await.is_ok() && options.verbose {
-      write(Level::Info, &format!("hc-decibel-limiter: sound back for {user}: {volume}"));
+      write(LogLevel::Info, &format!("hc-decibel-limiter: sound back for {user}: {volume}"));
    }
 }
 
@@ -202,7 +202,7 @@ impl Plugin for DecibelLimiter {
             continue;
          }
          if options.verbose {
-            write(Level::Info, &format!("hc-decibel-limiter: peak {peak}% on {user}, sound off"));
+            write(LogLevel::Info, &format!("hc-decibel-limiter: peak {peak}% on {user}, sound off"));
          }
          if options.toasts {
             toast(&format!("Decibel Limiter: peak {peak}% detected, sound muted"));
