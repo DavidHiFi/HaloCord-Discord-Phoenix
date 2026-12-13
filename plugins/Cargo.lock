@@ -1062,6 +1062,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "hc-hide-soap"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
 name = "hc-home-typing"
 version = "0.1.0"
 dependencies = [
@@ -1167,6 +1174,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "hc-keyboard-sounds"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
+name = "hc-kfo-cleanup-suite"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
 name = "hc-last-active"
 version = "0.1.0"
 dependencies = [
@@ -1188,6 +1209,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "hc-leash"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
 name = "hc-leave-all-groups"
 version = "0.1.0"
 dependencies = [
@@ -1202,6 +1230,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "hc-local-message-edit"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
 name = "hc-long-msg-txt"
 version = "0.1.0"
 dependencies = [
@@ -1210,6 +1245,20 @@ dependencies = [
 
 [[package]]
 name = "hc-lyrics-status"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
+name = "hc-markdown-tables"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
+name = "hc-media-status"
 version = "0.1.0"
 dependencies = [
  "sunbird-sdk",
@@ -1279,6 +1328,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "hc-mimic-troll"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
 name = "hc-mini-games"
 version = "0.1.0"
 dependencies = [
@@ -1309,6 +1365,13 @@ dependencies = [
 
 [[package]]
 name = "hc-more-commands"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
+name = "hc-more-react"
 version = "0.1.0"
 dependencies = [
  "sunbird-sdk",
