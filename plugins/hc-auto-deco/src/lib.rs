@@ -161,7 +161,6 @@ impl Plugin for AutoDeco {
          guild:   None,
          author:  None,
       };
-      let gateway = |err: sunbird::plugin::gateway::GatewayError| err.name().to_owned();
       let mut hooks = Vec::new();
       for (tag, event) in [
          (Hook::Ready, Event::Ready.name()),

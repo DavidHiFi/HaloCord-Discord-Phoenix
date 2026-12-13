@@ -136,8 +136,8 @@ enum Hook {
    Voice,
    VoiceBatch,
    Tick,
-   MenuHook,
-   MenuAnchor,
+   MenuToggle,
+   AnchorToggle,
    Send,
 }
 
@@ -283,7 +283,7 @@ async fn voice(json: &Value, guild_hint: Option<u64>) {
       (user, before, Some(seat))
    };
    let (hooked, anchored) = STATE.with_borrow(|state| (state.hooked, state.anchored));
-   let mine = STATE.with_borrow(|state| my_seat(state));
+   let mine = STATE.with_borrow(my_seat);
 
    if Some(user) == anchored && options.anchor_on {
       if seat_now.is_none() {
@@ -420,7 +420,7 @@ impl Plugin for Accroche {
          },
       };
       let mut rows = Vec::new();
-      for (tag, label) in [(Hook::MenuHook, "Hook this person"), (Hook::MenuAnchor, "Anchor to this person")] {
+      for (tag, label) in [(Hook::MenuToggle, "Hook this person"), (Hook::AnchorToggle, "Anchor to this person")] {
          let row = MenuAction {
             row:         Choice { label: label.to_owned(), icon: None, danger: false },
             priority:    0,
@@ -472,7 +472,7 @@ impl Plugin for Accroche {
                voice(&seat, None).await;
             }
          },
-         Hook::Tick | Hook::MenuHook | Hook::MenuAnchor | Hook::Send => {},
+         Hook::Tick | Hook::MenuToggle | Hook::AnchorToggle | Hook::Send => {},
       }
    }
 
@@ -490,23 +490,23 @@ impl Plugin for Accroche {
          return false;
       }
       match tag {
-         Hook::MenuHook => true,
-         Hook::MenuAnchor => Options::load().anchor_on,
+         Hook::MenuToggle => true,
+         Hook::AnchorToggle => Options::load().anchor_on,
          _ => false,
       }
    }
 
    fn menu_children(tag: Hook, _target: MenuTarget, id: u64) -> Vec<Choice> {
       let on = STATE.with_borrow(|state| match tag {
-         Hook::MenuHook => state.hooked == Some(id),
-         Hook::MenuAnchor => state.anchored == Some(id),
+         Hook::MenuToggle => state.hooked == Some(id),
+         Hook::AnchorToggle => state.anchored == Some(id),
          _ => false,
       });
       let label = match (tag, on) {
-         (Hook::MenuHook, true) => "Unhook this person",
-         (Hook::MenuHook, false) => "Hook this person",
-         (Hook::MenuAnchor, true) => "Unanchor from this person",
-         (Hook::MenuAnchor, false) => "Anchor to this person",
+         (Hook::MenuToggle, true) => "Unhook this person",
+         (Hook::MenuToggle, false) => "Hook this person",
+         (Hook::AnchorToggle, true) => "Unanchor from this person",
+         (Hook::AnchorToggle, false) => "Anchor to this person",
          _ => return Vec::new(),
       };
       vec![Choice { label: label.to_owned(), icon: None, danger: false }]
@@ -516,7 +516,7 @@ impl Plugin for Accroche {
       let options = Options::load();
       let name = person_name(id).await;
       match tag {
-         Hook::MenuHook => {
+         Hook::MenuToggle => {
             let on = STATE.with_borrow(|state| state.hooked == Some(id));
             let next = if on { None } else { Some(id) };
             store(HOOKED_KEY, next);
@@ -530,7 +530,7 @@ impl Plugin for Accroche {
                notify("Hook", Some(&body), false);
             }
          },
-         Hook::MenuAnchor => {
+         Hook::AnchorToggle => {
             let on = STATE.with_borrow(|state| state.anchored == Some(id));
             let next = if on { None } else { Some(id) };
             store(ANCHORED_KEY, next);
