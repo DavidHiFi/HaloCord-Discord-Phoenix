@@ -177,7 +177,7 @@ async fn fetch_one(message: u64, channel: u64, key: &str) -> Vec<String> {
       "/channels/{channel}/messages/{message}/reactions/{}?limit=100&type=0",
       logic::encode_key(key)
    );
-   let Ok(response) = get(&path).await else {
+   let Ok(response) = get(path).await else {
       return Vec::new();
    };
    if !(200..300).contains(&response.status) {
