@@ -1,1 +1,0 @@
-- **Sunbird pin:** the plugins now build against fork `c70a6991`, which lets plugins add options to the menu on a search result.
