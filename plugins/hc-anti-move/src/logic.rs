@@ -37,6 +37,18 @@ pub fn room_for_trip(trips: &[u64], now: u64) -> bool {
    trips.iter().filter(|at| now.saturating_sub(**at) < BURST_MS).count() < BURST
 }
 
+/// The wait before going back, in milliseconds, kept inside 0 to 10000. This
+/// is AntiDeco's pause before it reconnected, so a move you make yourself
+/// during the wait wins over the trip back.
+#[must_use]
+pub fn delay_ms(seconds: f64) -> u32 {
+   if seconds.is_finite() {
+      ((seconds * 1000.0) as i64).clamp(0, 10_000) as u32
+   } else {
+      200
+   }
+}
+
 #[cfg(test)]
 mod tests {
    use super::*;
@@ -63,6 +75,15 @@ mod tests {
       assert_eq!(back_to(Some((1, 10)), Some((1, 11)), None, 9_000, kicks), None);
       assert_eq!(back_to(None, Some((1, 11)), None, 9_000, BOTH), None);
       assert_eq!(back_to(Some((1, 10)), Some((1, 10)), None, 9_000, BOTH), None);
+   }
+
+   #[test]
+   fn waits() {
+      assert_eq!(delay_ms(0.2), 200);
+      assert_eq!(delay_ms(0.0), 0);
+      assert_eq!(delay_ms(-1.0), 0);
+      assert_eq!(delay_ms(30.0), 10_000);
+      assert_eq!(delay_ms(f64::NAN), 200);
    }
 
    #[test]

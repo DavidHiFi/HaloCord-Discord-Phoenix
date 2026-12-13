@@ -18,6 +18,10 @@ use sunbird::plugin::{
       now,
    },
    json::Value,
+   log::{
+      Level,
+      write,
+   },
    stores::{
       Cell,
       sql,
@@ -26,6 +30,7 @@ use sunbird::plugin::{
       PictureShape,
       notify,
       notify_picture,
+      play_sound,
    },
 };
 use sunbird_sdk::Event;
@@ -78,6 +83,20 @@ struct Options {
       default = false
    )]
    camera:   bool,
+   #[setting(
+      key = "sound",
+      title = "Play an alarm",
+      description = "Play AntiMod's alarm sound with each notice",
+      default = true
+   )]
+   sound:    bool,
+   #[setting(
+      key = "volume",
+      title = "Alarm volume",
+      description = "How loud the alarm plays, from 0 to 100",
+      default = 100.0
+   )]
+   volume:   f64,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, sunbird_sdk::Tag)]
@@ -276,6 +295,11 @@ async fn check(guild: u64, user: u64, joined: bool) {
    } else {
       notify(&title, Some(what), options.sticky);
    }
+   if options.sound
+      && let Err(err) = play_sound(Some(&logic::alarm_wav()), logic::volume(options.volume))
+   {
+      write(Level::Info, &format!("Mod alert: alarm did not play ({})", err.name()));
+   }
 }
 
 async fn voice(json: &Value) {
@@ -330,7 +354,7 @@ struct ModAlert;
    settings: Options,
    grants: [gateway, voice],
    description: "Shows a notice when the server's owner, an admin or a moderator joins the voice channel you're in",
-   version: "0.2.0",
+   version: "0.3.0",
    author: "DavidHiFi",
    tags: Hook,
 )]
