@@ -234,6 +234,7 @@ DavidHiFi's unfinished branches, picked up and finished.
 - Better User Tools, SickoHours (switched off, `plugins/hc-better-user-tools`): a mic test button and an Off the radar button on the account row. Off the radar changes the status others see, so it starts off.
 - DM Read Receipt (`plugins/hc-dm-read-receipt`): shows Seen under your last DM once the other person writes back, and typing while they type. Discord does not share real read receipts, so a reply is the signal.
 - Voice VU Meters, Kurtzon (partial, `plugins/hc-voice-vu-meters`): a meter beside each name in the voice channel, one at the end of your own channel's row, and a microphone panel with its peak above your account. Other people's levels come from Discord's call stats, which refresh about once a second; your own mic moves every frame. Left and right meters and meters on call tiles wait on Discord giving stereo levels and a call tile slot.
+- Image Filename (partial, `plugins/hc-image-filename`): each picture's file name under its message (whole link for GIF sites, or everywhere when set), from uploads and link previews. The original's hover tooltip waits on an `image-hover-tooltip` fork hook.
 
 ## Triage pass (10 December 2026)
 
