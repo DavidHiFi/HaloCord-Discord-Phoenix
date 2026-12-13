@@ -60,7 +60,7 @@ Adding the repository once is all it takes. New plugins and updates come from th
 <!-- plugins:start (made by `cargo hcs readme` from each plugin's [package.metadata.hcs]; edit those, not this list) -->
 
 <details>
-<summary><b>Every plugin (322)</b></summary>
+<summary><b>Every plugin (325)</b></summary>
 
 <br>
 
@@ -112,10 +112,12 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Embed Builder:** `/embedbuild` builds a fancy embed message and copies it for sites like Discohook.
 - **Encrypted Message:** Scrambles your messages so only people with this plugin can read them. It is not real security. *(off)*
 - **Export DM:** Saves the open DM or channel as a web page, text, markdown, JSON or spreadsheet file.
+- **Export Message:** Saves one message as a text file from its menu, and your contacts lists to the clipboard on request.
 - **Fake DMs:** `/fakedm` adds a message only you can see, as if someone sent it, and nothing about it is ever sent. *(off)*
 - **Fake DMs:** Puts a message in any chat that only you can see, from yourself or anyone you name.
 - **Fake Perm:** Hides a message or a person on your screen only, and keeps it hidden after a restart.
 - **Femboy Command:** `/femboy` posts a random safe femboy picture. *(off)*
+- **File Preview:** Opens PDF, Office and 3D files from a message in a viewer page.
 - **Find Reply:** A Find reply row on messages that jumps to the first reply to it, so you can follow old conversations.
 - **First Message Guard:** Asks you to press Enter twice for your first message in a new channel. *(off)*
 - **Fix File Extensions:** Renames files with odd endings like .mkv or .bmp before they upload, so Discord can preview them. *(off)*
@@ -222,6 +224,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Click to Unmute:** Right-click someone in a call to mute or unmute them for yourself.
 - **Decibel Limiter:** Mutes anyone suddenly shouting in voice for a moment, then puts their sound back. *(off)*
 - **Disable Cameras:** Your camera starts off every time you join a voice channel. *(off)*
+- **Disconnect User:** Disconnects a chosen person from voice every time they join one, where you can move people. *(off)*
 - **Fake Voice:** Others see you as muted, deafened or on camera while your mic, sound and camera keep working. *(off)*
 - **Follow Majority:** When most of the people in your voice channel move to another channel, it moves you with them. *(off)*
 - **Follow Me:** Right-click someone and pick Follow Me, and they come with you when you change voice channel. *(off)*
