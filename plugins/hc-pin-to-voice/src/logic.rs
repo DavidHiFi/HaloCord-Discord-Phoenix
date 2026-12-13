@@ -85,15 +85,11 @@ impl Guard {
          return vec![Action::MoveBack(pinned)];
       }
       let mut acts = Vec::new();
-      if rules.auto_undeafen && event.server_deaf {
-         if let Some(guild) = event.guild {
-            acts.push(Action::Undeafen(guild));
-         }
+      if rules.auto_undeafen && event.server_deaf && let Some(guild) = event.guild {
+         acts.push(Action::Undeafen(guild));
       }
-      if rules.auto_unmute && event.server_mute {
-         if let Some(guild) = event.guild {
-            acts.push(Action::Unmute(guild));
-         }
+      if rules.auto_unmute && event.server_mute && let Some(guild) = event.guild {
+         acts.push(Action::Unmute(guild));
       }
       if !acts.is_empty() {
          self.cool(now_ms, cooldown_ms);
