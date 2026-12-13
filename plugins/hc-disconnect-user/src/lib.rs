@@ -103,7 +103,7 @@ async fn sync_header(options: &Options) {
    let Some(id) = logic::target(&options.target) else {
       return;
    };
-   let name = match get(&format!("/users/{id}")).await {
+   let name = match get(format!("/users/{id}")).await {
       Ok(reply) if (200..300).contains(&reply.status) => Value::parse(&reply.body)
          .and_then(|user| user.get("username").and_then(|name| name.text()))
          .unwrap_or_else(|| id.to_string()),
@@ -126,7 +126,7 @@ async fn sync_header(options: &Options) {
 /// Disconnects `user` from voice in `guild` when you may move people there,
 /// saying what happened the way the web original did.
 async fn disconnect(guild: u64, user: u64) {
-   let mine = get(&format!("/guilds/{guild}/members/@me")).await;
+   let mine = get(format!("/guilds/{guild}/members/@me")).await;
    let allowed = mine
       .as_ref()
       .ok()

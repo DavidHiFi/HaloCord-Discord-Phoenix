@@ -131,7 +131,7 @@ impl Plugin for ExportMessages {
    }
 
    async fn command(_tag: u32, _args: String, _place: Place) -> Outcome {
-      let reply = match get("/users/@me/relationships").await {
+      let reply = match get("/users/@me/relationships".to_owned()).await {
          Ok(reply) if (200..300).contains(&reply.status) => reply,
          _ => return Outcome::Reply("Could not read your contacts list".to_owned()),
       };
