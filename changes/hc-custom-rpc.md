@@ -1,0 +1,1 @@
+- **Custom RPC:** the activity now waits for Discord to be ready after a fresh start instead of giving up on the first try, so it comes back on its own after restarting Discord.
