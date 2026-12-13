@@ -24,10 +24,6 @@ use sunbird::plugin::{
       Kind,
       Value,
    },
-   log::{
-      Level,
-      write,
-   },
    ui::notify,
    voice,
 };

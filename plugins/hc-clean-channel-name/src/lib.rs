@@ -145,7 +145,7 @@ fn learn(channel: &Value) {
 fn learn_guilds(json: &Value) {
    if let Some(guilds) = json.get("guilds").filter(|list| list.kind() == Kind::Array) {
       for guild in guilds.items() {
-         learn_channels_of(guild);
+         learn_channels_of(&guild);
       }
    } else {
       learn_channels_of(json);
@@ -155,7 +155,7 @@ fn learn_guilds(json: &Value) {
 fn learn_channels_of(guild: &Value) {
    if let Some(channels) = guild.get("channels").filter(|list| list.kind() == Kind::Array) {
       for channel in channels.items() {
-         learn(channel);
+         learn(&channel);
       }
    }
 }
@@ -184,7 +184,7 @@ async fn learn_private() {
       && let Some(list) = Value::parse(&reply.body).filter(|value| value.kind() == Kind::Array)
    {
       for channel in list.items() {
-         learn(channel);
+         learn(&channel);
       }
    }
 }
