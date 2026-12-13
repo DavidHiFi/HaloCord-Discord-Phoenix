@@ -1,0 +1,1 @@
+- **Notification Title:** new plugin. Desktop notifications say who wrote, who they replied to, and the channel and server. Off at first.
