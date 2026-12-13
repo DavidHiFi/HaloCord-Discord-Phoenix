@@ -131,27 +131,26 @@ async fn roles_of(guild: u64) -> Vec<(u64, u32, u64)> {
       return roles;
    }
    let mut roles = Vec::new();
-   if let Ok(found) = sql(GUILD_ROLES.to_owned(), vec![logic::padded(guild)]).await {
-      if let Some(text) = first_text(&found.rows) {
-         if let Some(list) = Value::parse(&text) {
-            for role in list.items() {
-               let Some(id) = role.get("id").and_then(|id| id.unsigned()) else {
-                  continue;
-               };
-               let colour = role
-                  .get("colors")
-                  .and_then(|colors| colors.get("primary_color").and_then(|c| c.unsigned()))
-                  .or_else(|| role.get("color").and_then(|c| c.unsigned()))
-                  .unwrap_or(0);
-               #[expect(clippy::cast_possible_truncation, clippy::cast_sign_loss, reason = "role colour fits u32")]
-               let colour32 = (colour & 0xFFFF_FFFF) as u32;
-               let position = role
-                  .get("position")
-                  .and_then(|p| p.unsigned())
-                  .unwrap_or(0);
-               roles.push((id, colour32, position));
-            }
-         }
+   if let Ok(found) = sql(GUILD_ROLES.to_owned(), vec![logic::padded(guild)]).await
+      && let Some(text) = first_text(&found.rows)
+      && let Some(list) = Value::parse(&text)
+   {
+      for role in list.items() {
+         let Some(id) = role.get("id").and_then(|id| id.unsigned()) else {
+            continue;
+         };
+         let colour = role
+            .get("colors")
+            .and_then(|colors| colors.get("primary_color").and_then(|c| c.unsigned()))
+            .or_else(|| role.get("color").and_then(|c| c.unsigned()))
+            .unwrap_or(0);
+         #[expect(clippy::cast_possible_truncation, clippy::cast_sign_loss, reason = "role colour fits u32")]
+         let colour32 = (colour & 0xFFFF_FFFF) as u32;
+         let position = role
+            .get("position")
+            .and_then(|p| p.unsigned())
+            .unwrap_or(0);
+         roles.push((id, colour32, position));
       }
    }
    STATE.with_borrow_mut(|state| {

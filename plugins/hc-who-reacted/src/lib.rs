@@ -313,10 +313,8 @@ impl Plugin for WhoReacted {
             None => missing.push(key.clone()),
          }
       }
-      if !missing.is_empty() {
-         if let Some(channel) = channel {
-            kick(id, channel, &missing);
-         }
+      if !missing.is_empty() && let Some(channel) = channel {
+         kick(id, channel, &missing);
       }
       if lines.is_empty() {
          return None;
