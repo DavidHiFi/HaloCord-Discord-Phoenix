@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Chat"
 blurb   = '''**Mimic Troll:** Copies a person's messages into chat as you, after a delay. Off at first.'''
+source    = "TestCord"
+developer = "dot"
