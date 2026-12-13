@@ -30,7 +30,6 @@ use sunbird::plugin::{
       defer,
       sleep,
    },
-   json::Value,
    log::{
       Level,
       write,
@@ -190,7 +189,7 @@ fn cell_text(cell: Option<&StoreCell>) -> Option<String> {
    }
 }
 
-fn template(options: &Options, key: &str) -> &str {
+fn template<'a>(options: &'a Options, key: &str) -> &'a str {
    match key {
       "joinMessage" => &options.join,
       "leaveMessage" => &options.leave,
