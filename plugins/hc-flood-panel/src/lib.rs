@@ -298,13 +298,13 @@ async fn load_text() {
 
 async fn ticker(generation: u64) {
    loop {
-      let (channel, delay, extra) = {
-         let state = STATE.with_borrow(|state| state.panel.as_ref().map(|panel| {
-            (panel.channel, panel.delay_ms, panel.extra_ms)
-         }));
-         let Some((channel, delay, extra)) = state else {
-            return;
-         };
+      let Some((channel, delay, extra)) = STATE.with_borrow(|state| {
+         state
+            .panel
+            .as_ref()
+            .map(|panel| (panel.channel, panel.delay_ms, panel.extra_ms))
+      }) else {
+         return;
       };
       sleep(logic::effective_delay(delay, extra).min(3_600_000) as u32).await;
       let job = STATE.with_borrow_mut(|state| {
@@ -384,7 +384,7 @@ fn toggle_flood() {
          let running = STATE.with_borrow(|state| state.panel.as_ref().is_some_and(|panel| panel.running));
          if !running && STATE.with_borrow(|state| state.panel.is_some()) {
             stop_flood("Stopped");
-         } else if STATE.with_borrow(|state| state.panel.is_some_and(|panel| panel.messages.is_empty())) {
+         } else if STATE.with_borrow(|state| state.panel.as_ref().is_some_and(|panel| panel.messages.is_empty())) {
             toast("No phrases to send");
          }
       },
