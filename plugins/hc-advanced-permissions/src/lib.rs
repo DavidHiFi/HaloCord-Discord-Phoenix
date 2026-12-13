@@ -136,8 +136,8 @@ async fn row_json(query: &str, args: Vec<String>) -> Result<Option<Value>, Strin
 async fn load(channel: u64) -> Result<Card, String> {
    let me = current_user().ok_or("the signed-in account is not known yet")?;
    let json = row_json(
-      "SELECT CAST(v AS TEXT) FROM channels WHERE k = ?",
-      vec![key(channel)],
+      "SELECT CAST(v AS TEXT) FROM channels WHERE k LIKE ? LIMIT 1",
+      vec![format!("%:{}", key(channel))],
    )
    .await?
    .ok_or("Discord has not loaded this channel yet")?;
@@ -266,7 +266,7 @@ struct AdvancedPermissions;
    grants: [gateway],
    enabled: false,
    description: "Opens a channel's permissions page in its advanced view, with what you can do there at the top",
-   version: "0.1.0",
+   version: "0.1.1",
    author: "HaloCord (from Equicord's AdvancedPermissions)",
 )]
 impl Plugin for AdvancedPermissions {
