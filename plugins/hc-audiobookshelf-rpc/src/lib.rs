@@ -122,7 +122,7 @@ async fn login(options: &Options, base: &str) -> bool {
       method:  Method::Post,
       url:     format!("{base}/login"),
       headers: vec![("Content-Type".to_owned(), "application/json".to_owned())],
-      body:    Some(logic::login_body(options.username.trim(), &options.password)),
+      body:    Some(logic::login_body(options.username.trim(), &options.password).into_bytes()),
    })
    .await;
    let token = match reply {
