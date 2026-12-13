@@ -6,6 +6,7 @@ use std::cell::{
 };
 
 use exports::sunbird::plugin::messages_handler::Verdict;
+use exports::sunbird::plugin::ui_handler;
 use logic::Dice;
 use sunbird::plugin::{
    commands::{
@@ -14,13 +15,36 @@ use sunbird::plugin::{
       declare,
    },
    host::now,
+   log::{
+      Level,
+      write,
+   },
    messages::{
       SendHook,
       hook_send,
    },
    types::Place,
-   ui::toast,
+   ui::{
+      Button,
+      ButtonStyle,
+      Component,
+      Mounted,
+      Node,
+      mount,
+      toast,
+   },
 };
+use sunbird_sdk::Slot;
+
+#[derive(Clone, Copy, PartialEq, Eq, sunbird_sdk::Choice)]
+enum ButtonPlace {
+   #[choice(value = "chatBar", label = "Chat bar")]
+   ChatBar,
+   #[choice(value = "headerBar", label = "Header bar")]
+   Header,
+   #[choice(value = "off", label = "No button")]
+   Off,
+}
 
 #[derive(sunbird_sdk::Settings)]
 struct Options {
@@ -66,12 +90,20 @@ struct Options {
       default = "kitten"
    )]
    name:    String,
+   #[setting(
+      key = "buttonPlace",
+      title = "Kitten button",
+      description = "Where the on/off button sits. Pressing it switches kitten talk for this session, like the command does",
+      default = ButtonPlace::ChatBar
+   )]
+   button:  ButtonPlace,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, sunbird_sdk::Tag)]
 enum Hook {
    Send,
    Switch,
+   Button,
 }
 
 thread_local! {
@@ -80,6 +112,7 @@ thread_local! {
    /// The /kitten switch for this session, or the setting when it is unset.
    static FORCED: Cell<Option<bool>> = const { Cell::new(None) };
    static DICE: RefCell<Dice> = RefCell::new(Dice::new(now()));
+   static SHOWN: RefCell<Option<(Node, Mounted)>> = const { RefCell::new(None) };
 }
 
 fn place_command(typed: &str) {
@@ -104,6 +137,45 @@ fn on(options: &Options) -> bool {
    FORCED.get().unwrap_or(options.on)
 }
 
+fn place_button(options: &Options) {
+   SHOWN.set(None);
+   let slot = match options.button {
+      ButtonPlace::ChatBar => Slot::ComposerActions.name(),
+      ButtonPlace::Header => Slot::HeaderActions.name(),
+      ButtonPlace::Off => return,
+   };
+   let shown = on(options);
+   let button = Component::Button(Button {
+      label:    "Kitten".to_owned(),
+      icon:     None,
+      style:    ButtonStyle::Ghost,
+      active:   shown,
+      disabled: false,
+   });
+   let placed = Node::create(Hook::Button.into(), &button).and_then(|node| mount(slot, &node).map(|mounted| (node, mounted)));
+   match placed {
+      Ok(shownbutton) => SHOWN.set(Some(shownbutton)),
+      Err(err) => write(Level::Info, &format!("silly-kitten: no kitten button: {}", err.name())),
+   }
+}
+
+fn redraw_button() {
+   let options = Options::load();
+   let shown = on(&options);
+   SHOWN.with_borrow(|held| {
+      if let Some((node, _)) = held.as_ref() {
+         let button = Component::Button(Button {
+            label:    "Kitten".to_owned(),
+            icon:     None,
+            style:    ButtonStyle::Ghost,
+            active:   shown,
+            disabled: false,
+         });
+         let _ = node.update(&button);
+      }
+   });
+}
+
 #[expect(clippy::cast_possible_truncation, clippy::cast_sign_loss, reason = "clamped")]
 fn percent(options: &Options) -> u64 {
    options.chance.round().clamp(0.0, 100.0) as u64
@@ -124,14 +196,20 @@ struct SillyKitten;
 impl Plugin for SillyKitten {
    async fn init() -> Result<(), String> {
       HOOK.set(Some(hook_send(Hook::Send.into())));
-      place_command(&Options::load().name);
+      let options = Options::load();
+      place_command(&options.name);
+      place_button(&options);
       Ok(())
    }
 
    async fn setting_changed(key: OptionsKey, options: Options) {
       match key {
          OptionsKey::Name => place_command(&options.name),
-         OptionsKey::On => FORCED.set(None),
+         OptionsKey::On => {
+            FORCED.set(None);
+            place_button(&options);
+         },
+         OptionsKey::Button => place_button(&options),
          _ => {},
       }
    }
@@ -154,9 +232,19 @@ impl Plugin for SillyKitten {
       if changed == text { Verdict::Keep } else { Verdict::Replace(changed) }
    }
 
+   async fn ui_event(tag: Hook, event: ui_handler::Event, _place: Place) {
+      if tag == Hook::Button && matches!(event, ui_handler::Event::Press) {
+         let now_on = !on(&Options::load());
+         FORCED.set(Some(now_on));
+         redraw_button();
+         toast(if now_on { "Kitten talk is on, nya~ :3" } else { "Kitten talk is off." });
+      }
+   }
+
    async fn command(_tag: Hook, _args: String, _place: Place) -> Outcome {
       let now_on = !on(&Options::load());
       FORCED.set(Some(now_on));
+      redraw_button();
       let said = if now_on { "Kitten talk is on, nya~ :3" } else { "Kitten talk is off." };
       Outcome::Reply(said.to_owned())
    }
