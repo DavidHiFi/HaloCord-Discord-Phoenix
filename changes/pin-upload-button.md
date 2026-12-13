@@ -1,0 +1,1 @@
+- **Sunbird pin:** the plugins now build against fork `4fc6f9d4`, which lets a plugin make the "+" button on the message box open the file picker.
