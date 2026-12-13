@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Copy things"
 blurb   = '''**Decode Base64:** Decodes scrambled base64 text in a message so you can read it.'''
+source    = "Equicord"
+developer = "ThePirateStoner"

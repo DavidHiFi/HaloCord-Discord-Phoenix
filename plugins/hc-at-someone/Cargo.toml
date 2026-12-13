@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Chat"
 blurb   = '''**At Someone:** Typing @someone mentions a random person in the channel. Off at first.'''
+source    = "Equicord"
+developer = "Joona"

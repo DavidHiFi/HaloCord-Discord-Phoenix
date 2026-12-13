@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Chat"
 blurb   = '''**More Commands:** Adds 42 fun slash commands like `/lenny`, `/rolldice` and `/uwuify`. Off at first.'''
+source    = "Equicord"
+developer = "ArjixWasTaken"

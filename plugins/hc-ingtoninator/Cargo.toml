@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Account tools"
 blurb   = '''**Ingtoninator:** Adds "ington" to a word in your messages. Off at first.'''
+source    = "Equicord"
+developer = "zyqunix"

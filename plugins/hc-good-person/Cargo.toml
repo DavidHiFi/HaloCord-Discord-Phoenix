@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Chat"
 blurb   = '''**Good Person:** Swaps slurs, insults and rude words for harmless ones, in your messages and other people's. Off at first.'''
+source    = "TestCord"
+developer = "x2b"

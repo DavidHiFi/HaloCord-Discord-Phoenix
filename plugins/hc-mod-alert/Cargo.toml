@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Notifications"
 blurb   = '''**Mod alert:** Tells you when an admin or moderator joins your voice channel, and can turn your camera off when they do.'''
+source    = "TestCord"
+developer = "DavidHiFi"

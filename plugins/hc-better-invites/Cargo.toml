@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Chat"
 blurb   = '''**Better Invites:** Shows who sent an invite and when it runs out, and lets you peek at the server first. Off at first.'''
+source    = "Equicord"
+developer = "i am me"

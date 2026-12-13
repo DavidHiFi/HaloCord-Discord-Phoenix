@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "People and servers"
 blurb   = '''**Show Hidden Things:** Paused invites in server tooltips, and a page of hidden and resource channels. Off at first.'''
+source    = "Vencord"
+developer = "Dolfies"

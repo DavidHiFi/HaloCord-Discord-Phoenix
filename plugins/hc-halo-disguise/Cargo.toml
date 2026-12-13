@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "People and servers"
 blurb   = '''**Disguise:** Your own names for people and made-up connections on your profile, only you see them. Off at first.'''
+source    = "TestCord"
+developer = "SirPhantom89"

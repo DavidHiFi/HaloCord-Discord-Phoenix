@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "People and servers"
 blurb   = '''**User Flags:** `/flag` puts a coloured warning label under someone's messages. Off at first.'''
+source    = "TestCord"
+developer = "x2b"

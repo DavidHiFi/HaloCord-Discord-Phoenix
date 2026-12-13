@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "People and servers"
 blurb   = '''**Server Backup:** Back up a server's roles and channels, and rebuild them later. Off at first.'''
+source    = "TestCord"
+developer = "x2b"

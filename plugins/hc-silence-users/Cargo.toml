@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Notifications"
 blurb   = '''**Silence Users:** Stops chosen people's mentions from pinging you. Off at first.'''
+source    = "Equicord"
+developer = "dka"

@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Account tools"
 blurb   = '''**Save Favorite GIFs:** Copies the links to all your favourite GIFs. Off at first.'''
+source    = "Equicord"
+developer = "thororen"

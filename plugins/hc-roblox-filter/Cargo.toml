@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Chat"
 blurb   = '''**Roblox Filter:** Blocks or censors words in your messages that break Discord's rules. Off at first.'''
+source    = "TestCord"
+developer = "x2b"

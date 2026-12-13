@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "People and servers"
 blurb   = '''**Account Panel Server Profile:** In a server where you set a nickname or server picture, shows them above your account row.'''
+source    = "Vencord"
+developer = "Nuckyz"

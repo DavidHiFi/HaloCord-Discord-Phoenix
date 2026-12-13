@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Account tools"
 blurb   = '''**Self Destruct:** A button that makes your messages delete themselves after a set time. Off at first.'''
+source    = "TestCord"
+developer = "Nightcord"

@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Voice"
 blurb   = '''**Voice Quality Readout:** Shows your call's ping, who is speaking and your mic level above the account row.'''
+source    = "HaloCord"
+developer = "DavidHiFi"

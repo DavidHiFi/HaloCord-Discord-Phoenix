@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Account tools"
 blurb   = '''**Do Not Disturb While Gaming:** Your status goes to Do Not Disturb while you play, and back after. Off at first.'''
+source    = "Vencord"
+developer = "thororen"

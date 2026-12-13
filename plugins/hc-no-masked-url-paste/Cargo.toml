@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Chat"
 blurb   = '''**No Masked URL Paste:** Pasting a link over selected text pastes the plain link, not a hidden one.'''
+source    = "Vencord"
+developer = "CatNoir"

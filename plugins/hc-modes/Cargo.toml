@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Account tools"
 blurb   = '''**Modes:** Save your status and theme as modes and switch between them in one click. Off at first.'''
+source    = "TestCord"
+developer = "SirPhantom89"

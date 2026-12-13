@@ -15,3 +15,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Account tools"
 blurb   = '''**Status Presets:** Save custom statuses and switch back to one in a click. Off at first.'''
+source    = "Equicord"
+developer = "i am me"

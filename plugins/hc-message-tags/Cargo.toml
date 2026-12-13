@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Chat"
 blurb   = '''**Message Tags:** Put private labels on messages and find them later with `/tags`.'''
+source    = "TestCord"
+developer = "SirPhantom89"

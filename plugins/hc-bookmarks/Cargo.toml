@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Chat"
 blurb   = '''**Bookmarks:** Save messages privately with no 50-pin limit, and find them again with `/bookmarks`.'''
+source    = "TestCord"
+developer = "SirPhantom89"

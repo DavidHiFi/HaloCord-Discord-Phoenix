@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Account tools"
 blurb   = '''**Mute All Servers:** Mutes every server you're in at once. Off at first.'''
+source    = "TestCord"
+developer = "Nightcord"

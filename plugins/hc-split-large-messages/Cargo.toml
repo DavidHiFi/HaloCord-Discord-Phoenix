@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Account tools"
 blurb   = '''**Split Large Messages:** Sends a message that's too long as several smaller ones. Off at first.'''
+source    = "Equicord"
+developer = "Reycko and justjxke"

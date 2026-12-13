@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Notifications"
 blurb   = '''**Friend joins note:** Tells you when a friend joins a voice channel.'''
+source    = "HaloCord"
+developer = "DavidHiFi"

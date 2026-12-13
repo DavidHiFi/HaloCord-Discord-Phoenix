@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Look"
 blurb   = '''**Plain Folder Icon:** Shows a plain folder picture on server folders instead of four tiny icons.'''
+source    = "Vencord"
+developer = "botato"

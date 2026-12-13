@@ -15,3 +15,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "People and servers"
 blurb   = '''**Show Song Name:** Shows the song people listen to in place of "Spotify" under their name.'''
+source    = "Equicord"
+developer = "prism"
