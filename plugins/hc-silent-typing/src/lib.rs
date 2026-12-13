@@ -48,7 +48,6 @@ use sunbird::plugin::{
       Component,
       Mounted,
       Node,
-      UiError,
       current_place,
       mount,
       toast,
