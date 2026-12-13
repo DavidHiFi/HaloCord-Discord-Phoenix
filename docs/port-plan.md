@@ -234,6 +234,7 @@ DavidHiFi's unfinished branches, picked up and finished.
 - Better User Tools, SickoHours (switched off, `plugins/hc-better-user-tools`): a mic test button and an Off the radar button on the account row. Off the radar changes the status others see, so it starts off.
 - DM Read Receipt (`plugins/hc-dm-read-receipt`): shows Seen under your last DM once the other person writes back, and typing while they type. Discord does not share real read receipts, so a reply is the signal.
 - Voice VU Meters, Kurtzon (partial, `plugins/hc-voice-vu-meters`): a meter beside each name in the voice channel, one at the end of your own channel's row, and a microphone panel with its peak above your account. Other people's levels come from Discord's call stats, which refresh about once a second; your own mic moves every frame. Left and right meters and meters on call tiles wait on Discord giving stereo levels and a call tile slot.
+- Voice Buttons, Equicord (partial, `plugins/hc-voice-buttons` 0.2.0): every original setting, a deafen-for-you button (mute plus camera hide on this device), and Open DM / Mute for me / Server rows on a person's menu in a shared call. Buttons on the voice list rows themselves wait on a pressable `voice-member` fork hook; muting one person's soundboard locally has no host call yet.
 
 ## Triage pass (10 December 2026)
 
