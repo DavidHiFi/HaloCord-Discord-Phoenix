@@ -1,1 +1,0 @@
-- **Image Zoom:** new plugin that zooms an opened picture with the mouse wheel alone. Windows only for now.

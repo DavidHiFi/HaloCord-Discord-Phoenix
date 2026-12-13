@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Image Zoom:** new plugin that zooms an opened picture with the mouse wheel alone. Windows only for now.
 - **In Role:** a click on a role in someone's profile now shows who else has it. Windows only for now.
 - **Sunbird pin:** the plugins now build against fork `dc7c5ba3`, which lets a plugin zoom pictures with the plain mouse wheel.
 - **Sunbird pin:** the plugins now build against fork `7ba1cbf4`, which lets a plugin act on a click on a role in a profile.
