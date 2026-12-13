@@ -134,10 +134,10 @@ async fn fetch_message(channel: u64, id: u64) -> Option<Value> {
 fn find_stubs(value: &Value, wanted: &mut Vec<(u64, u64, u64)>) {
    match value.kind() {
       Kind::Object => {
-         if let Some((channel, reference)) = stub_of(value) {
-            if let Some(id) = value.get("id").and_then(|id| id.unsigned()) {
-               wanted.push((id, channel, reference));
-            }
+         if let Some((channel, reference)) = stub_of(value)
+            && let Some(id) = value.get("id").and_then(|id| id.unsigned())
+         {
+            wanted.push((id, channel, reference));
          }
          for (_key, child) in value.entries() {
             find_stubs(&child, wanted);

@@ -58,11 +58,6 @@ impl FetchGuard {
       }
    }
 
-   /// Whether a fetch for `key` is running now.
-   #[must_use]
-   pub fn busy(&self, key: &str) -> bool {
-      self.in_flight.contains(key)
-   }
 }
 
 /// The key one referenced message is fetched under.
@@ -80,9 +75,7 @@ mod tests {
       let mut guard = FetchGuard::default();
       assert!(guard.begin("1:2", 100));
       assert!(!guard.begin("1:2", 100));
-      assert!(guard.busy("1:2"));
       guard.finish("1:2", 100, true);
-      assert!(!guard.busy("1:2"));
       assert!(guard.begin("1:2", 100));
    }
 
