@@ -1,0 +1,1 @@
+- **Auto Jump to Message:** new plugin that opens the chat a desktop notification came from.

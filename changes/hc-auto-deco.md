@@ -1,0 +1,1 @@
+- **AutoDeco:** new plugin that disconnects you from voice when a person you pick joins your channel.
