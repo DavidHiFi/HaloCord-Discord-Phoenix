@@ -49,7 +49,7 @@ use sunbird::plugin::{
 use sunbird_sdk::Event;
 
 const PEOPLE_KEY: &str = "people";
-const ROW: u32 = 10;
+
 /// Quiet time between two alerts for the same person, in milliseconds. The
 /// original alerted on every typing event; this keeps typing alerts sane.
 const ALERT_QUIET_MS: u64 = 15_000;
@@ -88,6 +88,7 @@ enum Hook {
    Voice,
    VoiceBatch,
    Typing,
+   MenuRow,
 }
 
 #[derive(Default)]
@@ -202,7 +203,7 @@ impl Plugin for AntiSnitch {
          conditional: true,
          children:    Vec::new(),
       };
-      let placed = match add_menu_action(ROW, MenuTarget::User, &row) {
+      let placed = match add_menu_action(Hook::MenuRow.into(), MenuTarget::User, &row) {
          Ok(placed) => Some(placed),
          Err(err) => {
             write(Level::Warn, &format!("AntiSnitch: no person menu row here ({})", err.name()));
@@ -254,11 +255,11 @@ impl Plugin for AntiSnitch {
       }
    }
 
-   fn menu_action_visible(_tag: u32, _target: MenuTarget, id: u64) -> bool {
+   fn menu_action_visible(_tag: Hook, _target: MenuTarget, id: u64) -> bool {
       current_user().is_some_and(|me| me != id)
    }
 
-   fn menu_children(_tag: u32, _target: MenuTarget, id: u64) -> Vec<Choice> {
+   fn menu_children(_tag: Hook, _target: MenuTarget, id: u64) -> Vec<Choice> {
       let on = watched(&Options::load(), id);
       vec![Choice {
          label: if on {
@@ -271,7 +272,7 @@ impl Plugin for AntiSnitch {
       }]
    }
 
-   async fn menu_action(_tag: u32, _child: Option<u32>, _target: MenuTarget, id: u64) {
+   async fn menu_action(_tag: Hook, _child: Option<u32>, _target: MenuTarget, id: u64) {
       let options = Options::load();
       let current = stored_people();
       let was = watched(&options, id);

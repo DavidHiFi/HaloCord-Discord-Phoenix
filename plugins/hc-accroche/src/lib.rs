@@ -65,9 +65,7 @@ use sunbird_sdk::{
 
 const HOOKED_KEY: &str = "hookedUser";
 const ANCHORED_KEY: &str = "anchoredUser";
-const HOOK_ROW: u32 = 10;
-const ANCHOR_ROW: u32 = 11;
-const SEND: u32 = 12;
+
 const MONITOR_MS: u32 = 5_000;
 
 #[derive(sunbird_sdk::Settings)]
@@ -138,6 +136,9 @@ enum Hook {
    Voice,
    VoiceBatch,
    Tick,
+   MenuHook,
+   MenuAnchor,
+   Send,
 }
 
 #[derive(Default)]
@@ -411,7 +412,7 @@ impl Plugin for Accroche {
             Err(err) => write(Level::Warn, &format!("Hook: no {event} hook ({})", err.name())),
          }
       }
-      let send = match intercept(SEND, SendOp::VoiceStateUpdate.op()) {
+      let send = match intercept(Hook::Send.into(), SendOp::VoiceStateUpdate.op()) {
          Ok(send) => Some(send),
          Err(err) => {
             write(Level::Warn, &format!("Hook: no voice-send hook ({err:?})"));
@@ -419,14 +420,14 @@ impl Plugin for Accroche {
          },
       };
       let mut rows = Vec::new();
-      for (tag, label) in [(HOOK_ROW, "Hook this person"), (ANCHOR_ROW, "Anchor to this person")] {
+      for (tag, label) in [(Hook::MenuHook, "Hook this person"), (Hook::MenuAnchor, "Anchor to this person")] {
          let row = MenuAction {
             row:         Choice { label: label.to_owned(), icon: None, danger: false },
             priority:    0,
             conditional: true,
             children:    Vec::new(),
          };
-         match add_menu_action(tag, MenuTarget::User, &row) {
+         match add_menu_action(tag.into(), MenuTarget::User, &row) {
             Ok(placed) => rows.push(placed),
             Err(err) => write(Level::Warn, &format!("Hook: no person menu row here ({})", err.name())),
          }
@@ -445,7 +446,7 @@ impl Plugin for Accroche {
 
    async fn setting_changed(_key: OptionsKey, _settings: Options) {}
 
-   fn gateway_send(_tag: u32, op: u32, _d: String) -> Verdict {
+   fn gateway_send(_tag: Hook, op: u32, _d: String) -> Verdict {
       if op == SendOp::VoiceStateUpdate.op()
          && Options::load().prevent_self_move
          && STATE.with_borrow(|state| state.hooked.is_some() && state.hooked == state.me)
@@ -484,38 +485,38 @@ impl Plugin for Accroche {
       }
    }
 
-   fn menu_action_visible(tag: u32, _target: MenuTarget, id: u64) -> bool {
+   fn menu_action_visible(tag: Hook, _target: MenuTarget, id: u64) -> bool {
       if current_user().is_some_and(|me| me == id) {
          return false;
       }
       match tag {
-         HOOK_ROW => true,
-         ANCHOR_ROW => Options::load().anchor_on,
+         Hook::MenuHook => true,
+         Hook::MenuAnchor => Options::load().anchor_on,
          _ => false,
       }
    }
 
-   fn menu_children(tag: u32, _target: MenuTarget, id: u64) -> Vec<Choice> {
+   fn menu_children(tag: Hook, _target: MenuTarget, id: u64) -> Vec<Choice> {
       let on = STATE.with_borrow(|state| match tag {
-         HOOK_ROW => state.hooked == Some(id),
-         ANCHOR_ROW => state.anchored == Some(id),
+         Hook::MenuHook => state.hooked == Some(id),
+         Hook::MenuAnchor => state.anchored == Some(id),
          _ => false,
       });
       let label = match (tag, on) {
-         (HOOK_ROW, true) => "Unhook this person",
-         (HOOK_ROW, false) => "Hook this person",
-         (ANCHOR_ROW, true) => "Unanchor from this person",
-         (ANCHOR_ROW, false) => "Anchor to this person",
+         (Hook::MenuHook, true) => "Unhook this person",
+         (Hook::MenuHook, false) => "Hook this person",
+         (Hook::MenuAnchor, true) => "Unanchor from this person",
+         (Hook::MenuAnchor, false) => "Anchor to this person",
          _ => return Vec::new(),
       };
       vec![Choice { label: label.to_owned(), icon: None, danger: false }]
    }
 
-   async fn menu_action(tag: u32, _child: Option<u32>, _target: MenuTarget, id: u64) {
+   async fn menu_action(tag: Hook, _child: Option<u32>, _target: MenuTarget, id: u64) {
       let options = Options::load();
       let name = person_name(id).await;
       match tag {
-         HOOK_ROW => {
+         Hook::MenuHook => {
             let on = STATE.with_borrow(|state| state.hooked == Some(id));
             let next = if on { None } else { Some(id) };
             store(HOOKED_KEY, next);
@@ -532,7 +533,7 @@ impl Plugin for Accroche {
                );
             }
          },
-         ANCHOR_ROW => {
+         Hook::MenuAnchor => {
             let on = STATE.with_borrow(|state| state.anchored == Some(id));
             let next = if on { None } else { Some(id) };
             store(ANCHORED_KEY, next);

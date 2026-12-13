@@ -43,7 +43,7 @@ use sunbird::plugin::{
 use sunbird_sdk::Event;
 
 const TARGET_KEY: &str = "targetUser";
-const ROW: u32 = 10;
+
 
 #[derive(sunbird_sdk::Settings)]
 struct Options {
@@ -63,6 +63,7 @@ enum Hook {
    GuildCreate,
    Voice,
    VoiceBatch,
+   MenuRow,
 }
 
 #[derive(Default)]
@@ -180,7 +181,7 @@ impl Plugin for AutoDeco {
          conditional: true,
          children:    Vec::new(),
       };
-      let placed = match add_menu_action(ROW, MenuTarget::User, &row) {
+      let placed = match add_menu_action(Hook::MenuRow.into(), MenuTarget::User, &row) {
          Ok(placed) => Some(placed),
          Err(err) => {
             write(Level::Warn, &format!("AutoDeco: no person menu row here ({})", err.name()));
@@ -219,11 +220,11 @@ impl Plugin for AutoDeco {
       }
    }
 
-   fn menu_action_visible(_tag: u32, _target: MenuTarget, id: u64) -> bool {
+   fn menu_action_visible(_tag: Hook, _target: MenuTarget, id: u64) -> bool {
       current_user().is_some_and(|me| me != id)
    }
 
-   fn menu_children(_tag: u32, _target: MenuTarget, id: u64) -> Vec<Choice> {
+   fn menu_children(_tag: Hook, _target: MenuTarget, id: u64) -> Vec<Choice> {
       let on = STATE.with_borrow(|state| state.target == Some(id));
       vec![Choice {
          label: if on {
@@ -236,7 +237,7 @@ impl Plugin for AutoDeco {
       }]
    }
 
-   async fn menu_action(_tag: u32, _child: Option<u32>, _target: MenuTarget, id: u64) {
+   async fn menu_action(_tag: Hook, _child: Option<u32>, _target: MenuTarget, id: u64) {
       let on = STATE.with_borrow(|state| state.target == Some(id));
       if on {
          set_target(None);
