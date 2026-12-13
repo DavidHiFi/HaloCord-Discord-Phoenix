@@ -59,7 +59,7 @@ struct State {
 }
 
 thread_local! {
-   static STATE: RefCell<State> = const { RefCell::new(State { hook: None, cache: HashMap::new() }) };
+   static STATE: RefCell<State> = RefCell::new(State { hook: None, cache: HashMap::new() });
 }
 
 fn triggers(text: &str) -> Vec<Trigger> {
