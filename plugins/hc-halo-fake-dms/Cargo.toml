@@ -9,7 +9,7 @@ publish.workspace = true
 crate-type = [ "cdylib" ]
 
 [dependencies]
-sunbird-sdk = { git = "https://github.com/SickoHours/sunbird", rev = "3c5f7e8474819023f5c93268c45db142eda4058d" }
+sunbird-sdk = { workspace = true }
 
 [package.metadata.hcs]
 section = "Chat"
