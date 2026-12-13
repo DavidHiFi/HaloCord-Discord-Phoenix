@@ -717,7 +717,7 @@ impl Plugin for XsOverlay {
          author:  None,
       };
       let subs = vec![
-         subscribe(Hook::Messages.into(), "MESSAGE_CREATE", all.clone()).map_err(|err| format!("{err:?}"))?,
+         subscribe(Hook::Messages.into(), "MESSAGE_CREATE", all).map_err(|err| format!("{err:?}"))?,
          subscribe(Hook::Calls.into(), "CALL_CREATE", all).map_err(|err| format!("{err:?}"))?,
       ];
       STATE.with_borrow_mut(|state| {
