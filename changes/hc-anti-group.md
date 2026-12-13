@@ -1,0 +1,1 @@
+- **AntiGroup:** new plugin that leaves group chats as soon as someone else adds you to them, with your leaving message first.

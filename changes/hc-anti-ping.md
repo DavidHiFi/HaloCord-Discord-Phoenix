@@ -1,0 +1,1 @@
+- **AntiPing:** new plugin that hides server ping badges and sounds, with whitelists for servers and people and a snooze command.
