@@ -326,20 +326,17 @@ impl Plugin for SilentTyping {
       }
    }
 
-   async fn command(_tag: u32, args: String, place: Place) -> Outcome {
-      let note = match logic::wanted(&args) {
-         Some(on) => {
-            let _ = settings::set("isEnabled", &SettingValue::Switch(on));
-            STATE.with_borrow(|state| state.refresh());
-            if on {
-               "Silent typing enabled!".to_owned()
-            } else {
-               "Silent typing disabled!".to_owned()
-            }
-         },
-         None => flip(place.channel.or(current_place().channel)),
-      };
-      Outcome::Reply(note)
+   async fn command(_tag: u32, args: String, _place: Place) -> Outcome {
+      // The command always flips the global switch, like the original; only
+      // the button flips one chat in per-chat mode.
+      let on = logic::wanted(&args).unwrap_or_else(|| !Options::load().enabled);
+      let _ = settings::set("isEnabled", &SettingValue::Switch(on));
+      STATE.with_borrow(|state| state.refresh());
+      Outcome::Reply(if on {
+         "Silent typing enabled!".to_owned()
+      } else {
+         "Silent typing disabled!".to_owned()
+      })
    }
 
    async fn ui_event(_tag: u32, event: ui_handler::Event, place: Place) {
