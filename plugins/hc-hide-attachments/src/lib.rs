@@ -236,7 +236,7 @@ fn toggle(id: u64) {
 /// fresh copy comes from Discord; the edit itself never leaves this device.
 async fn refresh(channel: u64, id: u64) {
    let path = format!("/channels/{channel}/messages/{id}");
-   let Ok(response) = get(&path).await else { return };
+   let Ok(response) = get(path).await else { return };
    if !(200..300).contains(&response.status) {
       return;
    }
@@ -244,7 +244,7 @@ async fn refresh(channel: u64, id: u64) {
    if is_hidden(id) && !strip(&json, Options::load().hide_buttons) {
       return;
    }
-   if let Err(err) = enqueue("MESSAGE_UPDATE".to_owned(), json.to_text()) {
+   if let Err(err) = enqueue("MESSAGE_UPDATE", json.to_text()) {
       write(Level::Warn, &format!("Hide Attachments: redraw failed: {err:?}"));
    }
    STATE.with_borrow(|state| {
