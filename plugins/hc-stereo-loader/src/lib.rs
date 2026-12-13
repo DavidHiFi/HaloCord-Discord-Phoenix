@@ -41,7 +41,7 @@ struct Options {
    #[setting(
       key = "enabled",
       title = "Stereo Loader",
-      description = "Sends your microphone in true stereo at up to 510 kbit/s. Join a call after changing it.",
+      description = "Sends your microphone in true stereo (2 channels) at a fixed 510 kbit/s, the highest Opus allows. Your microphone device must be set to 2 channels at 48,000 Hz in Windows sound settings, or it stays dual-mono. Join a call after changing it.",
       default = false
    )]
    enabled:          bool,
@@ -178,7 +178,7 @@ struct StereoLoader;
    settings: Options,
    grants: [native],
    description: "Stereo Loader: true stereo microphone audio at up to 510 kbit/s, from 99f9's PhoenixStereo",
-   version: "0.1.0",
+   version: "0.1.1",
    author: "DavidHiFi",
    enabled: false,
 )]

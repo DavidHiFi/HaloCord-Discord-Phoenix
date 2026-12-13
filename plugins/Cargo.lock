@@ -886,6 +886,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "hc-halo-fake-dms"
+version = "0.1.3"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
 name = "hc-halo-fake-friends"
 version = "0.1.0"
 dependencies = [
