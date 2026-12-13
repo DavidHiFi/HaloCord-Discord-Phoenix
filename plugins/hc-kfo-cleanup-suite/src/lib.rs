@@ -191,7 +191,7 @@ fn retry_after_ms(body: &str) -> u32 {
    let Some(start) = text.find("\"retry_after\"") else {
       return 1000;
    };
-   let rest = text[start..].trim_start_matches("\"retry_after\"").trim_start_matches(|c| c == ':' || c == ' ');
+   let rest = text[start..].trim_start_matches("\"retry_after\"").trim_start_matches([':', ' ']);
    let number: String = rest.chars().take_while(|c| c.is_ascii_digit() || *c == '.').collect();
    number.parse::<f64>().map_or(1000, |secs| ((secs * 1000.0) as u32).clamp(250, 120_000))
 }
@@ -261,7 +261,7 @@ fn parse_rfc3339_ms(stamp: &str) -> Option<u64> {
    let mp = (month + 9) % 12;
    let doy = (153 * u64::from(mp) + 2) / 5 + u64::from(day) - 1;
    let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
-   let days = i64::try_from(era * 146_097).ok()? + i64::try_from(doe).ok()? - 719_468;
+   let days = era * 146_097 + i64::try_from(doe).ok()? - 719_468;
    if days < 0 {
       return None;
    }

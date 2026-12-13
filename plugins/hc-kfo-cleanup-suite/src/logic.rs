@@ -23,7 +23,7 @@ pub fn parse_ids(list: &str) -> Vec<u64> {
 #[must_use]
 #[expect(clippy::cast_possible_truncation, clippy::cast_sign_loss, reason = "clamped first")]
 pub const fn held(value: f64, low: f64, high: f64) -> u64 {
-   let value = if value != value { low } else { value };
+   let value = if value.is_nan() { low } else { value };
    let value = if value < low { low } else if value > high { high } else { value };
    value as u64
 }
@@ -64,7 +64,7 @@ pub const fn between(seen: &Seen, from: u64, to: u64) -> bool {
 /// Whether a progress note is due at `count` deleted.
 #[must_use]
 pub const fn progress_due(count: u64, step: u64) -> bool {
-   step > 0 && count > 0 && count % step == 0
+   step > 0 && count > 0 && count.is_multiple_of(step)
 }
 
 /// The search address for one page. Guild search covers a whole server, channel
