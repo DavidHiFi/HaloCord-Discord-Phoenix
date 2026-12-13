@@ -285,16 +285,19 @@ fn deafen_button_label(is_me: bool, deafened: bool) -> String {
    }
 }
 
-fn row_for(
-   person: &Person,
-   n: usize,
-   options: &Options,
-   is_me: bool,
-   muted: bool,
+/// What one row in the box is drawn with.
+#[derive(Clone, Copy)]
+struct RowSpec<'a> {
+   options:   &'a Options,
+   is_me:     bool,
+   muted:     bool,
    video_off: bool,
-   server: bool,
-   disabled: bool,
-) -> Result<(Node, Row), UiError> {
+   server:    bool,
+   disabled:  bool,
+}
+
+fn row_for(person: &Person, n: usize, spec: &RowSpec<'_>) -> Result<(Node, Row), UiError> {
+   let RowSpec { options, is_me, muted, video_off, server, disabled } = *spec;
    let row = Node::create(ROOT, &Component::Row(stack(Space::Md, Align::Center)))?;
    let name = Node::create(logic::NAME_BASE + n as u32, &text(logic::line(person), TextStyle::Body))?;
    let deafened = logic::deafened_for_me(muted, video_off, options.disable_video);
@@ -365,8 +368,15 @@ async fn open(people: Vec<Person>, hidden: usize, guild: Option<u64>) -> Result<
    for (n, person) in people.iter().enumerate() {
       let is_me = Some(person.user) == me;
       let disabled = is_me && options.show_self == SelfButtons::Disable;
-      let (row, kept) =
-         row_for(person, n, &options, is_me, states[n].0, states[n].1, guild.is_some(), disabled)?;
+      let spec = RowSpec {
+         options: &options,
+         is_me,
+         muted: states[n].0,
+         video_off: states[n].1,
+         server: guild.is_some(),
+         disabled,
+      };
+      let (row, kept) = row_for(person, n, &spec)?;
       list.insert(&row, None);
       rows.push(kept);
       shown.push(person.clone());
@@ -878,13 +888,10 @@ impl Plugin for VoiceButtons {
                let target = STATE.with_borrow(|state| {
                   Some((state.rows.get(n)?.user, state.guild?))
                });
-               match target {
-                  Some((user, guild)) => {
-                     if let Err(err) = server_change_for(user, guild).await {
-                        toast(&format!("Voice Buttons: {err}."));
-                     }
-                  },
-                  None => {},
+               if let Some((user, guild)) = target
+                  && let Err(err) = server_change_for(user, guild).await
+               {
+                  toast(&format!("Voice Buttons: {err}."));
                }
             },
             None => {},
