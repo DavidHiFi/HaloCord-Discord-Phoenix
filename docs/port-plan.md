@@ -54,7 +54,8 @@ Left out for now:
 - BigFileUploadEnhanced: plugins cannot hook Discord's upload flow, and Discord writes only send JSON text, so no file can be uploaded to an outside host and posted in its place. Needs change I.
 - Download All Attachments saving straight to a folder: needs change AH. The port hands files to the browser meanwhile.
 - AntiPing: plugins can read the gateway but not change it, and the request hooks never see incoming pings, so a mention cannot be silenced. Needs change AL.
-- AMRPCStatusDisplayType (G), AnonLi (I and AI), AutoJumpToMention (E), AutoMute (F), BetterDownload (AH), ChannelWallpaper and DisplayServersAsChannels (N to Q), ChatGPTWriting (H): each needs the change named.
+- AMRPCStatusDisplayType (G), AnonLi (I and AI), AutoJumpToMention (E), BetterDownload (AH), ChannelWallpaper and DisplayServersAsChannels (N to Q), ChatGPTWriting (H): each needs the change named.
+- Swarm 40 p03 (this pass): Animalese, Moyai, Guild Picker Dumper, Clean Channel Name (using the rewrite interface's rename-channel), Recent DM Switcher (rebuilt for press-only shortcuts) and Auto Mute are ported, each with host tests in `src/logic.rs`. Quick Reply is ported for replying only: opening the editor to edit a message needs the chat pane's edit command exposed to plugins, which Sunbird does not do yet.
 - CustomDNS: needs native networking inside Discord, which plugins cannot reach.
 - CursorMacOS: changes the cursors of the whole PC, not Discord, so it does not belong in a Discord plugin.
 - Not ported on purpose, because they track people, run the account like a bot, send automated or mass messages, or handle tokens: AntiDeleteMessage, AntiNameChange, AntiNickname, AutoNickname, ApiSniper, AutoBanMenu, AutoChannelReact, AutoReact, AutoDeleteDMs, AutoMessageSender, AutoRedeem, AutoReplyContent, DMAway, BetterGodMode, ClanSwitcher, ContextLarp, DsaWarnings and DXTokenImporter.
