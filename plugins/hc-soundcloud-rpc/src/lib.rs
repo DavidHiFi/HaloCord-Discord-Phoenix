@@ -154,7 +154,8 @@ async fn tick(options: &Options) {
          return;
       },
    };
-   let json = Value::parse(&body);
+   let text = String::from_utf8_lossy(&body);
+   let json = Value::parse(&text);
    let item = json.as_ref().and_then(|one| one.get("collection")).map(|list| list.items()).unwrap_or_default();
    let Some(first) = item.into_iter().next() else {
       clear();
@@ -206,7 +207,7 @@ async fn tick(options: &Options) {
          state.shown = Some(activity);
          state.sent = Some(json);
       }),
-      Err(err) => write(Level::Info, &format!("hc-soundcloud-rpc: could not show the activity ({})", err.name())),
+      Err(err) => write(Level::Info, &format!("hc-soundcloud-rpc: could not show the activity ({err})")),
    }
 }
 
