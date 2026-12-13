@@ -179,7 +179,7 @@ impl Plugin for ImageFilename {
    async fn init() -> Result<(), String> {
       let all = Filter { channel: None, guild: None, author: None };
       let events = vec![
-         subscribe(CREATE, Event::MessageCreate.name(), all.clone())
+         subscribe(CREATE, Event::MessageCreate.name(), all)
             .map_err(|err| format!("MESSAGE_CREATE: {}", err.name()))?,
          subscribe(UPDATE, Event::MessageUpdate.name(), all)
             .map_err(|err| format!("MESSAGE_UPDATE: {}", err.name()))?,
