@@ -235,6 +235,15 @@ fn snowflake(value: &Value) -> Option<u64> {
    value.unsigned().or_else(|| value.text()?.parse().ok())
 }
 
+fn cell_text(cell: &sunbird::plugin::stores::Cell) -> Option<String> {
+   use sunbird::plugin::stores::Cell;
+   match cell {
+      Cell::Text(text) => Some(text.clone()),
+      Cell::Integer(number) => Some(number.to_string()),
+      _ => None,
+   }
+}
+
 fn redraw() {
    let options = Options::load();
    let (places, names, starred, mentions, filter) = STATE.with_borrow(|state| {
@@ -273,7 +282,7 @@ fn redraw() {
          row.insert(&button(go, &label, ButtonStyle::Primary)?, None);
          row.insert(&button(star, if starred.contains(&loc) { "Unstar" } else { "Star" }, ButtonStyle::Secondary)?, None);
          row.insert(&button(remove, "Remove", ButtonStyle::Danger)?, None);
-         body.insert(&row, None)?;
+         body.insert(&row, None);
       }
       if targets.is_empty() {
          body.insert(
@@ -283,7 +292,7 @@ fn redraw() {
                color: None,
             }))?,
             None,
-         )?;
+         );
       }
       Ok((body, targets))
    })();
@@ -361,8 +370,8 @@ async fn refresh_mentions() {
          let mut found = HashMap::new();
          for row in &rows.rows {
             let (Some(channel), Some(count)) = (
-               row.first().and_then(|cell| cell.trim().parse().ok()),
-               row.get(1).and_then(|cell| cell.trim().parse().ok()),
+               row.first().and_then(cell_text).and_then(|text| text.trim().parse().ok()),
+               row.get(1).and_then(cell_text).and_then(|text| text.trim().parse().ok()),
             ) else {
                continue;
             };
@@ -491,13 +500,13 @@ impl Plugin for RecentChannelSwitcher {
    }
 
    async fn ui_event(tag: u32, event: Event, _place: Place) {
-      match (tag, event) {
+      match (tag, &event) {
          (0, Event::Press) => {
             refresh_mentions().await;
             open_switcher();
          },
          (FIELD, Event::Input(text)) => {
-            STATE.with_borrow_mut(|state| state.filter = text);
+            STATE.with_borrow_mut(|state| state.filter = text.clone());
             redraw();
          },
          (FIELD, Event::Submit(_)) => {
