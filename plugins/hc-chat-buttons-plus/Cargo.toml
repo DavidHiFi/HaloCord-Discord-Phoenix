@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Chat"
 blurb   = '''**Chat Buttons Plus:** Your own buttons beside the message box, each sending a message you choose.'''
+source    = "TestCord"
+developer = "x2b"
