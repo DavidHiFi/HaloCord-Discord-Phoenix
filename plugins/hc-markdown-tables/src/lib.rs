@@ -63,9 +63,7 @@ impl Plugin for MarkdownTables {
    }
 
    fn render(_tag: u32, id: u64) -> Option<Rendered> {
-      let Some(drawn) = drawn_message(id) else {
-         return None;
-      };
+      let drawn = drawn_message(id)?;
       let found = logic::tables(&drawn.content);
       if found.is_empty() {
          return None;
