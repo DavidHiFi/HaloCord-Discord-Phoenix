@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Notifications"
 blurb   = '''**AntiPing:** Hides ping badges and sounds on servers, with whitelists for servers and people and a snooze.'''
+source    = "TestCord"
+developer = "SirPhantom89"

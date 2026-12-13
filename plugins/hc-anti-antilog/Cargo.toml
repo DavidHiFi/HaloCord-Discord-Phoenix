@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Chat"
 blurb   = '''**Anti-Antilog:** Keeps deleted messages' embeds and attachments visible when someone edits them away to hide them from loggers.'''
+source    = "TestCord"
+developer = "x2b"

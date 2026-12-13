@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "People and servers"
 blurb   = '''**All Connections Enabled:** Shows every connection on a profile as usable, and marks the ones Discord had switched off.'''
+source    = "TestCord"
+developer = "x2b"
