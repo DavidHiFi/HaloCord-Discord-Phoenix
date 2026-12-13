@@ -1,0 +1,1 @@
+- **All Connections Enabled:** new plugin that shows every connection on a profile as usable and marks the ones Discord had switched off.
