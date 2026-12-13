@@ -1,1 +1,0 @@
-- **Toggle Video Bind:** new plugin with a key that turns your camera on and off in a call.

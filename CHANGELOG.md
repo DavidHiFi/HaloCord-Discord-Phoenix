@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Toggle Video Bind:** new plugin with a key that turns your camera on and off in a call.
 - **Disconnect User:** new plugin that disconnects a chosen person from voice every time they join one, in servers where you can move people.
 - **Export Message:** new plugin that saves one message as a text file from its menu, and your contacts lists to the clipboard on request.
 - **File Preview:** new plugin that opens PDF, Office and 3D files from a message in a viewer page.
