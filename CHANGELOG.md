@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Sunbird pin:** the plugins now build against fork `7ba1cbf4`, which lets a plugin act on a click on a role in a profile.
 - **VC Narrator:** new plugin that announces voice joins, leaves, moves and your own mute changes, with editable messages.
 - **XSOverlay:** new plugin that forwards Discord notifications to XSOverlay, for easy viewing in VR.
 - **Smart Cleanup Suite:** new plugin that deletes your messages, or a channel's spam and media, in bulk. Off at first.
