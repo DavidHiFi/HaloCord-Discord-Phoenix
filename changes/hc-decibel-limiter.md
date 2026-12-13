@@ -1,1 +1,0 @@
-- **Decibel Limiter:** new plugin that mutes anyone suddenly shouting in voice for a moment, then puts their sound back.

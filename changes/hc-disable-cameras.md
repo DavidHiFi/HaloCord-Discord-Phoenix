@@ -1,1 +1,0 @@
-- **Disable Cameras:** new plugin that starts every voice join with your camera off.

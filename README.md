@@ -60,7 +60,7 @@ Adding the repository once is all it takes. New plugins and updates come from th
 <!-- plugins:start (made by `cargo hcs readme` from each plugin's [package.metadata.hcs]; edit those, not this list) -->
 
 <details>
-<summary><b>Every plugin (319)</b></summary>
+<summary><b>Every plugin (322)</b></summary>
 
 <br>
 
@@ -104,6 +104,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Clip Upload:** `/clipupload` sends a video file to the chat as a Discord clip. *(off)*
 - **Content Warning:** Hides messages with words you pick behind a spoiler.
 - **Custom Commands:** Make your own slash commands that send a saved message. *(off)*
+- **Custom Timestamps:** Writes the time on messages in a format you choose, like [Today at] HH:mm:ss. *(off)*
 - **Dead Members:** Marks messages from people who have left the server.
 - **Define:** `/define` looks up what a word means.
 - **Disable Compression:** `/sendraw` sends files you pick exactly as they are, never shrunk or converted. *(off)*
@@ -219,6 +220,8 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Better User Tools:** Adds mic test and go quiet buttons beside your mute and deafen buttons. *(off)*
 - **Call Preferences:** Opens streams in your call and joins calls unmuted or deafened, as you choose. *(off)*
 - **Click to Unmute:** Right-click someone in a call to mute or unmute them for yourself.
+- **Decibel Limiter:** Mutes anyone suddenly shouting in voice for a moment, then puts their sound back. *(off)*
+- **Disable Cameras:** Your camera starts off every time you join a voice channel. *(off)*
 - **Fake Voice:** Others see you as muted, deafened or on camera while your mic, sound and camera keep working. *(off)*
 - **Follow Majority:** When most of the people in your voice channel move to another channel, it moves you with them. *(off)*
 - **Follow Me:** Right-click someone and pick Follow Me, and they come with you when you change voice channel. *(off)*
