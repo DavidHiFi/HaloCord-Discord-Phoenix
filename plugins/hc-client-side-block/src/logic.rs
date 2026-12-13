@@ -7,10 +7,10 @@ pub fn parse_ids(text: &str) -> Vec<u64> {
    let mut ids: Vec<u64> = Vec::new();
    for part in text.split(|ch: char| ch == ',' || ch.is_whitespace()) {
       let part = part.trim_matches(|ch| ch == '[' || ch == ']');
-      if let Ok(id) = part.parse::<u64>() {
-         if !ids.contains(&id) {
-            ids.push(id);
-         }
+      if let Ok(id) = part.parse::<u64>()
+         && !ids.contains(&id)
+      {
+         ids.push(id);
       }
    }
    ids

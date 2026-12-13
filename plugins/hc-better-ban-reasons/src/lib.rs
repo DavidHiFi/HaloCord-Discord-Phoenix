@@ -116,11 +116,12 @@ async fn ban(guild: u64, user: u64, reason: &str, delete_seconds: u64) {
          say(&format!("Better Ban Reasons: banned {user} from this server"));
       },
       Ok(response) => {
-         toast(match response.status {
+         let text: String = match response.status {
             403 => "Better Ban Reasons: Discord refused (you need the Ban Members permission here)".to_owned(),
             404 => "Better Ban Reasons: that person is not in this server".to_owned(),
             status => format!("Better Ban Reasons: Discord said {status}"),
-         });
+         };
+         toast(&text);
       },
       Err(err) => toast(&format!("Better Ban Reasons: the ban did not go out ({err:?})")),
    }
