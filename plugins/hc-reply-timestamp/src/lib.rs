@@ -161,7 +161,7 @@ impl Plugin for ReplyTimestamp {
          author:  None,
       };
       let subs = vec![
-         subscribe(Hook::Changed.into(), "MESSAGE_CREATE", all.clone()).map_err(|err| format!("{err:?}"))?,
+         subscribe(Hook::Changed.into(), "MESSAGE_CREATE", all).map_err(|err| format!("{err:?}"))?,
          subscribe(Hook::Changed.into(), "MESSAGE_UPDATE", all).map_err(|err| format!("{err:?}"))?,
       ];
       let decorator = decorate(Hook::Row.into(), Decoration::MessageContent.name(), -6)

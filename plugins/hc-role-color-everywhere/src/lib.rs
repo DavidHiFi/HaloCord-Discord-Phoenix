@@ -144,7 +144,6 @@ async fn roles_of(guild: u64) -> Vec<(u64, u32, u64)> {
             .and_then(|colors| colors.get("primary_color").and_then(|c| c.unsigned()))
             .or_else(|| role.get("color").and_then(|c| c.unsigned()))
             .unwrap_or(0);
-         #[expect(clippy::cast_possible_truncation, clippy::cast_sign_loss, reason = "role colour fits u32")]
          let colour32 = (colour & 0xFFFF_FFFF) as u32;
          let position = role
             .get("position")
@@ -244,7 +243,7 @@ impl Plugin for RoleColourEverywhere {
          author:  None,
       };
       let subs = vec![
-         subscribe(Hook::Changed.into(), "MESSAGE_CREATE", all.clone()).map_err(|err| format!("{err:?}"))?,
+         subscribe(Hook::Changed.into(), "MESSAGE_CREATE", all).map_err(|err| format!("{err:?}"))?,
          subscribe(Hook::Changed.into(), "MESSAGE_UPDATE", all).map_err(|err| format!("{err:?}"))?,
       ];
       let decorator = decorate(Hook::Text.into(), Decoration::MessageText.name(), 0)

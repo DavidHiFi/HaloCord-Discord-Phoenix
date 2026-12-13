@@ -141,25 +141,23 @@ fn record(json: &Value) {
       });
    }
    let mut keys = Vec::new();
-   if let Some(reactions) = json.get("reactions") {
-      if reactions.kind() == Kind::Array {
-         for reaction in reactions.items() {
-            let Some(emoji) = reaction.get("emoji") else { continue };
-            let Some(name) = emoji.get("name").and_then(|name| name.text()) else {
-               continue;
-            };
-            let key = logic::key(&name, emoji.get("id").and_then(|id| id.unsigned()));
-            if !keys.contains(&key) {
-               keys.push(key);
-            }
+   if let Some(reactions) = json.get("reactions")
+      && reactions.kind() == Kind::Array
+   {
+      for reaction in reactions.items() {
+         let Some(emoji) = reaction.get("emoji") else { continue };
+         let Some(name) = emoji.get("name").and_then(|name| name.text()) else {
+            continue;
+         };
+         let key = logic::key(&name, emoji.get("id").and_then(|id| id.unsigned()));
+         if !keys.contains(&key) {
+            keys.push(key);
          }
       }
    }
    let changed = STATE.with_borrow_mut(|state| {
       let before = state.reactions.get(&id).cloned();
-      if keys.len() > logic::MOST_REACTIONS {
-         state.reactions.remove(&id);
-      } else if keys.is_empty() {
+      if keys.len() > logic::MOST_REACTIONS || keys.is_empty() {
          state.reactions.remove(&id);
       } else {
          state.reactions.insert(id, keys);
@@ -228,7 +226,7 @@ impl Plugin for WhoReacted {
          author:  None,
       };
       let subs = vec![
-         subscribe(Hook::Changed.into(), "MESSAGE_CREATE", all.clone()).map_err(|err| format!("{err:?}"))?,
+         subscribe(Hook::Changed.into(), "MESSAGE_CREATE", all).map_err(|err| format!("{err:?}"))?,
          subscribe(Hook::Changed.into(), "MESSAGE_UPDATE", all).map_err(|err| format!("{err:?}"))?,
       ];
       let decorator = decorate(Hook::Row.into(), Decoration::MessageContent.name(), -5)
