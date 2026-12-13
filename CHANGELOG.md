@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **AI Translate:** new plugin that rewrites your outgoing messages in another language with free OpenCode Zen models before they send. Off at first.
+- **RPC Editor:** new plugin that edits what your running games and apps show as your activity. Off at first.
 - **Reply Timestamp:** new plugin that shows the time a replied-to message was sent, under the reply.
 - **Role Colour Everywhere:** new plugin that colours whole messages by the author's top role colour, at the strength you pick.
 - **Who Reacted:** new plugin that names the people who reacted under each reacted message.

@@ -60,7 +60,7 @@ Adding the repository once is all it takes. New plugins and updates come from th
 <!-- plugins:start (made by `cargo hcs readme` from each plugin's [package.metadata.hcs]; edit those, not this list) -->
 
 <details>
-<summary><b>Every plugin (341)</b></summary>
+<summary><b>Every plugin (343)</b></summary>
 
 <br>
 
@@ -90,6 +90,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **7TV Emotes:** Use 7TV emotes in your messages. *(off)*
 - **Add Attachments:** `/addfiles` adds a file to a message you already sent. *(off)*
 - **AI Chat:** `/ai` chats with an AI, using your own key. Only you see the answers. *(off)*
+- **AI Translate:** Rewrites your messages in another language before they send, with free OpenCode Zen models. *(off)*
 - **Always Trust:** Opens links without the "Leaving Discord" popup and the suspicious file popup. Off at first. Windows only.
 - **AntiFilter:** Sends your words in lookalike letters so filters miss them. *(off)*
 - **At Someone:** Typing @someone mentions a random person in the channel. *(off)*
@@ -400,6 +401,7 @@ These act as you on your account.
 - **Quick Msg:** `/quickmsg` sends a message that deletes itself after a while. *(off)*
 - **Quick React:** Your own quick list of emoji to react with from a message's right-click menu. *(off)*
 - **Repeat Messages:** Sends a message again, or as a reply to the original. *(off)*
+- **RPC Editor:** Changes what your running games and apps show as your activity. *(off)*
 - **Save Favorite GIFs:** Copies the links to all your favourite GIFs. *(off)*
 - **Scheduled Messages:** Write a message now and have it sent later. *(off)*
 - **Sed Enhanced:** Fix your last message by sending `s/old/new/`. *(off)*
