@@ -1,1 +1,0 @@
-- **Valid Reply:** new plugin that loads reply previews Discord could not show, instead of "Message could not be loaded".

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Valid Reply:** new plugin that loads reply previews Discord could not show, instead of "Message could not be loaded".
 - **Anti Move:** now waits a short time before going back after a forced move or disconnect, like AntiDeco did, and a channel you pick yourself during the wait wins.
 - **Do Not Disturb While Gaming:** you can now pick which status to set while playing (Online, Idle, Do Not Disturb or Invisible), like AutoDNDWhilePlaying; Do Not Disturb stays the default.
 - **Mod alert:** now plays AntiMod's alarm sound with each notice, with its own on/off and volume settings, and moving members counts as a moderator under the broad rule.

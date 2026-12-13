@@ -60,7 +60,7 @@ Adding the repository once is all it takes. New plugins and updates come from th
 <!-- plugins:start (made by `cargo hcs readme` from each plugin's [package.metadata.hcs]; edit those, not this list) -->
 
 <details>
-<summary><b>Every plugin (327)</b></summary>
+<summary><b>Every plugin (328)</b></summary>
 
 <br>
 
@@ -205,6 +205,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Unindent:** Lines up pasted code in the code blocks you send. *(off)*
 - **Unit Converter:** Converts amounts in a message between metric and imperial. *(off)*
 - **Universal Mention:** `/mention` finds anyone and mentions them, even if they can't see the channel.
+- **Valid Reply:** Loads reply previews Discord could not show, instead of "Message could not be loaded".
 - **VAnalyzer:** Checks the links and files in a message for scams. *(off)*
 - **Vaporwave Text:** `/vaporwave` writes your message in wide letters. *(off)*
 - **Vibe Check:** `/vibe` picks a random mood. *(off)*
