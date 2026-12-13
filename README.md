@@ -60,7 +60,7 @@ Adding the repository once is all it takes. New plugins and updates come from th
 <!-- plugins:start (made by `cargo hcs readme` from each plugin's [package.metadata.hcs]; edit those, not this list) -->
 
 <details>
-<summary><b>Every plugin (360)</b></summary>
+<summary><b>Every plugin (364)</b></summary>
 
 <br>
 
@@ -94,6 +94,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Always Trust:** Opens links without the "Leaving Discord" popup and the suspicious file popup. Off at first. Windows only.
 - **Animalese:** Yaps the Animalese sound under each new message in the channel open on screen. *(off)*
 - **Anti Rickroll:** Warns under a message when a link is a known rickroll or matches your own list.
+- **Anti-Antilog:** Keeps deleted messages' embeds and attachments visible when someone edits them away to hide them from loggers.
 - **AntiFilter:** Sends your words in lookalike letters so filters miss them. *(off)*
 - **At Someone:** Typing @someone mentions a random person in the channel. *(off)*
 - **Auto Jump to Mention:** Takes you to a message when someone mentions you.
@@ -287,6 +288,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 
 **Notifications**
 
+- **AntiPing:** Hides ping badges and sounds on servers, with whitelists for servers and people and a snooze.
 - **Break Reminder:** Reminds you to take a break after a while on Discord.
 - **Calendar:** A monthly calendar with notes and reminders for each day.
 - **Friend joins note:** Tells you when a friend joins a voice channel.
@@ -312,6 +314,8 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 
 - **Account Panel Server Profile:** In a server where you set a nickname or server picture, shows them above your account row.
 - **Advanced Permissions:** Opens a channel's permissions in the advanced view and lists what you can do there. *(off)*
+- **All Connections Enabled:** Shows every connection on a profile as usable, and marks the ones Discord had switched off.
+- **AntiGroup:** Leaves group chats as soon as someone else adds you to them. *(off)*
 - **Better Joined Date:** Right-click someone to see the exact day and time they joined Discord.
 - **Blocked List:** A searchable list of everyone you blocked.
 - **Boost Counts:** Right-click a server to see who boosts it and how many times.

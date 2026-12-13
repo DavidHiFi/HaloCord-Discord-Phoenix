@@ -1,1 +1,0 @@
-- **Anti-Antilog:** new plugin that blocks nonce antilog and puts back embeds and attachments an edit tried to remove.
