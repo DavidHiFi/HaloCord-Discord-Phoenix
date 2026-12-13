@@ -1,0 +1,1 @@
+- Voice Spam Ban, Voice Blacklist and Share VC Ban: voice guard ports. A join counter posts your ban command, a per-channel blacklist server-mutes and disconnects people, and trusted people can post the ban command for you.
