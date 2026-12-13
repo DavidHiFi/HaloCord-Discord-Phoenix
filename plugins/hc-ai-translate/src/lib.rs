@@ -230,6 +230,7 @@ async fn translate_one(id: u64) {
    };
    let generation = STATE.with_borrow(|state| state.generation);
    let cache_hit = STATE.with_borrow(|state| state.cache.get(&pending.key).cloned());
+   let was_cached = cache_hit.is_some();
    let translated = match cache_hit {
       Some(text) => Some(text),
       None => {
@@ -265,7 +266,7 @@ async fn translate_one(id: u64) {
    let Some(text) = translated.filter(|_| still_current) else {
       return;
    };
-   if cache_hit.is_none() {
+   if !was_cached {
       STATE.with_borrow_mut(|state| {
          state.cache.insert(pending.key.clone(), text.clone());
       });

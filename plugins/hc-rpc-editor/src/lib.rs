@@ -550,7 +550,12 @@ impl Plugin for RpcEditor {
                            refill = true;
                         }
                      },
-                     2 => rule.new_stream_url = text,
+                     2 => {
+                        if submitted && !text.is_empty() && !logic::valid_stream_url(&text) {
+                           toast("Stream URL must be a Twitch or YouTube link");
+                        }
+                        rule.new_stream_url = text;
+                     },
                      3 => rule.new_name = text,
                      4 => rule.new_details = text,
                      5 => rule.new_state = text,
