@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Chat"
 blurb   = '''**Surface Translate:** Channel names in your language, only you see them. Off at first.'''
+source    = "TestCord"
+developer = "MasuRii"

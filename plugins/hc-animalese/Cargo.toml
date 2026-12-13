@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Chat"
 blurb   = '''**Animalese:** Yaps the Animalese sound under each new message in the channel open on screen. Off at first.'''
+source    = "Equicord"
+developer = "ryanamay"

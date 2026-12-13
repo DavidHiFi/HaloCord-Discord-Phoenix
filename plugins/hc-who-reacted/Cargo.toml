@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Chat"
 blurb   = '''**Who Reacted:** Names the people who reacted under each reacted message. Off at first.'''
+source    = "HaloCord"
+developer = "DavidHiFi"

@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Voice"
 blurb   = '''**Universal Volume:** Sets everyone in your voice channel to the same volume, new people too. Off at first.'''
+source    = "TestCord"
+developer = "sirphantom89"
