@@ -255,6 +255,16 @@ impl Plugin for ClientSideBlock {
          state.hooks = hooks;
          state.row = placed;
       });
+      // The sidebar and member list settings below wait on fork hooks; say
+      // so once in the log instead of pretending they do something.
+      let options = Options::load();
+      if options.hide_vc || options.hide_empty_roles {
+         write(
+            Level::Info,
+            "Client Side Block: hiding voice channels and empty role headings wait on fork hooks Sunbird does not have yet",
+         );
+      }
+      let _ = options.reply_display;
       Ok(())
    }
 

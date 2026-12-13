@@ -15,7 +15,7 @@ use sunbird::plugin::{
    commands::{
       Argument,
       Command,
-      CommandValue,
+      Value as CommandValue,
       Outcome,
       Parameter,
       ParameterKind,

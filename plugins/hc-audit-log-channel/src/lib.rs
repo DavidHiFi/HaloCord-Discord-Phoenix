@@ -296,7 +296,7 @@ impl Plugin for AuditLogChannel {
             children:    Vec::new(),
          };
          if let Ok(placed) = add_menu_action(ROW, MenuTarget::Guild, &row) {
-            STATE.with_borrow_mut(|state| state.row = placed);
+            STATE.with_borrow_mut(|state| state.row = Some(placed));
          }
       }
    }
