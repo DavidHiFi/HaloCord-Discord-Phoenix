@@ -250,7 +250,7 @@ impl Plugin for Moyai {
             if json.get("channel_id").as_ref().and_then(snowflake) != current_place().channel {
                return;
             }
-            let emoji = json.get("emoji").and_then(|emoji| name_of(emoji, "name")).unwrap_or_default();
+            let emoji = json.get("emoji").and_then(|emoji| name_of(&emoji, "name")).unwrap_or_default();
             if !logic::is_moyai_name(&emoji) {
                return;
             }
@@ -266,7 +266,7 @@ impl Plugin for Moyai {
             boom(1).await;
          },
          VOICE_EFFECT => {
-            let emoji = json.get("emoji").and_then(|emoji| name_of(emoji, "name")).unwrap_or_default();
+            let emoji = json.get("emoji").and_then(|emoji| name_of(&emoji, "name")).unwrap_or_default();
             if logic::is_moyai_name(&emoji) {
                boom(1).await;
             }
