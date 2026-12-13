@@ -122,7 +122,7 @@ fn stub_of(json: &Value) -> Option<(u64, u64)> {
 /// includes "that message is gone".
 async fn fetch_message(channel: u64, id: u64) -> Option<Value> {
    let path = format!("/channels/{channel}/messages/{id}");
-   let response = get(&path).await.ok()?;
+   let response = get(path).await.ok()?;
    if !(200..300).contains(&response.status) {
       return None;
    }
@@ -265,7 +265,7 @@ impl Plugin for ValidReply {
       let Some(fetched) = fetched else { return };
       let Some(reply) = Value::parse(&pending.reply_text) else { return };
       if reply.set("referenced_message", &fetched.to_text())
-         && let Err(err) = enqueue("MESSAGE_UPDATE".to_owned(), reply.to_text())
+         && let Err(err) = enqueue("MESSAGE_UPDATE", reply.to_text())
       {
          write(Level::Warn, &format!("Valid Reply: redraw failed: {err:?}"));
       }
