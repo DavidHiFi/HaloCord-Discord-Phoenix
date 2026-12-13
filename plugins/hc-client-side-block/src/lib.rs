@@ -314,7 +314,7 @@ impl Plugin for ClientSideBlock {
                refresh().await;
             }
          },
-         Hook::MessageCreate | Hook::MessageUpdate => {},
+         Hook::MessageCreate | Hook::MessageUpdate | Hook::MenuRow => {},
       }
    }
 

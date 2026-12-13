@@ -234,7 +234,7 @@ struct BetterBanReasons;
 
 #[sunbird_sdk::plugin(
    settings: Options,
-   grants: [discord_write, commands],
+   grants: [discord_write],
    description: "Bans with /betterban using your saved reasons and delete windows",
    version: "0.1.0",
    author: "DavidHiFi",

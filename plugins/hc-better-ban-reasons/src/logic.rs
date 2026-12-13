@@ -112,7 +112,7 @@ mod tests {
    }
 
    #[test]
-   fn window_words() {
+   fn window_wording() {
       assert_eq!(window_words(0), "No messages are deleted");
       assert_eq!(window_words(3600), "Deletes their messages from the previous hour");
       assert_eq!(window_words(90), "Deletes their messages from the previous 90 seconds");
