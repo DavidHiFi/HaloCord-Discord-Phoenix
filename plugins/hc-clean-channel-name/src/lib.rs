@@ -143,15 +143,19 @@ fn learn(channel: &Value) {
 }
 
 fn learn_guilds(json: &Value) {
-   let guilds = match json.get("guilds") {
-      Some(list) if list.kind() == Kind::Array => list.items().to_vec(),
-      _ => vec![json.clone()],
-   };
-   for guild in &guilds {
-      if let Some(channels) = guild.get("channels").filter(|list| list.kind() == Kind::Array) {
-         for channel in channels.items() {
-            learn(channel);
-         }
+   if let Some(guilds) = json.get("guilds").filter(|list| list.kind() == Kind::Array) {
+      for guild in guilds.items() {
+         learn_channels_of(guild);
+      }
+   } else {
+      learn_channels_of(json);
+   }
+}
+
+fn learn_channels_of(guild: &Value) {
+   if let Some(channels) = guild.get("channels").filter(|list| list.kind() == Kind::Array) {
+      for channel in channels.items() {
+         learn(channel);
       }
    }
 }

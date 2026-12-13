@@ -236,15 +236,10 @@ async fn display(channel: u64) -> (String, String) {
          if let Some(icon) = json.get("icon").and_then(|value| value.text()) {
             shown.1 = format!("https://cdn.discordapp.com/icons/{channel}/{icon}.png?size=64");
          }
-      } else if let Some(user) = json
-         .get("recipients")
-         .and_then(|list| list.items().first().cloned())
-         .and_then(|user| {
-            let id = user.get("id").as_ref().and_then(snowflake)?;
-            Some((id, user))
-         })
+      } else if let Some(recipients) = json.get("recipients")
+         && let Some(user) = recipients.items().first()
+         && let Some(id) = user.get("id").as_ref().and_then(snowflake)
       {
-         let (id, user) = user;
          let name = user
             .get("global_name")
             .and_then(|value| value.text())
@@ -290,7 +285,7 @@ async fn show_overlay(options: &Options, snapshot: &[u64], index: usize) {
          continue;
       };
       if options.avatars && !avatar.is_empty() {
-         let picture = Component::Image(Image { url: avatar, width: 32.0, height: 32.0 });
+         let picture = Component::Image(Image { url: avatar, width: 32, height: 32 });
          if let Some(image_node) = card(CARD, &picture) {
             image_node.insert(&text_node, None);
             cards.push(image_node);
@@ -348,7 +343,8 @@ async fn step(forward: bool, place: Place) {
       if let Some(channel) = place.channel.filter(|channel| is_dm(*channel)) {
          ids.push(channel);
       }
-      ids.extend(STATE.with_borrow(|state| state.history.iter().copied()));
+      let history: Vec<u64> = STATE.with_borrow(|state| state.history.clone());
+      ids.extend(history);
       let snapshot = logic::cleaned(&ids, cap(&options));
       STATE.with_borrow_mut(|state| {
          state.snapshot = snapshot;
