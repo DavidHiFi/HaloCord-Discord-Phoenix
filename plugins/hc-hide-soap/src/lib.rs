@@ -124,7 +124,7 @@ async fn apply_people() {
    STATE.with_borrow_mut(|state| state.held = held);
 }
 
-fn hidden(options: &Options, author: u64) -> bool {
+fn hidden(author: u64) -> bool {
    STATE.with_borrow(|state| state.listed.contains(&author) || state.detected.contains(&author))
 }
 
@@ -197,7 +197,7 @@ impl Plugin for HideSoap {
       if bot {
          return Verdict::Keep;
       }
-      if hidden(&options, author) {
+      if hidden(author) {
          return Verdict::Drop;
       }
       let mut text = payload.content().unwrap_or_default();
