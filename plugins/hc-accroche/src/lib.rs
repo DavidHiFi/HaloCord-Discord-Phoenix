@@ -553,20 +553,24 @@ impl Plugin for Accroche {
 }
 
 fn seed(json: &Value) {
-   let guilds = match json.get("guilds") {
-      Some(guilds) => guilds.items(),
-      None => vec![(*json).clone()],
-   };
+   let guilds: Vec<Value> = json.get("guilds").map_or_else(Vec::new, |guilds| guilds.items());
    STATE.with_borrow_mut(|state| {
+      if guilds.is_empty() {
+         seed_guild(state, json);
+      }
       for guild in &guilds {
-         let Some(guild_id) = id(guild, "id") else {
-            continue;
-         };
-         for seat in guild.get("voice_states").map(|list| list.items()).unwrap_or_default() {
-            if let Some((user, seat)) = seat_of(&seat, Some(guild_id)) {
-               state.seats.insert(user, seat);
-            }
-         }
+         seed_guild(state, guild);
       }
    });
+}
+
+fn seed_guild(state: &mut State, guild: &Value) {
+   let Some(guild_id) = id(guild, "id") else {
+      return;
+   };
+   for seat in guild.get("voice_states").map(|list| list.items()).unwrap_or_default() {
+      if let Some((user, seat)) = seat_of(&seat, Some(guild_id)) {
+         state.seats.insert(user, seat);
+      }
+   }
 }
