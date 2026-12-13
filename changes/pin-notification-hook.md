@@ -1,0 +1,1 @@
+- **Sunbird pin:** the plugins now build against fork `8041524a`, which lets plugins speak, use a local websocket and reword desktop notifications.
