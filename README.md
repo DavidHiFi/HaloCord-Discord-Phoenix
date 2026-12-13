@@ -60,7 +60,7 @@ Adding the repository once is all it takes. New plugins and updates come from th
 <!-- plugins:start (made by `cargo hcs readme` from each plugin's [package.metadata.hcs]; edit those, not this list) -->
 
 <details>
-<summary><b>Every plugin (396)</b></summary>
+<summary><b>Every plugin (397)</b></summary>
 
 <br>
 
@@ -332,6 +332,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Unread Count Badge:** Shows how many unread messages each channel has.
 - **Voice Join Messages:** Tells you in a friend's DM when they join a voice channel.
 - **Wellbeing:** Keeps track of your time on Discord and nudges you to take breaks. *(off)*
+- **XSOverlay:** Sends Discord notifications to XSOverlay, for easy viewing in VR. *(off)*
 
 **People and servers**
 

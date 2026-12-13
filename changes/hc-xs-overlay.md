@@ -1,1 +1,0 @@
-- **XSOverlay:** new plugin that forwards Discord notifications to XSOverlay, for easy viewing in VR.
