@@ -1,0 +1,1 @@
+- Friend Pruner: go through your friends one by one, seeing when you became friends and when you last messaged each person, and pick Keep or Unfriend. Off at first.
