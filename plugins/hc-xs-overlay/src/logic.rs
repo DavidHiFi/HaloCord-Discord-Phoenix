@@ -199,7 +199,9 @@ fn rewrite_angle(text: &str, replace: impl Fn(&str) -> Option<String>) -> String
 #[must_use]
 pub fn emotes(text: &str) -> String {
    rewrite_angle(text, |inside| {
-      let body = inside.strip_prefix(':')?;
+      let body = inside
+         .strip_prefix(':')
+         .or_else(|| inside.strip_prefix("a:"))?;
       let (name, id) = body.rsplit_once(':')?;
       if name.is_empty() || !id.bytes().all(|b| b.is_ascii_digit()) {
          return None;
