@@ -1,0 +1,2 @@
+- **Follow Me:** new plugin that pulls a chosen person along with you between voice channels.
+- **Wait for Slot:** new plugin that queues for a full voice channel and joins when a spot opens.
