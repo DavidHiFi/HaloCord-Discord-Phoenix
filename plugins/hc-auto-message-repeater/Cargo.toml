@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Chat"
 blurb   = '''**Auto Message Repeater:** Sends your messages over and over on a timer. Off at first.'''
+source    = "TestCord"
+developer = "x2b"
