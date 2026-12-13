@@ -60,7 +60,7 @@ Adding the repository once is all it takes. New plugins and updates come from th
 <!-- plugins:start (made by `cargo hcs readme` from each plugin's [package.metadata.hcs]; edit those, not this list) -->
 
 <details>
-<summary><b>Every plugin (391)</b></summary>
+<summary><b>Every plugin (395)</b></summary>
 
 <br>
 
@@ -162,7 +162,9 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Keyboard Sounds:** Plays a click as you type in the message box. Off at first. Windows only.
 - **Last Active:** Right-click someone or a channel to jump to the last message they or you sent there.
 - **Leet Text:** `/leet` sends your text in 1337 speak. *(off)*
+- **Local Message Edit:** Changes or hides a message on your screen only, like a demo. *(off)*
 - **Long Message to File:** A message too long for Discord goes out as a .txt file instead. *(off)*
+- **Markdown Tables:** Lines a message's table up neatly under it, since Discord shows it as plain text.
 - **Message Cleaner:** Deletes your own messages in a channel, newest first. *(off)*
 - **Message Click Actions:** Double-click a message to reply to it, or your own to edit it.
 - **Message Colors:** Shows a colour swatch next to colour codes like #FF0042.
@@ -170,6 +172,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Message Load Timer:** Shows how long a channel took to load.
 - **Message Statistics:** `/mystats` shows how many messages you send each day, week and year.
 - **Message Tags:** Put private labels on messages and find them later with `/tags`.
+- **Mimic Troll:** Copies a person's messages into chat as you, after a delay. *(off)*
 - **Mini Games:** Play tic-tac-toe and rock, paper, scissors in DMs. *(off)*
 - **More Commands:** Adds 42 fun slash commands like `/lenny`, `/rolldice` and `/uwuify`. *(off)*
 - **More React:** Shows more quick reactions beside a message, the number is in its settings. *(off)*
@@ -473,6 +476,7 @@ These act as you on your account.
 - **Custom App Icons:** Changes Discord's taskbar icon on Windows to a PNG of your own, with up to 10 kept to switch between.
 - **Custom User Colors:** Marks anyone with a colour you pick from their menu, after their name in lists and chat.
 - **IRC Colors:** Gives everyone their own name colour, like an old IRC chat. [How to add it](plugins/hc-irc-colors/README.md).
+- **Media Status:** Shows what your Jellyfin or Plex server is playing as your status. *(off)*
 - **Mocha Look:** MochaCord's Catppuccin Mocha colours on every part of Discord, so nothing flashes white.
 - **No Typing Animation:** The three dots that show someone is typing stay still instead of bouncing.
 - **Plain Folder Icon:** Shows a plain folder picture on server folders instead of four tiny icons.

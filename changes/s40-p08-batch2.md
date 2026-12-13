@@ -1,6 +1,0 @@
-- **Local Message Edit:** new plugin that changes or hides a message on your screen only, like a demo. Off at first.
-- **Media Status:** new plugin that shows what your Jellyfin or Plex server is playing as your status. Off at first.
-- **Markdown Tables:** new plugin that lines a message's table up neatly under it, since Discord shows it as plain text.
-- **Mimic Troll:** new plugin that copies a person's messages into chat as you, after a delay, with a content filter. Off at first.
-- **Notify User Changes:** quiet in the open chat setting, so messages in the chat you are reading stay silent.
-- **Silly Kitten:** a kitten on/off button in the chat bar or header bar, like the command.
