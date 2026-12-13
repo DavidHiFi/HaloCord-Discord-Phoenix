@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Sunbird pin:** the plugins now build against fork `8041524a`, which lets plugins speak, use a local websocket and reword desktop notifications.
 - **Auto Message Repeater:** new plugin that repeats your messages in the open channel on a timer. Off at first.
 - **Compose Mode:** new plugin where Enter starts a new line and Ctrl+Enter sends.
 - **Flood Panel:** new plugin that sends a flood of messages in a channel at a pace you pick. Off at first.
