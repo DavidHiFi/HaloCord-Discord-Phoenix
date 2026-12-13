@@ -34,7 +34,7 @@ pub struct Tracker {
 }
 
 impl Tracker {
-   pub const fn new() -> Self {
+   pub fn new() -> Self {
       Self { counts: HashMap::new(), banned: HashSet::new(), last_ban_ms: 0 }
    }
 

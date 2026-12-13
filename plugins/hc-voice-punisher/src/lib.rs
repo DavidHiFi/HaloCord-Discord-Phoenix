@@ -82,7 +82,7 @@ struct State {
 }
 
 thread_local! {
-   static STATE: RefCell<State> = const { RefCell::new(State { hooks: Vec::new(), tracker: Tracker::new(), mine: None }) };
+   static STATE: RefCell<State> = RefCell::new(State { hooks: Vec::new(), tracker: Tracker::new(), mine: None });
 }
 
 fn snowflake(value: &Value) -> Option<u64> {
