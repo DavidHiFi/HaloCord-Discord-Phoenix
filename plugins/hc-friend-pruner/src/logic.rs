@@ -44,15 +44,11 @@ pub fn epoch_ms(stamp: &str) -> Option<u64> {
 /// The calendar date for unix milliseconds, as `YYYY-MM-DD`.
 #[must_use]
 pub fn date_text(ms: u64) -> String {
-   #[expect(clippy::cast_possible_truncation, reason = "days fit easily")]
    let days = (ms / 86_400_000) as i64 + 719_468;
    let era = if days >= 0 { days } else { days - 146_096 } / 146_097;
-   #[expect(clippy::cast_possible_truncation, clippy::cast_sign_loss, reason = "era math keeps these in range")]
    let doe = (days - era * 146_097) as u64;
    let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365;
-   #[expect(clippy::cast_possible_truncation, clippy::cast_sign_loss, reason = "era math keeps these in range")]
    let y = yoe as i64 + era * 400;
-   #[expect(clippy::cast_possible_truncation, reason = "a year day fits easily")]
    let doy = (doe - (365 * yoe + yoe / 4 - yoe / 100)) as i64;
    let mp = (5 * doy + 2) / 153;
    let day = doy - (153 * mp + 2) / 5 + 1;
@@ -63,8 +59,8 @@ pub fn date_text(ms: u64) -> String {
 
 /// Whole days from `since_ms` to `now_ms`, never negative.
 #[must_use]
-pub fn days_between(since_ms: u64, now_ms: u64) -> u64 {
-   now_ms.saturating_sub(since_ms) / 86_400_000
+pub fn days_between(since_ms: u64, now_ms: u64) -> usize {
+   usize::try_from(now_ms.saturating_sub(since_ms) / 86_400_000).unwrap_or(usize::MAX)
 }
 
 /// What one friend's card says under their name.
@@ -72,11 +68,11 @@ pub fn days_between(since_ms: u64, now_ms: u64) -> u64 {
 pub fn card(friend: &Friend, last_ms: Option<u64>, now_ms: u64) -> String {
    let mut lines = Vec::new();
    match friend.since_ms {
-      Some(since) => {
-         #[expect(clippy::cast_possible_truncation, reason = "days since a friendship fits")]
-         let age = days_between(since, now_ms) as usize;
-         lines.push(format!("Friends since {} ({} ago)", date_text(since), plural(age, "day")));
-      },
+      Some(since) => lines.push(format!(
+         "Friends since {} ({} ago)",
+         date_text(since),
+         plural(days_between(since, now_ms), "day")
+      )),
       None => lines.push("Friends since an unknown date".to_owned()),
    }
    match last_ms {
@@ -117,7 +113,7 @@ pub fn answer(status: u16, retry_after: Option<f64>) -> Answer {
 #[must_use]
 pub fn wait_ms(seconds: f64) -> u32 {
    let ms = (seconds.max(0.0) * 1000.0 + 100.0).min(60_000.0);
-   #[expect(clippy::cast_possible_truncation, clippy::clippy::cast_sign_loss, reason = "clamped above")]
+   #[expect(clippy::cast_possible_truncation, clippy::cast_sign_loss, reason = "clamped above")]
    let ms = ms as u32;
    ms
 }
@@ -125,7 +121,7 @@ pub fn wait_ms(seconds: f64) -> u32 {
 /// The pause between unfriends, from the setting, kept between 0 and 10 seconds.
 #[must_use]
 pub fn delay(ms: f64) -> u32 {
-   #[expect(clippy::cast_possible_truncation, clippy::clippy::cast_sign_loss, reason = "clamped")]
+   #[expect(clippy::cast_possible_truncation, clippy::cast_sign_loss, reason = "clamped")]
    let ms = ms.clamp(0.0, 10_000.0) as u32;
    ms
 }
