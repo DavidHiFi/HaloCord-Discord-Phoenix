@@ -359,9 +359,7 @@ async fn ticker(generation: u64) {
 
 fn toggle_flood() {
    let generation = STATE.with_borrow_mut(|state| {
-      let Some(panel) = state.panel.as_mut() else {
-         return None;
-      };
+      let panel = state.panel.as_mut()?;
       if panel.running {
          panel.running = false;
          panel.generation += 1;
