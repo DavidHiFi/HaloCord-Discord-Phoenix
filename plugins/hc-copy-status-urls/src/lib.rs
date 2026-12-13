@@ -147,18 +147,31 @@ fn session(value: &Value) -> Option<String> {
 }
 
 fn activity(value: &Value) -> Activity {
-   let buttons = value
+   let urls: Vec<String> = value
+      .get("metadata")
+      .and_then(|metadata| metadata.get("button_urls"))
+      .filter(|list| list.kind() == Kind::Array)
+      .map(|list| list.items().iter().map(|url| url.text().unwrap_or_default()).collect())
+      .unwrap_or_default();
+   let buttons: Vec<Button> = value
       .get("buttons")
       .filter(|list| list.kind() == Kind::Array)
       .map(|list| list.items())
       .unwrap_or_default()
       .into_iter()
-      .filter_map(|button| match button.kind() {
-         Kind::Text => Some(Button { label: button.text()?, url: None }),
-         Kind::Object => Some(Button { label: text(&button, "label")?, url: text(&button, "url") }),
-         _ => None,
+      .enumerate()
+      .filter_map(|(index, button)| {
+         let made = match button.kind() {
+            Kind::Text => Button { label: button.text()?, url: None },
+            Kind::Object => Button { label: text(&button, "label")?, url: text(&button, "url") },
+            _ => return None,
+         };
+         // The index is the button's place in the presence's own list, before any is skipped.
+         Some(logic::with_metadata_url(made, &urls, index))
       })
       .collect();
+   let spotify = text(value, "id").is_some_and(|id| id.starts_with("spotify:"))
+      || value.get("party").and_then(|party| text(&party, "id")).is_some_and(|id| id.starts_with("spotify:"));
    Activity {
       kind: value.get("type").and_then(|kind| kind.unsigned()).unwrap_or(0),
       name: text(value, "name").unwrap_or_default(),
@@ -168,6 +181,7 @@ fn activity(value: &Value) -> Activity {
       session: session(value),
       app: value.get("application_id").as_ref().and_then(snowflake),
       buttons,
+      spotify,
    }
 }
 

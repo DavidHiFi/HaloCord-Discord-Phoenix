@@ -3,6 +3,7 @@
 
 pub mod json;
 pub mod local;
+pub mod mana;
 pub mod time;
 pub mod voice;
 
@@ -109,13 +110,15 @@ pub fn mention_insert(user: u64, trailing_space: bool) -> String {
    text
 }
 
-/// The nine values a Sunbird desktop theme can set.
+/// The values a Sunbird desktop theme can set, plus the floating surface.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Palette {
    pub bg_tertiary:  String,
    pub bg_secondary: String,
    pub bg_primary:   String,
    pub bg_elevated:  String,
+   /// Menus, pop-outs, tooltips, modals and cards: the surfaces over content.
+   pub popout:       String,
    pub accent:       String,
    pub text:         String,
    pub text_muted:   String,
@@ -124,7 +127,8 @@ pub struct Palette {
 }
 
 /// MochaCord's colours: Catppuccin Mocha surfaces with MochaCord's blue accent.
-pub const MOCHA: [(&str, &str); 8] = [
+/// The popout is its acrylic popup fill, the Mocha base the glass is tinted with.
+pub const MOCHA: [(&str, &str); 9] = [
    ("bgTertiary", "#11111b"),
    ("bgSecondary", "#181825"),
    ("bgPrimary", "#1e1e2e"),
@@ -133,6 +137,7 @@ pub const MOCHA: [(&str, &str); 8] = [
    ("text", "#cdd6f4"),
    ("textMuted", "#7f849c"),
    ("border", "#45475a"),
+   ("popout", "#1e1e2e"),
 ];
 
 /// Discord's own corners. Any other scale turns on Sunbird's corner
@@ -140,9 +145,9 @@ pub const MOCHA: [(&str, &str); 8] = [
 /// leave white boxes and see-through holes around buttons.
 pub const MOCHA_RADIUS: f64 = 1.0;
 
-/// How buttons, list rows, switches, inputs and scrollbars look in each state.
-/// Sunbird's short theme names leave these at Discord's own values, which are
-/// light greys and whites made for Discord's palette.
+/// How buttons, list rows, switches, inputs, status marks and scrollbars look
+/// in each state. Sunbird's short theme names leave these at Discord's own
+/// values, which are light greys and whites made for Discord's palette.
 #[derive(Clone, Debug, PartialEq)]
 pub struct States {
    /// Button fill, the same at rest, hover and press.
@@ -159,15 +164,19 @@ pub struct States {
    pub row_hover:     String,
    /// The wash behind the open or selected list row.
    pub row_selected:  String,
-   /// Delete, leave and other danger buttons.
+   /// Delete, leave and other danger buttons, and the do-not-disturb mark.
    pub danger:        String,
+   /// Joined, saved and other good news, and the online mark.
+   pub success:       String,
+   /// Slow down and other in-between notices, and the idle mark.
+   pub warning:       String,
    /// Main buttons filled with the accent, the way Discord draws them.
    pub solid_buttons: bool,
 }
 
 /// MochaCord's state colours: base fill, surface1 edge, blue hover, mauve
-/// press, lavender selected, red danger.
-pub const MOCHA_STATES: [(&str, &str); 8] = [
+/// press, lavender selected, red danger, green success, yellow warning.
+pub const MOCHA_STATES: [(&str, &str); 10] = [
    ("control", "#1e1e2e"),
    ("controlEdge", "#45475a"),
    ("hoverEdge", "#89b4fa"),
@@ -176,6 +185,8 @@ pub const MOCHA_STATES: [(&str, &str); 8] = [
    ("rowHover", "#3132448c"),
    ("rowSelected", "#45475aa6"),
    ("danger", "#f38ba8"),
+   ("success", "#a6e3a1"),
+   ("warning", "#f9e2af"),
 ];
 
 /// MochaCord's own palette with the given corner scale.
@@ -191,6 +202,7 @@ pub fn mocha_palette(radius_scale: f64) -> Palette {
       text: value(5),
       text_muted: value(6),
       border: value(7),
+      popout: value(8),
       radius_scale,
    }
 }
@@ -208,6 +220,8 @@ impl States {
          row_hover:     value(5),
          row_selected:  value(6),
          danger:        value(7),
+         success:       value(8),
+         warning:       value(9),
          solid_buttons: false,
       }
    }
@@ -231,6 +245,10 @@ pub fn radius(scale: f64) -> f64 {
 fn colour_or(value: &str, fallback: &str) -> String {
    hex_colour(value).unwrap_or_else(|| fallback.to_owned())
 }
+
+/// Put before a theme's CSS, this tells Sunbird the theme is dark, so on a
+/// light Discord it turns every colour the theme does not name dark too.
+pub const DARK_MODE_TAG: &str = "/* @mode dark */\n";
 
 /// The CSS Sunbird's `theme-css` takes. A colour that is not a hex colour
 /// falls back to its MochaCord default, so a typo or a cleared box never
@@ -263,6 +281,11 @@ pub fn theme_css_with(palette: &Palette, states: Option<&States>, extra: &str) -
       for (name, colour) in state_tokens(palette, states) {
          css.push_str(&format!(" --{name}: {colour};"));
       }
+   }
+   // The surfaces and text the short names above do not reach. Without these
+   // every unnamed token keeps the base theme's colour, white on the light one.
+   for (name, colour) in mana::tokens(palette, states) {
+      css.push_str(&format!(" --{name}: {colour};"));
    }
    for (name, colour) in extra_tokens(extra) {
       css.push_str(&format!(" --{name}: {colour};"));
@@ -411,6 +434,7 @@ mod tests {
          text:         MOCHA[5].1.into(),
          text_muted:   MOCHA[6].1.into(),
          border:       MOCHA[7].1.into(),
+         popout:       MOCHA[8].1.into(),
          radius_scale: MOCHA_RADIUS,
       }
    }
@@ -475,12 +499,153 @@ mod tests {
    #[test]
    fn mocha_theme_css() {
       let css = theme_css(&mocha());
-      assert_eq!(
-         css,
-         ":root { --bg-tertiary: #11111b; --bg-secondary: #181825; --bg-primary: #1e1e2e; \
-          --bg-elevated: #313244; --accent-color: #89b4fa; --text-normal: #cdd6f4; \
-          --text-muted: #7f849c; --ui-border-color: #45475a; }"
-      );
+      for line in [
+         "--bg-tertiary: #11111b;",
+         "--bg-secondary: #181825;",
+         "--bg-primary: #1e1e2e;",
+         "--bg-elevated: #313244;",
+         "--accent-color: #89b4fa;",
+         "--text-normal: #cdd6f4;",
+         "--text-muted: #7f849c;",
+         "--ui-border-color: #45475a;",
+         "--modal-background: #1e1e2e;",
+         "--panel-bg: #181825;",
+         "--text-default: #cdd6f4;",
+      ] {
+         assert!(css.contains(line), "{line} is missing");
+      }
+      assert!(css.starts_with(":root { "));
+      assert!(css.ends_with(" }"));
+   }
+
+   /// The owner's old MochaCord configuration: the token lines of his
+   /// MochaCord.theme.css, the one the plugin replaces.
+   const OLD_THEME: &str = "\
+--bg-tertiary: #11111b
+--bg-secondary: #181825
+--bg-primary: #1e1e2e
+--bg-elevated: #313244
+--accent-color: #89b4fa
+--text-normal: #cdd6f4
+--text-muted: #7f849c
+--ui-border-color: #45475a
+--control-secondary-background-default: #1e1e2e
+--control-secondary-border-default: #45475a
+--control-secondary-text-default: #cdd6f4
+--control-secondary-icon-default: #cdd6f4
+--control-secondary-background-hover: #1e1e2e
+--control-secondary-border-hover: #89b4fa
+--control-secondary-text-hover: #cdd6f4
+--control-secondary-icon-hover: #cdd6f4
+--control-secondary-background-active: #1e1e2e
+--control-secondary-border-active: #cba6f7
+--control-secondary-text-active: #cdd6f4
+--control-secondary-icon-active: #cdd6f4
+--control-primary-background-default: #1e1e2e
+--control-primary-border-default: #89b4fa
+--control-primary-text-default: #89b4fa
+--control-primary-icon-default: #89b4fa
+--control-primary-background-hover: #1e1e2e
+--control-primary-border-hover: #b4befe
+--control-primary-text-hover: #b4befe
+--control-primary-icon-hover: #b4befe
+--control-primary-background-active: #1e1e2e
+--control-primary-border-active: #cba6f7
+--control-primary-text-active: #cba6f7
+--control-primary-icon-active: #cba6f7
+--button-filled-brand-background: #1e1e2e
+--button-filled-brand-background-hover: #1e1e2e
+--button-filled-brand-background-active: #1e1e2e
+--button-filled-brand-text: #89b4fa
+--control-critical-primary-background-default: #1e1e2e
+--control-critical-primary-border-default: #f38ba8
+--control-critical-primary-text-default: #f38ba8
+--control-critical-primary-icon-default: #f38ba8
+--control-critical-primary-background-hover: #1e1e2e
+--control-critical-primary-border-hover: #b4befe
+--control-critical-primary-text-hover: #b4befe
+--control-critical-primary-icon-hover: #b4befe
+--control-critical-primary-background-active: #1e1e2e
+--control-critical-primary-border-active: #cba6f7
+--control-critical-primary-text-active: #cba6f7
+--control-critical-primary-icon-active: #cba6f7
+--control-critical-secondary-background-default: #1e1e2e
+--control-critical-secondary-border-default: #f38ba8
+--control-critical-secondary-text-default: #f38ba8
+--control-critical-secondary-icon-default: #f38ba8
+--control-critical-secondary-background-hover: #1e1e2e
+--control-critical-secondary-border-hover: #b4befe
+--control-critical-secondary-text-hover: #b4befe
+--control-critical-secondary-icon-hover: #b4befe
+--control-critical-secondary-background-active: #1e1e2e
+--control-critical-secondary-border-active: #cba6f7
+--control-critical-secondary-text-active: #cba6f7
+--control-critical-secondary-icon-active: #cba6f7
+--interactive-background-default: #00000000
+--interactive-background-hover: #3132448c
+--interactive-background-active: #45475aa6
+--interactive-background-selected: #45475aa6
+--input-border-default: #45475a
+--input-border-hover: #89b4fa
+--input-border-active: #89b4fa
+--checkbox-background-default: #181825
+--checkbox-background-hover: #181825
+--checkbox-background-active: #181825
+--checkbox-border-default: #45475a
+--checkbox-border-hover: #89b4fa
+--checkbox-border-active: #cba6f7
+--checkbox-background-selected-default: #89b4fa
+--checkbox-background-selected-hover: #b4befe
+--checkbox-border-selected-default: #89b4fa
+--checkbox-border-selected-hover: #b4befe
+--radio-background-default: #181825
+--radio-background-hover: #181825
+--radio-background-active: #181825
+--radio-border-default: #45475a
+--radio-border-hover: #89b4fa
+--radio-border-active: #cba6f7
+--radio-background-selected-default: #89b4fa
+--radio-background-selected-hover: #b4befe
+--radio-border-selected-default: #89b4fa
+--radio-border-selected-hover: #b4befe
+--switch-background-default: #45475a
+--switch-background-hover: #45475a
+--switch-background-active: #45475a
+--switch-border-default: #45475a
+--switch-border-hover: #89b4fa
+--switch-background-selected-default: #89b4fa
+--switch-background-selected-hover: #b4befe
+--switch-border-selected-default: #89b4fa
+--switch-border-selected-hover: #b4befe
+--scrollbar-auto-thumb: #45475a
+--scrollbar-thin-thumb: #45475a
+--scrollbar-auto-scrollbar-color-thumb: #45475a
+--scrollbar-auto-track: #00000000
+--scrollbar-thin-track: #00000000
+--scrollbar-auto-scrollbar-color-track: #00000000
+";
+
+   #[test]
+   fn defaults_match_the_old_mochacord_theme() {
+      let wanted = extra_tokens(OLD_THEME);
+      assert_eq!(wanted.len(), 102, "the old theme has 102 token lines");
+      let css = theme_css_with(&mocha(), Some(&States::mocha()), "");
+      for (name, colour) in wanted {
+         assert!(css.contains(&format!("--{name}: {colour};")), "--{name} is not {colour}");
+      }
+   }
+
+   #[test]
+   fn state_and_surface_tokens_do_not_overlap() {
+      let palette = mocha();
+      let states = States::mocha();
+      let state: Vec<String> = state_tokens(&palette, &states)
+         .into_iter()
+         .map(|(name, _)| name)
+         .collect();
+      for (name, _) in mana::tokens(&palette, Some(&states)) {
+         assert!(!state.contains(&name), "{name} is set twice");
+      }
    }
 
    #[test]

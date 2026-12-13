@@ -1,0 +1,81 @@
+# Publishes the plugin repository Sunbird's catalog reads: every built plugin
+# and index.json on the `catalog` branch. There are no GitHub releases; the
+# branch is the release. Users paste this into Sunbird's catalog, + Repository:
+#   https://raw.githubusercontent.com/DavidHiFi/HaloCord-Sunbird/catalog/index.json
+# The branch is build output only, rewritten on every run, so it holds one
+# commit and never grows with the wasm files' history. It runs after each push
+# to main that can change a plugin, and weekly in case a run was missed.
+name: Catalog
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "plugins/**"
+      - "crates/hcs/**"
+      - "crates/hcs-logic/**"
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - ".github/workflows/catalog.yml"
+  schedule:
+    - cron: "11 3 * * 0"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: catalog
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Publish the plugin repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rust stable, and the plugins' pinned nightly
+        run: |
+          rustup toolchain install stable --profile minimal && rustup default stable
+          cd plugins && rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            . -> target
+            plugins -> target
+      - name: Cache plugin-pack and wasm-opt
+        uses: actions/cache@v4
+        with:
+          path: .tools
+          key: hcs-tools-${{ runner.os }}-${{ hashFiles('crates/hcs/src/main.rs') }}
+      - name: Build every plugin
+        run: cargo hcs build
+      - name: Write index.json
+        run: cargo hcs index
+      - name: Check index.json
+        run: cargo hcs index --check
+      - name: Publish to the catalog branch
+        run: |
+          set -euo pipefail
+          # index.json holds every plugin's hash, so an identical one means the
+          # catalog already serves this exact build and nothing needs pushing.
+          published="$(mktemp)"
+          if curl -fsSL "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/catalog/index.json" -o "$published" \
+             && cmp -s "$published" dist/index.json; then
+            echo "The catalog already lists these exact plugins; nothing to publish."
+            exit 0
+          fi
+          # index.json and the plugins are all in dist/; keep them while the
+          # checkout is cleared for the orphan branch.
+          catalog="$(mktemp -d)"
+          cp -r dist/. "$catalog/"
+          git checkout --orphan catalog
+          git rm -rf --quiet --cached .
+          git clean -fdxq
+          cp -r "$catalog/." .
+          git add --all
+          git -c user.name="github-actions[bot]" \
+              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit --quiet -m "Catalog: plugins from ${GITHUB_SHA}"
+          # Generated output, not history: one fresh commit replaces the last.
+          git push --force origin catalog

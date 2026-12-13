@@ -262,6 +262,9 @@ fn panel(player: &Player, options: &Options) -> Option<Panel> {
 
 fn draw(state: &mut State) {
    let options = Options::load();
+   if state.panel.is_none() {
+      state.panel = add_user_panel(None).ok();
+   }
    let shown = state
       .player
       .as_ref()
@@ -682,10 +685,10 @@ impl Plugin for SpotifyControls {
          subscribe(SESSIONS, "SESSIONS_REPLACE", all()).map_err(gateway)?,
          subscribe(READY, "READY", all()).map_err(gateway)?,
       ];
-      let panel = add_user_panel(None).map_err(|err| format!("user panel: {}", err.name()))?;
+      let panel = add_user_panel(None).ok();
       STATE.with_borrow_mut(|state| {
          state.hooks = hooks;
-         state.panel = Some(panel);
+         state.panel = panel;
       });
       refresh().await;
       Ok(())

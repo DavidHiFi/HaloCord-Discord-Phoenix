@@ -12,7 +12,7 @@
 //!   equalizer, reverb and silence switch ([`dsp`]) on a copy of the frame, which it encodes in
 //!   place of Discord's. Neutral settings encode Discord's own frame untouched.
 //! - `opus_decode`, which each remote voice's decoder goes through (one decoder per voice, in
-//!   Phoenix's jitter buffer). After the decoder writes the frame, MicSpamGuard, StereoGuard and
+//!   Phoenix's jitter buffer). After the decoder writes the frame, MicSpamGuard, Force Mono and
 //!   HaloAudio's boost, off switch and pan ([`hearing`]) change it in place. Neutral settings
 //!   leave it untouched.
 //!

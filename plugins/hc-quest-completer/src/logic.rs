@@ -13,23 +13,118 @@ pub enum Kind {
 }
 
 /// Task types in the order a quest's task is picked.
-pub const TASK_ORDER: [&str; 6] = [
+pub const TASK_ORDER: [&str; 7] = [
    "WATCH_VIDEO",
    "WATCH_VIDEO_ON_MOBILE",
    "PLAY_ON_DESKTOP",
    "PLAY_ON_XBOX",
    "PLAY_ON_PLAYSTATION",
    "PLAY_ACTIVITY",
+   "ACHIEVEMENT_IN_ACTIVITY",
 ];
 
 pub fn kind(task: &str) -> Option<Kind> {
    match task {
       "WATCH_VIDEO" | "WATCH_VIDEO_ON_MOBILE" => Some(Kind::Watch),
-      "PLAY_ON_DESKTOP" | "PLAY_ON_XBOX" | "PLAY_ON_PLAYSTATION" | "PLAY_ACTIVITY" => {
-         Some(Kind::Play)
-      },
+      "PLAY_ON_DESKTOP"
+      | "PLAY_ON_XBOX"
+      | "PLAY_ON_PLAYSTATION"
+      | "PLAY_ACTIVITY"
+      | "ACHIEVEMENT_IN_ACTIVITY" => Some(Kind::Play),
       _ => None,
    }
+}
+
+/// How long a remembered quest list still counts when spotting a hidden one.
+pub const WATCH_MS: u64 = 24 * 60 * 60 * 1000;
+
+/// Ids in a text setting: commas, spaces and new lines all separate them.
+pub fn listed_ids(text: &str) -> Vec<u64> {
+   text.split(|c: char| c == ',' || c.is_whitespace())
+      .filter(|part| !part.is_empty())
+      .filter_map(|part| part.parse().ok())
+      .collect()
+}
+
+/// Whether `id` is one of the quest ids in a text setting.
+pub fn skipped(text: &str, id: u64) -> bool {
+   listed_ids(text).contains(&id)
+}
+
+/// Ids of quests still worth finishing: not completed, claimed or expired.
+pub fn worrying(quests: impl IntoIterator<Item = (u64, bool)>) -> Vec<u64> {
+   quests
+      .into_iter()
+      .filter_map(|(id, done)| (!done).then_some(id))
+      .collect()
+}
+
+/// Ids that were running but are not in the list just read.
+pub fn missing_ids(running: &[u64], listed: &[u64]) -> Vec<u64> {
+   running
+      .iter()
+      .copied()
+      .filter(|id| !listed.contains(id))
+      .collect()
+}
+
+/// The remembered list, as `when,id,id` in milliseconds.
+pub fn watch_text(now_ms: u64, ids: &[u64]) -> String {
+   if ids.is_empty() {
+      return format!("{now_ms},");
+   }
+   format!("{now_ms},{}", id_text(ids))
+}
+
+/// The time and ids in a remembered list; an unreadable one counts as empty.
+pub fn watch_ids(text: &str) -> (u64, Vec<u64>) {
+   let mut parts = text.split(',');
+   let when = parts.next().and_then(|at| at.parse().ok()).unwrap_or(0);
+   (when, parts.filter_map(|id| id.parse().ok()).collect())
+}
+
+/// Whether an empty quest list most likely means another quest plugin's Hide
+/// setting, and what to remember next. `listed` is the size of the list just
+/// read, `worrying` its ids still worth finishing.
+pub fn hidden_warning(stored: &str, now_ms: u64, listed: usize, worrying: &[u64]) -> (bool, String) {
+   if listed > 0 {
+      return (false, watch_text(now_ms, worrying));
+   }
+   let (when, ids) = watch_ids(stored);
+   if ids.is_empty() || now_ms.saturating_sub(when) > WATCH_MS {
+      return (false, watch_text(now_ms, &[]));
+   }
+   (true, watch_text(now_ms, &[]))
+}
+
+/// Whether to claim a finished quest's reward now: the setting is on, the
+/// quest is complete, not claimed, and its reward was not tried before.
+pub fn should_claim(on: bool, completed: bool, claimed: bool, tried: bool) -> bool {
+   on && completed && !claimed && !tried
+}
+
+/// Wait before another try at a request: Discord's own wait when it answered
+/// 429 with one, 30 seconds on a 429 without, 2.5 seconds otherwise. Zero
+/// means stop, after three tries.
+pub fn retry_wait_ms(status: u16, attempt: u32, retry_after: Option<f64>) -> u64 {
+   if attempt >= 3 {
+      return 0;
+   }
+   if status == 429 {
+      #[expect(
+         clippy::cast_possible_truncation,
+         clippy::cast_sign_loss,
+         reason = "clamped to a minute and a half"
+      )]
+      let wait = retry_after.map_or(30_000, |seconds| (seconds * 1000.0) as u64);
+      return wait.clamp(1_000, 600_000) + 250;
+   }
+   2_500
+}
+
+/// Whether a notice happens: only when it is wanted and notices are not muted.
+pub fn notice(muted: bool, wanted: bool) -> bool {
+   !muted && wanted
 }
 
 /// The first task in `present` this plugin may do, given which types are
@@ -302,8 +397,93 @@ mod tests {
          pick(&present, |ty| ty != "WATCH_VIDEO"),
          Some("PLAY_ON_DESKTOP")
       );
-      assert_eq!(pick(&["ACHIEVEMENT_IN_ACTIVITY"], |_| true), None);
+      assert_eq!(
+         pick(&["ACHIEVEMENT_IN_ACTIVITY"], |_| true),
+         Some("ACHIEVEMENT_IN_ACTIVITY")
+      );
+      assert_eq!(pick(&["STREAM_ON_DESKTOP"], |_| true), None);
       assert_eq!(kind("PLAY_ACTIVITY"), Some(Kind::Play));
+      assert_eq!(kind("ACHIEVEMENT_IN_ACTIVITY"), Some(Kind::Play));
+   }
+
+   #[test]
+   fn ignored_ids_are_read_from_free_text() {
+      assert!(skipped("1, 2 3\n4", 3));
+      assert!(skipped("1412491570820812933", 1_412_491_570_820_812_933));
+      assert!(!skipped("1,2", 3));
+      assert!(!skipped("", 1));
+      assert_eq!(listed_ids("1, x, 2"), vec![1, 2]);
+   }
+
+   #[test]
+   fn only_quests_with_something_left_are_remembered() {
+      assert_eq!(
+         worrying([(1, false), (2, true), (3, false)]),
+         vec![1, 3]
+      );
+      assert!(worrying([]).is_empty());
+      assert_eq!(watch_ids(&watch_text(99, &[4, 5])), (99, vec![4, 5]));
+      assert_eq!(watch_ids("junk"), (0, Vec::new()));
+   }
+
+   #[test]
+   fn a_running_quest_missing_from_the_list_is_named() {
+      assert_eq!(missing_ids(&[7, 8, 9], &[8]), vec![7, 9]);
+      assert!(missing_ids(&[7], &[7]).is_empty());
+      assert!(missing_ids(&[], &[7]).is_empty());
+   }
+
+   #[test]
+   fn an_empty_list_after_a_full_one_warns_once() {
+      let full = watch_text(1_000, &[1, 2]);
+
+      // Still full: no warning, and the memory moves on.
+      let (warn, stored) = hidden_warning(&full, 2_000, 2, &[1, 2]);
+      assert!(!warn);
+
+      // Now empty while the remembered quests are recent: one warning.
+      let (warn, stored) = hidden_warning(&stored, 3_000, 0, &[]);
+      assert!(warn);
+
+      // And not again for the same run.
+      let (warn, _) = hidden_warning(&stored, 4_000, 0, &[]);
+      assert!(!warn);
+
+      // A day-old memory is stale.
+      let old = watch_text(0, &[1, 2]);
+      let (warn, _) = hidden_warning(&old, WATCH_MS + 1, 0, &[]);
+      assert!(!warn);
+
+      // Nothing was worth finishing, so nothing is remembered to warn about.
+      let (_, done) = hidden_warning(&full, 5_000, 2, &[]);
+      let (warn, _) = hidden_warning(&done, 6_000, 0, &[]);
+      assert!(!warn);
+   }
+
+   #[test]
+   fn claims_a_finished_reward_once() {
+      assert!(should_claim(true, true, false, false));
+      assert!(!should_claim(false, true, false, false));
+      assert!(!should_claim(true, false, false, false));
+      assert!(!should_claim(true, true, true, false));
+      assert!(!should_claim(true, true, false, true));
+   }
+
+   #[test]
+   fn a_muted_notice_is_quiet() {
+      assert!(notice(false, true));
+      assert!(!notice(true, true));
+      assert!(!notice(false, false));
+   }
+
+   #[test]
+   fn waits_out_a_rate_limit() {
+      assert_eq!(retry_wait_ms(500, 1, None), 2_500);
+      assert_eq!(retry_wait_ms(429, 1, Some(2.0)), 2_250);
+      assert_eq!(retry_wait_ms(429, 1, None), 30_250);
+      assert_eq!(retry_wait_ms(429, 1, Some(9_999.0)), 600_250);
+      assert_eq!(retry_wait_ms(429, 3, Some(2.0)), 0);
+      assert_eq!(retry_wait_ms(500, 3, None), 0);
    }
 
    #[test]

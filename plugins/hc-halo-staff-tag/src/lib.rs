@@ -1,7 +1,8 @@
 //! Staff Tag: Halo's StaffTag. In the server that is open, its owner, anyone holding Administrator
-//! and anyone holding a permission to moderate or manage get a crown after their name on messages
-//! and in the member list, in their role colour. Roles come from what Discord already keeps for
-//! the server, so nothing is asked of Discord. Someone whose roles aren't known yet gets no mark.
+//! and anyone holding a permission to moderate or manage get a crown after their name on messages,
+//! in the member list and under voice channels, in their role colour, and a badge on their profile
+//! opened in that server. Roles come from what Discord already keeps for the server, so nothing is
+//! asked of Discord. Someone whose roles aren't known yet gets no mark.
 mod logic;
 
 use std::{
@@ -17,6 +18,15 @@ use logic::{
    Role,
 };
 use sunbird::plugin::{
+   discord::{
+      Interceptor,
+      Method,
+      Request,
+      Response,
+      Route,
+   },
+   discord_write::intercept_responses,
+   entities::Body,
    gateway::{
       Filter,
       Payload,
@@ -28,7 +38,10 @@ use sunbird::plugin::{
       defer,
       sleep,
    },
-   json::Value,
+   json::{
+      Kind as JsonKind,
+      Value,
+   },
    log::{
       Level,
       write,
@@ -57,7 +70,7 @@ struct Options {
    #[setting(
       key = "owners",
       title = "Mark owners",
-      description = "The server's owner (on messages; the member list marks them already)",
+      description = "The server's owner (the member list marks them already)",
       default = true
    )]
    owners:           bool,
@@ -90,6 +103,20 @@ struct Options {
    )]
    member_list:      bool,
    #[setting(
+      key = "voiceList",
+      title = "Under voice channels",
+      description = "After the names of people in voice channels (needs a Sunbird with the voice-user decoration)",
+      default = true
+   )]
+   voice_list:       bool,
+   #[setting(
+      key = "profiles",
+      title = "On profiles",
+      description = "A crown badge, with the label as its tooltip, on a profile opened in the server",
+      default = true
+   )]
+   profiles:         bool,
+   #[setting(
       key = "useCrown",
       title = "Crown",
       description = "A crown; off shows the label as text",
@@ -106,21 +133,21 @@ struct Options {
    #[setting(
       key = "ownerLabel",
       title = "Owner label",
-      description = "The text shown for owners without the crown",
+      description = "The text shown for owners without the crown, and their profile badge's tooltip",
       default = "Owner"
    )]
    owner_label:      String,
    #[setting(
       key = "adminLabel",
       title = "Admin label",
-      description = "The text shown for admins without the crown",
+      description = "The text shown for admins without the crown, and their profile badge's tooltip",
       default = "Admin"
    )]
    admin_label:      String,
    #[setting(
       key = "managementLabel",
       title = "Moderator label",
-      description = "The text shown for moderators without the crown",
+      description = "The text shown for moderators without the crown, and their profile badge's tooltip",
       default = "Management"
    )]
    management_label: String,
@@ -146,22 +173,36 @@ enum Hook {
    Author,
    Member,
    Tick,
+   Profile,
+   Voice,
+   VoiceState,
+   Lookup,
 }
 
 const CROWN: &str = r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 7l4.5 4L12 4l4.5 7L21 7l-2 11H5z"/></svg>"#;
+/// The profile badge's picture (Twemoji's crown, CC-BY 4.0): Desktop Phoenix draws profile badges
+/// from an image address, never from an SVG a plugin hands it.
+const CROWN_PNG: &str = "https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/72x72/1f451.png";
+/// The decoration after names of people in voice channels. Only a Sunbird whose loader has the
+/// voice row hook takes it; elsewhere `decorate` refuses it and the other places still work.
+const VOICE_USER: &str = "voice-user";
 
 #[derive(Default)]
 struct State {
-   guild:   Option<u64>,
+   guild:     Option<u64>,
    /// The open channel and its server, as last looked up in the cache.
-   place:   Option<(u64, Option<u64>)>,
-   owner:   Option<u64>,
-   roles:   HashMap<u64, Role>,
-   members: HashMap<u64, Vec<u64>>,
-   bots:    HashSet<u64>,
-   author:  Option<Decorator>,
-   member:  Option<Decorator>,
-   hooks:   Vec<Subscription>,
+   place:     Option<(u64, Option<u64>)>,
+   owner:     Option<u64>,
+   roles:     HashMap<u64, Role>,
+   members:   HashMap<u64, Vec<u64>>,
+   bots:      HashSet<u64>,
+   /// People looked up one by one in the cache since the open server last changed.
+   asked:     HashSet<u64>,
+   author:    Option<Decorator>,
+   member:    Option<Decorator>,
+   voice:     Option<Decorator>,
+   hooks:     Vec<Subscription>,
+   intercept: Option<Interceptor>,
 }
 
 thread_local! {
@@ -177,13 +218,13 @@ fn ids(list: Option<Value>) -> Vec<u64> {
 }
 
 fn redraw(state: &State, user: Option<u64>) {
-   for decorator in [&state.author, &state.member].into_iter().flatten() {
+   for decorator in [&state.author, &state.member, &state.voice].into_iter().flatten() {
       decorator.invalidate(user);
    }
 }
 
-/// The open server's owner, roles and the members Discord keeps, from its cache.
-async fn load(guild: u64) -> (Option<u64>, HashMap<u64, Role>, HashMap<u64, Vec<u64>>, HashSet<u64>) {
+/// A server's owner and roles, from Phoenix's cache.
+async fn server(guild: u64) -> (Option<u64>, HashMap<u64, Role>) {
    let mut owner = None;
    let mut roles = HashMap::new();
    let rows = sql("SELECT CAST(v AS TEXT) FROM guilds WHERE k = ?".to_owned(), vec![logic::guild_key(guild)])
@@ -210,10 +251,16 @@ async fn load(guild: u64) -> (Option<u64>, HashMap<u64, Role>, HashMap<u64, Vec<
          });
       }
    }
-   // The member's id is the key's second half (`<guild:020>:<user:020>`), not a field of the row.
+   (owner, roles)
+}
+
+/// The member rows of `pattern` (`LIKE`, over `<guild:020>:<user:020>` keys): each one's roles,
+/// and which are bots.
+async fn member_rows(pattern: String) -> (HashMap<u64, Vec<u64>>, HashSet<u64>) {
+   // The member's id is the key's second half, not a field of the row.
    let query = "SELECT ltrim(substr(k, 22), '0'), json_extract(CAST(v AS TEXT), '$.roles'), \
                 json_extract(CAST(v AS TEXT), '$.user.bot') FROM members WHERE k LIKE ?";
-   let rows = sql(query.to_owned(), vec![logic::members_pattern(guild)]).await.map(|rows| rows.rows).unwrap_or_default();
+   let rows = sql(query.to_owned(), vec![pattern]).await.map(|rows| rows.rows).unwrap_or_default();
    let mut members = HashMap::new();
    let mut bots = HashSet::new();
    for row in rows {
@@ -232,6 +279,13 @@ async fn load(guild: u64) -> (Option<u64>, HashMap<u64, Role>, HashMap<u64, Vec<
       }
       members.insert(user, member_roles);
    }
+   (members, bots)
+}
+
+/// The open server's owner, roles and the members Discord keeps, from its cache.
+async fn load(guild: u64) -> (Option<u64>, HashMap<u64, Role>, HashMap<u64, Vec<u64>>, HashSet<u64>) {
+   let (owner, roles) = server(guild).await;
+   let (members, bots) = member_rows(logic::members_pattern(guild)).await;
    (owner, roles, members, bots)
 }
 
@@ -287,10 +341,55 @@ async fn follow() {
          STATE.with_borrow_mut(|state| {
             state.guild = guild;
             (state.owner, state.roles, state.members, state.bots) = loaded;
+            state.asked.clear();
             redraw(state, None);
          });
       }
    }
+}
+
+/// The label a kind of staff shows.
+fn label(options: &Options, kind: Kind) -> &str {
+   match kind {
+      Kind::Owner => &options.owner_label,
+      Kind::Admin => &options.admin_label,
+      Kind::Management => &options.management_label,
+   }
+}
+
+/// Whether `options` mark `kind` at all.
+const fn marked(options: &Options, kind: Kind) -> bool {
+   match kind {
+      Kind::Owner => options.owners,
+      Kind::Admin => options.admins,
+      Kind::Management => options.management,
+   }
+}
+
+/// What `user` is on `guild`, for a profile opened there: roles from the profile's own
+/// `guild_member` where it has them, else from what the plugin knows.
+async fn profile_kind(guild: u64, user: u64, profile: &Value) -> Option<Kind> {
+   // Only a `roles` array the profile actually carries (even empty) overrides what is known.
+   let from_profile = profile
+      .get("guild_member")
+      .and_then(|member| member.get("roles"))
+      .filter(|roles| roles.kind() == JsonKind::Array)
+      .map(|roles| ids(Some(roles)));
+   let open = STATE.with_borrow(|state| {
+      (state.guild == Some(guild)).then(|| (state.owner, state.roles.clone(), state.members.get(&user).cloned()))
+   });
+   let (owner, roles, known) = match open {
+      Some(open) => open,
+      None => {
+         let (owner, roles) = server(guild).await;
+         (owner, roles, None)
+      },
+   };
+   let member_roles = from_profile.or(known);
+   if member_roles.is_none() && owner != Some(user) {
+      return None;
+   }
+   logic::kind(user, guild, owner, &member_roles.unwrap_or_default(), &roles)
 }
 
 struct StaffTag;
@@ -299,23 +398,43 @@ struct StaffTag;
    platform: "desktop",
    tags: Hook,
    settings: Options,
-   grants: [gateway],
-   description: "Marks a server's owner, admins and moderators with a crown after their name on messages and in the member list",
-   version: "0.1.0",
+   grants: [gateway, discord_write],
+   description: "Marks a server's owner, admins and moderators with a crown after their name on messages, in the member list and in voice channels, and a badge on their profile",
+   version: "0.2.2",
    author: "Halo",
 )]
 impl Plugin for StaffTag {
    async fn init() -> Result<(), String> {
       let created = subscribe(Hook::Created.into(), Event::MessageCreate.name(), Filter { channel: None, guild: None, author: None })
          .map_err(|err| format!("messages: {}", err.name()))?;
+      let voice_states =
+         subscribe(Hook::VoiceState.into(), Event::VoiceStateUpdate.name(), Filter { channel: None, guild: None, author: None })
+            .map_err(|err| format!("voice states: {}", err.name()))?;
       let author = decorate(Hook::Author.into(), Decoration::AuthorName.name(), 0)
          .map_err(|err| format!("author-name: {}", err.name()))?;
       let member = decorate(Hook::Member.into(), Decoration::MemberName.name(), 0)
          .map_err(|err| format!("member-name: {}", err.name()))?;
+      let voice = match decorate(Hook::Voice.into(), VOICE_USER, 0) {
+         Ok(voice) => {
+            write(Level::Info, "hc-halo-staff-tag: marking people in voice channels");
+            Some(voice)
+         },
+         Err(err) => {
+            write(
+               Level::Info,
+               &format!("hc-halo-staff-tag: this Sunbird has no voice-user decoration ({}); voice channels stay unmarked", err.name()),
+            );
+            None
+         },
+      };
+      let intercept =
+         intercept_responses(Hook::Profile.into(), &Route { method: Some(Method::Get), endpoint: sunbird_sdk::Api::Profile.into() });
       STATE.with_borrow_mut(|state| {
-         state.hooks = vec![created];
+         state.hooks = vec![created, voice_states];
          state.author = Some(author);
          state.member = Some(member);
+         state.voice = voice;
+         state.intercept = Some(intercept);
       });
       follow().await;
       defer(Hook::Tick.into(), 0);
@@ -326,63 +445,128 @@ impl Plugin for StaffTag {
       STATE.with_borrow(|state| redraw(state, None));
    }
 
-   async fn deferred(tag: Hook, _id: u64) {
-      if tag != Hook::Tick {
-         return;
+   async fn deferred(tag: Hook, id: u64) {
+      match tag {
+         Hook::Tick => {
+            sleep(1000).await;
+            follow().await;
+            defer(Hook::Tick.into(), 0);
+         },
+         Hook::Lookup => {
+            // Someone in a voice channel or on the screen whose member row Phoenix may keep
+            // though the open server's first load came before it.
+            let Some(guild) = STATE.with_borrow(|state| state.guild) else { return };
+            let (members, bots) = member_rows(format!("{}:{id:020}", logic::guild_key(guild))).await;
+            STATE.with_borrow_mut(|state| {
+               if state.guild != Some(guild) {
+                  return;
+               }
+               let Some(member_roles) = members.get(&id) else { return };
+               state.members.insert(id, member_roles.clone());
+               if bots.contains(&id) {
+                  state.bots.insert(id);
+               }
+               redraw(state, Some(id));
+            });
+         },
+         _ => {},
       }
-      sleep(1000).await;
-      follow().await;
-      defer(Hook::Tick.into(), 0);
    }
 
-   async fn gateway_event(_tag: Hook, payload: &Payload) {
+   async fn gateway_event(tag: Hook, payload: &Payload) {
       let json = payload.json();
-      let (Some(guild), Some(author)) = (json.get("guild_id").as_ref().and_then(snowflake), payload.author()) else {
-         return;
+      let Some(guild) = json.get("guild_id").as_ref().and_then(snowflake) else { return };
+      let (user, bot) = if tag == Hook::VoiceState {
+         let user = json.get("user_id").as_ref().and_then(snowflake);
+         let bot = json.get("member").and_then(|member| member.get("user")).and_then(|user| user.get("bot"));
+         (user, bot)
+      } else {
+         (payload.author(), json.get("author").and_then(|author| author.get("bot")))
       };
+      let Some(user) = user else { return };
       let Some(member) = json.get("member") else { return };
       let member_roles = ids(member.get("roles"));
-      let bot = json.get("author").and_then(|author| author.get("bot")).and_then(|bot| bot.boolean()).unwrap_or(false);
+      let bot = bot.and_then(|bot| bot.boolean()).unwrap_or(false);
       STATE.with_borrow_mut(|state| {
-         if state.guild != Some(guild) || state.members.get(&author) == Some(&member_roles) {
+         if state.guild != Some(guild) || state.members.get(&user) == Some(&member_roles) {
             return;
          }
-         state.members.insert(author, member_roles);
+         state.members.insert(user, member_roles);
          if bot {
-            state.bots.insert(author);
+            state.bots.insert(user);
          }
-         redraw(state, Some(author));
+         redraw(state, Some(user));
       });
+   }
+
+   async fn discord_rewrite_response(_tag: Hook, request: Request, status: u16, body: &Body) -> Option<Response> {
+      let options = Options::load();
+      if !options.profiles || !(200..300).contains(&status) {
+         return None;
+      }
+      let user = request.user?;
+      if options.ignore_self && current_user() == Some(user) {
+         return None;
+      }
+      let guild = match logic::query_guild(&request.query) {
+         Some(guild) => guild,
+         None => STATE.with_borrow(|state| state.guild)?,
+      };
+      let text = body.text()?;
+      let profile = Value::parse(&text)?;
+      let bot = profile.get("user").and_then(|user| user.get("bot")).and_then(|bot| bot.boolean()).unwrap_or(false);
+      if options.ignore_bots && bot {
+         return None;
+      }
+      let kind = profile_kind(guild, user, &profile).await?;
+      if !marked(&options, kind) {
+         return None;
+      }
+      let id = "hc-halo-staff-tag";
+      let listed = profile.get("badges");
+      let mine = listed
+         .as_ref()
+         .map(|badges| badges.items())
+         .unwrap_or_default()
+         .iter()
+         .any(|badge| badge.get("id").and_then(|known| known.text()).as_deref() == Some(id));
+      if mine {
+         return None;
+      }
+      let entry = logic::badge(id, label(&options, kind), &logic::badge_icon(CROWN_PNG));
+      Some(Response { status, body: logic::add_badge(&text, &entry, listed.is_some())? })
    }
 
    fn render(tag: Hook, user: u64) -> Option<Rendered> {
       let options = Options::load();
-      if (tag == Hook::Author && !options.messages) || (tag == Hook::Member && !options.member_list) {
+      let wanted_here = match tag {
+         Hook::Author => options.messages,
+         Hook::Member => options.member_list,
+         Hook::Voice => options.voice_list,
+         _ => false,
+      };
+      if !wanted_here || (options.ignore_self && current_user() == Some(user)) {
          return None;
       }
-      if options.ignore_self && current_user() == Some(user) {
-         return None;
-      }
-      let (kind, role_color) = STATE.with_borrow(|state| {
+      let (kind, role_color) = STATE.with_borrow_mut(|state| {
          let guild = state.guild?;
          if options.ignore_bots && state.bots.contains(&user) {
             return None;
          }
          let known = state.members.get(&user);
          if known.is_none() && state.owner != Some(user) {
+            // People in voice often never wrote or showed in the member list: look them up once.
+            if state.asked.insert(user) {
+               defer(Hook::Lookup.into(), user);
+            }
             return None;
          }
          let member_roles = known.map(Vec::as_slice).unwrap_or_default();
          let kind = logic::kind(user, guild, state.owner, member_roles, &state.roles)?;
          Some((kind, logic::role_color(member_roles, &state.roles)))
       })?;
-      let (wanted, label) = match kind {
-         // The member list crowns the owner itself.
-         Kind::Owner => (options.owners && tag == Hook::Author, &options.owner_label),
-         Kind::Admin => (options.admins, &options.admin_label),
-         Kind::Management => (options.management, &options.management_label),
-      };
-      if !wanted {
+      // The member list crowns the owner itself.
+      if !marked(&options, kind) || (kind == Kind::Owner && tag == Hook::Member) {
          return None;
       }
       let color = if options.role_color { role_color.unwrap_or(kind.color()) } else { kind.color() };
@@ -391,6 +575,6 @@ impl Plugin for StaffTag {
       } else {
          Vec::new()
       };
-      Some(Rendered { pieces: vec![Piece { text: label.clone(), color: Some(color), icons }], tint: None })
+      Some(Rendered { pieces: vec![Piece { text: label(&options, kind).to_owned(), color: Some(color), icons }], tint: None })
    }
 }

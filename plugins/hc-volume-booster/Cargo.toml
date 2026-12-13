@@ -1,0 +1,16 @@
+[package]
+name              = "hc-volume-booster"
+version           = "0.1.0"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = [ "cdylib" ]
+
+[dependencies]
+sunbird-sdk = { workspace = true }
+
+[package.metadata.hcs]
+section = "Voice"
+blurb   = '''**Volume Booster:** Lets the User Volume slider in a person's menu go to 400%. Off at first, because loud voices clip.'''

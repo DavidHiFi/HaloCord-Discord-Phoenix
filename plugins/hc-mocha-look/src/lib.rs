@@ -44,10 +44,19 @@ struct Options {
    #[setting(
       key = "bgElevated",
       title = "Raised background",
-      description = "Menus, popouts and cards",
+      description = "Buttons, banners, badges and raised chips",
       default = "#313244"
    )]
    bg_elevated:  String,
+   #[setting(
+      key = "popout",
+      title = "Menus and pop-ups",
+      description = "Menus, tooltips, pop-outs, modals and the cards inside them. MochaCord drew \
+                     these as glass over a blur; how see-through they are is set by Sunbird's \
+                     own window settings (menu opacity), this is the colour they take",
+      default = "#1e1e2e"
+   )]
+   popout:       String,
    #[setting(
       key = "accent",
       title = "Accent",
@@ -132,10 +141,24 @@ struct Options {
    #[setting(
       key = "danger",
       title = "Danger buttons",
-      description = "Delete, leave and block buttons",
+      description = "Delete, leave and block buttons, and the do-not-disturb dot",
       default = "#f38ba8"
    )]
    danger:        String,
+   #[setting(
+      key = "success",
+      title = "Good news",
+      description = "Joined and saved messages, and the online dot",
+      default = "#a6e3a1"
+   )]
+   success:       String,
+   #[setting(
+      key = "warning",
+      title = "In-between notices",
+      description = "Slow down warnings, and the idle dot",
+      default = "#f9e2af"
+   )]
+   warning:       String,
    #[setting(
       key = "solidButtons",
       title = "Solid main buttons",
@@ -170,6 +193,15 @@ struct Options {
       default = 1.0
    )]
    radius:        f64,
+   #[setting(
+      key = "stayDark",
+      title = "Stay dark on a light Discord",
+      description = "Tells Sunbird this is a dark theme, so when Discord itself is set to light \
+                     every colour MochaCord does not name is turned dark too, and nothing shows \
+                     white. Off leaves those colours as Discord's light ones",
+      default = true
+   )]
+   stay_dark:     bool,
 }
 
 impl Options {
@@ -186,6 +218,7 @@ impl Options {
          bg_secondary: self.bg_secondary,
          bg_primary: self.bg_primary,
          bg_elevated: self.bg_elevated,
+         popout: self.popout,
          accent: self.accent,
          text: self.text,
          text_muted: self.text_muted,
@@ -201,6 +234,8 @@ impl Options {
          row_hover:     self.row_hover,
          row_selected:  self.row_selected,
          danger:        self.danger,
+         success:       self.success,
+         warning:       self.warning,
          solid_buttons: self.solid_buttons,
       });
       (palette, states, self.extra_colours)
@@ -212,8 +247,12 @@ thread_local! {
 }
 
 fn apply(options: Options) -> Result<(), String> {
+   let stay_dark = options.stay_dark;
    let (palette, states, extra) = options.look();
-   let css = hcs_logic::theme_css_with(&palette, states.as_ref(), &extra);
+   let mut css = hcs_logic::theme_css_with(&palette, states.as_ref(), &extra);
+   if stay_dark {
+      css.insert_str(0, hcs_logic::DARK_MODE_TAG);
+   }
    // The old look goes first, so dropping it cannot take back the new one.
    SHOWN.set(None);
    match theme_css(&css) {
@@ -241,7 +280,7 @@ struct MochaLook;
    grants: [],
    description: "MochaCord's colours for Discord's native client, with matching button, list and \
                  switch states, every colour adjustable",
-   version: "0.2.0",
+   version: "0.5.0",
    author: "DavidHiFi",
 )]
 impl Plugin for MochaLook {

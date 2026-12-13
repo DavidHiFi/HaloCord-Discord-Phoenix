@@ -98,11 +98,26 @@ struct Options {
       default = Location::Header
    )]
    location:   Location,
-   #[setting(key = "weekStartsOnMonday", title = "Weeks start on Monday", default = true)]
+   #[setting(
+      key = "weekStartsOnMonday",
+      title = "Weeks start on Monday",
+      description = "Start each week on Monday instead of Sunday",
+      default = true
+   )]
    monday:     bool,
-   #[setting(key = "showWeekNumbers", title = "Show week numbers", default = false)]
+   #[setting(
+      key = "showWeekNumbers",
+      title = "Show week numbers",
+      description = "Print the week's number beside each week",
+      default = false
+   )]
    week_numbers: bool,
-   #[setting(key = "use24h", title = "24-hour clock", default = true)]
+   #[setting(
+      key = "use24h",
+      title = "24-hour clock",
+      description = "Show times like 14:30 instead of 2:30 pm",
+      default = true
+   )]
    use_24h:    bool,
    #[setting(
       key = "defaultRemind",
@@ -114,6 +129,7 @@ struct Options {
    #[setting(
       key = "stickyReminders",
       title = "Reminders stay until closed",
+      description = "Keep a reminder on screen until you close it instead of letting it fade",
       default = true
    )]
    sticky:     bool,

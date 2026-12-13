@@ -13,4 +13,4 @@ sunbird-sdk = { workspace = true }
 
 [package.metadata.hcs]
 section = "Account tools"
-blurb   = '''**Custom RPC:** Shows an activity you write yourself on your profile: playing, listening, watching or competing, with your own lines, pictures, buttons and timer. Needs a Discord app ID from the developer portal. Off at first.'''
+blurb   = '''**Custom RPC:** Shows an activity you write yourself on your profile. Needs a Discord app ID. Off at first.'''

@@ -1,5 +1,43 @@
-//! StreamProof's plain logic: which request is Discord's stream preview upload, and when a
-//! dropped one is worth a log line.
+//! StreamProof's plain logic: which request is Discord's stream preview upload, when a dropped
+//! one is worth a log line, and what the header shield does and says.
+
+/// Sunbird's switch that keeps Discord's Streamer Mode on while a plugin holds it.
+pub const TWEAK: &str = "streamer-mode";
+/// The note after the shield turns Streamer Mode on.
+pub const TAKEN: &str = "StreamProof on: Streamer Mode on";
+/// The note after the shield lets Streamer Mode go.
+pub const RELEASED: &str = "StreamProof off: Streamer Mode back as it was";
+
+/// What a press on the shield does.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Press {
+   /// Hold Streamer Mode on.
+   Take,
+   /// Let it go.
+   Release,
+}
+
+/// A press while the shield holds Streamer Mode lets it go; otherwise it takes it.
+#[must_use]
+pub const fn press(holding: bool) -> Press {
+   if holding { Press::Release } else { Press::Take }
+}
+
+/// The shield's label (its tooltip), from whether it holds Streamer Mode.
+#[must_use]
+pub const fn shield_label(on: bool) -> &'static str {
+   if on { "StreamProof on: Streamer Mode held (press to let go)" } else { "StreamProof: turn Streamer Mode on" }
+}
+
+/// The note when Sunbird refuses the switch: `missing` when this build has none.
+#[must_use]
+pub fn refused(missing: bool, why: &str) -> String {
+   if missing {
+      "StreamProof's shield needs the newer Sunbird build (no Streamer Mode switch for plugins here)".to_owned()
+   } else {
+      format!("StreamProof: Sunbird refused Streamer Mode ({why})")
+   }
+}
 
 /// Whether `method` and `path` are Discord's stream preview upload,
 /// `POST /streams/{key}/preview` (query left out; the key's colons may come percent-encoded).
@@ -41,6 +79,16 @@ mod tests {
       assert!(!is_preview_upload("POST", "/users/@me/billing/subscriptions/preview"));
       assert!(!is_preview_upload("POST", "/quests/1/preview/complete"));
       assert!(!is_preview_upload("POST", "/channels/1/messages"));
+   }
+
+   #[test]
+   fn the_shield_takes_then_lets_go() {
+      assert_eq!(press(false), Press::Take);
+      assert_eq!(press(true), Press::Release);
+      assert_ne!(shield_label(true), shield_label(false));
+      assert!(refused(true, "not-found-in-this-build").contains("newer Sunbird"));
+      assert!(refused(false, "unsupported").ends_with("(unsupported)"));
+      assert_eq!(TWEAK, "streamer-mode");
    }
 
    #[test]

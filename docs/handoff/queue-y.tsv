@@ -1,19 +1,13 @@
-HaloCord: MochaCord theme (CSS)	needs-fork:new	Catppuccin Mocha recolour plus rounded panels, chat bar aligned with the user panel, round
+HaloCord: MochaCord theme (CSS)	needs-fork:new	Colours done in hc-mocha-look (every Mana colour, button and row states). Still missing, each a layout hook: panels split apart with gaps, the chat bar lined up with the user panel, round avatars, per-part corners
 AllConnectionsEnabled	needs-fork:new	Enables all connections
-BetterGifLoad	needs-fork:new	Change the quality of GIFs in the GIF picker. Improves performance and lowers internet usa
-CancelFriendRequestNC	needs-fork:new	Cancels a pending friend request by clicking the button again.
 CrashHandlerEnhanced	needs-fork:new	Advanced crash handling with detailed logging, statistics, preventive measures, and intell
 deraculpanellayout	needs-fork:new	(no description in source)
 DetectBlock	needs-fork:new	Detects users who have blocked you and warns when they appear in voice channels or group D
 FakeDM	needs-fork:new	Injects fake local messages and calls into any channel or DM with persistence across clien
-FakeFriends	needs-fork:new	Locally simulates Discord friends and requests. Persistent between reloads.
 FakeIndicators	needs-fork:new	Placeholder plugin scaffold for fake indicators.
 FakeUserSwitcher	needs-fork:new	Visually impersonate any Discord user client-side. Advanced status, activities, bio, and v
 GifTransfer	needs-fork:new	Export and import all your favorite GIFs between accounts. Bypasses Discord's limit via pa
 HaloOverlay	needs-fork:new	In-game overlay: voice, quick actions, friends' activity and notices over windowed and bor
-NoOnboarding	needs-fork:new	Bypasses Discord's onboarding process for quicker server entry.
 PlatformEmulator	needs-fork:new	PlatformEmulator allows you to spoof your Discord platform (Windows, Linux, Android, iOS, 
 RoundedVCPFP	needs-fork:new	Fork of FullVCPFP: fills the vc tile with the full-size avatar, with lightly rounded corne
-ServerProfilesToolbox	needs-fork:new	Adds a copy/paste/reset button to the server profiles editor
-StreamProof	needs-fork:new	Hides messages, links, images, DMs, but not the screen share/voice grid. Toggle via button
 User area	needs-fork:new	How the card at the bottom of the channel list looks, and the buttons on it.

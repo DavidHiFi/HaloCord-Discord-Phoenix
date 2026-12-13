@@ -24,6 +24,20 @@ pub struct Activity {
    pub session: Option<String>,
    pub app:     Option<u64>,
    pub buttons: Vec<Button>,
+   /// Discord's own Spotify activity, known by its `spotify:` id or party, so it still counts
+   /// when another plugin (Show Song Name) has put the song in place of its name.
+   pub spotify: bool,
+}
+
+/// A button that came with only a label gets the link at its place in `metadata.button_urls`,
+/// which some presences carry for other people's buttons. `index` is the button's place in the
+/// presence's own `buttons` list, counted before any button is skipped.
+#[must_use]
+pub fn with_metadata_url(mut button: Button, urls: &[String], index: usize) -> Button {
+   if button.url.is_none() {
+      button.url = urls.get(index).filter(|url| !url.is_empty()).cloned();
+   }
+   button
 }
 
 /// Where a link comes from.
@@ -70,7 +84,7 @@ pub fn links(user: u64, activities: &[Activity], wanted: Wanted) -> Vec<Link> {
       }
       if wanted.songs
          && activity.kind == 2
-         && activity.name.eq_ignore_ascii_case("spotify")
+         && (activity.spotify || activity.name.eq_ignore_ascii_case("spotify"))
          && let Some(track) = activity.sync_id.as_deref().filter(|id| id.chars().all(char::is_alphanumeric) && !id.is_empty())
       {
          let song = activity.details.as_deref().unwrap_or("Song");
@@ -130,6 +144,7 @@ impl Cache {
       self.people.clear();
    }
 
+   /// Only tests read the size; the plugin itself never needs it.
    #[cfg(test)]
    #[must_use]
    pub fn len(&self) -> usize {
@@ -199,6 +214,40 @@ mod tests {
       let found = links(1, &[stream, song], ALL);
       assert_eq!(found[0].label, "Stream: Speedrun");
       assert_eq!(found[1].target, Target::Url("https://open.spotify.com/track/0VjIjW4GlUZAMYd2vXMi3b".to_owned()));
+   }
+
+   #[test]
+   fn renamed_spotify_song_still_links() {
+      let song = Activity {
+         kind: 2,
+         name: "Blinding Lights".to_owned(),
+         details: Some("Blinding Lights".to_owned()),
+         sync_id: Some("0VjIjW4GlUZAMYd2vXMi3b".to_owned()),
+         spotify: true,
+         ..Activity::default()
+      };
+      let found = links(1, &[song.clone()], ALL);
+      assert_eq!(found[0].target, Target::Url("https://open.spotify.com/track/0VjIjW4GlUZAMYd2vXMi3b".to_owned()));
+      assert!(links(1, &[Activity { spotify: false, ..song }], ALL).is_empty());
+   }
+
+   #[test]
+   fn metadata_links_fill_label_only_buttons() {
+      let urls = ["https://example.com/join".to_owned(), String::new()];
+      let label = |text: &str| Button { label: text.to_owned(), url: None };
+      let mut activity = game();
+      activity.session = None;
+      activity.buttons = vec![with_metadata_url(label("Join"), &urls, 0), with_metadata_url(label("Site"), &urls, 1)];
+      let found = links(7, &[activity], ALL);
+      assert_eq!(found.len(), 1);
+      assert_eq!(found[0].target, Target::Url("https://example.com/join".to_owned()));
+      // A button skipped before this one doesn't shift the links: "Join" at place 1 gets link 1.
+      let both = ["https://a.example".to_owned(), "https://b.example".to_owned()];
+      assert_eq!(with_metadata_url(label("Join"), &both, 1).url.as_deref(), Some("https://b.example"));
+      assert_eq!(with_metadata_url(label("Join"), &both, 2).url, None);
+      // Your own buttons carry their link already; it stays.
+      let own = Button { label: "Site".to_owned(), url: Some("https://example.com".to_owned()) };
+      assert_eq!(with_metadata_url(own, &both, 0).url.as_deref(), Some("https://example.com"));
    }
 
    #[test]

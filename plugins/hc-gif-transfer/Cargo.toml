@@ -1,0 +1,17 @@
+[package]
+name              = "hc-gif-transfer"
+version           = "0.1.0"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = [ "cdylib" ]
+
+[dependencies]
+hcs-logic   = { workspace = true }
+sunbird-sdk = { workspace = true }
+
+[package.metadata.hcs]
+section = "Account tools"
+blurb   = '''**GIF Transfer:** Saves your favourite GIFs to a file and adds them back from one. Off at first.'''

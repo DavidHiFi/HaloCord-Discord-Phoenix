@@ -336,7 +336,10 @@ fn button(tag: Hook, label: String, on: bool) -> PanelButton {
    PanelButton { tag: tag.into(), label, icon: None, active: on }
 }
 
-fn draw(state: &State) {
+fn draw(state: &mut State) {
+   if state.panel.is_none() {
+      state.panel = add_user_panel(None).ok();
+   }
    let Some(panel) = &state.panel else { return };
    let options = Options::load();
    let Some(track) = state.track.as_ref().filter(|_| options.show_panel_button) else {
@@ -449,7 +452,7 @@ fn follow(found: Option<Activity>) {
    if let Some(generation) = run_for {
       defer(Hook::Run.into(), generation);
    }
-   STATE.with_borrow(draw);
+   STATE.with_borrow_mut(draw);
 }
 
 async fn get_text(url: String) -> Result<(u16, String), String> {
@@ -596,7 +599,7 @@ async fn run(generation: u64) {
       let Some((status, wait, none)) = step else { return };
       if none {
          stopped();
-         STATE.with_borrow(draw);
+         STATE.with_borrow_mut(draw);
          return;
       }
       if let Some(status) = status {
@@ -611,7 +614,7 @@ async fn run(generation: u64) {
             });
             queue(logic::status_body(Some(&status)));
          }
-         STATE.with_borrow(draw);
+         STATE.with_borrow_mut(draw);
       }
       let Some(wait) = wait else { return };
       sleep(u32::try_from(wait.min(3_600_000)).unwrap_or(3_600_000)).await;
@@ -773,7 +776,7 @@ fn toggle() {
    } else {
       stopped();
    }
-   STATE.with_borrow(draw);
+   STATE.with_borrow_mut(draw);
 }
 
 struct LyricsStatus;
@@ -801,10 +804,10 @@ impl Plugin for LyricsStatus {
          },
          Err(err) => return Err(format!("SESSIONS_REPLACE: {}", err.name())),
       };
-      let panel = add_user_panel(None).map_err(|err| err.name().to_owned())?;
+      let panel = add_user_panel(None).ok();
       STATE.with_borrow_mut(|state| {
          state.hooks = hooks;
-         state.panel = Some(panel);
+         state.panel = panel;
          state.delays = load_delays();
          state.wrote = storage::get("wrote").is_some();
       });

@@ -4,7 +4,9 @@ Rules for coding agents working in this repo. Read all of it before you change a
 
 ## What this project is
 
-HaloCord-Sunbird is HaloCord's plugins and MochaCord look, rebuilt for [Sunbird](https://github.com/sunbird-tools/sunbird). Sunbird is a mod for Discord Phoenix, Discord's own native desktop client written in Rust with the GPUI toolkit. Phoenix is not Electron: there is no web page, no React and no CSS, so nothing from the old HaloCord copies over as it was. Every plugin is rewritten against Sunbird's plugin interface.
+HaloCord-Sunbird is a plugin repository for [Sunbird](https://github.com/sunbird-tools/sunbird), the mod for Discord Phoenix, Discord's own native desktop client written in Rust with the GPUI toolkit. It holds every HaloCord plugin Sunbird lacks, and enhanced versions of the ones it has, and DavidHiFi is the main author. There are no releases: Sunbird reads the repository from an index on the `catalog` branch, added once with + Repository in its Plugin Catalog. [VISION.md](VISION.md) is the short version.
+
+Phoenix is not Electron: there is no web page, no React and no CSS, so nothing from the old HaloCord copies over as it was. Every plugin is rewritten against Sunbird's plugin interface.
 
 - Most plugins are small Rust crates built for WebAssembly with Sunbird's `sunbird-sdk`.
 - A plugin that needs something the Rust interface cannot do yet is a single JavaScript file run by Sunbird's script plugin host (today only `hc-deck`).
@@ -23,11 +25,13 @@ HaloCord-Sunbird is HaloCord's plugins and MochaCord look, rebuilt for [Sunbird]
 | `crates/hcs/` | The `cargo hcs` build tool. |
 | `streamdeck/` | The Stream Deck plugin (Node.js) that talks to `hc-deck`. |
 | `docs/port-plan.md` | Which HaloCord plugins port, which need work, which cannot come across, and why. |
+| `VISION.md` | What this project is, in short. |
 | `CHANGELOG.md` | Written by `cargo hcs changelog` from `changes/*.md` after each merge. Never edited in a pull request. |
 | `changes/` | One note per pull request (`changes/<branch-or-plugin>.md`), holding its CHANGELOG lines. |
-| `.github/workflows/checks.yml` | Runs `cargo test`, `cargo clippy --all-targets -- -D warnings` `cargo hcs readme --check` and `cargo hcs build` on every pull request and every push to `main`; the built plugins are kept as a run artifact for 7 days. |
+| `.github/workflows/checks.yml` | Runs `cargo test`, `cargo clippy --all-targets -- -D warnings` `cargo hcs readme --check`, `cargo hcs build` and `cargo hcs index` on every pull request and every push to `main`; the built plugins are kept as a run artifact for 7 days. |
 | `.github/workflows/lists.yml` | After each push to `main`, runs `cargo hcs readme` and `cargo hcs changelog` and commits any change. |
-| `.github/workflows/release-scan.yml` | Checksums and VirusTotal results for each published release. |
+| `.github/workflows/catalog.yml` | After each push to `main`, builds every plugin and republishes the repository index on the `catalog` branch, the thing users add in Sunbird. |
+| `.github/workflows/catalog-health.yml` | Weekly: rebuilds against the newest Sunbird commit and opens an issue when a plugin stops building or the published index is out of date. |
 
 The repo root is a host workspace (`crates/*` only). `plugins/` is a separate workspace that only builds for wasm, so never add a plugin to the root `Cargo.toml`.
 
@@ -44,6 +48,7 @@ Every command below exists and runs without opening a window. Run them from the 
 | `cargo hcs status` | Asks Sunbird's debug shell whether it is up. |
 | `cargo hcs list` | Names the Rust plugins that `build` would pack. |
 | `cargo hcs readme [--check]` | Rebuilds the README's plugin list from each plugin's `[package.metadata.hcs]`. `--check` only fails on a plugin that has none. |
+| `cargo hcs index [--check] [plugin...]` | Writes `dist/index.json`, the repository index Sunbird's catalog reads, one entry per plugin with its SHA-256 (the script plugins are staged in `dist/` too). `--check` fails when the index there does not match the plugins. Naming plugins writes just those, to try it without building every plugin. |
 | `cargo hcs changelog` | Moves the lines in `changes/*.md` under `Unreleased` in `CHANGELOG.md` and deletes the notes. |
 | `cargo test` | Tests `crates/hcs` and `crates/hcs-logic`. |
 | `cargo clippy --all-targets` | Lints the host crates. |
@@ -63,7 +68,7 @@ All three must pass, with no new clippy warnings in code you touched:
 2. `cargo clippy --all-targets`
 3. `cargo hcs build`
 
-When you changed a plugin's `logic.rs`, also build and run its tests with the `rustc --test` line above. When you changed `streamdeck/` or `plugins/hc-deck/`, also run `node --test streamdeck/test/`.
+When you changed a plugin's `logic.rs`, also build and run its tests with the `rustc --test` line above. When you changed `streamdeck/` or `plugins/hc-deck/`, also run `node --test streamdeck/test/`. After `cargo hcs build`, run `cargo hcs index`: it fails when a plugin has no blurb, which the catalog entry needs.
 
 GitHub runs the same three checks on every pull request (the `Checks` workflow). Run them locally first anyway, say in the PR which ones you ran, and never merge while `Checks` is red. Clippy warnings fail the run.
 
@@ -97,6 +102,8 @@ GitHub runs the same three checks on every pull request (the `Checks` workflow).
    section = "Chat"   # Copy things, Chat, Voice, Notifications, People and servers, Account tools, Look or Stream Deck
    blurb   = '''**Plain Name:** What it does, in one short plain sentence.'''
    ```
+
+   Keep the blurb under about 20 words, with no code words, and end it with `Off at first.` when the plugin starts switched off (the README shows that as *(off)*).
 5. Write the settings first. Every label, colour, size, time, limit and on/off choice is a setting with a plain `title`, a one-line `description` that says what it does, and a sensible `default`. Hard-code nothing a user might want to change. Setting `key`s are camelCase and never change once released, since users' saved values hang off them.
 6. Anything that changes the user's account, a server or other people (bulk mutes, invites, messages) ships switched off and asks before it acts.
 7. Put every piece of logic that needs no Discord in `src/logic.rs`: only `std`, no Sunbird calls, `#[must_use]` on pure functions, and a `#[cfg(test)] mod tests` that covers it. Logic two plugins share goes in `crates/hcs-logic` with its tests.
@@ -207,13 +214,15 @@ Rules while checking:
 - `.env` files, API keys, personal paths, or names and IDs of real people and servers in tests (use made-up IDs).
 - Build output: `dist/`, `target/`, `.tools/`.
 
-## Releases
+## The catalog branch (there are no releases)
 
-1. When a set of changes is ready, the maintainer decides to cut a release.
-2. Bump the versions that changed, move `CHANGELOG.md`'s `Unreleased` lines under the new version, and merge that.
-3. Tag `vX.Y.Z` on `main` and run `cargo hcs build`.
-4. Publish a GitHub release with plain notes of what changed and attach each `dist/hc-*.wasm` as its own asset.
-5. Publishing starts `.github/workflows/release-scan.yml`, which adds SHA-256 checksums and VirusTotal results to the release notes. It needs the `VT_API_KEY` repository secret. Check that the run went green and the notes show the "Checksums and VirusTotal" table. Run it by hand for an older tag with `gh workflow run release-scan.yml -f tag=vX.Y.Z`.
+Sunbird's catalog reads the plugins from this repository's `catalog` branch, which the `Catalog` workflow rewrites on every push to `main`. There are no GitHub releases, tags or `external.json` for these plugins, so never create one.
+
+- `catalog` holds build output only: every packed plugin and `index.json`, nothing from the source tree.
+- `index.json` is a JSON array, one entry per plugin: `name`, `description`, `platform` (left out when the plugin runs everywhere), `format` (`wasm`), `url` (relative to the index) and `sha256`. `cargo hcs index` writes it. Sunbird's `crates/runtime/src/repos.rs` reads it.
+- An address of `owner/repo` in Sunbird means that GitHub repo's latest release `external.json`. This repo never uses that form; its link is the full `https://raw.githubusercontent.com/DavidHiFi/HaloCord-Sunbird/catalog/index.json`.
+- Users add that link once with + Repository in Sunbird's Plugin Catalog, and every plugin and update comes from it.
+- The weekly `Catalog health` workflow rebuilds against the newest commit of [DavidHiFi/sunbird](https://github.com/DavidHiFi/sunbird) and opens an issue when a plugin fails to build or the published index no longer matches the source.
 
 ## README
 

@@ -17,35 +17,96 @@ use sunbird::plugin::{
 
 #[derive(sunbird_sdk::Settings)]
 struct Options {
-   #[setting(key = "discordStaff", title = "Discord Staff", default = false)]
+   #[setting(
+      key = "discordStaff",
+      title = "Discord Staff",
+      description = "Show the Discord Staff badge on your profile",
+      default = false
+   )]
    discord_staff:                bool,
-   #[setting(key = "partneredServerOwner", title = "Partnered Server Owner", default = false)]
+   #[setting(
+      key = "partneredServerOwner",
+      title = "Partnered Server Owner",
+      description = "Show the Partnered Server Owner badge on your profile",
+      default = false
+   )]
    partnered_server_owner:       bool,
-   #[setting(key = "moderatorProgramsAlumni", title = "Moderator Programs Alumni", default = false)]
+   #[setting(
+      key = "moderatorProgramsAlumni",
+      title = "Moderator Programs Alumni",
+      description = "Show the Moderator Programs Alumni badge on your profile",
+      default = false
+   )]
    moderator_programs_alumni:    bool,
-   #[setting(key = "hypesquadEvents", title = "HypeSquad Events", default = false)]
+   #[setting(
+      key = "hypesquadEvents",
+      title = "HypeSquad Events",
+      description = "Show the HypeSquad Events badge on your profile",
+      default = false
+   )]
    hypesquad_events:             bool,
-   #[setting(key = "houseOfBravery", title = "HypeSquad Bravery", default = false)]
+   #[setting(
+      key = "houseOfBravery",
+      title = "HypeSquad Bravery",
+      description = "Show the HypeSquad Bravery badge on your profile",
+      default = false
+   )]
    house_of_bravery:             bool,
-   #[setting(key = "houseOfBrilliance", title = "HypeSquad Brilliance", default = false)]
+   #[setting(
+      key = "houseOfBrilliance",
+      title = "HypeSquad Brilliance",
+      description = "Show the HypeSquad Brilliance badge on your profile",
+      default = false
+   )]
    house_of_brilliance:          bool,
-   #[setting(key = "houseOfBalance", title = "HypeSquad Balance", default = false)]
+   #[setting(
+      key = "houseOfBalance",
+      title = "HypeSquad Balance",
+      description = "Show the HypeSquad Balance badge on your profile",
+      default = false
+   )]
    house_of_balance:             bool,
-   #[setting(key = "bugHunter", title = "Bug Hunter", default = false)]
+   #[setting(
+      key = "bugHunter",
+      title = "Bug Hunter",
+      description = "Show the Bug Hunter badge on your profile",
+      default = false
+   )]
    bug_hunter:                   bool,
-   #[setting(key = "goldenBugHunter", title = "Bug Hunter (gold)", default = false)]
+   #[setting(
+      key = "goldenBugHunter",
+      title = "Bug Hunter (gold)",
+      description = "Show the golden Bug Hunter badge on your profile",
+      default = false
+   )]
    golden_bug_hunter:            bool,
-   #[setting(key = "activeDeveloper", title = "Active Developer", default = false)]
+   #[setting(
+      key = "activeDeveloper",
+      title = "Active Developer",
+      description = "Show the Active Developer badge on your profile",
+      default = false
+   )]
    active_developer:             bool,
    #[setting(
       key = "earlyVerifiedBotDeveloper",
       title = "Early Verified Bot Developer",
+      description = "Show the Early Verified Bot Developer badge on your profile",
       default = false
    )]
    early_verified_bot_developer: bool,
-   #[setting(key = "earlySupporter", title = "Early Supporter", default = false)]
+   #[setting(
+      key = "earlySupporter",
+      title = "Early Supporter",
+      description = "Show the Early Supporter badge on your profile",
+      default = false
+   )]
    early_supporter:              bool,
-   #[setting(key = "nitro", title = "Nitro subscriber", default = false)]
+   #[setting(
+      key = "nitro",
+      title = "Nitro subscriber",
+      description = "Show the Nitro badge on your profile",
+      default = false
+   )]
    nitro:                        bool,
 }
 

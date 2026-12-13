@@ -27,7 +27,7 @@ Plugins waiting counts come from the `needs-fork:X` tags in `vencord-equicord.ts
 | G presence send | 3 | done | `discord-write.show-activity(client-id, activity-json)` returns an `activity`; dropping it clears the status | dc024bd | 8 host tests in `activity.rs` |
 | R name colour | 3 | done upstream | existing message `tint` recolours names; 1838 `textColor` recolours body text; 1840 role-color-everywhere | 5d3b464, 9ed104c, 3c029e2 | upstream tests |
 | F voice join and voice state send | 6 | partial | 1833 `gateway-send.intercept(tag, 4)` rewrites voice state frames Phoenix sends (fake mute, deafen, camera flag) | b9629f4 | upstream tests |
-| J volume above 200% | 1 | upstream, not picked | change 1329 raises User Volume to 400% and adds volume-booster | none | see below |
+| J volume above 200% | 1 | done | `tweaks.take("volume-boost")`: upstream 1329 picked and fixed for Windows Discord 2.0 (fork PR 29); hc-volume-booster holds it | f950184 | sigscan check finds it; not tested live |
 | K profile slots | 5 | partial | upstream 292 (usrbg) plus the community usrbg plugin already installed | none | none |
 | I upload hook | 3 | partial, nothing new needed | `intercept-requests` with `uploads()` and `attachment.set-filename` rename files; commands with an `attachment` option read a file locally | existing | existing tests |
 | O spoiler reveal | 1 | covered by JS | `phoenix.messages.updateLocal` re-shows any message with `||` and `SPOILER_` removed; gateway `before` hooks do it for new messages | existing | read in `local.rs` |

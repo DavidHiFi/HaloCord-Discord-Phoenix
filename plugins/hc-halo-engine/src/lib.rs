@@ -7,8 +7,8 @@
 //! - HaloAudio on the microphone: sixteen-band equalizer with HaloAudio's presets, reverb, and a
 //!   switch that sends silence. On call voices: a boost to 1000%, an off switch, a pan for stereo
 //!   voices.
-//! - MicSpamGuard (dynamic volume, holding extreme loudness at silence) and StereoGuard (holding
-//!   a voice that isn't centred mono, and Force Mono), for this account alone.
+//! - MicSpamGuard (dynamic volume, holding extreme loudness at silence) and Force Mono (every
+//!   call voice in both ears alike), for this account alone.
 //! - "Measure the microphone" logs once a second what Discord encodes and decodes.
 //!
 //! Until "Voice engine" or measuring is on, the library is never loaded.
@@ -246,20 +246,6 @@ enum Extreme {
    E100,
 }
 
-#[derive(Clone, Copy, PartialEq, Eq, sunbird_sdk::Choice)]
-enum StereoThreshold {
-   #[choice(value = "30", label = "-30 dB")]
-   D30,
-   #[choice(value = "22", label = "-22 dB")]
-   D22,
-   #[choice(value = "16", label = "-16 dB")]
-   D16,
-   #[choice(value = "10", label = "-10 dB")]
-   D10,
-   #[choice(value = "6", label = "-6 dB")]
-   D6,
-}
-
 /// A choice's saved value as a number.
 fn number(value: &str) -> u32 {
    value.parse().unwrap_or(0)
@@ -327,15 +313,7 @@ struct Options {
    spam_unmute:        Unmute,
    #[setting(key = "dynamicUserVolume", title = "MicSpamGuard: dynamic volume", description = "Turns loud people down and quiet ones up, smoothly, back to their own volume when they stop.", default = true)]
    dynamic:            bool,
-   #[setting(key = "stereoGuard", title = "StereoGuard", description = "Holds a voice at silence for you alone while it isn't centred mono, as stereo earrape is: wide, hard panned, or swinging side to side.", default = true)]
-   stereo:             bool,
-   #[setting(key = "stereoThreshold", title = "StereoGuard: threshold", description = "How much stereo counts: -40 dB is the faintest, 0 dB full width or a hard pan.", default = StereoThreshold::D10)]
-   stereo_threshold:   StereoThreshold,
-   #[setting(key = "stereoSensitivity", title = "StereoGuard: sensitivity (1 to 10)", description = "Higher holds sooner: 5 waits for 0.6 s of it.", default = 5.0)]
-   stereo_sensitivity: f64,
-   #[setting(key = "stereoUnmute", title = "StereoGuard: let go after", description = "How long they must be centred again.", default = Unmute::S3)]
-   stereo_unmute:      Unmute,
-   #[setting(key = "forceMono", title = "StereoGuard: Force Mono", description = "Everyone plays with both channels in one.", default = false)]
+   #[setting(key = "forceMono", title = "Force Mono", description = "Every call voice plays the same in both ears, so nobody can pan or widen their sound at you.", default = false)]
    force_mono:         bool,
    #[setting(
       key = "measure",
@@ -382,10 +360,6 @@ impl Options {
          dynamic_raise:      9,
          dynamic_response:   250,
          dynamic_gate:       42,
-         stereo:             self.stereo,
-         stereo_threshold:   number(self.stereo_threshold.as_str()),
-         stereo_sensitivity: self.stereo_sensitivity,
-         stereo_unmute:      number(self.stereo_unmute.as_str()),
          force_mono:         self.force_mono,
       }
    }
@@ -572,7 +546,7 @@ struct Engine;
    platform: "linux",
    settings: Options,
    grants: [native, discord_write, gateway],
-   description: "Halo's voice engine on Phoenix: the stereo loader's bit rate and studio input, HaloAudio's microphone equalizer, reverb and silence switch, call voice boost, MicSpamGuard and StereoGuard",
+   description: "Halo's voice engine on Phoenix: the stereo loader's bit rate and studio input, HaloAudio's microphone equalizer, reverb and silence switch, call voice boost, MicSpamGuard and Force Mono",
    version: "0.2.1",
    author: "Halo",
    tags: Hook,

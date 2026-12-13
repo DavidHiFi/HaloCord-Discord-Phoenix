@@ -16,50 +16,36 @@ pub struct Member {
    pub avatar: Option<String>,
 }
 
-/// What the panel draws.
+/// What the panel draws: one line, so it never clips at a larger text size.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Shown {
-   pub title:    String,
-   pub subtitle: String,
-   pub image:    Option<String>,
+   pub title: String,
+   pub image: Option<String>,
 }
 
 fn filled(text: Option<&str>) -> Option<&str> {
    text.map(str::trim).filter(|text| !text.is_empty())
 }
 
-/// The panel for `account` in the server `guild` named `guild_name`, or none when it hides:
-/// `only_custom` hides it where the account set neither a nickname nor a server picture.
+/// The panel for `account` in the server `guild`, or none where the account has no server profile
+/// there (neither a nickname nor a server picture), as HaloCord showed it only where one existed.
 #[must_use]
-pub fn shown(
-   account: &Account,
-   member: &Member,
-   guild: u64,
-   guild_name: Option<&str>,
-   only_custom: bool,
-   picture: bool,
-) -> Option<Shown> {
+pub fn shown(account: &Account, member: &Member, guild: u64, picture: bool) -> Option<Shown> {
    let nick = filled(member.nick.as_deref());
    let server_avatar = filled(member.avatar.as_deref());
-   if only_custom && nick.is_none() && server_avatar.is_none() {
+   if nick.is_none() && server_avatar.is_none() {
       return None;
    }
    let name = nick
       .or_else(|| filled(account.global_name.as_deref()))
       .or_else(|| filled(account.username.as_deref()))
       .unwrap_or("You");
-   let place = filled(guild_name).unwrap_or("this server");
-   let subtitle = match (nick.is_some(), server_avatar.is_some()) {
-      (false, false) => format!("No server profile in {place}"),
-      _ => format!("Server profile in {place}"),
-   };
    let image = picture.then(|| match server_avatar {
       Some(hash) => guild_avatar_url(guild, account.id, hash),
       None => account_avatar_url(account.id, filled(account.avatar.as_deref())),
    });
    Some(Shown {
       title: cut(name, 40),
-      subtitle: cut(&subtitle, 48),
       image,
    })
 }
@@ -153,10 +139,8 @@ mod tests {
          nick:   Some("Server Halo".to_owned()),
          avatar: Some("a_def".to_owned()),
       };
-      let shown = shown(&account(), &member, GUILD, Some("Test Server"), false, true)
-         .expect("shown");
+      let shown = shown(&account(), &member, GUILD, true).expect("shown");
       assert_eq!(shown.title, "Server Halo");
-      assert_eq!(shown.subtitle, "Server profile in Test Server");
       assert_eq!(
          shown.image.as_deref(),
          Some(
@@ -167,41 +151,41 @@ mod tests {
    }
 
    #[test]
-   fn without_a_server_profile_the_account_shows() {
-      let shown = shown(&account(), &Member::default(), GUILD, None, false, true).expect("shown");
-      assert_eq!(shown.title, "Halo");
-      assert_eq!(shown.subtitle, "No server profile in this server");
-      assert_eq!(
-         shown.image.as_deref(),
-         Some("https://cdn.discordapp.com/avatars/222222222222222222/abc.png?size=64")
-      );
-   }
-
-   #[test]
-   fn only_custom_hides_servers_without_one() {
-      assert_eq!(shown(&account(), &Member::default(), GUILD, None, true, true), None);
+   fn without_a_server_profile_nothing_shows() {
+      assert_eq!(shown(&account(), &Member::default(), GUILD, true), None);
       let blank = Member {
          nick:   Some("  ".to_owned()),
          avatar: None,
       };
-      assert_eq!(shown(&account(), &blank, GUILD, None, true, true), None);
-      let nick_only = Member {
-         nick:   Some("N".to_owned()),
-         avatar: None,
-      };
-      assert!(shown(&account(), &nick_only, GUILD, None, true, true).is_some());
+      assert_eq!(shown(&account(), &blank, GUILD, true), None);
    }
 
    #[test]
-   fn names_fall_back_in_order() {
+   fn a_server_picture_alone_shows_the_account_name() {
+      let member = Member {
+         nick:   None,
+         avatar: Some("def".to_owned()),
+      };
       let mut account = account();
+      assert_eq!(shown(&account, &member, GUILD, false).expect("shown").title, "Halo");
       account.global_name = None;
-      let shown_now = shown(&account, &Member::default(), GUILD, None, false, false).expect("shown");
-      assert_eq!(shown_now.title, "halo");
-      assert_eq!(shown_now.image, None);
+      assert_eq!(shown(&account, &member, GUILD, false).expect("shown").title, "halo");
       account.username = None;
-      let shown_now = shown(&account, &Member::default(), GUILD, None, false, false).expect("shown");
+      let shown_now = shown(&account, &member, GUILD, false).expect("shown");
       assert_eq!(shown_now.title, "You");
+      assert_eq!(shown_now.image, None);
+   }
+
+   #[test]
+   fn a_nickname_alone_shows_the_account_picture() {
+      let member = Member {
+         nick:   Some("N".to_owned()),
+         avatar: None,
+      };
+      assert_eq!(
+         shown(&account(), &member, GUILD, true).expect("shown").image.as_deref(),
+         Some("https://cdn.discordapp.com/avatars/222222222222222222/abc.png?size=64")
+      );
    }
 
    #[test]

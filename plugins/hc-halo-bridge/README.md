@@ -80,8 +80,7 @@ All on the plugin's page under **User Settings > Sunbird Settings > Plugins**:
 - Only `voice_state`, `voice_participants`, `get_local_presence`, `toggle_self_mute` and
   `toggle_self_deaf` run on any Sunbird. On stock Sunbird's one-poll command runner a command that
   starts a Discord task can panic Phoenix, so every other action (leave, stream, watch, show,
-  friends, read all) runs only when Sunbird's version ends in `-halo` (a build with loader patch
-  #12, commands inside Discord's runtime, being offered to Sunbird) and otherwise answers why.
+  friends, read all) runs only on a build that grants the `commands-in-runtime` capability tweak (its command runner runs commands inside Discord's runtime; Sunbird's version ending in `-halo` counts too) and otherwise answers why.
   `leave_voice`, `start_stream`, `stop_stream`, `watch_stream` and `join_voice` haven't been seen
   to answer from a plugin on Linux even there. On a build with #12, "Show" brings the window
   forward and opens your call's channel with `select_channel`; on stock Sunbird Show and Friends

@@ -122,6 +122,13 @@ struct Options {
    )]
    activity:     bool,
    #[setting(
+      key = "achievementActivity",
+      title = "Achievement quests",
+      description = "Finish activity quests that ask for an achievement while you play",
+      default = true
+   )]
+   achievement:  bool,
+   #[setting(
       key = "completeVideoQuestsQuicker",
       title = "Finish videos quicker",
       description = "Counts the time since you accepted a video quest and ends 24 seconds early, \
@@ -180,7 +187,12 @@ struct Options {
       default = false
    )]
    new_banner:   bool,
-   #[setting(key = "newQuestAlertSound", title = "New quest sound", default = Sound::Chime)]
+   #[setting(
+      key = "newQuestAlertSound",
+      title = "New quest sound",
+      description = "Sound played when a new quest shows up",
+      default = Sound::Chime
+   )]
    new_sound:    Sound,
    #[setting(
       key = "newQuestAlertVolume",
@@ -196,7 +208,12 @@ struct Options {
       default = true
    )]
    done_notify:  bool,
-   #[setting(key = "questCompletedAlertSound", title = "Quest done sound", default = Sound::Bop)]
+   #[setting(
+      key = "questCompletedAlertSound",
+      title = "Quest done sound",
+      description = "Sound played when a quest is ready to claim",
+      default = Sound::Bop
+   )]
    done_sound:   Sound,
    #[setting(
       key = "questCompletedAlertVolume",
@@ -205,6 +222,50 @@ struct Options {
       default = 100.0
    )]
    done_volume:  f64,
+   #[setting(
+      key = "ignoredQuestIDs",
+      title = "Quests to leave alone",
+      description = "Quest ids this plugin never finishes or accepts, separated by commas",
+      default = ""
+   )]
+   ignored:      String,
+   #[setting(
+      key = "pauseCompleting",
+      title = "Pause finishing quests",
+      description = "Stops starting new quests. Quests already running carry on",
+      default = false
+   )]
+   pause_complete: bool,
+   #[setting(
+      key = "pauseAccepting",
+      title = "Pause accepting quests",
+      description = "Stops accepting new quests for you",
+      default = false
+   )]
+   pause_enroll: bool,
+   #[setting(
+      key = "muteNotices",
+      title = "Mute all notices",
+      description = "Silences every banner and sound from this plugin",
+      default = false
+   )]
+   mute:         bool,
+   #[setting(
+      key = "claimRewards",
+      title = "Claim finished rewards",
+      description = "Asks Discord to claim a reward once its quest is finished. Discord may ask for a captcha, \
+                     in which case the claim fails and you claim it yourself",
+      default = false
+   )]
+   claim:        bool,
+   #[setting(
+      key = "warnHiddenQuests",
+      title = "Warn when quests look hidden",
+      description = "Shows a notice when the quest list empties while quests you could finish were there, \
+                     which is what another quest plugin's Hide setting does",
+      default = true
+   )]
+   warn_hidden:  bool,
 }
 
 impl Options {
@@ -216,6 +277,7 @@ impl Options {
          "PLAY_ON_XBOX" => self.xbox,
          "PLAY_ON_PLAYSTATION" => self.playstation,
          "PLAY_ACTIVITY" => self.activity,
+         "ACHIEVEMENT_IN_ACTIVITY" => self.achievement,
          _ => false,
       }
    }
@@ -310,13 +372,17 @@ fn save_ids(name: &str, ids: &[u64]) {
    }
 }
 
-fn remember_running(id: u64, running: bool) {
-   let mut ids = load_ids("running");
+fn remember(name: &str, id: u64, keep: bool) {
+   let mut ids = load_ids(name);
    ids.retain(|&have| have != id);
-   if running {
+   if keep {
       ids.push(id);
    }
-   save_ids("running", &ids);
+   save_ids(name, &ids);
+}
+
+fn remember_running(id: u64, running: bool) {
+   remember("running", id, running);
 }
 
 // --- talking to Discord
@@ -358,7 +424,7 @@ async fn post(id: u64, what: &str, body: String) -> Option<Value> {
          path:   format!("/quests/{id}/{what}"),
          body:   Some(body.clone()),
       };
-      match send(request).await {
+      let wait = match send(request).await {
          Ok(response) if (200..300).contains(&response.status) => {
             let json = Value::parse(&response.body)?;
             return Some(json.get("user_status").unwrap_or(json));
@@ -367,24 +433,132 @@ async fn post(id: u64, what: &str, body: String) -> Option<Value> {
             log(&format!(
                "{what} for quest {id} refused (HTTP {}), try {attempt} of 3",
                response.status
-            ))
+            ));
+            let retry_after = Value::parse(&response.body)
+               .and_then(|json| json.get("retry_after"))
+               .and_then(|value| value.number());
+            logic::retry_wait_ms(response.status, attempt, retry_after)
          },
          Err(err) => {
             log(&format!(
                "{what} for quest {id} failed: {}, try {attempt} of 3",
                err.name()
-            ))
+            ));
+            logic::retry_wait_ms(0, attempt, None)
          },
+      };
+      if wait == 0 {
+         break;
       }
-      if attempt < 3 {
-         sleep(2500).await;
-      }
+      sleep(u32::try_from(wait).unwrap_or(2_500)).await;
    }
    None
 }
 
 fn completed(status: &Value) -> bool {
    text(status, &["completed_at"]).is_some()
+}
+
+// --- claiming rewards
+// ---------------------------------------------------------------------
+
+/// Claims a finished quest's reward once, when the setting is on. Discord can
+/// answer with a captcha demand, so a failure is only logged.
+async fn claim_if_done(options: &Options, quest: &Value) {
+   if !options.claim {
+      return;
+   }
+   let Some(id) = text(quest, &["id"]).and_then(|id| id.parse::<u64>().ok()) else {
+      return;
+   };
+   let done = text(quest, &["user_status", "completed_at"]).is_some();
+   let claimed = text(quest, &["user_status", "claimed_at"]).is_some();
+   let tried = load_ids("claiming").contains(&id);
+   if !logic::should_claim(true, done, claimed, tried) {
+      return;
+   }
+   remember("claiming", id, true);
+   let name = text(quest, &["config", "messages", "quest_name"])
+      .unwrap_or_else(|| "A quest".to_owned());
+   let request = Write {
+      method: WriteMethod::Post,
+      path:   format!("/quests/{id}/claim-reward"),
+      body:   None,
+   };
+   match send(request).await {
+      Ok(response) if (200..300).contains(&response.status) => {
+         log(&format!("claimed the reward for {name}"));
+      },
+      Ok(response) => {
+         log(&format!(
+            "claiming {name} refused (HTTP {}); claim it yourself",
+            response.status
+         ));
+      },
+      Err(err) => {
+         log(&format!(
+            "claiming {name} failed: {}; claim it yourself",
+            err.name()
+         ));
+      },
+   }
+}
+
+// --- a quest list that another plugin may have hidden
+// ------------------------------------------------
+
+/// Warns once when the quest list empties right after it held quests still
+/// worth finishing. Another quest plugin's Hide setting is the likely cause:
+/// settings are private to each plugin, so the completer cannot read it.
+fn warn_if_hidden(options: &Options, list: &[Value]) {
+   if !options.warn_hidden {
+      return;
+   }
+   let Some(me) = current_user() else {
+      return;
+   };
+   let key = format!("watch:{me}");
+   let stored = storage::get(&key).unwrap_or_default();
+   let worrying = logic::worrying(list.iter().filter_map(|quest| {
+      let id = text(quest, &["id"])?.parse::<u64>().ok()?;
+      let done = text(quest, &["user_status", "completed_at"]).is_some()
+         || text(quest, &["user_status", "claimed_at"]).is_some()
+         || text(quest, &["config", "expires_at"])
+            .and_then(|at| logic::parse_time(&at))
+            .is_some_and(|expires| expires <= now());
+      Some((id, done))
+   }));
+   let (warn, next) = logic::hidden_warning(&stored, now(), list.len(), &worrying);
+   let _ = storage::set(&key, &next);
+   let listed = list
+      .iter()
+      .filter_map(|quest| text(quest, &["id"]).and_then(|id| id.parse::<u64>().ok()))
+      .collect::<Vec<_>>();
+   let missing = logic::missing_ids(&load_ids("running"), &listed);
+   let told = format!("told:{me}");
+   let told_before = storage::get(&told).is_some_and(|value| value == "1");
+   if !warn && missing.is_empty() {
+      storage::delete(&told);
+      return;
+   }
+   if told_before {
+      return;
+   }
+   let _ = storage::set(&told, "1");
+   log(&format!(
+      "quests are missing from the list ({missing:?} running), maybe hidden by another quest \
+       plugin's Hide setting"
+   ));
+   if !options.mute {
+      notify(
+         "Quests look hidden",
+         Some(
+            "Some quests are missing from the list. If another quest plugin's Hide is on, set it \
+             to None so quests can be finished.",
+         ),
+         false,
+      );
+   }
 }
 
 // --- quest choice
@@ -400,6 +574,11 @@ struct Plan {
 }
 
 fn plan(quest: &Value, options: &Options) -> Option<Plan> {
+   if let Some(id) = text(quest, &["id"]).and_then(|id| id.parse::<u64>().ok())
+      && logic::skipped(&options.ignored, id)
+   {
+      return None;
+   }
    if text(quest, &["user_status", "completed_at"]).is_some() {
       return None;
    }
@@ -511,10 +690,10 @@ async fn run_play(id: u64, plan: &Plan, generation: u64) -> bool {
 
 async fn complete(id: u64, generation: u64) {
    let options = Options::load();
-   let Some(quest) = quest(id).await else {
+   let Some(entry) = quest(id).await else {
       return;
    };
-   let Some(plan) = plan(&quest, &options) else {
+   let Some(plan) = plan(&entry, &options) else {
       remember_running(id, false);
       return;
    };
@@ -538,7 +717,7 @@ async fn complete(id: u64, generation: u64) {
    if done {
       log(&format!("finished {}", plan.name));
       let options = Options::load();
-      if options.done_notify {
+      if logic::notice(options.mute, options.done_notify) {
          notify(
             "Quest complete",
             Some(&format!("{} is ready to claim", plan.name)),
@@ -546,7 +725,12 @@ async fn complete(id: u64, generation: u64) {
          );
          ring(options.done_sound, options.done_volume);
       }
-   } else {
+      if options.claim
+         && let Some(quest) = quest(id).await
+      {
+         claim_if_done(&options, &quest).await;
+      }
+   } else if !options.mute {
       notify(
          "Quest stopped",
          Some(&format!(
@@ -585,7 +769,11 @@ async fn drain(generation: u64) {
 }
 
 fn start(id: u64) {
-   let together = Options::load().together;
+   let options = Options::load();
+   if options.pause_complete {
+      return;
+   }
+   let together = options.together;
    let (generation, first) = STATE.with_borrow_mut(|state| {
       if !state.active.insert(id) {
          return (state.generation, None);
@@ -613,10 +801,11 @@ fn start(id: u64) {
 /// Plays the new-quest sound for quests not seen before, accepting them when
 /// asked to.
 async fn look(list: &[Value]) {
+   let options = Options::load();
+   warn_if_hidden(&options, list);
    if list.is_empty() {
       return;
    }
-   let options = Options::load();
    let known = key("seen").and_then(|key| storage::get(&key));
    let first = known.is_none();
    let known = known.map(|text| logic::id_list(&text)).unwrap_or_default();
@@ -627,7 +816,10 @@ async fn look(list: &[Value]) {
          continue;
       };
       seen.push(id);
-      if !known.contains(&id) && text(quest, &["user_status", "claimed_at"]).is_none() {
+      if !known.contains(&id)
+         && !logic::skipped(&options.ignored, id)
+         && text(quest, &["user_status", "claimed_at"]).is_none()
+      {
          fresh.push((
             id,
             text(quest, &["config", "messages", "quest_name"])
@@ -639,10 +831,10 @@ async fn look(list: &[Value]) {
    if first || fresh.is_empty() {
       return;
    }
-   if options.new_sound_on {
+   if logic::notice(options.mute, options.new_sound_on) {
       ring(options.new_sound, options.new_volume);
    }
-   if options.new_banner {
+   if logic::notice(options.mute, options.new_banner) {
       let names = fresh
          .iter()
          .map(|(_, name)| name.as_str())
@@ -655,7 +847,7 @@ async fn look(list: &[Value]) {
       };
       notify(&title, Some(&names), false);
    }
-   if !options.enroll {
+   if !options.enroll || options.pause_enroll {
       return;
    }
    for (id, _) in fresh {
@@ -691,9 +883,13 @@ async fn poll(round: u64) {
                continue;
             };
             let accepted = text(quest, &["user_status", "enrolled_at"]).is_some();
-            if accepted && (options.all_accepted || (options.resume && running.contains(&id))) {
+            if accepted
+               && !logic::skipped(&options.ignored, id)
+               && (options.all_accepted || (options.resume && running.contains(&id)))
+            {
                start(id);
             }
+            claim_if_done(&options, quest).await;
          }
       }
       look(&list).await;
@@ -727,7 +923,7 @@ struct QuestCompleter;
    enabled: false,
    warning: "Finishes Discord quests for you. Discord's rules forbid this and can take rewards away or ban the account",
    description: "Finishes the quests you accept: videos, PC, console and activity play quests",
-   version: "0.1.0",
+   version: "0.2.0",
    author: "HaloCord (from TestCord's Questify)",
 )]
 impl Plugin for QuestCompleter {
@@ -785,7 +981,10 @@ impl Plugin for QuestCompleter {
    }
 
    async fn setting_changed(key: OptionsKey, _options: Options) {
-      if matches!(key, OptionsKey::Interval | OptionsKey::AllAccepted) {
+      if matches!(
+         key,
+         OptionsKey::Interval | OptionsKey::AllAccepted | OptionsKey::PauseComplete | OptionsKey::PauseEnroll
+      ) {
          restart_poll();
       }
    }

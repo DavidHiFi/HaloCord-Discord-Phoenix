@@ -112,6 +112,87 @@ fn between<'a>(after: &'a str, pair: &str) -> Option<&'a str> {
    (!inner.is_empty()).then_some(inner)
 }
 
+/// A Markdown format the menu puts around the selection.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Markdown {
+   Bold,
+   Italic,
+   Underline,
+   Strikethrough,
+   Spoiler,
+   Code,
+   CodeBlock,
+   Quote,
+   List,
+}
+
+/// Every Markdown format, in menu order.
+pub const MARKDOWN: [Markdown; 9] = [
+   Markdown::Bold,
+   Markdown::Italic,
+   Markdown::Underline,
+   Markdown::Strikethrough,
+   Markdown::Spoiler,
+   Markdown::Code,
+   Markdown::CodeBlock,
+   Markdown::Quote,
+   Markdown::List,
+];
+
+impl Markdown {
+   /// The marks put on each side, for the formats that wrap.
+   const fn wrapper(self) -> Option<(&'static str, &'static str)> {
+      match self {
+         Self::Bold => Some(("**", "**")),
+         Self::Italic => Some(("*", "*")),
+         Self::Underline => Some(("__", "__")),
+         Self::Strikethrough => Some(("~~", "~~")),
+         Self::Spoiler => Some(("||", "||")),
+         Self::Code => Some(("`", "`")),
+         Self::CodeBlock => Some(("```\n", "\n```")),
+         Self::Quote | Self::List => None,
+      }
+   }
+
+   /// The mark put at the start of each line, for the formats that prefix.
+   const fn prefix(self) -> Option<&'static str> {
+      match self {
+         Self::Quote => Some("> "),
+         Self::List => Some("- "),
+         _ => None,
+      }
+   }
+}
+
+/// `text` with `format` put on, or taken off when it already has it.
+#[must_use]
+pub fn markdown(format: Markdown, text: &str) -> String {
+   if let Some((open, close)) = format.wrapper() {
+      return match text
+         .strip_prefix(open)
+         .and_then(|rest| rest.strip_suffix(close))
+      {
+         Some(inner) if text.len() >= open.len() + close.len() => inner.to_owned(),
+         _ => format!("{open}{text}{close}"),
+      };
+   }
+   let prefix = format.prefix().unwrap_or_default();
+   let lines: Vec<&str> = text.split('\n').collect();
+   if lines.iter().all(|line| line.starts_with(prefix)) {
+      lines
+         .iter()
+         .map(|line| &line[prefix.len()..])
+         .collect::<Vec<_>>()
+         .join("\n")
+   } else {
+      lines
+         .iter()
+         .map(|line| format!("{prefix}{line}"))
+         .collect::<Vec<_>>()
+         .join("\n")
+   }
+}
+
 /// `text` in `style`.
 #[must_use]
 pub fn restyle(style: Style, text: &str) -> String {
@@ -232,5 +313,19 @@ mod tests {
          ..Rules::default()
       };
       assert_eq!(rewrite(">>x>>", &rules), None);
+   }
+
+   #[test]
+   fn markdown_wraps_and_unwraps() {
+      assert_eq!(markdown(Markdown::Bold, "hi"), "**hi**");
+      assert_eq!(markdown(Markdown::Bold, "**hi**"), "hi");
+      assert_eq!(markdown(Markdown::Italic, "*"), "***");
+      assert_eq!(markdown(Markdown::Spoiler, "x"), "||x||");
+      assert_eq!(markdown(Markdown::CodeBlock, "a\nb"), "```\na\nb\n```");
+      assert_eq!(markdown(Markdown::CodeBlock, "```\na\n```"), "a");
+      assert_eq!(markdown(Markdown::Quote, "a\nb"), "> a\n> b");
+      assert_eq!(markdown(Markdown::Quote, "> a\n> b"), "a\nb");
+      assert_eq!(markdown(Markdown::List, "a\n- b"), "- a\n- - b");
+      assert_eq!(markdown(Markdown::Underline, ""), "____");
    }
 }

@@ -10,7 +10,6 @@ use crate::{
    hearing::{
       Dynamic,
       SpamGuard,
-      StereoGuard,
       Voices,
    },
 };
@@ -46,8 +45,6 @@ pub struct Config {
    pub spam:        SpamGuard,
    pub dynamic_on:  bool,
    pub dynamic:     Dynamic,
-   pub stereo_on:   bool,
-   pub stereo:      StereoGuard,
    pub boost:       f32,
    pub voices_off:  bool,
    pub mono:        bool,
@@ -77,12 +74,6 @@ impl Default for Config {
             max_boost_db:     9.0,
             response:         Duration::from_millis(250),
             gate_db:          -42.0,
-         },
-         stereo_on:  false,
-         stereo:     StereoGuard {
-            threshold_db: -10.0,
-            sensitivity:  5,
-            unmute_after: Some(Duration::from_secs(3)),
          },
          boost:      1.0,
          voices_off: false,
@@ -172,10 +163,6 @@ impl Config {
             "dynamic.raise" => next.dynamic.max_boost_db = number(value, 0.0, 12.0)?,
             "dynamic.response" => next.dynamic.response = Duration::from_secs_f32(number(value, 50.0, 2000.0)? / 1000.0),
             "dynamic.gate" => next.dynamic.gate_db = -number(value, 20.0, 80.0)?,
-            "stereo" => next.stereo_on = flag(value)?,
-            "stereo.threshold" => next.stereo.threshold_db = -number(value, 0.0, 40.0)?,
-            "stereo.sensitivity" => next.stereo.sensitivity = sensitivity(value)?,
-            "stereo.unmute" => next.stereo.unmute_after = unmute(value)?,
             _ => return Err(format!("unknown key: {key}")),
          }
       }
@@ -191,7 +178,6 @@ impl Config {
             dynamic: self.dynamic_on.then(|| self.dynamic.clone()),
             ..self.spam.clone()
          }),
-         stereo: self.stereo_on.then(|| self.stereo.clone()),
          boost:  self.boost,
          off:    self.voices_off,
          mono:   self.mono,
@@ -264,12 +250,10 @@ mod tests {
    #[test]
    fn halos_guard_values_read_through() {
       let mut config = Config::default();
-      config
-         .apply("stereo=1\nstereo.threshold=10\nstereo.sensitivity=5\nstereo.unmute=0\nspam.unmute=3")
-         .unwrap();
-      let stereo = config.voices().stereo.unwrap();
+      config.apply("spam.unmute=0\nvoices.mono=1").unwrap();
       // 0 ("stay held") lets go after a second at least.
-      assert_eq!((stereo.threshold_db, stereo.sensitivity, stereo.unmute_after), (-10.0, 5, Some(Duration::from_secs(1))));
-      assert_eq!(config.spam.unmute_after, Some(Duration::from_secs(3)));
+      assert_eq!(config.spam.unmute_after, Some(Duration::from_secs(1)));
+      assert!(config.voices().mono, "Force Mono reads through");
+      assert!(config.apply("stereo=1").is_err(), "StereoGuard is gone");
    }
 }

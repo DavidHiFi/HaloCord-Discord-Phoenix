@@ -125,7 +125,7 @@ better-sessions was TypeScript; it was stripped to JS with Node's own type strip
 
 | Plugin | Why |
 |---|---|
-| whos-watching | no stream events for plugins on this build, so it would do nothing |
+| whos-watching | ported as hc-whos-watching (#108): STREAM_CREATE, STREAM_UPDATE and STREAM_DELETE can be subscribed by name; hc-whos-watching expects viewer_ids in them, and this has not been confirmed live |
 | hidden-channels, always-trust | need hoangvu12's fork changes |
 | pause-invites-forever | writes to the account; left to the account-writing helper, ships off |
 | user-voice-show | built-in voice-indicator does it |

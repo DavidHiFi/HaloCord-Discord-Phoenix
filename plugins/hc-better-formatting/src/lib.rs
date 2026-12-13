@@ -7,7 +7,9 @@ use exports::sunbird::plugin::{
    ui_handler,
 };
 use logic::{
+   MARKDOWN,
    MARKS,
+   Markdown,
    Rules,
    Style,
 };
@@ -20,7 +22,10 @@ use sunbird::plugin::{
       SendHook,
       hook_send,
    },
-   types::Place,
+   types::{
+      Icon,
+      Place,
+   },
    ui::{
       Button,
       ButtonStyle,
@@ -29,14 +34,34 @@ use sunbird::plugin::{
       Mounted,
       Node,
       choose,
+      composer,
       insert_composer,
       mount,
    },
 };
 use sunbird_sdk::Slot;
 
+#[derive(Clone, Copy, PartialEq, Eq, sunbird_sdk::Choice)]
+enum Location {
+   #[choice(value = "chatbar", label = "Beside the message box")]
+   ChatBar,
+   #[choice(value = "headerbar", label = "In the channel's header bar")]
+   HeaderBar,
+   #[choice(value = "channeltoolbar", label = "In the channel toolbar (the header bar here)")]
+   ChannelToolbar,
+   #[choice(value = "disabled", label = "Nowhere")]
+   Disabled,
+}
+
 #[derive(sunbird_sdk::Settings)]
 struct Options {
+   #[setting(
+      key = "enableWrapperSyntax",
+      title = "Marks change the text on send",
+      description = "Off, marks like ^^ and %% go out as typed; the button still works",
+      default = true
+   )]
+   wrapper_syntax: bool,
    #[setting(
       key = "superscript",
       title = "^^Superscript^^",
@@ -129,6 +154,20 @@ struct Options {
    )]
    show_button: bool,
    #[setting(
+      key = "location",
+      title = "Where the button goes",
+      description = "Beside the message box, or in the channel's header bar",
+      default = Location::ChatBar
+   )]
+   location:    Location,
+   #[setting(
+      key = "markdownInMenu",
+      title = "Bold, italic and the rest in the menu",
+      description = "The button's menu also offers bold, italic, underline, strikethrough, spoiler, code, code block, quote and list",
+      default = true
+   )]
+   markdown:    bool,
+   #[setting(
       key = "placeholder",
       title = "Button's sample text",
       description = "The word the button puts between the marks, ready to type over",
@@ -139,6 +178,12 @@ struct Options {
 
 impl Options {
    fn rules(&self) -> Rules {
+      if !self.wrapper_syntax {
+         return Rules {
+            on: [false; 10],
+            ..Rules::default()
+         };
+      }
       Rules {
          on:        [
             self.superscript,
@@ -161,6 +206,7 @@ impl Options {
 struct State {
    rules:  Rules,
    _send:  SendHook,
+   slot:   Option<Slot>,
    button: Option<Mounted>,
 }
 
@@ -168,18 +214,30 @@ thread_local! {
    static STATE: RefCell<Option<State>> = const { RefCell::new(None) };
 }
 
-fn button(show: bool) -> Option<Mounted> {
-   if !show {
+/// Where the button goes, or none.
+fn place(options: &Options) -> Option<Slot> {
+   if !options.show_button {
       return None;
    }
+   match options.location {
+      Location::ChatBar => Some(Slot::ComposerActions),
+      Location::HeaderBar | Location::ChannelToolbar => Some(Slot::HeaderActions),
+      Location::Disabled => None,
+   }
+}
+
+fn button(slot: Option<Slot>) -> Option<Mounted> {
+   let slot = slot?;
    let made = Node::create(0, &Component::Button(Button {
-      label:    "Aa".to_owned(),
-      icon:     None,
+      // The header bar shows the label on hover and draws only Discord's own
+      // icons; the message box row shows the label itself.
+      label:    if slot == Slot::HeaderActions { "Better formatting" } else { "Aa" }.to_owned(),
+      icon:     (slot == Slot::HeaderActions).then(|| Icon::Mana("TextIcon".to_owned())),
       style:    ButtonStyle::Ghost,
       active:   false,
       disabled: false,
    }))
-   .and_then(|node| mount(Slot::ComposerActions.name(), &node));
+   .and_then(|node| mount(slot.name(), &node));
    made
       .inspect_err(|err| {
          write(Level::Info, &format!("hc-better-formatting: no button: {}", err.name()));
@@ -202,18 +260,54 @@ fn label(style: Style) -> &'static str {
    }
 }
 
+fn markdown_label(format: Markdown) -> &'static str {
+   match format {
+      Markdown::Bold => "Bold",
+      Markdown::Italic => "Italic",
+      Markdown::Underline => "Underline",
+      Markdown::Strikethrough => "Strikethrough",
+      Markdown::Spoiler => "Spoiler",
+      Markdown::Code => "Code",
+      Markdown::CodeBlock => "Code block",
+      Markdown::Quote => "Quote",
+      Markdown::List => "List",
+   }
+}
+
+/// One row of the button's menu.
+#[derive(Clone, Copy)]
+enum Pick {
+   Markdown(Markdown),
+   Style(Style, &'static str),
+}
+
+/// Asks which format to use, then puts it on the selected text, or on the
+/// sample word when nothing is selected.
 async fn pick_style() {
    let options = Options::load();
-   let rules = options.rules();
-   let offered: Vec<(Style, &str)> = MARKS
-      .iter()
-      .zip(rules.on)
-      .filter_map(|(pair, on)| on.then_some(*pair))
-      .collect();
+   let mut offered: Vec<Pick> = Vec::new();
+   if options.markdown {
+      offered.extend(MARKDOWN.iter().map(|format| Pick::Markdown(*format)));
+   }
+   let on = Options {
+      wrapper_syntax: true,
+      ..Options::load()
+   }
+   .rules()
+   .on;
+   offered.extend(
+      MARKS
+         .iter()
+         .zip(on)
+         .filter_map(|((style, pair), on)| on.then_some(Pick::Style(*style, pair))),
+   );
    let rows = offered
       .iter()
-      .map(|(style, _)| Choice {
-         label:  logic::restyle(*style, label(*style)),
+      .map(|pick| Choice {
+         label:  match pick {
+            Pick::Markdown(format) => markdown_label(*format).to_owned(),
+            Pick::Style(style, _) => logic::restyle(*style, label(*style)),
+         },
          icon:   None,
          danger: false,
       })
@@ -221,10 +315,26 @@ async fn pick_style() {
    let Some(picked) = choose(Some("Better formatting".to_owned()), None, rows).await else {
       return;
    };
-   let Some((_, pair)) = usize::try_from(picked).ok().and_then(|at| offered.get(at)) else {
+   let Some(pick) = usize::try_from(picked).ok().and_then(|at| offered.get(at)) else {
       return;
    };
-   if let Err(err) = insert_composer(&format!("{pair}{}{pair}", options.placeholder)) {
+   let selected = composer()
+      .and_then(|shown| {
+         let (start, end) = (usize::try_from(shown.start).ok()?, usize::try_from(shown.end).ok()?);
+         shown.text.get(start..end).map(str::to_owned)
+      })
+      .filter(|text| !text.is_empty());
+   let text = match (pick, selected) {
+      (Pick::Markdown(format), Some(text)) => logic::markdown(*format, &text),
+      (Pick::Markdown(format), None) => logic::markdown(*format, &options.placeholder),
+      (Pick::Style(style, _), Some(text)) => logic::restyle(*style, &text),
+      // With the marks switched off on send, the sample word goes in styled.
+      (Pick::Style(style, _), None) if !options.wrapper_syntax => {
+         logic::restyle(*style, &options.placeholder)
+      },
+      (Pick::Style(_, pair), None) => format!("{pair}{}{pair}", options.placeholder),
+   };
+   if let Err(err) = insert_composer(&text) {
       write(Level::Info, &format!("hc-better-formatting: insert: {}", err.name()));
    }
 }
@@ -235,17 +345,19 @@ struct BetterFormatting;
    platform: "desktop",
    settings: Options,
    grants: [messages],
-   description: "Write ^^small^^, %%caps%%, ##wide##, &&flip&& and more: the text between the marks goes out in that style",
-   version: "0.1.0",
+   description: "Write ^^small^^, %%caps%%, ##wide##, &&flip&& and more, or pick a format from the button for the selected text",
+   version: "0.2.0",
    author: "DavidHiFi",
 )]
 impl Plugin for BetterFormatting {
    async fn init() -> Result<(), String> {
       let options = Options::load();
+      let slot = place(&options);
       STATE.set(Some(State {
          rules:  options.rules(),
          _send:  hook_send(0),
-         button: button(options.show_button),
+         slot,
+         button: button(slot),
       }));
       Ok(())
    }
@@ -266,8 +378,11 @@ impl Plugin for BetterFormatting {
       STATE.with_borrow_mut(|state| {
          if let Some(state) = state {
             state.rules = options.rules();
-            if options.show_button != state.button.is_some() {
-               state.button = button(options.show_button);
+            let slot = place(&options);
+            if slot != state.slot {
+               state.button = None;
+               state.slot = slot;
+               state.button = button(slot);
             }
          }
       });

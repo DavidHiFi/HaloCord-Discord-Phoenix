@@ -2,6 +2,81 @@
 
 ## Unreleased
 
+- **Account Panel Server Profile:** shows nothing in a server where you have no nickname or server picture (as HaloCord did), and draws one line so it no longer clips at a larger text size. The "Only where I set one" switch goes, since that is now always so.
+- **Custom Folder Icons:** the icon box stays open with its message when the folder limit is reached, instead of closing itself.
+- **Stereo Loader:** true stereo microphone audio at up to 510 kbit/s, from 99f9's PhoenixStereo. Windows only. Off at first.
+- **Mocha Look:** stays dark when Discord itself is set to light. A new "Stay dark on a light Discord" setting, on by default, tells Sunbird the look is dark, so every colour MochaCord does not name turns dark instead of showing white (needs Sunbird with the matching change).
+- **In Role:** asks Discord who has the role, so up to 100 people you have not loaded are listed too.
+- **Voice Buttons:** a Server button on each person in a server call, to mute or deafen them for everyone if you may.
+- **Sort Friends:** new plugin. `/friendrequests` lists your open friend requests, newest first, with dates. Off at first.
+- **In Role:** right-click a person in a server and pick Roles to see who else has one of their roles.
+- **Voice Messages:** `/voicemessage` now also sends Ogg and MP3 files.
+- **Advanced Permissions:** Now also lists what you can do in the channel on screen, at the top of Discord's permissions page.
+- **Voice Buttons:** new plugin (off at first) with `/voicebuttons`, which opens a box listing the people in your call with a button on each to open a DM and one to mute or unmute them for yourself. Missing from Equicord's VoiceButtons: the buttons on the voice panel itself, server mute and deafen, and its settings.
+- **Voice Messages:** new plugin (off at first) with `/voicemessage`, which sends a WAV file you pick as a Discord voice message, with its length and waveform worked out from the file. Missing from Vencord's VoiceMessages: recording from the microphone, the Send Voice Message entry on the upload button's menu, and Ogg or MP3 files.
+- **Handoff notes:** the Sunbird upstream notes no longer say stream events are missing; Who's Watching uses them.
+- **Who's Watching:** new plugin that shows who is watching your stream in a panel above your account, adds /watching, and tells you when someone starts watching.
+- **Sunbird pin:** the plugins now build against fork `d635853b`, which has the switches Always Trust, Fix Images Quality, Better GIF Load and Advanced Permissions turn on.
+- **Quest Completer:** one notice when quests are missing from the list, whether a running quest vanished or the list emptied, instead of two.
+- **Advanced Permissions:** new plugin that opens a channel's permissions page in its advanced view until you pick a view with its toggle (Windows).
+- **Sunbird pin:** moves to the fork's main at 53c7219, for the settings-page decoration place and settings-page-name.
+- **Quest Completer:** finishes achievement quests, leaves quests you list alone, pauses finishing or accepting, mutes its notices, can claim finished rewards, waits out Discord's rate limits, and warns when another quest plugin's Hide setting is hiding quests from it.
+- **Disable Compression:** new plugin: `/sendraw` sends the files you pick exactly as they are, so Discord never shrinks or converts them. Off at first.
+- **Big File Upload:** brings in TestCord's BigFileUploadEnhanced settings that work on Sunbird: send the link as a message right away (off at first), show where the file goes when asking, and wrap video links so they play in chat (off at first). Image previews and an Upload row in the attach menu are left out: Sunbird has no place to draw a picture under a message and no attach menu slot. GoFile, FileFast and a custom ShareX host are left out too; TestCord's own code marks GoFile and FileFast as broken.
+- **Stereo Mode:** new plugin, off at first. A button by your name switches your mic to Discord's studio voice profile, with no echo cancelling, noise suppression or auto gain, and pressed again puts back the profile you had. The saved profile is kept in the plugin's settings, so it survives a restart. It does not turn on the stereo voice section in Voice & Video, which plugins cannot reach, so switch that on there once. The handoff lists drop StereoMode; Voice Quality Readout was already off them since it landed.
+- Account Panel Server Profile, Lyrics Status and Spotify Controls: their panels above your account row are added once the user area is ready and retried when it is not, instead of failing the plugin's start or never showing.
+- Quest Completer: warns you once when a quest it was finishing is missing from the quest list, which Questify's Hide setting can cause.
+- **Better GIF Load:** new plugin that makes the GIF picker load smaller GIFs, with a setting for how small (Windows).
+- **Mocha Look:** new "Menus and pop-ups" colour (default Mocha base `#1e1e2e`) for menus, tooltips, pop-outs, modals and cards, the glass tint MochaCord drew them with, instead of the lighter raised surface.
+- **Catalog:** the Catalog workflow also republishes weekly, and `cargo hcs index hc-<name>` writes the index for just the plugins named, so it can be tried without building all of them.
+Sunbird pin to 1611ba7: the fork's newest main (hooks E, F, H, I, J, K and the user-area rows).
+- **Fix Images Quality:** new plugin that loads chat images at the size they were uploaded at instead of scaled down (Windows).
+- **Home Typing:** new plugin, off at first. While someone is typing to you in your DMs, a button with typing dots shows right under Home in the server list, with their name (or how many people are typing). Click it to open that DM. It adds a button under Home rather than changing the Home icon itself, because Sunbird has no spot to restyle Home.
+- **Voice Quality Readout:** new plugin. A panel above the account row shows your call's ping, how many people are speaking and a bar of your mic level, each a setting, and it starts and stops with the call.
+- **Repository:** the plugins now install from Sunbird's Plugin Catalog: add `https://raw.githubusercontent.com/DavidHiFi/HaloCord-Sunbird/catalog/index.json` once with + Repository, and there are no more releases.
+- **Voice Fake Detector:** new plugin, off at first. It marks people in your voice channel who show as muted or deafened but keep talking, with a red label in the member list, a pop-up, and `/fakevoice` to list who is marked now. A mark needs several separate bursts of talk after a short grace, so a speaking light left on from before the mute never marks anyone, and it clears when they leave or really unmute. People you muted on your own device are never marked.
+   - Left out: the fake camera check. Sunbird tells plugins only whether someone's camera icon is on, not whether any video is arriving (its sound levels cover voice and screen share sound only), so it cannot tell the two apart.
+   - Left out: marks on the voice rows under a channel and on profiles. Sunbird has no place for a plugin to draw there yet, so the member list label, the pop-up and `/fakevoice` stand in.
+- **Always Trust:** new plugin that opens links without the "Leaving Discord" popup and the suspicious file popup (Windows).
+**Plain Folder Icon:** Skips folders with no servers in them, which stopped the client crashing on start with every plugin on.
+**Custom Folder Icons:** Only draws pictures on folders that still hold servers, and redraws once the folder list arrives.
+- **Message Click Actions:** new plugin. Double-click a message to reply to it, or your own to edit it, each a setting, with an optional key to hold.
+- **Click to Unmute:** new plugin. Right-click someone in a call for rows that mute or unmute them for yourself, each a setting, with your own words for the rows.
+- **No Unblock to Jump:** new plugin. `/jumpto` jumps to a message by its link or id, and a reply's menu jumps to the message it answers, without unblocking anyone.
+- **USRBG:** new plugin. A profile tab shows someone's USRBG banner, so anyone can have a banner without Nitro; the list is kept for a while and the picture's size is a setting.
+- **Fake DMs:** new plugin. `/fakedm` puts a message only you can see in any chat, from yourself or anyone you name.
+- **Fake Perm:** new plugin. Hide a message or someone's messages from your own screen and bring them back, from the right-click menu, with a count kept across a restart.
+- **No System Badge:** not a port: Discord's own "Enable Unread Message Badge" setting already turns the taskbar badge off, so its row is marked covered.
+- **Sunbird pin:** the plugins now build against fork `f950184e`, which lets Volume Booster raise User Volume past 200%.
+- **Volume Booster:** new plugin, off at first. The User Volume slider in a person's menu goes to 400% instead of 200%. Needs the Sunbird build with the volume boost switch; Stream Volume still stops at 200%.
+- **Detect Block:** new plugin that guesses who has blocked you and warns when they join your voice channel. Off at first.
+- **Fake Connections:** new plugin that adds made-up connections like GitHub or Steam to your own profile, only on your screen. Off at first.
+- **GIF Transfer:** new plugin that saves your favourite GIFs to a file and adds them back from one. Off at first.
+- **Handoff:** queue Y drops Fake Friends and No Onboarding, now ported.
+- **Plugins Shortcut:** the panel is added after the user area exists, with a bounded retry, instead of once at startup where the host could drop it.
+- **Auto Zipper:** new plugin. `/zip` packs up to 10 files you pick into one zip and sends it to the chat; `/zip auto` zips a file only when it is a kind on your list or too big. Off at first.
+- **Clip Upload:** new plugin. `/clipupload` sends an MP4 to the chat as a Discord clip, with a title, the people in it and an optional spoiler. Off at first.
+- **Fake Friends:** new plugin: `/fakefriend` shows anyone as your friend or as a friend request, on your screen only. Nothing is sent. Off at first.
+- **Handoff:** the missing list drops 21 plugins that are now ported, and the handoff page says where things stand on 12 December.
+- **No Onboarding:** new plugin: answers a server's onboarding questions for you, when you join or from the server's right-click menu. Off at first.
+- **Sunbird pin:** the plugins now build against fork `df168463`, which adds app links, multi-file picking, clipboard reads, drawn-message marks and send-as-account.
+**Copy Status URLs:** keep the plugin clippy-clean: the stream and song checks use let chains, and the cache's size helpers are test-only.
+**Mocha Look:** colour every surface Discord draws (cards, modals, popouts, inputs, tables, code blocks and the text and icons on them), not only the main panels, so a light base theme cannot leave white buttons, rows, panes or popouts.
+- **Plugins:** fill in the missing descriptions on 21 settings across Calendar, Channel Gallery, Client Side Badges and Quest Completer.
+- **HaloCord Engine:** match the version in its plugin attribute to Cargo.toml (0.1.0).
+- **Bypass Status, Custom Folder Icons:** use `#[expect(dead_code, reason = ...)]` instead of a bare allow for the settings that wait on a Sunbird hook.
+- **Open In App, Performance and Caches, HaloBridge, Call Preferences, Voice guards:** the features that run Discord commands now turn on for any Sunbird build that grants the `commands-in-runtime` capability tweak (and `app-links` for Open In App's Discord row), checked once per start, instead of only on a version ending in `-halo`. Behaviour on a `-halo` build is unchanged.
+- **Better Formatting:** the button menu now formats the selected text (bold, italic, underline, strikethrough, spoiler, code, quote, list and every letter style), can sit in the header bar, and the marks on send can be switched off.
+- **Character Counter:** new plugin that shows how long your message is beside the message box, turning the accent colour near the limit and red at it.
+- **No Masked URL Paste:** new plugin: pasting a link over selected text puts in the plain link instead of a hidden one.
+- **HaloCord Engine:** StereoGuard is gone. Force Mono stays, now its own switch, and covers stereo earrape on its own.
+**Mocha Look:** colour every surface Discord draws (cards, modals, popouts, inputs, tables, code blocks and the text and icons on them), not only the main panels, so a light base theme cannot leave white buttons, rows, panes or popouts.
+- **Staff Tag:** also marks staff with a crown badge on profiles opened in the server, and after their names in voice channels where Sunbird has the `voice-user` decoration; learns roles from voice states and looks up people not yet known once.
+- **StreamProof:** a shield in the chat header that turns Streamer Mode on, and back off on a second press (on Sunbird builds with the streamer-mode switch).
+- **Solo Audio:** a Solo group (Add to Solo group on people) and an account row button that solos the whole group, then hears everyone again.
+- **Profile Badges:** new plugin: badges on profiles for the voice channel someone is in, a new account, the day and time the account was made, and each account they linked.
+- **Copy Status URLs:** offers a button's link when the presence carries it in `metadata.button_urls`, even without a session to look it up, and still offers the Spotify song link when Show Song Name has put the song in place of "Spotify".
+- **Show Song Name:** your own song shows from the start when it was already playing on another device as Discord signed in.
 - **Performance and Caches:** new plugin, off at first: `/performance` and `/caches` pages.
 - **Do Not Disturb While Gaming:** new plugin, off at first: Do Not Disturb while you play a game, and back after.
 - **HaloBridge:** new plugin: lets desktop tools (mute keys, a bar mic, a voice overlay, a Stream Deck page) drive Discord through a local helper, as HaloCord's HaloBridge did.

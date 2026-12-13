@@ -13,7 +13,7 @@ Scripts and indexes: `D:\Agent Work\sunbird-swarm\testcord-own\scripts\index.py`
 - The 4 Nov local TestCord (b3f14353c), read from a `git archive` copy: 870 entries. `repos\TestCord` was not touched.
 - HaloCord (Chromium client) source: 737 entries.
 - HaloCord for Yapfast (bundle b/rel/23): 201 plugins, matched to the TestCord rows by id and name. 164 matched by name; 30 are Yapfast-only rows and 7 more were folded into their TestCord twin by hand.
-- His own packages: 16 plugins (CustomStreamQuality, MicSpamGuard, FakeVoice, StaffTag, LyricsStatus, FullVCPFP, HasStrip, PanelLayout, RoundedVCPFP, StereoGuard, VoiceVUMeters and the rest).
+- His own packages: 16 plugins (CustomStreamQuality, MicSpamGuard, FakeVoice, StaffTag, LyricsStatus, FullVCPFP, HasStrip, PanelLayout, RoundedVCPFP, VoiceVUMeters and the rest).
 - 28 hand-written rows for features that are not plugins: the MochaCord theme, quickCss, nine themes, fonts, acrylic blur, tray and startup, app icon, updater, launch guard, watchdog, global keybinds, overlay, Stream Deck, per-app share sound, the mic engine and its 117 voice-panel values, privacy guard, Navidrome CSP rule, settings pages, MochaCord-Client voice and camera.
 
 ## Counts per Sunbird status (all 1,001 rows)
@@ -51,7 +51,7 @@ How sure each row is:
 - Yapfast HaloCord (4 Dec, `layout.json`): 113 of 201 on.
 - Union after merging names: 272 rows marked owner_enabled y.
 - Only on 16 Nov (31): CacheResetButton, ClipUpload, DisableCompression, DisableDeepLinks, Disguise, DownloadAllAttachments, ExpressionCloner, FakeConnections, ForceMono, FreeDictateMicRestore, HaloCalls, HaloCordToolbox, HaloDesktop, HaloKeybinds, HaloOverlay, Perf, "Plugins Shortcut Button", PluginsShortcutButton, RestartButton, ScreenShareDeck, StereoMode, StreamDeckRpc, StreamEnhancer, TestcordOptimizer, VoiceQualityReadout, WebContextMenus, WebKeybinds, WebPWA, WebScreenShare, WebScreenShareFixes, perf.
-- Only on 4 Nov (11): BlockKrisp, ExpressionManager, "Force Mono", MessageBurst, NavidromeRPC, RoundedVCPFP, StereoGuard, StereoLoader, TestcordToolbox, VoiceRejoin, WebRTCLeakPrevent.
+- Only on 4 Nov (10): BlockKrisp, ExpressionManager, "Force Mono", MessageBurst, NavidromeRPC, RoundedVCPFP, StereoLoader, TestcordToolbox, VoiceRejoin, WebRTCLeakPrevent.
 - 62 setting values differ between 4 Nov and 16 Nov. `owner-settings.tsv` takes the 16 Nov value and falls back to 4 Nov.
 - Three switched-on names have no source anywhere: FreeDictateMicRestore, VoiceQualityReadout, deraculpanellayout.
 
@@ -66,7 +66,7 @@ How sure each row is:
 - 16 of the 23 hc plugins built in `repos\HaloCord-Sunbird` are not in Sunbird's live plugins folder. Live holds only hc-copy-media-link, hc-copy-sticker-link, hc-copy-user-mention, hc-copy-user-url, hc-deck, hc-mocha-look and hc-quick-mention. Rows for the other 16 say "built, not in the live plugins folder yet".
 - Sunbird themes take only about 37 CSS variables: colours, `--radius-scale` and fonts. The MochaCord layout, glass, blur and per-plugin styling (216 KB) and his 6.7 KB quickCss cannot carry over as CSS. Colours and corners already do, through hc-mocha-look.
 - The nine HaloCord palettes can be written as `.theme.css` files for desktop-themes now, with no fork.
-- Fork request A (voice settings) is the biggest single unlock among his switched-on plugins after "new": MicSpamGuard, StreamEnhancer, StereoGuard, StereoMode, Force Mono, VoiceVUMeters, HaloCalls, VoiceQualityReadout and the mic engine rows.
+- Fork request A (voice settings) is the biggest single unlock among his switched-on plugins after "new": MicSpamGuard, StreamEnhancer, StereoMode, Force Mono, VoiceVUMeters, HaloCalls, VoiceQualityReadout and the mic engine rows.
 - `needs-fork:new` covers 44 of his switched-on rows. The largest groups: theme and layout looks (MochaCord, RoundedVCPFP, PanelLayout, User area), global keybinds and overlay, crash handler, link-open hooks, forum sort and the server sidebar.
 
 ## Secrets

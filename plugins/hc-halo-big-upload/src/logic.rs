@@ -1,4 +1,5 @@
-//! Big file upload's logic: the request Catbox and Litterbox take, and reading their answer.
+//! Big file upload's logic: the request Catbox and Litterbox take, reading their answer, and the
+//! link it hands back.
 
 /// Where a file goes.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -24,6 +25,13 @@ impl Host {
          Host::Catbox => "Catbox",
          Host::Litterbox(_) => "Litterbox",
       }
+   }
+
+   /// The site the file goes to, like `catbox.moe`.
+   #[must_use]
+   pub fn site(self) -> &'static str {
+      let url = self.url().trim_start_matches("https://");
+      url.split('/').next().unwrap_or(url)
    }
 
    /// The most a file may be, in bytes.
@@ -111,6 +119,63 @@ pub fn link(host: Host, status: u16, answer: &[u8]) -> Result<String, String> {
    Err(format!("{} answered {status}: {}", host.name(), if reason.is_empty() { "nothing" } else { &reason }))
 }
 
+/// File endings of videos, as BigFileUploadEnhanced lists them.
+const VIDEO_ENDINGS: [&str; 12] =
+   [".mp4", ".mkv", ".webm", ".avi", ".mov", ".flv", ".wmv", ".m4v", ".mpg", ".mpeg", ".3gp", ".ogv"];
+
+/// Whether `filename` names a video.
+#[must_use]
+pub fn is_video(filename: &str) -> bool {
+   let lower = filename.to_ascii_lowercase();
+   VIDEO_ENDINGS.iter().any(|ending| lower.ends_with(ending))
+}
+
+/// `link` as it goes out: behind embeds.video when `wrap` is on and the file is a video, so
+/// Discord plays it in chat.
+#[must_use]
+pub fn shared_link(link: &str, filename: &str, wrap: bool) -> String {
+   if wrap && is_video(filename) { format!("https://embeds.video/{link}") } else { link.to_owned() }
+}
+
+/// The question asked before uploading, naming the site and its upload address when `show_where`
+/// is on.
+#[must_use]
+pub fn question(host: Host, filename: &str, bytes: u64, show_where: bool) -> String {
+   let mut text =
+      format!("Upload {filename} ({}) to {}? Anyone with the link can download it.", size(bytes), host.name());
+   if show_where {
+      text.push_str(&format!("\n\nGoes to: {} ({})", host.site(), host.url()));
+   }
+   text
+}
+
+/// The note shown when uploading starts without asking, naming the site when `show_where` is on.
+#[must_use]
+pub fn starting(host: Host, filename: &str, show_where: bool) -> String {
+   if show_where {
+      format!("Uploading {filename} to {} ({})...", host.site(), host.url())
+   } else {
+      format!("Uploading {filename} to {}...", host.name())
+   }
+}
+
+/// The JSON body of a message holding only `text`. A bare link is what Discord embeds best.
+#[must_use]
+pub fn message_body(text: &str) -> String {
+   let mut out = String::with_capacity(text.len() + 16);
+   out.push_str("{\"content\":\"");
+   for letter in text.chars() {
+      match letter {
+         '"' => out.push_str("\\\""),
+         '\\' => out.push_str("\\\\"),
+         letter if (letter as u32) < 0x20 => out.push_str(&format!("\\u{:04x}", letter as u32)),
+         letter => out.push(letter),
+      }
+   }
+   out.push_str("\"}");
+   out
+}
+
 /// `bytes` as a size people read, like `12.4 MB`.
 #[must_use]
 pub fn size(bytes: u64) -> String {
@@ -156,6 +221,41 @@ mod tests {
                   "https://files.catbox.moe/a.png?x=1", "https://files.catbox.moe/.png", "https://files.catbox.moe.evil/a.png"] {
          assert!(link(Host::Catbox, 200, bad.as_bytes()).is_err(), "{bad}");
       }
+   }
+
+   #[test]
+   fn names_the_site() {
+      assert_eq!(Host::Catbox.site(), "catbox.moe");
+      assert_eq!(Host::Litterbox("1h").site(), "litterbox.catbox.moe");
+   }
+
+   #[test]
+   fn wraps_only_videos_when_asked() {
+      let link = "https://files.catbox.moe/abc.mp4";
+      assert_eq!(shared_link(link, "clip.MP4", true), "https://embeds.video/https://files.catbox.moe/abc.mp4");
+      assert_eq!(shared_link(link, "clip.mp4", false), link);
+      assert_eq!(shared_link("https://files.catbox.moe/a.png", "a.png", true), "https://files.catbox.moe/a.png");
+      assert!(is_video("a.tar.webm"));
+      assert!(!is_video("mp4"));
+      assert!(!is_video("notes.txt"));
+   }
+
+   #[test]
+   fn asks_and_tells_where_it_goes() {
+      let plain = question(Host::Catbox, "a.zip", 3 << 20, false);
+      assert_eq!(plain, "Upload a.zip (3.0 MB) to Catbox? Anyone with the link can download it.");
+      let shown = question(Host::Litterbox("72h"), "a.zip", 3 << 20, true);
+      assert!(shown.ends_with(
+         "\n\nGoes to: litterbox.catbox.moe (https://litterbox.catbox.moe/resources/internals/api.php)"
+      ));
+      assert_eq!(starting(Host::Catbox, "a.zip", false), "Uploading a.zip to Catbox...");
+      assert_eq!(starting(Host::Catbox, "a.zip", true), "Uploading a.zip to catbox.moe (https://catbox.moe/user/api.php)...");
+   }
+
+   #[test]
+   fn message_bodies_are_json() {
+      assert_eq!(message_body("https://files.catbox.moe/a.png"), r#"{"content":"https://files.catbox.moe/a.png"}"#);
+      assert_eq!(message_body("a\"b\\c\n"), r#"{"content":"a\"b\\c\u000a"}"#);
    }
 
    #[test]

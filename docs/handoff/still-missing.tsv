@@ -1,76 +1,26 @@
 plugin	what it needs	what it does
-AccountPanelServerProfile	needs-fork:new:account-panel-menu	Right click your account panel in the bottom left to view your profile in the current serv
-AddAttachments	needs-fork:H	Allows you to add new attachments while editing messages
-AdvancedPermissions	needs-fork:new:settings-page-view-hook	Show advanced permissions card by default.
-AlwaysTrust	needs-fork:new:link-open-hook	Removes the annoying untrusted domain and suspicious file popup
-AutoZipper	needs-fork:I	Automatically zips specified file types and folders before uploading to Discord
 BetterAudioPlayer	needs-fork:new:attachment-canvas-slot	Adds a spectrograph and oscilloscope visualizer to audio attachment players.
 BetterUploadButton	needs-fork:H	Upload with a single click, open menu with right click
-CharacterCounter	needs-fork:H	Adds a character counter to the chat input
-ClickableRoles	needs-fork:new:profile-role-click	Click on roles in user profiles and the member list to see which members have them.
-FixImagesQuality	needs-fork:new:image-url-rewrite	Improves quality of images by loading them at their original resolution
+ClickableRoles	needs-fork:new:profile-role-click	Click on roles in user profiles and the member list to see which members have them. hc-in-role covers picking a role from a person's right-click menu and lists up to 100 people Discord names as well as loaded ones; clicking the role itself in profiles and the member list is missing
 FullSearchContext	needs-fork:new:search-result-menu	Makes the message context menu in message search results have all options you'd expect
-HomeTyping	needs-fork:new:home-button-decoration	Changes the home button to a typing indicator if someone in your dms is typing
 ImageZoom	needs-fork:new:image-viewer-hook	Lets you zoom in to images and gifs. Use scroll wheel to zoom in and shift + scroll wheel 
-InviteDefaults	needs-fork:new:invite-dialog-hook	Allows you to edit the default values when creating server invites.
-MoreUserTags	needs-fork:B	Adds tags for webhooks and moderative roles (owner, admin, etc.)
-NoMaskedUrlPaste	needs-fork:H	Pasting a link while having text selected will not paste as masked URL
 NotificationTitle	needs-fork:new:notification-text-hook	Makes desktop notifications more informative
-NoUnblockToJump	needs-fork:E	Allows you to jump to messages of blocked or ignored users and likely spammers without unb
-PinDMs	needs-fork:new:dm-list-order	Allows you to pin private channels to the top of your DM list. To pin/unpin or re-order pi
-ShowHiddenChannels	needs-fork:new:channel-list-inject	Shows hidden channels. Discord heavily limited this functionality. More info in the plugin
-ShowHiddenThings	needs-fork:K	Displays various hidden & moderator-only things regardless of permissions.
-ShowMessageEmbeds	needs-fork:new:embed-inject	Adds a context menu option to show embeds for links that don't have one
-ShowResourceChannels	needs-fork:new:channel-list-inject	shows the channels hidden behind the server resources in the channel list
-SortFriends	needs-fork:new:friends-list-order	Sorts friend requests by date of receipt
-USRBG	needs-fork:K	Displays user banners from USRBG, allowing anyone to get a banner without Nitro
-VoiceButtons	needs-fork:new:voice-user-row-slot	Quickly DM, mute, or deafen any user right from the voice-call panel.
-VoiceMessages	needs-fork:new:voice-message-record	Allows you to send voice messages like on mobile. To do so, right click the upload button 
-VolumeBooster	needs-fork:J	Allows you to set the user and stream volume above the default maximum
-WhosWatching	needs-fork:new:stream-icon-hover-slot	Hover over the screenshare icon to view what users are watching your stream
-HaloCord: in-game overlay	needs-fork:new	Voice, quick actions and friends' activity widgets plus toasts over games
-HaloCord: mic EQ and effects	needs-fork:A	16-band EQ, voice effects, second and third mics and extra speakers with gain
-HaloCord: MochaCord theme (CSS)	needs-fork:new	Catppuccin Mocha recolour plus rounded panels, chat bar aligned with the user panel, round
-HaloCord: voice panel config (117 values)	needs-fork:A	Every voice, video and screen share value in config.json
+SortFriends	needs-fork:new:friends-list-order	Sorts friend requests by date of receipt. hc-sort-friends covers a page with the requests newest first, opened with /friendrequests; the order of Discord's own Pending list is missing
+VoiceButtons	needs-fork:new:voice-user-row-slot	Quickly DM, mute, or deafen any user right from the voice-call panel. hc-voice-buttons covers a /voicebuttons box listing your call with Open DM, mute for yourself, and server mute and deafen on each person; the buttons on the voice panel itself and the original's settings are missing
+VoiceMessages	needs-fork:new:voice-message-record	Allows you to send voice messages like on mobile. To do so, right click the upload button. hc-voice-messages covers sending a WAV, Ogg or MP3 file as a voice message with /voicemessage; recording from the microphone and the Send Voice Message entry on the upload button's menu are missing
+HaloCord: in-game overlay	impossible:no overlay window API; a plugin cannot draw over other programs	Voice, quick actions and friends' activity widgets plus toasts over games
+HaloCord: mic EQ and effects	needs-fork:A	16-band EQ, voice effects, second and third mics and extra speakers with gain. hc-halo-engine already has the 16-band EQ, reverb and output boost/pan (Linux only); the second and third mics, extra speakers with gain and Windows support are missing
+HaloCord: MochaCord theme (CSS)	needs-fork:new	Colours done in hc-mocha-look (every Mana colour, button and row states). Still missing, each a layout hook: panels split apart with gaps, the chat bar lined up with the user panel, round avatars, per-part corners
+HaloCord: voice panel config (117 values)	needs-fork:A	Every voice, video and screen share value in config.json. hc-halo-engine covers only the EQ, reverb, bit rate and pan (Linux); second and third mics and speakers, spatial audio, VST chains, the limiter, video and screen share values are missing
 AllConnectionsEnabled	needs-fork:new	Enables all connections
-BetterFormattingRedux	needs-fork:H	Adds a formatting toolbar to the chat bar with text styling options.
-BetterGifLoad	needs-fork:new	Change the quality of GIFs in the GIF picker. Improves performance and lowers internet usa
-BigFileUpload	needs-fork:I	Bypass Discord's upload limit by uploading to external file uploaders via drag-drop, paste
-BigFileUploadEnhanced	needs-fork:I	Bypass Discord's upload limit by uploading files to a third-party host and sending the lin
-CancelFriendRequestNC	needs-fork:new	Cancels a pending friend request by clicking the button again.
-ClickToUnmute	needs-fork:J	Click the mute icon next to a locally muted voice member to unmute them instantly, instead
-ClipUpload	needs-fork:I	Adds a button to upload a local video file as a Discord clip.
-CrashHandlerEnhanced	needs-fork:new	Advanced crash handling with detailed logging, statistics, preventive measures, and intell
-deraculpanellayout	needs-fork:new	(no description in source)
-DetectBlock	needs-fork:new	Detects users who have blocked you and warns when they appear in voice channels or group D
-DisableCompression	needs-fork:I	Disables the compression of attachments.
-Disguise	needs-fork:K	Make chosen people look like someone else on your screen. Name, avatar and profile are swa
-Fake DMs	needs-fork:S	Adds messages that exist only on this computer, in any chat. A button in the chat's top ba
-FakeConnections	needs-fork:K	Add fake connections to your own profile, visible only to you. Supports custom display nam
+CrashHandlerEnhanced	not-needed:Sunbird already recovers from plugin crashes	Advanced crash handling with detailed logging, statistics, preventive measures, and intell
+deraculpanellayout	impossible:no source exists anywhere, nothing to port	(no description in source)
 FakeDM	needs-fork:new	Injects fake local messages and calls into any channel or DM with persistence across clien
-FakeFriends	needs-fork:new	Locally simulates Discord friends and requests. Persistent between reloads.
-FakeIndicators	needs-fork:new	Placeholder plugin scaffold for fake indicators.
-FakePerm	needs-fork:S	Visually simulates moderation options in the right-click menu. No real action.
+FakeIndicators	not-needed:the original is only an empty placeholder	Placeholder plugin scaffold for fake indicators.
 FakeUserSwitcher	needs-fork:new	Visually impersonate any Discord user client-side. Advanced status, activities, bio, and v
-FakeVoiceStates	needs-fork:F	Allows you to have a fake deafen, mute, stream, and game and adds a context-menu option to
-Force Mono	needs-fork:A	forces mono audio on audio
-GifTransfer	needs-fork:new	Export and import all your favorite GIFs between accounts. Bypasses Discord's limit via pa
-HaloCalls	needs-fork:A	Rejoins your call after a restart and fills voice tiles with full profile pictures.
-HaloOverlay	needs-fork:new	In-game overlay: voice, quick actions, friends' activity and notices over windowed and bor
-Jump to start	needs-fork:E	A button in the channel's top bar that jumps to the first message of the channel or DM you
-MessageClickActions	needs-fork:M	Customize click actions on messages.
-MicSpamGuard	needs-fork:A	Smoothly balances voice volumes and protects the call from sustained extreme loudness.
-NoOnboarding	needs-fork:new	Bypasses Discord's onboarding process for quicker server entry.
-NoSystemBadge	needs-fork:L	Disables the taskbar and system tray unread count badge.
-PlatformEmulator	needs-fork:new	PlatformEmulator allows you to spoof your Discord platform (Windows, Linux, Android, iOS, 
+HaloCalls	needs-fork:A	Rejoins your call after a restart and fills voice tiles with full profile pictures. hc-voice-rejoin covers rejoining; the voice tile pictures (banners, glow, rounding) are missing
+HaloOverlay	impossible:no overlay window API; a plugin cannot draw over other programs	In-game overlay: voice, quick actions, friends' activity and notices over windowed and bor
+PlatformEmulator	impossible:the fork refuses gateway Identify rewrites on purpose	PlatformEmulator allows you to spoof your Discord platform (Windows, Linux, Android, iOS, 
 RoundedVCPFP	needs-fork:new	Fork of FullVCPFP: fills the vc tile with the full-size avatar, with lightly rounded corne
-ServerProfilesToolbox	needs-fork:new	Adds a copy/paste/reset button to the server profiles editor
-StaffTag	needs-fork:B	Show owner, administrator and moderator badges in voice channels, member lists, messages a
-StereoGuard	needs-fork:A	Locally silences anyone whose audio is not fully mono: slight panning, stereo width, panni
-StereoMode	needs-fork:A	A user-area button that switches your mic between stereo with no processing and your norma
-StreamEnhancer	needs-fork:A	Stream tuning, native camera previews, viewer controls, and optional spoofed stream badges
-StreamProof	needs-fork:new	Hides messages, links, images, DMs, but not the screen share/voice grid. Toggle via button
 User area	needs-fork:new	How the card at the bottom of the channel list looks, and the buttons on it.
-Voice state fix	needs-fork:F	When Discord keeps showing you muted or deafened in a call (or not) while you aren't, send
-VoiceFakeDetector	needs-fork:J	Flags people in your voice channel who fake their voice state with any client mod: shown a
-VoiceQualityReadout	needs-fork:A	(no description in source)
+

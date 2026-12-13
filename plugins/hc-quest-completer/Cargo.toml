@@ -1,6 +1,6 @@
 [package]
 name              = "hc-quest-completer"
-version           = "0.1.0"
+version           = "0.2.0"
 edition.workspace = true
 license.workspace = true
 publish.workspace = true
@@ -13,4 +13,4 @@ sunbird-sdk = { workspace = true }
 
 [package.metadata.hcs]
 section = "Account tools"
-blurb   = '''**Quest Completer:** finishes the Discord quests you accept for you, from videos to games, and plays a sound when each one is ready to claim. Off at first.'''
+blurb   = '''**Quest Completer:** Finishes the Discord quests you accept and plays a sound when each is ready. Off at first.'''

@@ -1,4 +1,4 @@
 # Read by `cargo hcs readme`. hc-deck is a script plugin, so it has no Cargo.toml.
 [hcs]
 section = "Stream Deck"
-blurb   = '''**Stream Deck Keys:** Makes HaloCord's Stream Deck keys work with Sunbird: mute, deafen, camera, screen share, push to talk, leave call and the fake voice switches. [Setup guide](streamdeck/README.md).'''
+blurb   = '''**Stream Deck Keys:** Mute, deafen, camera, screen share and push to talk keys for Stream Deck. [Setup guide](streamdeck/README.md).'''

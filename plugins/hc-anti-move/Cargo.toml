@@ -14,4 +14,4 @@ sunbird-sdk = { workspace = true }
 
 [package.metadata.hcs]
 section = "Voice"
-blurb   = '''**Anti Move:** When someone else moves you to another voice channel or kicks you out of voice, it takes you back to where you were. Moves you make yourself are left alone. Off at first.'''
+blurb   = '''**Anti Move:** Takes you back when someone else moves you or kicks you out of voice. Off at first.'''

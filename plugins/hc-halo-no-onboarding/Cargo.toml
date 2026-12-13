@@ -1,0 +1,16 @@
+[package]
+name              = "hc-halo-no-onboarding"
+version           = "0.1.0"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = [ "cdylib" ]
+
+[dependencies]
+sunbird-sdk = { workspace = true }
+
+[package.metadata.hcs]
+section = "People and servers"
+blurb   = '''**No Onboarding:** Answers a server's welcome questions for you, so you get straight in. Off at first.'''

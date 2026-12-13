@@ -92,8 +92,14 @@ pub fn folders(settings: &[u8]) -> Option<Vec<Folder>> {
       let (1, Field::Bytes(folder)) = (number, field) else { continue };
       let mut id = None;
       let mut color = None;
+      let mut servers = 0_usize;
       for (number, field) in fields(folder) {
          match (number, field) {
+            // The server ids arrive one fixed64 field each, or packed into a
+            // single bytes field. A folder with none has an empty tile, and
+            // drawing a picture on that tile crashes the client.
+            (1, Field::Fixed) => servers += 1,
+            (1, Field::Bytes(packed)) => servers += packed.len() / 8,
             (2, Field::Bytes(value)) => id = wrapped(value),
             (4, Field::Bytes(value)) => {
                color = wrapped(value).and_then(|value| u32::try_from(value & 0xff_ff_ff).ok());
@@ -101,7 +107,11 @@ pub fn folders(settings: &[u8]) -> Option<Vec<Folder>> {
             _ => {},
          }
       }
-      // A server outside any folder sits in the list with no id.
+      // A server outside any folder sits in the list with no id, so it and
+      // every folder with no servers are skipped.
+      if servers == 0 {
+         continue;
+      }
       if let Some(id) = id.filter(|&id| id != 0) {
          out.push(Folder { id, color });
       }
@@ -247,6 +257,24 @@ mod tests {
          folders(&blob),
          Some(vec![Folder { id: 111, color: Some(0x58_65_f2) }, Folder { id: 222, color: None }])
       );
+   }
+
+   #[test]
+   fn folders_without_servers_are_dropped() {
+      let blob = settings(&[folder(Some(111), Some(0x58_65_f2), &[]), folder(Some(222), None, &[1, 2])]);
+      assert_eq!(folders(&blob), Some(vec![Folder { id: 222, color: None }]));
+   }
+
+   #[test]
+   fn packed_servers_count() {
+      let mut packed = Vec::new();
+      packed.extend_from_slice(&7u64.to_le_bytes());
+      packed.extend_from_slice(&8u64.to_le_bytes());
+      let mut entry = Vec::new();
+      entry.extend(bytes_field(1, &packed));
+      entry.extend(bytes_field(2, &wrapper(333)));
+      let blob = settings(&[entry, folder(Some(444), None, &[])]);
+      assert_eq!(folders(&blob), Some(vec![Folder { id: 333, color: None }]));
    }
 
    #[test]

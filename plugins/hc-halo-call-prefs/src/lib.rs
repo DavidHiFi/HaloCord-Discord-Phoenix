@@ -188,6 +188,31 @@ thread_local! {
    static STATE: RefCell<State> = RefCell::default();
 }
 
+/// Whether this Sunbird runs Discord's commands inside Discord's runtime, where one that waits on
+/// the network can't crash it: Halo's private build (its version ends in `-halo`), or any build
+/// whose command runner grants the `commands-in-runtime` capability tweak, which changes nothing
+/// and is let go at once. Asked once per start.
+fn commands_safe() -> bool {
+   capable(&["commands-in-runtime"])
+}
+
+/// Halo's build, or one that grants every capability tweak in `names`, cached for the plugin's
+/// life. A build without one refuses its name without asking Discord anything.
+fn capable(names: &[&str]) -> bool {
+   thread_local! {
+      static KNOWN: std::cell::Cell<Option<bool>> = const { std::cell::Cell::new(None) };
+   }
+   KNOWN.with(|known| {
+      if let Some(capable) = known.get() {
+         return capable;
+      }
+      let capable = logic::private_build(&sunbird_version())
+         || names.iter().all(|name| sunbird::plugin::tweaks::take(name).is_ok());
+      known.set(Some(capable));
+      capable
+   })
+}
+
 fn say(level: Level, text: &str) {
    write(level, &format!("callprefs: {text}"));
 }
@@ -500,8 +525,7 @@ async fn streams(call: u64) {
       Watching::Safe => WatchMode::Safe,
       Watching::Never => WatchMode::Never,
    };
-   let version = sunbird_version();
-   let can_watch = logic::may_watch(mode, &version);
+   let can_watch = logic::may_watch(mode, commands_safe());
    let mut todo: Vec<u64> = STATE.with_borrow(|state| {
       if state.call != call {
          return Vec::new();
@@ -978,7 +1002,7 @@ async fn bring() {
    }
    // The commands it needs are unproven from plugins on the standard build, where one could
    // close Discord, and nothing there can stop a call starting under one.
-   if !logic::private_build(&sunbird_version()) {
+   if !commands_safe() {
       ok_box(
          "Needs Halo's own Sunbird build",
          "Bringing the Yapfast settings over uses Discord commands that can close Discord on the \
@@ -1148,7 +1172,7 @@ struct CallPrefs;
    description: "Call preferences: watches streams in your call (everyone's or chosen people's), \
                  joins calls unmuted or deafened as you choose, and brings HaloCord Yapfast's \
                  per-person volumes and mutes into Discord",
-   version: "0.1.0",
+   version: "0.1.1",
    author: "Halo",
    tags: Hook,
    enabled: false,
@@ -1174,8 +1198,8 @@ impl Plugin for CallPrefs {
          state.hooks = hooks;
          state.me = current_user().unwrap_or(0);
       });
-      let private = logic::private_build(&sunbird_version());
-      say(Level::Info, &format!("on; Halo's own Sunbird build: {private}"));
+      let private = commands_safe();
+      say(Level::Info, &format!("on; commands run inside Discord's runtime: {private}"));
       defer(Hook::Start.into(), 0);
       Ok(())
    }

@@ -1,6 +1,6 @@
 [package]
 name              = "hc-solo-audio"
-version           = "0.1.0"
+version           = "0.2.0"
 edition.workspace = true
 license.workspace = true
 publish.workspace = true
@@ -13,4 +13,4 @@ sunbird-sdk = { workspace = true }
 
 [package.metadata.hcs]
 section = "Voice"
-blurb   = '''**Solo Audio:** Right-click someone in your voice channel and pick Solo to hear only them. Pick Stop solo to hear everyone again. Only you hear the change.'''
+blurb   = '''**Solo Audio:** Right-click someone in voice and pick Solo to hear only them. Only you hear the change.'''

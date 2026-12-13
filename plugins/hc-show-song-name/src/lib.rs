@@ -189,6 +189,12 @@ impl Plugin for ShowSongName {
                each(json.get("presences"), &options, me);
             }
             merged(&json, &options, me);
+            // Your own sessions: a song already playing on another device when Discord starts.
+            if options.own {
+               for session in json.get("sessions").filter(|list| list.kind() == Kind::Array).map(|list| list.items()).unwrap_or_default() {
+                  rename(session.get("activities"), &options);
+               }
+            }
          },
          "SESSIONS_REPLACE" if options.own => {
             for session in json.items() {

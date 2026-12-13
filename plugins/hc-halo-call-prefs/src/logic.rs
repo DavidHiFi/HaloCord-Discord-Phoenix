@@ -90,11 +90,12 @@ pub fn private_build(version: &str) -> bool {
    })
 }
 
-/// Whether a watch goes through Discord's command, or only a note for Halo.
+/// Whether a watch goes through Discord's command, or only a note for Halo: only where commands
+/// run inside Discord's runtime (`commands_safe`).
 #[must_use]
-pub fn may_watch(mode: WatchMode, version: &str) -> bool {
+pub fn may_watch(mode: WatchMode, commands_safe: bool) -> bool {
    match mode {
-      WatchMode::Safe => private_build(version),
+      WatchMode::Safe => commands_safe,
       WatchMode::Never => false,
    }
 }
@@ -623,11 +624,9 @@ mod tests {
 
    #[test]
    fn watch_modes() {
-      let halo = "2026.12.10.1147-771cf46b-halo";
-      let upstream = "2026.12.10.1147-771cf46b9";
-      assert!(may_watch(WatchMode::Safe, halo));
-      assert!(!may_watch(WatchMode::Safe, upstream));
-      assert!(!may_watch(WatchMode::Never, halo));
+      assert!(may_watch(WatchMode::Safe, true));
+      assert!(!may_watch(WatchMode::Safe, false));
+      assert!(!may_watch(WatchMode::Never, true));
    }
 
    #[test]

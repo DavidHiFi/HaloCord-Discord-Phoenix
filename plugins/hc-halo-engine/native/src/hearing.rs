@@ -1,7 +1,6 @@
 //! What Halo's call plugins do with each remote voice, 20 ms at a time, right after its decoder
 //! writes it: MicSpamGuard (its dynamic volume, and holding extreme loudness at silence),
-//! StereoGuard (holding at silence a voice that isn't centred mono), HaloAudio's boost and off
-//! switch for call voices, StereoGuard's Force Mono and HaloAudio's speaker pan.
+//! HaloAudio's boost and off switch for call voices, Force Mono and HaloAudio's speaker pan.
 //!
 //! Ported as ideas from HaloCord Yapfast's `halocord/hearing.rs`. A voice here is a decoder (one
 //! per person in the call); which person it is isn't known yet, so nothing is per person: the
@@ -45,26 +44,15 @@ pub struct Dynamic {
    pub gate_db:          f32,
 }
 
-/// StereoGuard's settings.
-#[derive(Clone, Debug, PartialEq)]
-pub struct StereoGuard {
-   /// The score that counts, in dB: -40 the faintest stereo, 0 full width or a hard pan.
-   pub threshold_db: f32,
-   /// 1 to 10: higher holds sooner.
-   pub sensitivity:  u32,
-   pub unmute_after: Option<Duration>,
-}
-
 /// Everything set for call voices.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Voices {
    pub spam:   Option<SpamGuard>,
-   pub stereo: Option<StereoGuard>,
    /// Every voice times this, 1 to 10 (HaloAudio's output boost).
    pub boost:  f32,
    /// Call voices don't play (HaloAudio's speaker switch).
    pub off:    bool,
-   /// StereoGuard's Force Mono, for stereo voices.
+   /// Force Mono: both channels of a stereo voice in one.
    pub mono:   bool,
    /// HaloAudio's speaker pan, -1 to 1, for stereo voices.
    pub pan:    f32,
@@ -74,7 +62,6 @@ impl Default for Voices {
    fn default() -> Self {
       Self {
          spam:   None,
-         stereo: None,
          boost:  1.0,
          off:    false,
          mono:   false,
@@ -87,7 +74,7 @@ impl Voices {
    /// Whether call voices go through untouched.
    #[must_use]
    pub fn neutral(&self) -> bool {
-      self.spam.is_none() && self.stereo.is_none() && self.boost == 1.0 && !self.off && !self.mono && self.pan == 0.0
+      self.spam.is_none() && self.boost == 1.0 && !self.off && !self.mono && self.pan == 0.0
    }
 }
 
@@ -101,16 +88,11 @@ pub struct Notice {
 }
 
 const METER_FLOOR_DB: f32 = -45.0;
-const SILENT_DB: f32 = -60.0;
 const RAMP: Duration = Duration::from_millis(1500);
 const JOIN_GRACE: Duration = Duration::from_secs(1);
 const COOLDOWN: Duration = Duration::from_secs(5);
 const SPEECH_HOLD: Duration = Duration::from_millis(1500);
 const SPEECH_BEFORE_RAISING: Duration = Duration::from_millis(750);
-const SCORE_RELEASE: f32 = 0.3;
-const EVIDENCE_DECAY: f32 = 0.96;
-const PAN_WINDOW: usize = 25;
-const RELEASE_MARGIN_DB: f32 = 6.0;
 /// Voices not heard this long are forgotten (their decoder is gone).
 pub const FORGET: Duration = Duration::from_secs(30);
 /// A voice silent this long lets go of its guards' holds: a decoder freed and made again for
@@ -165,13 +147,6 @@ struct Voice {
    gain_db:        f32,
    spoke:          Option<Duration>,
    speech:         Duration,
-   score:          f32,
-   evidence:       f32,
-   pans:           [f32; PAN_WINDOW],
-   pan_count:      usize,
-   pan_at:         usize,
-   stereo:         Option<Hold>,
-   stereo_free_at: Option<Duration>,
 }
 
 impl Voice {
@@ -187,19 +162,12 @@ impl Voice {
          gain_db: 0.0,
          spoke: None,
          speech: Duration::ZERO,
-         score: 0.0,
-         evidence: 0.0,
-         pans: [0.0; PAN_WINDOW],
-         pan_count: 0,
-         pan_at: 0,
-         stereo: None,
-         stereo_free_at: None,
       }
    }
 
    fn guard_gain(&self, now: Duration) -> f32 {
       let hold = |hold: &Option<Hold>| hold.map_or(1.0, |hold| hold.gain(now));
-      hold(&self.spam) * hold(&self.stereo) * 10_f32.powf(self.gain_db / 20.0)
+      hold(&self.spam) * 10_f32.powf(self.gain_db / 20.0)
    }
 }
 
@@ -223,38 +191,6 @@ fn decibels(samples: &[i16]) -> f32 {
 /// A level on MicSpamGuard's meter, in percent.
 fn percent(db: f32) -> f32 {
    ((db - METER_FLOOR_DB) / -METER_FLOOR_DB * 100.0).clamp(0.0, 100.0)
-}
-
-/// StereoGuard's score for a stereo frame, 0 (centred mono) to 1 (full width or a hard pan): the
-/// most of its width, its imbalance and its pan's swing lately.
-fn stereo_score(frame: &[i16], voice: &mut Voice) -> f32 {
-   let (mut left, mut right, mut mid, mut side) = (0_f64, 0_f64, 0_f64, 0_f64);
-   for pair in frame.as_chunks::<2>().0 {
-      let (l, r) = (f64::from(pair[0]) / 32768.0, f64::from(pair[1]) / 32768.0);
-      left += l * l;
-      right += r * r;
-      mid += ((l + r) / 2.0).powi(2);
-      side += ((l - r) / 2.0).powi(2);
-   }
-   #[expect(clippy::cast_precision_loss, reason = "a frame's length")]
-   let count = (frame.len() / 2).max(1) as f64;
-   let [left, right, mid, side] = [left, right, mid, side].map(|sum| (sum / count).sqrt());
-   if 20.0 * (left + right).max(1e-10).log10() < f64::from(SILENT_DB) {
-      return 0.0;
-   }
-   #[expect(clippy::cast_possible_truncation, reason = "a ratio")]
-   let pan = ((right - left) / (left + right)) as f32;
-   #[expect(clippy::cast_possible_truncation, reason = "a ratio")]
-   let width = if mid + side > 0.0 { ((side / (mid + side)) * 2.0).min(1.0) as f32 } else { 0.0 };
-   if let Some(slot) = voice.pans.get_mut(voice.pan_at) {
-      *slot = pan;
-   }
-   voice.pan_at = (voice.pan_at + 1) % PAN_WINDOW;
-   voice.pan_count = (voice.pan_count + 1).min(PAN_WINDOW);
-   let recent = voice.pans.get(..voice.pan_count).unwrap_or_default();
-   let (low, high) = recent.iter().fold((1_f32, -1_f32), |(low, high), pan| (low.min(*pan), high.max(*pan)));
-   let swing = if recent.len() > 1 { ((high - low) / 2.0).min(1.0) } else { 0.0 };
-   width.max(pan.abs()).max(swing)
 }
 
 /// Every call voice heard lately, keyed by its decoder.
@@ -286,10 +222,6 @@ impl Hearing {
             voice.spoke = None;
             voice.speech = Duration::ZERO;
          }
-         if settings.stereo.is_none() {
-            voice.stereo = None;
-            voice.evidence = 0.0;
-         }
       }
    }
 
@@ -313,21 +245,12 @@ impl Hearing {
          *voice = Voice::new(self.next, now);
       } else if gap >= HOLD_GAP {
          voice.spam = None;
-         voice.stereo = None;
          voice.loud = 0;
-         voice.evidence = 0.0;
-         voice.score = 0.0;
-         voice.pan_count = 0;
       }
       voice.seen = now;
       let level = decibels(frame);
       if let Some(spam) = &settings.spam {
          spam_frame(voice, spam, level, now, &mut self.notices);
-      }
-      if let Some(stereo) = &settings.stereo
-         && channels == 2
-      {
-         stereo_frame(voice, stereo, frame, now, &mut self.notices);
       }
       let gain = if settings.off {
          0.0
@@ -346,7 +269,7 @@ impl Hearing {
    /// How many voices are held at silence now, and how many are known.
    #[must_use]
    pub fn counts(&self) -> (usize, usize) {
-      let held = self.voices.values().filter(|voice| voice.spam.is_some() || voice.stereo.is_some()).count();
+      let held = self.voices.values().filter(|voice| voice.spam.is_some()).count();
       (held, self.voices.len())
    }
 
@@ -427,32 +350,6 @@ fn dynamic_frame(voice: &mut Voice, dynamic: &Dynamic, level: f32, now: Duration
       (response * 3.0).max(0.6)
    };
    voice.gain_db += (wanted - voice.gain_db) * (1.0 - (-FRAME.as_secs_f32() / tau).exp());
-}
-
-fn stereo_frame(voice: &mut Voice, guard: &StereoGuard, frame: &[i16], now: Duration, notices: &mut Vec<Notice>) {
-   let raw = stereo_score(frame, voice);
-   voice.score = if raw >= voice.score { raw } else { voice.score + (raw - voice.score) * SCORE_RELEASE };
-   let threshold = 10_f32.powf(guard.threshold_db / 20.0);
-   let calm = voice.score < 10_f32.powf((guard.threshold_db - RELEASE_MARGIN_DB) / 20.0);
-   if let Some(hold) = &mut voice.stereo {
-      if hold.frame(now, calm, guard.unmute_after) {
-         voice.stereo = None;
-         voice.stereo_free_at = Some(now);
-         notices.push(Notice { voice: voice.number, guard: "StereoGuard", held: false });
-      }
-      return;
-   }
-   let settled = now.saturating_sub(voice.first) >= JOIN_GRACE
-      && voice.stereo_free_at.is_none_or(|at| now.saturating_sub(at) >= COOLDOWN);
-   voice.evidence = if settled && voice.score >= threshold { voice.evidence + 1.0 } else { voice.evidence * EVIDENCE_DECAY };
-   // Each step of sensitivity under 11 asks for 100 ms more of it.
-   #[expect(clippy::cast_precision_loss, reason = "1 to 10")]
-   let needed = (11 - guard.sensitivity.clamp(1, 10)) as f32 * 5.0;
-   if voice.evidence >= needed {
-      voice.evidence = 0.0;
-      voice.stereo = Some(Hold::default());
-      notices.push(Notice { voice: voice.number, guard: "StereoGuard", held: true });
-   }
 }
 
 #[cfg(test)]
@@ -584,42 +481,6 @@ mod tests {
    }
 
    #[test]
-   fn stereo_guard_holds_a_hard_pan_and_leaves_mono() {
-      let mut call = Call::new(Voices {
-         stereo: Some(StereoGuard { threshold_db: -10.0, sensitivity: 5, unmute_after: Some(Duration::ZERO) }),
-         ..Voices::default()
-      });
-      call.feed(&tone(8000.0, 1.0), 300);
-      assert_eq!(call.gain(), 1.0, "centred mono is left alone");
-      // Left only: a hard pan. Sensitivity 5 asks for 30 frames of it.
-      call.feed(&tone(8000.0, 0.0), 29);
-      assert_eq!(call.gain(), 1.0);
-      call.feed(&tone(8000.0, 0.0), 1);
-      assert_eq!(call.gain(), 0.0);
-      assert_eq!(call.hearing.notices()[0].guard, "StereoGuard");
-      // Centred again: once the swing leaves the window the hold lets go and ramps back.
-      call.feed(&tone(8000.0, 1.0), 40);
-      assert!(call.gain() < 0.5, "ramping back: {}", call.gain());
-      call.feed(&tone(8000.0, 1.0), 100);
-      assert_eq!(call.gain(), 1.0);
-   }
-
-   #[test]
-   fn threshold_sets_how_much_stereo_counts() {
-      // A voice a little off centre (right at 0.8 of left) is 0.2 wide (-14 dB).
-      let guard = |threshold_db| Voices {
-         stereo: Some(StereoGuard { threshold_db, sensitivity: 10, unmute_after: None }),
-         ..Voices::default()
-      };
-      let mut strict = Call::new(guard(-16.0));
-      strict.feed(&tone(8000.0, 0.8), 200);
-      assert_eq!(strict.gain(), 0.0, "-16 dB counts it");
-      let mut loose = Call::new(guard(-10.0));
-      loose.feed(&tone(8000.0, 0.8), 200);
-      assert_eq!(loose.gain(), 1.0, "-10 dB doesn't");
-   }
-
-   #[test]
    fn boost_and_off_for_every_voice_clamped_at_1000_percent() {
       let mut call = Call::new(Voices { boost: 10.0, spam: Some(SpamGuard { auto_mute: false, dynamic: Some(Dynamic { max_boost_db: 12.0, ..halos_dynamic() }), ..spam() }), ..Voices::default() });
       call.feed(&tone(400.0, 1.0), 2000);
@@ -663,10 +524,7 @@ mod tests {
       assert_eq!(call.gain(), 10.0);
       call.settings = Voices::default();
       call.hearing.set(&call.settings);
-      call.settings = Voices {
-         stereo: Some(StereoGuard { threshold_db: -10.0, sensitivity: 5, unmute_after: Some(Duration::from_secs(3)) }),
-         ..Voices::default()
-      };
+      call.settings = Voices { mono: true, ..Voices::default() };
       call.hearing.set(&call.settings);
       let came = tone(1000.0, 1.0);
       assert_eq!(call.feed(&came, 1), came, "no leftover boost");

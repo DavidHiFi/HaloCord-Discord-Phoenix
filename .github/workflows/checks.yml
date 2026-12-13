@@ -1,5 +1,5 @@
-# cargo test, cargo clippy --all-targets, each plugin's logic tests and cargo hcs build.
-# cargo test, cargo clippy --all-targets and cargo hcs build.
+# cargo test, cargo clippy --all-targets, each plugin's logic tests, cargo hcs
+# build, and the catalog index it is published with.
 name: Checks
 
 on:
@@ -69,6 +69,10 @@ jobs:
           key: hcs-tools-${{ runner.os }}-${{ hashFiles('crates/hcs/src/main.rs') }}
       - name: cargo hcs build
         run: cargo hcs build
+      - name: Write and check the catalog index
+        run: |
+          cargo hcs index
+          cargo hcs index --check
       - name: Plugin lint
         run: cd plugins && rustup component add clippy && cargo clippy --workspace --keep-going -- -D warnings
       - uses: actions/upload-artifact@v4

@@ -13,4 +13,4 @@ sunbird-sdk = { workspace = true }
 
 [package.metadata.hcs]
 section = "People and servers"
-blurb   = '''**In Role:** See who has a role with `/inrole`.'''
+blurb   = '''**In Role:** See who has a role, with `/inrole` or from a person's right-click menu.'''

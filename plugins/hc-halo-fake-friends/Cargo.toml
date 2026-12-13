@@ -1,0 +1,16 @@
+[package]
+name              = "hc-halo-fake-friends"
+version           = "0.1.0"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = [ "cdylib" ]
+
+[dependencies]
+sunbird-sdk = { workspace = true }
+
+[package.metadata.hcs]
+section = "People and servers"
+blurb   = '''**Fake Friends:** Shows anyone as your friend or as a friend request, on your screen only. Nothing is sent. Off at first.'''

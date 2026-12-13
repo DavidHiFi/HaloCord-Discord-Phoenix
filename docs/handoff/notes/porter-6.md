@@ -175,7 +175,6 @@ The fork hooks on hooks-a and hooks-b are not in the SDK revision the plugins pi
 | SortReactions | changing how a message draws its reactions |
 | SoundboardPro | playing audio into voice |
 | StaffTag | badges (B) plus message render |
-| StereoGuard | voice audio and speaking events (A) |
 | StreamEnhancer | stream quality settings (A) |
 | StreamProof | a hide-while-streaming switch across views |
 | SurfaceTranslate | renaming channels on screen (S, on hooks-b, not in the pinned SDK) |

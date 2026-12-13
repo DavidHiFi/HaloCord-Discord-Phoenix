@@ -49,10 +49,6 @@ pub struct Wanted {
    pub dynamic_raise:      u32,
    pub dynamic_response:   u32,
    pub dynamic_gate:       u32,
-   pub stereo:             bool,
-   pub stereo_threshold:   u32,
-   pub stereo_sensitivity: f64,
-   pub stereo_unmute:      u32,
    pub force_mono:         bool,
 }
 
@@ -146,10 +142,6 @@ pub fn lines(wanted: &Wanted) -> String {
       format!("dynamic.raise={}", wanted.dynamic_raise),
       format!("dynamic.response={}", wanted.dynamic_response),
       format!("dynamic.gate={}", wanted.dynamic_gate),
-      format!("stereo={}", flag(on && wanted.stereo)),
-      format!("stereo.threshold={}", wanted.stereo_threshold),
-      format!("stereo.sensitivity={}", wanted.stereo_sensitivity),
-      format!("stereo.unmute={}", wanted.stereo_unmute),
    ]
    .join("\n")
 }
@@ -168,7 +160,7 @@ pub fn profile_of(json: &str) -> Option<String> {
 mod tests {
    use super::*;
 
-   /// A made-up configuration: the stereo loader at 510, HaloAudio neutral, both guards on.
+   /// A made-up configuration: the stereo loader at 510, HaloAudio neutral, MicSpamGuard on.
    fn sample() -> Wanted {
       Wanted {
          engine:             true,
@@ -197,26 +189,23 @@ mod tests {
          dynamic_raise:      6,
          dynamic_response:   200,
          dynamic_gate:       40,
-         stereo:             true,
-         stereo_threshold:   10,
-         stereo_sensitivity: 4.0,
-         stereo_unmute:      2,
-         force_mono:         false,
+         force_mono:         true,
       }
    }
 
    #[test]
    fn a_sample_makes_these_lines() {
       let text = lines(&sample());
-      for line in ["bitrate=510000", "mic.eq=none", "mic.reverb=0", "voices.boost=1", "spam=1", "dynamic=1", "stereo=1", "stereo.threshold=10", "mic.off=0"] {
+      for line in ["bitrate=510000", "mic.eq=none", "mic.reverb=0", "voices.boost=1", "spam=1", "dynamic=1", "voices.mono=1", "mic.off=0"] {
          assert!(text.lines().any(|l| l == line), "{line} in\n{text}");
       }
+      assert!(!text.contains("stereo"), "StereoGuard is gone:\n{text}");
    }
 
    #[test]
    fn engine_off_is_neutral_everywhere() {
       let text = lines(&Wanted { engine: false, mic_off: true, boost_percent: 1000, measure: true, eq_on: true, preset: 1, ..sample() });
-      for line in ["bitrate=0", "mic.off=0", "mic.eq=none", "voices.boost=1", "voices.off=0", "spam=0", "stereo=0", "measure=1"] {
+      for line in ["bitrate=0", "mic.off=0", "mic.eq=none", "voices.boost=1", "voices.off=0", "spam=0", "voices.mono=0", "measure=1"] {
          assert!(text.lines().any(|l| l == line), "{line} in\n{text}");
       }
    }

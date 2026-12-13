@@ -1,10 +1,23 @@
 # Staff Tag (hc-halo-staff-tag)
 
 HaloCord's StaffTag on Sunbird. In the open server, its owner, anyone holding Administrator and
-anyone holding a permission to moderate or manage get a crown after their name on messages and in
-the member list, in their role colour (each part, the crown and the labels are settings). Roles come
-from what Discord already keeps for the server, so nothing is asked of Discord; someone whose roles
-aren't known yet gets no mark. Use it or More User Tags, not both.
+anyone holding a permission to moderate or manage get a mark in four places, each a setting:
+
+- **On messages**: a crown after the author's name, in their role colour.
+- **In the member list**: the same crown (not on the owner, whom Discord crowns there already).
+- **Under voice channels**: the same crown after the names of people in voice channels. This needs
+  a Sunbird whose loader takes the `voice-user` decoration; on one without it the plugin logs
+  "this Sunbird has no voice-user decoration" once and the other places still work.
+- **On profiles**: a crown badge, its tooltip the label ("Owner", "Admin", "Management"), on a
+  profile opened in the server. The plugin adds it to the `/users/{id}/profile` answer, the way
+  profile badges reach Desktop Phoenix's popout; the picture is Twemoji's crown (CC-BY 4.0) from
+  jsDelivr, since Phoenix draws profile badges from an image address.
+
+The crown, the role colour (off: gold, silver and bronze) and the three labels are settings too, as
+are skipping bots and yourself. Roles come from what Discord already keeps for the server (its
+cache, message authors and voice states), so nothing is asked of Discord; someone whose roles aren't
+known yet is looked up once in the cache and gets no mark until they are known. Use it or More User
+Tags, not both.
 
 `current_place()` names no server on desktop Sunbird (its `Platform::here` fills only the
 channel), so the plugin finds the open server from the channel's row in Phoenix's cache (its key is
@@ -12,9 +25,10 @@ channel), so the plugin finds the open server from the channel's row in Phoenix'
 
 ## Sunbird builds and what is proven
 
-Works on stock Sunbird. Seen working on Sunbird 0.8.1 with Discord Phoenix
-2.0.100825 on Linux: in an open server it found the roles and members Phoenix keeps and marked the
-staff among them.
+Messages, the member list and profiles work on stock Sunbird. Seen working on Sunbird 0.8.1 with
+Discord Phoenix 2.0.100825 on Linux: in an open server it found the roles and members Phoenix keeps
+and marked the staff among them. Voice channels need the `voice-user` decoration, which no released
+Sunbird has yet.
 
 ## Tests
 
