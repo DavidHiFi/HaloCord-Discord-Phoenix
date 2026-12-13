@@ -1,0 +1,1 @@
+- **MochaCord theme:** the shipped theme file now pins dark mode and maps every Discord colour to Catppuccin Mocha, so no part stays white on a light Discord.
