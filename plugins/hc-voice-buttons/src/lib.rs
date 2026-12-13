@@ -665,7 +665,7 @@ async fn server_change_for(user: u64, guild: u64) -> Result<(), String> {
    Ok(())
 }
 
-fn snowflake(value: Option<&Value>) -> Option<u64> {
+fn snowflake(value: Option<Value>) -> Option<u64> {
    value.and_then(|value| value.text().and_then(|text| text.parse().ok()).or_else(|| value.unsigned()))
 }
 
@@ -694,9 +694,9 @@ fn apply_voice_entry(entry: &Value) {
 /// before this plugin was turned on.
 async fn seed_seats() {
    let Ok(state) = voice::state().await else { return };
-   STATE.with_borrow_mut(|state| {
-      state.my_channel = state.channel;
-      state.my_guild = state.guild;
+   STATE.with_borrow_mut(|seat| {
+      seat.my_channel = state.channel;
+      seat.my_guild = state.guild;
    });
    if let Ok(people) = voice::participants(None).await
       && let Some(channel) = state.channel
@@ -887,6 +887,7 @@ impl Plugin for VoiceButtons {
                   None => {},
                }
             },
+            None => {},
          },
          _ => {},
       }
