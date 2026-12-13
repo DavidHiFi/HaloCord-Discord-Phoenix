@@ -109,8 +109,8 @@ pub fn urls(content: &str) -> Vec<String> {
 /// `v` query value when it has them.
 fn parts(url: &str) -> Option<(String, String, Option<String>)> {
    let rest = url.split("://").nth(1)?;
-   let host_end = rest.find(|c: char| c == '/' || c == '?' || c == '#').unwrap_or(rest.len());
-   let host = rest[..host_end].split('@').last()?.split(':').next()?.to_ascii_lowercase();
+   let host_end = rest.find(['/', '?', '#']).unwrap_or(rest.len());
+   let host = rest[..host_end].split('@').next_back()?.split(':').next()?.to_ascii_lowercase();
    let host = host.strip_prefix("www.").unwrap_or(&host).to_owned();
    let path = rest[host_end..].split(['?', '#']).next().unwrap_or("").to_owned();
    let video = rest[host_end..]
@@ -126,14 +126,14 @@ pub fn hit(url: &str, custom_links: &[String], custom_videos: &[String]) -> Opti
    if custom_links.iter().any(|link| url.contains(link.as_str())) {
       return Some(Hit::Custom);
    }
-   if host == "youtube.com" {
-      if let Some(id) = &video {
-         if custom_videos.iter().any(|known| known == id) {
-            return Some(Hit::Custom);
-         }
-         if KNOWN_VIDEO_IDS.contains(&id.as_str()) {
-            return Some(Hit::Known);
-         }
+   if host == "youtube.com"
+      && let Some(id) = &video
+   {
+      if custom_videos.iter().any(|known| known == id) {
+         return Some(Hit::Custom);
+      }
+      if KNOWN_VIDEO_IDS.contains(&id.as_str()) {
+         return Some(Hit::Known);
       }
    }
    if host == "youtu.be" {
