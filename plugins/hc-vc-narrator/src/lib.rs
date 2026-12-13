@@ -241,10 +241,10 @@ async fn channel_info(channel: u64) -> (String, u32, Option<u64>) {
    let like = format!("%:{}", padded(channel));
    let found = sql(CHANNEL_NAME.to_owned(), vec![like]).await;
    let mut rows = found.ok().map(|rows| rows.rows).unwrap_or_default();
-   if rows.is_empty() {
-      if let Ok(exact) = sql(CHANNEL_EXACT.to_owned(), vec![padded(channel)]).await {
-         rows = exact.rows;
-      }
+   if rows.is_empty()
+      && let Ok(exact) = sql(CHANNEL_EXACT.to_owned(), vec![padded(channel)]).await
+   {
+      rows = exact.rows;
    }
    let info = rows.first().map_or_else(
       || (String::new(), 0, None),
