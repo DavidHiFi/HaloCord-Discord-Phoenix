@@ -1,1 +1,0 @@
-- SoundCloud RPC, Sound Triggers, Spoof System Messages and Recent Channel Switcher: a SoundCloud listening activity, sounds for watched words, nine commands that drop fake Discord system messages only you can see, and a shortcut switcher back to recent chats.
