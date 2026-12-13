@@ -1,1 +1,0 @@
-- **VC Narrator:** new plugin that announces voice joins, leaves, moves and your own mute changes, with editable messages.

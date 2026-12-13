@@ -60,7 +60,7 @@ Adding the repository once is all it takes. New plugins and updates come from th
 <!-- plugins:start (made by `cargo hcs readme` from each plugin's [package.metadata.hcs]; edit those, not this list) -->
 
 <details>
-<summary><b>Every plugin (397)</b></summary>
+<summary><b>Every plugin (398)</b></summary>
 
 <br>
 
@@ -289,6 +289,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **StreamEnhancer:** Your own picture as your Go Live preview, and a higher Go Live bit rate cap. Linux only. *(off)*
 - **Toggle Video Bind:** A key that turns your camera on and off while you are in a call.
 - **Universal Volume:** Sets everyone in your voice channel to the same volume, new people too. *(off)*
+- **VC Narrator:** Says who joins, leaves and moves in your voice channel. *(off)*
 - **Voice Blacklist:** Server mutes, deafens and disconnects people you blacklist from a voice channel. *(off)*
 - **Voice Buttons:** `/voicebuttons` lists your call, with buttons to DM or mute each person. *(off)*
 - **Voice Channel Log:** Keeps a list of who joined, left and moved in voice channels.
