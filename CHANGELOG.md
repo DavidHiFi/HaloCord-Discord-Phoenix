@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Better Upload Button:** new plugin that opens the file picker when you click the "+" on the message box, and its menu when you right click.
 - **Sunbird pin:** the plugins now build against fork `4fc6f9d4`, which lets a plugin make the "+" button on the message box open the file picker.
 - **More React:** new plugin that shows more quick reactions beside a message, the number is in its settings. Off at first.
 - **Keyboard Sounds:** new plugin that plays OperaGX clicks as you type in the message box. Off at first.
