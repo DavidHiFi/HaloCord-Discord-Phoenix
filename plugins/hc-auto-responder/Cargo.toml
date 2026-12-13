@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Chat"
 blurb   = '''**AutoResponder:** Answers DMs for you in your style, using an AI service. Off at first.'''
+source    = "TestCord"
+developer = "DavidHiFi"

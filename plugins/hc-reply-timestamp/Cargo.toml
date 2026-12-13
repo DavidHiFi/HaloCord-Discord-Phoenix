@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Chat"
 blurb   = '''**Reply Timestamp:** Shows the time a replied-to message was sent, under the reply. Off at first.'''
+source    = "HaloCord"
+developer = "DavidHiFi"
