@@ -60,7 +60,7 @@ Adding the repository once is all it takes. New plugins and updates come from th
 <!-- plugins:start (made by `cargo hcs readme` from each plugin's [package.metadata.hcs]; edit those, not this list) -->
 
 <details>
-<summary><b>Every plugin (316)</b></summary>
+<summary><b>Every plugin (317)</b></summary>
 
 <br>
 
@@ -111,6 +111,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Embed Builder:** `/embedbuild` builds a fancy embed message and copies it for sites like Discohook.
 - **Encrypted Message:** Scrambles your messages so only people with this plugin can read them. It is not real security. *(off)*
 - **Export DM:** Saves the open DM or channel as a web page, text, markdown, JSON or spreadsheet file.
+- **Fake DMs:** `/fakedm` adds a message only you can see, as if someone sent it, and nothing about it is ever sent. *(off)*
 - **Fake DMs:** Puts a message in any chat that only you can see, from yourself or anyone you name.
 - **Fake Perm:** Hides a message or a person on your screen only, and keeps it hidden after a restart.
 - **Femboy Command:** `/femboy` posts a random safe femboy picture. *(off)*
