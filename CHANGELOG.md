@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- **Full Search Context:** new plugin that puts your plugins' message options, Copy Text, Jump to Message and Open Image in Browser on the menu of a search result.
+- **Sunbird pin:** the plugins now build against fork `c70a6991`, which lets plugins add options to the menu on a search result.
+- SoundCloud RPC, Sound Triggers, Spoof System Messages and Recent Channel Switcher: a SoundCloud listening activity, sounds for watched words, nine commands that drop fake Discord system messages only you can see, and a shortcut switcher back to recent chats.
+- **Docs:** the guides and port plan now describe stereo and lossless as coming from the Stereo Loader plugin, with its settings behind the plugin's cogwheel, not from a fork section in Discord's Voice & Video page.
+- **Audit Log Channel:** new plugin that opens a server's audit log as a searchable page, with loading older entries, from the server menu.
+- **Better Ban Reasons:** new plugin that bans with /betterban using your saved reasons, each with its own message-delete window.
+- **Better Bios:** new plugin that shows when someone joined this server, and when their account was made, from their right-click menu.
+- **Client Side Block:** new plugin that hides messages from blocked people and from people you list, on your screen only.
+- **Notification Title:** new plugin. Desktop notifications say who wrote, who they replied to, and the channel and server. Off at first.
 - **Sunbird pin:** the plugins now build against fork `8041524a`, which lets plugins speak, use a local websocket and reword desktop notifications.
 - **Auto Message Repeater:** new plugin that repeats your messages in the open channel on a timer. Off at first.
 - **Compose Mode:** new plugin where Enter starts a new line and Ctrl+Enter sends.
