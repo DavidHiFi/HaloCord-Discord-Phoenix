@@ -112,6 +112,29 @@ mod tests {
    }
 
    #[test]
+   fn plugin_defaults_render_the_hooks_own_defaults() {
+      // The cogwheel defaults in lib.rs, off at first: gain flat, every encoder
+      // switch on, full effort and depth, and no overlay window.
+      let text = lines(&Wanted {
+         enabled:          true,
+         gain_db:          0.0,
+         cbr:              true,
+         force_celt:       true,
+         music_signal:     true,
+         fullband:         true,
+         disable_dtx:      true,
+         complexity:       10.0,
+         lsb_depth:        24.0,
+         apm_stereo_guard: true,
+         ui_enabled:       false,
+      });
+      assert!(text.contains("gain_db=0\n"), "{text}");
+      assert!(text.contains("complexity=10\n"), "{text}");
+      assert!(text.contains("lsb_depth=24\n"), "{text}");
+      assert!(text.contains("ui_enabled=false\n"), "{text}");
+   }
+
+   #[test]
    fn numbers_are_clamped_to_what_opus_takes() {
       assert_eq!(gain_db(99.0), 30);
       assert_eq!(gain_db(-99.0), -12);
