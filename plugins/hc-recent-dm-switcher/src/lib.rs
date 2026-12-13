@@ -101,14 +101,10 @@ struct Options {
    clear_command: bool,
 }
 
-#[derive(Clone, Copy, sunbird_sdk::Tag)]
-enum Hook {
-   Next,
-   Previous,
-   Close,
-   Clear,
-}
-
+const NEXT: u32 = 1;
+const PREVIOUS: u32 = 2;
+const CLOSE: u32 = 3;
+const CLEAR: u32 = 4;
 const READ: u32 = 100;
 const ROOT: u32 = 500;
 const CARD: u32 = 501;
@@ -134,7 +130,7 @@ struct State {
 }
 
 thread_local! {
-   static STATE: RefCell<State> = const { RefCell::new(State {
+   static STATE: RefCell<State> = RefCell::new(State {
       hooks: Vec::new(),
       next: None,
       previous: None,
@@ -150,7 +146,7 @@ thread_local! {
       dialog: None,
       root: None,
       cards: Vec::new(),
-   }) };
+   });
 }
 
 fn cap(options: &Options) -> usize {
@@ -194,7 +190,7 @@ fn record(channel: Option<u64>, options: &Options) {
    save_history();
 }
 
-fn bind(tag: Hook, text: &str, held: &mut Option<Mounted>) {
+fn bind(tag: u32, text: &str, held: &mut Option<Mounted>) {
    *held = None;
    let Some(keys) = logic::shortcut(text) else {
       if !text.trim().is_empty() {
@@ -211,11 +207,11 @@ fn bind(tag: Hook, text: &str, held: &mut Option<Mounted>) {
 fn sync(options: &Options) {
    STATE.with_borrow_mut(|state| {
       let (next, previous) = (options.next_keys.clone(), options.previous_keys.clone());
-      bind(Hook::Next, &next, &mut state.next);
-      bind(Hook::Previous, &previous, &mut state.previous);
+      bind(NEXT, &next, &mut state.next);
+      bind(PREVIOUS, &previous, &mut state.previous);
       state.command = None;
       if options.clear_command {
-         match register(Hook::Clear.into(), "recentdmclear", "Forget your recent DM history", None) {
+         match register(CLEAR, "recentdmclear", "Forget your recent DM history", None) {
             Ok(command) => state.command = Some(command),
             Err(err) => write(Level::Info, &format!("hc-recent-dm-switcher: no command: {err:?}")),
          }
@@ -384,7 +380,7 @@ async fn step(forward: bool, place: Place) {
    match options.visual {
       Visual::Overlay => {
          show_overlay(&options, &snapshot, index).await;
-         defer(Hook::Close.into(), generation);
+         defer(CLOSE, generation);
       },
       Visual::Toast => {
          let (name, _) = display(target).await;
@@ -474,14 +470,14 @@ impl Plugin for RecentDmSwitcher {
          return;
       }
       match tag {
-         x if x == Hook::Next.into() => step(true, current_place()).await,
-         x if x == Hook::Previous.into() => step(false, current_place()).await,
+         x if x == NEXT => step(true, current_place()).await,
+         x if x == PREVIOUS => step(false, current_place()).await,
          _ => {},
       }
    }
 
    async fn command(tag: u32, _args: String, _place: Place) -> Outcome {
-      if tag == Hook::Clear.into() {
+      if tag == CLEAR {
          STATE.with_borrow_mut(|state| {
             state.history.clear();
             state.snapshot.clear();
@@ -495,8 +491,8 @@ impl Plugin for RecentDmSwitcher {
       }
    }
 
-   async fn deferred(tag: Hook, generation: u64) {
-      if tag != Hook::Close {
+   async fn deferred(tag: u32, generation: u64) {
+      if tag != CLOSE {
          return;
       }
       let hold = Options::load().hold_ms.clamp(200.0, 30_000.0) as u32;

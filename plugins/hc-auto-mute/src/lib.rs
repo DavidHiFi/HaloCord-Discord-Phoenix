@@ -60,11 +60,7 @@ struct Options {
    notify:          bool,
 }
 
-#[derive(Clone, Copy, PartialEq, Eq, sunbird_sdk::Tag)]
-enum Hook {
-   Poll,
-}
-
+const POLL: u32 = 1;
 const READ: u32 = 100;
 /// Discord relationship type for friends.
 const FRIEND: u64 = 1;
@@ -80,7 +76,7 @@ struct State {
 }
 
 thread_local! {
-   static STATE: RefCell<State> = const { RefCell::new(State {
+   static STATE: RefCell<State> = RefCell::new(State {
       hooks: Vec::new(),
       friends: Vec::new(),
       people: HashMap::new(),
@@ -88,7 +84,7 @@ thread_local! {
       present: Vec::new(),
       trusted: Vec::new(),
       spoken_at: 0,
-   }) };
+   });
 }
 
 fn snowflake(value: &Value) -> Option<u64> {
@@ -298,7 +294,7 @@ impl Plugin for AutoMute {
          state.spoken_at = now();
       });
       seed_friends().await;
-      defer(Hook::Poll.into(), 0);
+      defer(POLL, 0);
       Ok(())
    }
 
@@ -332,12 +328,9 @@ impl Plugin for AutoMute {
       }
    }
 
-   async fn deferred(tag: Hook, _id: u64) {
-      if tag != Hook::Poll {
-         return;
-      }
+   async fn deferred(_tag: u32, _id: u64) {
       sleep(logic::POLL_MS).await;
       tick().await;
-      defer(Hook::Poll.into(), 0);
+      defer(POLL, 0);
    }
 }
