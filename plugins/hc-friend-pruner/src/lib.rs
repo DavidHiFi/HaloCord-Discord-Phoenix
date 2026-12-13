@@ -224,7 +224,6 @@ async fn walk() -> String {
             if !sure {
                tally.kept += 1;
             } else {
-               #[expect(clippy::cast_possible_truncation, reason = "small counts")]
                let wait = logic::delay(options.delay_ms);
                match unfriend(friend.id).await {
                   Answer::Unfriended => tally.unfriended.push(friend.name.clone()),

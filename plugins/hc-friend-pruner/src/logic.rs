@@ -72,11 +72,11 @@ pub fn days_between(since_ms: u64, now_ms: u64) -> u64 {
 pub fn card(friend: &Friend, last_ms: Option<u64>, now_ms: u64) -> String {
    let mut lines = Vec::new();
    match friend.since_ms {
-      Some(since) => lines.push(format!(
-         "Friends since {} ({} ago)",
-         date_text(since),
-         plural(days_between(since, now_ms) as usize, "day")
-      )),
+      Some(since) => {
+         #[expect(clippy::cast_possible_truncation, reason = "days since a friendship fits")]
+         let age = days_between(since, now_ms) as usize;
+         lines.push(format!("Friends since {} ({} ago)", date_text(since), plural(age, "day")));
+      },
       None => lines.push("Friends since an unknown date".to_owned()),
    }
    match last_ms {
