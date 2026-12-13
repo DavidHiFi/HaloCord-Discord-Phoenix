@@ -119,10 +119,10 @@ impl Plugin for AutoJumpToMention {
       if !direct && !logic::aimed(&[], author, me, everyone) {
          return;
       }
-      let Some(channel) = payload.channel().or_else(|| json.get("channel_id").and_then(snowflake)) else {
+      let Some(channel) = payload.channel().or_else(|| json.get("channel_id").and_then(|value| snowflake(&value))) else {
          return;
       };
-      let guild = payload.guild().or_else(|| json.get("guild_id").and_then(snowflake));
+      let guild = payload.guild().or_else(|| json.get("guild_id").and_then(|value| snowflake(&value)));
       if guild.is_none() && !options.in_dms {
          return;
       }
