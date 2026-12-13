@@ -188,7 +188,7 @@ async fn candidates(channel: u64, options: &Options) -> Vec<u64> {
       if options.skip_hidden && author.is_some_and(|who| hidden.contains(&who)) {
          continue;
       }
-      if let (Some(who), Some(id)) = (author, id) {
+      if let Some(who) = author {
          fresh.insert(id, who);
       }
       ids.push(id);
