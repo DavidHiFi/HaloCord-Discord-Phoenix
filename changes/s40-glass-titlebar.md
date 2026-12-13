@@ -1,0 +1,1 @@
+Mocha Look 0.6.0: menus, pop-ups, tooltips and dropdowns get a glass amount setting (80 to 100 percent, on by default, solid when off), laid on Sunbird's solid Mocha backing so words behind a menu never read through. The three floating colours Sunbird backs but the token map does not name now take the menu colour too.
