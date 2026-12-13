@@ -15,3 +15,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Chat"
 blurb   = '''**PetPet:** `/petpet` pats a picture, link or person's avatar into a looping GIF and sends it. Off at first.'''
+source    = "Vencord"
+developer = "V"

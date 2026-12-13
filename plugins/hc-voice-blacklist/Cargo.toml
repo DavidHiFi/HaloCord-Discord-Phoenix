@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Voice"
 blurb   = '''**Voice Blacklist:** Server mutes, deafens and disconnects people you blacklist from a voice channel. Off at first.'''
+source    = "HaloCord"
+developer = "SirPhantom89"

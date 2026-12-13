@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Voice"
 blurb   = '''**Pin to Voice Channel:** Stay in one voice channel. It puts you back if you are moved or dropped.'''
+source    = "TestCord"
+developer = "SirPhantom89"
