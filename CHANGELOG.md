@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+Mocha Look 0.6.0: menus, pop-ups, tooltips and dropdowns get a glass amount setting (80 to 100 percent, on by default, solid when off), laid on Sunbird's solid Mocha backing so words behind a menu never read through. The three floating colours Sunbird backs but the token map does not name now take the menu colour too.
 - **MochaCord theme:** the shipped theme file now pins dark mode and maps every Discord colour to Catppuccin Mocha, so no part stays white on a light Discord.
 - **Stereo Loader:** the main switch now says plainly that stereo is 2 channels at a fixed 510 kbit/s and that the microphone must be set to 2 channels at 48,000 Hz in Windows sound settings.
 - **Account Panel Server Profile:** shows nothing in a server where you have no nickname or server picture (as HaloCord did), and draws one line so it no longer clips at a larger text size. The "Only where I set one" switch goes, since that is now always so.
