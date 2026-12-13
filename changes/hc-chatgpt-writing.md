@@ -1,1 +1,0 @@
-- **ChatGPT Writing:** new plugin that fixes typos in your messages and adds a face or emoji to match the mood.

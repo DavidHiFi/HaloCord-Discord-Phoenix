@@ -60,7 +60,7 @@ Adding the repository once is all it takes. New plugins and updates come from th
 <!-- plugins:start (made by `cargo hcs readme` from each plugin's [package.metadata.hcs]; edit those, not this list) -->
 
 <details>
-<summary><b>Every plugin (328)</b></summary>
+<summary><b>Every plugin (331)</b></summary>
 
 <br>
 
@@ -91,7 +91,9 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Add Attachments:** `/addfiles` adds a file to a message you already sent. *(off)*
 - **AI Chat:** `/ai` chats with an AI, using your own key. Only you see the answers. *(off)*
 - **Always Trust:** Opens links without the "Leaving Discord" popup and the suspicious file popup. Off at first. Windows only.
+- **AntiFilter:** Sends your words in lookalike letters so filters miss them. *(off)*
 - **At Someone:** Typing @someone mentions a random person in the channel. *(off)*
+- **Auto Reply:** Answers DMs for you from a list of messages you write. *(off)*
 - **Auto Zipper:** `/zip` packs files you pick into one zip and sends it to the chat. *(off)*
 - **Better Formatting:** Wrap text in marks like `^^small^^`, or style selected text from a button menu.
 - **Better GIF Load:** The GIF picker loads smaller GIFs, so it uses less data and memory. Pick how small in its settings. Off at first. Windows only.
@@ -99,6 +101,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Big File Upload:** `/bigupload` puts a file too big for Discord on Catbox or Litterbox. *(off)*
 - **Bookmarks:** Save messages privately with no 50-pin limit, and find them again with `/bookmarks`.
 - **Character Counter:** Shows how long your message is beside the box, turning red near the limit.
+- **ChatGPT Writing:** Fixes typos and adds a face or emoji that fits your mood.
 - **ChatGPT:** `/chatgpt` asks ChatGPT a question using your own key.
 - **Chinese Whispers:** `/whisper` runs your text through a chain of languages for a garbled result.
 - **Clip Upload:** `/clipupload` sends a video file to the chat as a Discord clip. *(off)*

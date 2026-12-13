@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **AntiFilter:** new plugin that sends your words in lookalike letters, or with hidden invisible marks, so filters miss them.
+- **Auto Reply:** new plugin that answers one-to-one DMs with a line from your list, after a short wait. Off at first.
+- **ChatGPT Writing:** new plugin that fixes typos in your messages and adds a face or emoji to match the mood.
 - **Valid Reply:** new plugin that loads reply previews Discord could not show, instead of "Message could not be loaded".
 - **Anti Move:** now waits a short time before going back after a forced move or disconnect, like AntiDeco did, and a channel you pick yourself during the wait wins.
 - **Do Not Disturb While Gaming:** you can now pick which status to set while playing (Online, Idle, Do Not Disturb or Invisible), like AutoDNDWhilePlaying; Do Not Disturb stays the default.
