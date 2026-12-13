@@ -314,10 +314,10 @@ async fn channel_info(channel: u64) -> ChannelInfo {
       .await
       .map(|found| found.rows)
       .unwrap_or_default();
-   if rows.is_empty() {
-      if let Ok(found) = sql(CHANNEL_EXACT.to_owned(), vec![padded(channel)]).await {
-         rows = found.rows;
-      }
+   if rows.is_empty()
+      && let Ok(found) = sql(CHANNEL_EXACT.to_owned(), vec![padded(channel)]).await
+   {
+      rows = found.rows;
    }
    let info = rows.first().map_or_else(
       || ChannelInfo {
@@ -403,22 +403,21 @@ async fn roles_of(guild: u64) -> Vec<(u64, String, String)> {
       return roles;
    }
    let mut roles = Vec::new();
-   if let Ok(found) = sql(GUILD_ROLES.to_owned(), vec![padded(guild)]).await {
-      if let Some(text) = found.rows.first().and_then(|row| cell_text(row.first())) {
-         if let Some(list) = Value::parse(&text) {
-            for role in list.items() {
-               let Some(id) = role.get("id").and_then(|id| id.unsigned()) else {
-                  continue;
-               };
-               let name = role.get("name").and_then(|name| name.text()).unwrap_or_default();
-               let colour = role
-                  .get("colors")
-                  .and_then(|colors| colors.get("primary_color").and_then(|c| c.unsigned()))
-                  .or_else(|| role.get("color").and_then(|c| c.unsigned()))
-                  .unwrap_or(0);
-               roles.push((id, name, format!("#{:06X}", colour & 0xFF_FFFF)));
-            }
-         }
+   if let Ok(found) = sql(GUILD_ROLES.to_owned(), vec![padded(guild)]).await
+      && let Some(text) = found.rows.first().and_then(|row| cell_text(row.first()))
+      && let Some(list) = Value::parse(&text)
+   {
+      for role in list.items() {
+         let Some(id) = role.get("id").and_then(|id| id.unsigned()) else {
+            continue;
+         };
+         let name = role.get("name").and_then(|name| name.text()).unwrap_or_default();
+         let colour = role
+            .get("colors")
+            .and_then(|colors| colors.get("primary_color").and_then(|c| c.unsigned()))
+            .or_else(|| role.get("color").and_then(|c| c.unsigned()))
+            .unwrap_or(0);
+         roles.push((id, name, format!("#{:06X}", colour & 0xFF_FFFF)));
       }
    }
    STATE.with_borrow_mut(|state| {
@@ -490,12 +489,7 @@ fn mention_ids(text: &str) -> (Vec<u64>, Vec<u64>, Vec<u64>) {
          roles.push(id);
       } else if let Some(id) = inside.strip_prefix('#').and_then(|digits| digits.parse::<u64>().ok()) {
          channels.push(id);
-      } else if let Some(id) = inside
-         .strip_prefix('!')
-         .unwrap_or(inside)
-         .parse::<u64>()
-         .ok()
-      {
+      } else if let Ok(id) = inside.strip_prefix('!').unwrap_or(inside).parse::<u64>() {
          users.push(id);
       }
       rest = &after[close + 1..];
@@ -629,22 +623,22 @@ async fn handle_message(json: &Value) {
          content = "sent a sticker".to_owned();
       }
    }
-   if let Some(attachments) = json.get("attachments") {
-      if attachments.kind() == Kind::Array {
-         let items = attachments.items();
-         for item in &items {
-            let kind = item.get("content_type").and_then(|kind| kind.text()).unwrap_or_default();
-            let filename = item.get("filename").and_then(|name| name.text()).unwrap_or_default();
-            if kind.starts_with("image") {
-               content.push_str(&format!(" [image: {filename}] "));
-            }
+   if let Some(attachments) = json.get("attachments")
+      && attachments.kind() == Kind::Array
+   {
+      let items = attachments.items();
+      for item in &items {
+         let kind = item.get("content_type").and_then(|kind| kind.text()).unwrap_or_default();
+         let filename = item.get("filename").and_then(|name| name.text()).unwrap_or_default();
+         if kind.starts_with("image") {
+            content.push_str(&format!(" [image: {filename}] "));
          }
-         for item in &items {
-            let kind = item.get("content_type").and_then(|kind| kind.text()).unwrap_or_default();
-            let filename = item.get("filename").and_then(|name| name.text()).unwrap_or_default();
-            if !kind.starts_with("image") {
-               content.push_str(&format!(" [attachment: {filename}] "));
-            }
+      }
+      for item in &items {
+         let kind = item.get("content_type").and_then(|kind| kind.text()).unwrap_or_default();
+         let filename = item.get("filename").and_then(|name| name.text()).unwrap_or_default();
+         if !kind.starts_with("image") {
+            content.push_str(&format!(" [attachment: {filename}] "));
          }
       }
    }
@@ -652,7 +646,7 @@ async fn handle_message(json: &Value) {
    let (user_ids, role_ids, channel_ids) = mention_ids(&content);
    let mut names = HashMap::new();
    for id in user_ids {
-      names.entry(id).or_insert_with(|| String::new());
+      names.entry(id).or_insert_with(String::new);
    }
    for id in names.keys().copied().collect::<Vec<_>>() {
       let name = user_name(id).await;

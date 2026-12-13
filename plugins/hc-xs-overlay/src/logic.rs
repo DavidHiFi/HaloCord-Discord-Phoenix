@@ -137,7 +137,7 @@ pub fn user_mentions(text: &str, colour: &str, names: &HashMap<u64, String>) -> 
 pub fn role_mentions(text: &str, roles: &HashMap<u64, (String, String)>) -> String {
    rewrite_angle(text, |inside| {
       let body = inside.strip_prefix('@').unwrap_or(inside);
-      let Some(id) = body.strip_prefix("&") else { return None };
+      let id = body.strip_prefix("&")?;
       let id: u64 = id.parse().ok()?;
       let (name, colour) = roles.get(&id)?;
       Some(format!("<b><color={colour}>@{name}</color></b>"))
@@ -221,6 +221,7 @@ pub fn api_object(inner: &str) -> String {
 
 /// Builds one notification's JSON, in the shape XSOverlay takes.
 #[must_use]
+#[allow(clippy::too_many_arguments)]
 pub fn notification(
    title: &str,
    content: &str,
