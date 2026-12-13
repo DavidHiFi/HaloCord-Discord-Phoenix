@@ -1,1 +1,0 @@
-- **Smart Cleanup Suite:** new plugin that deletes your messages, or a channel's spam and media, in bulk. Off at first.

@@ -60,7 +60,7 @@ Adding the repository once is all it takes. New plugins and updates come from th
 <!-- plugins:start (made by `cargo hcs readme` from each plugin's [package.metadata.hcs]; edit those, not this list) -->
 
 <details>
-<summary><b>Every plugin (395)</b></summary>
+<summary><b>Every plugin (396)</b></summary>
 
 <br>
 
@@ -221,6 +221,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Silly Kitten:** Turns your messages into cute kitten talk :3 *(off)*
 - **Slowmode Queue:** Holds messages during slowmode and sends them when the wait is over. *(off)*
 - **Small Caps:** `/smallcaps` writes your message in small capitals. *(off)*
+- **Smart Cleanup Suite:** Deletes your messages, or a channel's spam and media, in bulk. *(off)*
 - **Song Link:** Opens a shared song in the music app you use.
 - **Sort Reactions:** Puts the most-used reaction first on every message.
 - **Space Out:** `/spaceout` puts spaces between every letter. *(off)*

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Smart Cleanup Suite:** new plugin that deletes your messages, or a channel's spam and media, in bulk. Off at first.
 - **Local Message Edit:** new plugin that changes or hides a message on your screen only, like a demo. Off at first.
 - **Media Status:** new plugin that shows what your Jellyfin or Plex server is playing as your status. Off at first.
 - **Markdown Tables:** new plugin that lines a message's table up neatly under it, since Discord shows it as plain text.
