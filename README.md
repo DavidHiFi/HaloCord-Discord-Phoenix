@@ -288,7 +288,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Status While Active:** Changes your status while you're in voice and puts it back after. *(off)*
 - **Stereo Loader:** True stereo microphone audio at up to 510 kbit/s, from 99f9's PhoenixStereo. Windows only. *(off)*
 - **Stereo Mode:** A button by your name that turns your mic's voice processing off and back on. *(off)*
-- **StreamEnhancer:** Your own picture as your Go Live preview, and a higher Go Live bit rate cap. Linux only. *(off)*
+- **StreamEnhancer:** Your own Go Live preview picture, a higher bit rate cap and frame rate, a send format your viewers can play, and per-streamer picture settings. Linux only. *(off)*
 - **Toggle Video Bind:** A key that turns your camera on and off while you are in a call.
 - **Universal Volume:** Sets everyone in your voice channel to the same volume, new people too. *(off)*
 - **VC Narrator:** Says who joins, leaves and moves in your voice channel. *(off)*
