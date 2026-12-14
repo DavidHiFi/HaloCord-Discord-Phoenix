@@ -1,0 +1,2 @@
+- **Clips:** new plugin. Clip and Record buttons by your account, and `/clip`, save the last 30 seconds of the stream you share or watch, or record it, through HaloBridge's desktop helper.
+- **Music Controls:** new plugin. The song playing in your desktop music player, with previous, play or pause and next, and a line with your ping, Discord's memory and how long it has run, above your account. The music, memory and run time need HaloBridge's desktop helper.
