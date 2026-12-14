@@ -74,8 +74,8 @@ struct Options {
    #[setting(
       key = "showGithubOrgs",
       title = "Show GitHub organizations",
-      description = "List the GitHub organizations a person belongs to. Asks api.github.com (free, no key), so it starts off",
-      default = false
+      description = "List the GitHub organizations a person belongs to. Asks api.github.com (free, no key)",
+      default = true
    )]
    show_github_orgs: bool,
    #[setting(
@@ -103,7 +103,7 @@ struct Options {
       key = "showIcons",
       title = "Platform logos",
       description = "Draw each platform's logo, loaded from the Simple Icons set on cdn.jsdelivr.net",
-      default = false
+      default = true
    )]
    show_icons:       bool,
    #[setting(

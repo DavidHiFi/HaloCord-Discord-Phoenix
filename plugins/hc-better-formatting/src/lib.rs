@@ -136,7 +136,7 @@ struct Options {
       key = "skipCode",
       title = "Leave code alone",
       description = "Marks inside backticks stay as typed",
-      default = true
+      default = false
    )]
    skip_code:   bool,
    #[setting(

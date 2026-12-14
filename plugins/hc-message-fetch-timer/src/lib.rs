@@ -175,7 +175,7 @@ impl Plugin for MessageFetchTimer {
       STATE.with_borrow_mut(|state| {
          let started = state.started.remove(&channel)?;
          if (200..300).contains(&status) {
-            state.timed.insert(channel, Timed {
+            state.timed.entry(channel).or_insert(Timed {
                took: at.saturating_sub(started),
                at,
             });

@@ -93,7 +93,7 @@ struct Options {
       key = "showLink",
       title = "Show jump link",
       description = "Add a link that opens the original message",
-      default = false
+      default = true
    )]
    link:    bool,
    #[setting(
