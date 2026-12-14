@@ -181,6 +181,11 @@ async fn watch() {
       let held = STATE.with_borrow_mut(|state| {
          if state.panel.is_none() {
             state.panel = add_user_panel(None).ok();
+            // A panel held only now has never been drawn: draw it on this look, even when
+            // the server is the one an earlier look (with no panel) already took as drawn.
+            if state.panel.is_some() {
+               state.stale = true;
+            }
          }
          state.panel.is_some()
       });
