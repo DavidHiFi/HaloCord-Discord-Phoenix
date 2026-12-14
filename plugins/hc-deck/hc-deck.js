@@ -1,5 +1,5 @@
 // @description Lets the HaloCord Stream Deck keys drive Discord: mute, deafen, camera, screen share, push to talk, leave, and the fake voice switches.
-// @version 1.0.1
+// @version 1.0.3
 // @author DavidHiFi
 // @platform windows
 // @permissions gateway discord http hooks
@@ -14,7 +14,7 @@
 // command runner takes the store lock a hook already holds.
 
 (() => {
-  const VERSION = "1.0.1";
+  const VERSION = "1.0.3";
   const WATCH_TOGETHER = "880218394199220334";
 
   const settings = phoenix.settings.define({
@@ -27,6 +27,7 @@
     resendWait: { type: "number", title: "Resend wait (ms)", description: "How long to wait for Discord to resend the voice state after a fake switch.", default: 600 },
     resendToggle: { type: "switch", title: "Resend by toggling mute", description: "If Discord does not resend on its own, toggle mute twice so it does. Others may see a short blink.", default: true },
     fakeAutoEnable: { type: "switch", title: "Fake keys switch fake voice on", description: "Pressing a fake key while fake voice is off turns it on.", default: true },
+    fakeAutoMute: { type: "switch", title: "Fake deafen mutes too", description: "Show you muted as well while fake deafen is on, as a real deafen does", default: true },
     gameName: { type: "text", title: "Fake game name", description: "What others see you playing while Fake Game is on.", default: "Minecraft" },
     screenOrder: { type: "text", title: "Screen order", description: "auto, or four screen numbers from Discord's list for slots 1 to 4 (left, main, right, top), like 2,1,3,4.", default: "auto" },
     verbose: { type: "switch", title: "Log every press", description: "Write each key press and its result to the Sunbird console.", default: false },
@@ -75,7 +76,7 @@
     const out = Object.assign({}, d);
     if (fake.cutmic) out.self_mute = false;
     if (fake.mute) out.self_mute = true;
-    if (fake.deafen) { out.self_deaf = true; out.self_mute = true; }
+    if (fake.deafen) { out.self_deaf = true; if (settings.fakeAutoMute !== false) out.self_mute = true; }
     if (fake.camera) out.self_video = true;
     return out;
   }
@@ -189,6 +190,7 @@
   // ---- screens ------------------------------------------------------------
 
   function bounds(screen) {
+    if (!screen || typeof screen !== "object") return null;
     const b = screen.bounds || screen.rect || screen.frame || screen;
     const x = Number(b.x ?? b.left), y = Number(b.y ?? b.top);
     const w = Number(b.width ?? (b.right != null ? b.right - x : NaN));
@@ -198,29 +200,99 @@
 
   /** Slot 2 is the main screen, 1 the nearest on its left, 3 on its right, 4 above it. */
   function slotsFor(list) {
-    const order = String(settings.screenOrder || "auto").trim();
-    if (order !== "auto") {
-      return order.split(/[\s,]+/).slice(0, 4).map((n) => list[Number(n) - 1] || null);
+    const order = String(settings.screenOrder || "auto").trim().toLowerCase();
+    if (order !== "auto" && order !== "") {
+      const used = new Set();
+      const slots = order.split(/[\s,;]+/).filter(Boolean).slice(0, 4).map((n) => {
+        if (!/^\d+$/.test(n)) return null;
+        const at = Number(n) - 1;
+        if (at < 0 || at >= list.length || used.has(at)) return null;
+        used.add(at);
+        return list[at];
+      });
+      while (slots.length < 4) slots.push(null);
+      return slots;
     }
     const placed = list.map((s) => ({ s, b: bounds(s) }));
-    if (placed.some((p) => !p.b)) return [list[1] || null, list[0] || null, list[2] || null, list[3] || null];
+    // This client's screen list carries no bounds, so there is no geometry
+    // to guess from: slot N is entry N, matching its "Screen N" names. The
+    // screen order setting remaps them when that guess is wrong.
+    if (placed.some((p) => !p.b)) return [0, 1, 2, 3].map((i) => list[i] || null);
     const main = placed.find((p) => p.s.primary || p.s.is_primary || (p.b.x === 0 && p.b.y === 0)) || placed[0];
-    const near = (pick, dist) => placed.filter((p) => p !== main && pick(p.b)).sort((a, b) => dist(a.b) - dist(b.b))[0];
+    const taken = new Set([main]);
+    const near = (pick, dist) => {
+      const hit = placed.filter((p) => !taken.has(p) && pick(p.b)).sort((a, b) => dist(a.b) - dist(b.b))[0];
+      if (hit) taken.add(hit);
+      return hit;
+    };
     const m = main.b;
-    const left = near((b) => b.x + b.w <= m.x, (b) => m.x - (b.x + b.w));
-    const right = near((b) => b.x >= m.x + m.w, (b) => b.x - (m.x + m.w));
-    const top = near((b) => b.y + b.h <= m.y, (b) => m.y - (b.y + b.h));
+    const levelY = (b) => b.y < m.y + m.h && m.y < b.y + b.h;
+    const levelX = (b) => b.x < m.x + m.w && m.x < b.x + b.w;
+    const left = near((b) => b.x + b.w <= m.x && levelY(b), (b) => m.x - (b.x + b.w));
+    const right = near((b) => b.x >= m.x + m.w && levelY(b), (b) => b.x - (m.x + m.w));
+    const top = near((b) => b.y + b.h <= m.y && levelX(b), (b) => m.y - (b.y + b.h));
     return [left, main, right, top].map((p) => (p ? p.s : null));
   }
 
   async function readScreens() {
     const got = (await quiet("voice_screens")) || (await quiet("voice_go_live_sources"));
-    const list = Array.isArray(got) ? got : got && typeof got === "object" ? Object.values(got).find(Array.isArray) || [] : [];
+    // A failed read keeps the last known list: one missed answer must not
+    // blank every screen key until the next press.
+    if (got == null) return;
+    let list;
+    if (Array.isArray(got)) list = got;
+    else if (typeof got === "object") {
+      list = Object.values(got).find(Array.isArray);
+      if (list === undefined) return;
+    } else return;
     screens = slotsFor(list);
     dirty = true;
   }
 
-  const screenId = (s) => (s ? s.id ?? s.source_id ?? s.handle ?? s.name : null);
+  function screenId(s) {
+    if (s == null) return null;
+    if (typeof s === "string") return s || null;
+    if (typeof s === "number") return Number.isFinite(s) ? s : null;
+    if (typeof s !== "object") return null;
+    for (const key of ["id", "source_id", "sourceId", "handle", "source"]) {
+      const value = s[key];
+      if (typeof value === "string" && value) return value;
+      if (typeof value === "number" && Number.isFinite(value)) return value;
+      if (value && typeof value === "object") {
+        const nested = screenId(value);
+        if (nested != null) return nested;
+      }
+    }
+    return typeof s.name === "string" && s.name ? s.name : null;
+  }
+
+  const screenKind = (s) => {
+    if (!s || typeof s !== "object") return "screen";
+    const kind = s.kind || s.type;
+    return typeof kind === "string" && kind ? kind : "screen";
+  };
+
+  // null: untried, true: the fork hook answered, false: this loader has no
+  // such command. Only a missing command settles it, so a timeout or a bad
+  // id on one press does not switch the hook off for later presses. This
+  // calls the command directly instead of through quiet(), because a
+  // fork-only command never appears in Discord's hello list and quiet()
+  // would filter it out forever.
+  let streamSourceWorks = null;
+  async function trySetStreamSource(source) {
+    if (streamSourceWorks === false) return false;
+    const id = screenId(source);
+    if (id == null) return false;
+    try {
+      await command("set_stream_source", { id: String(id), kind: screenKind(source) });
+      streamSourceWorks = true;
+      return true;
+    } catch (error) {
+      const message = String(error && error.message ? error.message : error);
+      if (/unknown variant|unknown command|no such command/i.test(message)) streamSourceWorks = false;
+      return false;
+    }
+  }
 
   // ---- fake voice ---------------------------------------------------------
 
@@ -271,12 +343,23 @@
   // ---- key presses ----------------------------------------------------------
 
   async function press(action) {
-    const startShare = (source) => {
+    const startShare = async (source, slot) => {
       const id = screenId(source);
-      return attempt("share", [
+      // Routes are cached by index, and the candidate list changes shape
+      // with and without an id, so one shared "share" route would point at
+      // a different candidate on the next press. Each screen slot keeps
+      // its own route; the plain share key keeps "share".
+      const routeKey = slot ? `share-${slot}` : "share";
+      if (id != null) await trySetStreamSource(source);
+      const done = await attempt(routeKey, [
         ...(id != null ? [["start_stream", { source_id: id }], ["start_stream", { source: id }]] : []),
         ["start_stream", {}],
       ]);
+      // The Stream Deck keys look sharing support up under "share", so a
+      // per-slot result still has to say whether sharing works at all.
+      if (done.ok) support.share = true;
+      else if (typeof support[routeKey] === "string" && support.share !== true) support.share = support[routeKey];
+      return done;
     };
     const stopShare = () => attempt("stop-share", [
       ...(real.streamKey ? [["stop_stream", { stream_key: real.streamKey }]] : []),
@@ -336,7 +419,7 @@
         if (!target) return { ok: false, error: `no screen in slot ${slot}` };
         if (real.sharing && real.screen === slot) return stopShare();
         if (real.sharing) await stopShare();
-        const done = await startShare(target);
+        const done = await startShare(target, slot);
         if (done.ok) real.screen = slot;
         return done;
       }
@@ -405,8 +488,14 @@
   async function pushLoop() {
     let last = "";
     let lastSent = 0;
+    let screenTicks = 0;
     while (running) {
       await phoenix.sleep(Math.max(100, Number(settings.push) || 250));
+      // Screens have no gateway hook to stay fresh with, so re-read them
+      // about every 20 ticks or a plugged or unplugged monitor only shows
+      // on the next press.
+      screenTicks += 1;
+      if (screenTicks >= 20) { screenTicks = 0; await readScreens(); }
       lastSent += 1;
       if (!dirty && lastSent < 20) continue;
       const body = JSON.stringify(snapshot());
