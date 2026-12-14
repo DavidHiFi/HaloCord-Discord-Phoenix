@@ -15,10 +15,23 @@
 
 mod logic;
 
-use std::cell::Cell;
+use std::cell::{
+   Cell,
+   RefCell,
+};
 
 use sunbird::plugin::{
    discord_write::command,
+   gateway::{
+      Filter,
+      Payload,
+      Subscription,
+      subscribe,
+   },
+   host::{
+      defer,
+      sleep,
+   },
    log::{
       Level,
       write,
@@ -29,6 +42,7 @@ use sunbird::plugin::{
    },
    storage,
 };
+use sunbird_sdk::Event;
 
 use crate::logic::Wanted;
 
@@ -40,6 +54,19 @@ const SHA256: &str = include_str!("../native.sha256");
 const URL: &str = "https://[hc-halo-engine]/libhc_halo_engine_native.so";
 /// Where the input profile you had before "studio" is kept, so it comes back even after a restart.
 const PREVIOUS_PROFILE: &str = "previousInputProfile";
+/// Tries at putting the studio profile on after each READY, the commands answering only once an
+/// account is signed in; waits of 2, 4, 6 ... s between them, about 1.5 minutes in all.
+const STUDIO_TRIES: u32 = 8;
+const STUDIO_WAIT_MS: u32 = 2_000;
+/// After the studio profile is on, one look again this much later, in case Discord put its saved
+/// profile back once the session settled.
+const STUDIO_RECHECK_MS: u32 = 30_000;
+
+#[derive(Clone, Copy, PartialEq, Eq, sunbird_sdk::Tag)]
+enum Hook {
+   Ready,
+   Studio,
+}
 
 #[derive(Clone, Copy, PartialEq, Eq, sunbird_sdk::Choice)]
 enum Bitrate {
@@ -340,6 +367,9 @@ impl Options {
 
 thread_local! {
    static LIBRARY: Cell<Option<u32>> = const { Cell::new(None) };
+   /// Bumped by each READY, so an older READY's tries stop.
+   static READY: Cell<u64> = const { Cell::new(0) };
+   static HOOKS: RefCell<Vec<Subscription>> = const { RefCell::new(Vec::new()) };
 }
 
 async fn library() -> Option<u32> {
@@ -369,62 +399,134 @@ fn send(id: u32, text: &str) {
    }
 }
 
-async fn current_profile() -> Option<String> {
+/// What a try at the studio profile found.
+enum Studio {
+   /// Set, from the profile named.
+   Set(String),
+   Already,
+   /// Not now, and why: no account signed in yet, or a command refused.
+   NotYet(String),
+}
+
+async fn current_profile() -> Result<String, String> {
    match command("voice_input_profile".to_owned(), "{}".to_owned()).await {
-      Ok(json) => logic::profile_of(&json),
-      Err(err) => {
-         write(Level::Warn, &format!("engine: input profile not read: {err}"));
-         None
-      },
+      Ok(json) => logic::profile_of(&json).ok_or_else(|| "no profile in the answer".to_owned()),
+      Err(err) => Err(format!("input profile not read: {err}")),
    }
 }
 
-async fn set_profile(profile: &str) -> bool {
+async fn set_profile(profile: &str) -> Result<(), String> {
    let args = format!("{{\"profile\":\"{profile}\"}}");
    match command("set_voice_input_profile".to_owned(), args).await {
-      Ok(_) => true,
-      Err(err) => {
-         write(Level::Warn, &format!("engine: input profile {profile} not set: {err}"));
-         false
-      },
+      Ok(_) => Ok(()),
+      Err(err) => Err(format!("input profile {profile} not set: {err}")),
    }
 }
 
 /// Puts Phoenix on its studio profile, keeping the one it was on.
-async fn studio_on() {
-   let Some(profile) = current_profile().await else {
-      return;
+async fn studio_on() -> Studio {
+   let profile = match current_profile().await {
+      Ok(profile) => profile,
+      Err(err) => return Studio::NotYet(err),
    };
    if profile == "studio" {
-      return;
+      return Studio::Already;
    }
    if storage::get(PREVIOUS_PROFILE).is_none() && storage::set(PREVIOUS_PROFILE, &format!("\"{profile}\"")).is_err() {
-      return;
+      return Studio::NotYet("the earlier profile could not be kept".to_owned());
    }
-   if set_profile("studio").await {
-      write(Level::Info, &format!("engine: input profile studio (was {profile})"));
+   match set_profile("studio").await {
+      Ok(()) => Studio::Set(profile),
+      Err(err) => Studio::NotYet(err),
    }
 }
 
-/// Puts back the profile kept by [`studio_on`], if Phoenix is still on studio.
+/// Puts back the profile kept by [`studio_on`], if Phoenix is still on studio. The kept profile is
+/// forgotten only once that is done or Phoenix is already off studio; after a failed command it
+/// stays, and the next READY tries again.
 async fn studio_off() {
    let Some(kept) = storage::get(PREVIOUS_PROFILE) else {
       return;
    };
    let previous = kept.trim().trim_matches('"').to_owned();
-   if current_profile().await.as_deref() == Some("studio")
-      && !previous.is_empty()
-      && previous.chars().all(|c| c.is_ascii_alphanumeric() || c == '_')
-      && set_profile(&previous).await
-   {
-      write(Level::Info, &format!("engine: input profile {previous} again"));
+   let usable = !previous.is_empty() && previous.chars().all(|c| c.is_ascii_alphanumeric() || c == '_');
+   match current_profile().await {
+      Ok(profile) if profile == "studio" && usable => {
+         match set_profile(&previous).await {
+            Ok(()) => write(Level::Info, &format!("engine: input profile {previous} again")),
+            Err(err) => {
+               write(Level::Warn, &format!("engine: {err}; tried again after the next READY"));
+               return;
+            },
+         }
+      },
+      Ok(_) => {},
+      Err(err) => {
+         write(Level::Warn, &format!("engine: {err}; tried again after the next READY"));
+         return;
+      },
    }
    storage::delete(PREVIOUS_PROFILE);
 }
 
-async fn apply(options: &Options) {
+fn wants_studio() -> bool {
+   let options = Options::load();
+   options.engine && options.studio
+}
+
+/// After READY `generation`: puts the studio profile on, trying again while the commands aren't
+/// answering yet, then looks once more a little later. Stops when a newer READY takes over or the
+/// setting goes off.
+async fn studio_after_ready(generation: u64) {
+   if READY.get() == generation && !wants_studio() {
+      // A profile left to put back by a switch-off whose command failed.
+      studio_off().await;
+      return;
+   }
+   let current = || READY.get() == generation && wants_studio();
+   for attempt in 1..=STUDIO_TRIES {
+      if !current() {
+         return;
+      }
+      match studio_on().await {
+         Studio::Set(was) => {
+            write(Level::Info, &format!("engine: input profile studio after READY (was {was}, try {attempt})"));
+            break;
+         },
+         Studio::Already => {
+            write(Level::Info, &format!("engine: input profile already studio after READY (try {attempt})"));
+            break;
+         },
+         Studio::NotYet(err) if attempt == STUDIO_TRIES => {
+            write(Level::Warn, &format!("engine: studio input profile not set after READY, {STUDIO_TRIES} tries: {err}"));
+            return;
+         },
+         Studio::NotYet(_) => sleep(STUDIO_WAIT_MS * attempt).await,
+      }
+   }
+   sleep(STUDIO_RECHECK_MS).await;
+   if !current() {
+      return;
+   }
+   match studio_on().await {
+      Studio::Set(was) => write(Level::Info, &format!("engine: Discord put the input profile back to {was}; studio again")),
+      Studio::Already => {},
+      Studio::NotYet(err) => write(Level::Warn, &format!("engine: studio input profile not checked again: {err}")),
+   }
+}
+
+/// `at_start`: before READY the commands may not answer yet, which READY's own tries cover, so a
+/// miss then is only noted.
+async fn apply(options: &Options, at_start: bool) {
    if options.engine && options.studio {
-      studio_on().await;
+      match studio_on().await {
+         Studio::Set(was) => write(Level::Info, &format!("engine: input profile studio (was {was})")),
+         Studio::Already => {},
+         Studio::NotYet(err) if at_start => {
+            write(Level::Info, &format!("engine: studio input profile waits for READY ({err})"));
+         },
+         Studio::NotYet(err) => write(Level::Warn, &format!("engine: {err}")),
+      }
    } else {
       studio_off().await;
    }
@@ -443,18 +545,43 @@ struct Engine;
 #[sunbird_sdk::plugin(
    platform: "linux",
    settings: Options,
-   grants: [native, discord_write],
+   grants: [native, discord_write, gateway],
    description: "Halo's voice engine on Phoenix: the stereo loader's bit rate and studio input, HaloAudio's microphone equalizer, reverb and silence switch, call voice boost, MicSpamGuard and Force Mono",
-   version: "0.2.0",
+   version: "0.2.1",
    author: "Halo",
+   tags: Hook,
 )]
 impl Plugin for Engine {
    async fn init() -> Result<(), String> {
-      apply(&Options::load()).await;
+      let all = Filter {
+         channel: None,
+         guild:   None,
+         author:  None,
+      };
+      // Each READY (start, account switch, a reconnect that isn't resumed) puts studio on again:
+      // at a start before sign-in the commands don't answer yet.
+      let ready = subscribe(Hook::Ready.into(), Event::Ready.name(), all).map_err(|err| err.name().to_owned())?;
+      HOOKS.with_borrow_mut(|hooks| hooks.push(ready));
+      apply(&Options::load(), true).await;
       Ok(())
    }
 
    async fn setting_changed(_key: OptionsKey, settings: Options) {
-      apply(&settings).await;
+      apply(&settings, false).await;
+   }
+
+   async fn gateway_event(tag: Hook, _payload: &Payload) {
+      if tag == Hook::Ready {
+         let generation = READY.get() + 1;
+         READY.set(generation);
+         // Commands wait outside the gateway's own hook.
+         defer(Hook::Studio.into(), generation);
+      }
+   }
+
+   async fn deferred(tag: Hook, id: u64) {
+      if tag == Hook::Studio {
+         studio_after_ready(id).await;
+      }
    }
 }

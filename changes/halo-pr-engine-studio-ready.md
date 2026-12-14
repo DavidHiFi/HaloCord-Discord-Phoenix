@@ -1,0 +1,1 @@
+- **HaloCord Engine:** the studio input profile is put on again after each READY, trying for about a minute and a half while Discord's commands don't answer yet (a start before sign-in left it off before), and checked once more 30 s later; the log says what it set. The README says how it shares the microphone with a Sunbird build that has Stereo voice.
