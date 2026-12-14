@@ -1,0 +1,1 @@
+- **Custom RPC:** Party size and Party max settings, shown when both are set.
