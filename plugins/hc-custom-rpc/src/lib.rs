@@ -112,7 +112,7 @@ fn look(options: &Options, started: u64) -> Look {
 /// True when the activity is up, or there is nothing to show. False when
 /// Discord's local activity socket refused, which at a fresh start usually
 /// means Phoenix has not opened it yet and a retry is worth it.
-async fn show(options: &Options) -> bool {
+async fn show(options: &Options, force: bool) -> bool {
    let Some(client) = logic::app_id(&options.app) else {
       STATE.with_borrow_mut(|state| {
          state.shown = None;
@@ -122,7 +122,7 @@ async fn show(options: &Options) -> bool {
    };
    let started = STATE.with_borrow(|state| state.started).unwrap_or_else(now);
    let json = logic::activity(&look(options, started));
-   if STATE.with_borrow(|state| state.sent.as_ref().is_some_and(|(id, sent)| *id == client && *sent == json)) {
+   if !force && STATE.with_borrow(|state| state.sent.as_ref().is_some_and(|(id, sent)| *id == client && *sent == json)) {
       return true;
    }
    match show_activity(client, json.clone()).await {
@@ -159,7 +159,7 @@ struct CustomRpc;
    enabled: false,
    warning: "Shows the activity you write on your profile for everyone who can see your activity",
    description: "Shows an activity you write yourself on your profile",
-   version: "0.1.1",
+   version: "0.1.2",
    author: "DavidHiFi",
 )]
 impl Plugin for CustomRpc {
@@ -173,10 +173,16 @@ impl Plugin for CustomRpc {
    }
 
    async fn deferred(_tag: u32, run: u64) {
+      // Other apps on the PC push their own activity and take the headline
+      // slot, so keep showing ours every 30 seconds.
+      let mut shown = false;
       let mut tries = 0;
       while RUN.get() == run {
-         if show(&Options::load()).await {
-            return;
+         if show(&Options::load(), shown).await {
+            shown = true;
+            tries = 0;
+            sleep(30_000).await;
+            continue;
          }
          tries += 1;
          if tries >= 30 {
