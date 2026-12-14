@@ -1,6 +1,9 @@
 mod logic;
 
-use std::cell::RefCell;
+use std::cell::{
+   Cell,
+   RefCell,
+};
 
 use logic::Look;
 use sunbird::plugin::{
@@ -8,7 +11,11 @@ use sunbird::plugin::{
       Activity,
       show_activity,
    },
-   host::now,
+   host::{
+      defer,
+      now,
+      sleep,
+   },
    log::{
       Level,
       write,
@@ -80,6 +87,7 @@ struct State {
 
 thread_local! {
    static STATE: RefCell<State> = RefCell::new(State::default());
+   static RUN: Cell<u64> = const { Cell::new(0) };
 }
 
 fn look(options: &Options, started: u64) -> Look {
@@ -101,30 +109,45 @@ fn look(options: &Options, started: u64) -> Look {
    }
 }
 
-async fn show(options: &Options) {
+/// True when the activity is up, or there is nothing to show. False when
+/// Discord's local activity socket refused, which at a fresh start usually
+/// means Phoenix has not opened it yet and a retry is worth it.
+async fn show(options: &Options, force: bool) -> bool {
    let Some(client) = logic::app_id(&options.app) else {
       STATE.with_borrow_mut(|state| {
          state.shown = None;
          state.sent = None;
       });
-      return;
+      return true;
    };
-   let started = STATE.with_borrow_mut(|state| *state.started.get_or_insert_with(now));
+   let started = STATE.with_borrow(|state| state.started).unwrap_or_else(now);
    let json = logic::activity(&look(options, started));
-   if STATE.with_borrow(|state| state.sent.as_ref().is_some_and(|(id, sent)| *id == client && *sent == json)) {
-      return;
+   if !force && STATE.with_borrow(|state| state.sent.as_ref().is_some_and(|(id, sent)| *id == client && *sent == json)) {
+      return true;
    }
    match show_activity(client, json.clone()).await {
-      Ok(activity) => STATE.with_borrow_mut(|state| {
-         // The old handle goes only after the new activity is up, so it never flickers off.
-         state.shown = Some(activity);
-         state.sent = Some((client, json));
-      }),
+      Ok(activity) => {
+         STATE.with_borrow_mut(|state| {
+            // The old handle goes only after the new activity is up, so it never flickers off.
+            state.shown = Some(activity);
+            state.sent = Some((client, json));
+            if state.started.is_none() {
+               state.started = Some(started);
+            }
+         });
+         true
+      },
       Err(err) => {
          write(Level::Info, &format!("hc-custom-rpc: {err}"));
-         toast("Custom RPC could not show the activity. Check the app ID");
+         false
       },
    }
+}
+
+fn restart() {
+   let run = RUN.get() + 1;
+   RUN.set(run);
+   defer(0, run);
 }
 
 struct CustomRpc;
@@ -136,16 +159,37 @@ struct CustomRpc;
    enabled: false,
    warning: "Shows the activity you write on your profile for everyone who can see your activity",
    description: "Shows an activity you write yourself on your profile",
-   version: "0.1.0",
+   version: "0.1.2",
    author: "DavidHiFi",
 )]
 impl Plugin for CustomRpc {
    async fn init() -> Result<(), String> {
-      show(&Options::load()).await;
+      restart();
       Ok(())
    }
 
-   async fn setting_changed(_key: OptionsKey, options: Options) {
-      show(&options).await;
+   async fn setting_changed(_key: OptionsKey, _options: Options) {
+      restart();
+   }
+
+   async fn deferred(_tag: u32, run: u64) {
+      // Other apps on the PC push their own activity and take the headline
+      // slot, so keep showing ours every 30 seconds.
+      let mut shown = false;
+      let mut tries = 0;
+      while RUN.get() == run {
+         if show(&Options::load(), shown).await {
+            shown = true;
+            tries = 0;
+            sleep(30_000).await;
+            continue;
+         }
+         tries += 1;
+         if tries >= 30 {
+            toast("Custom RPC could not show the activity. Check the app ID");
+            return;
+         }
+         sleep(2_000).await;
+      }
    }
 }

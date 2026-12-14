@@ -1,0 +1,2 @@
+- **Custom RPC:** the activity now waits for Discord to be ready after a fresh start instead of giving up on the first try, so it comes back on its own after restarting Discord.
+- **Custom RPC:** the activity re-shows itself every 30 seconds, so another app pushing its own activity does not steal the headline slot on your profile.
