@@ -2,6 +2,25 @@
 
 ## Unreleased
 
+- **Custom RPC:** Party size and Party max settings, shown when both are set.
+- **Deck:** a "Fake deafen mutes too" setting, screen keys keep the last good screen list after a failed read, each screen slot keeps its own share route, and the screen list refreshes on its own.
+- **Fake Voice:** new /fakedeafen_mute switches fake mute and deafen together. With "Fake deafen mutes too" on, turning fake deafen on also turns fake mute on.
+- **Find Reply:** "Count replies to the author" now counts replies to any of the author's messages, as the original did. The author's own reply to the message always counts.
+- **Follow User:** picking Follow joins them at once; "Only while I'm in voice" gates automatic following only.
+- **Quest Completer:** the missing quest button is back under Home in the server list, showing how many quests are running or waiting. Pressing it finishes every quest the plugin can, accepting new ones too.
+- **Reaction Logger:** an "Ignore my own reactions" setting, on by default as in the original.
+- **Follow Majority** follows at 75 percent, **Random Voice** skips channels with fewer than 4 people, **USRBG** reads from the live host, and **Click to Unmute** starts off, as the originals did.
+- **Show Connections:** platform logos and GitHub organizations now show by default, as the original did.
+- **Account Panel Server Profile:** the strip above your account row now starts off, as the original did.
+- **Better Formatting:** marks inside backticks are formatted by default again.
+- **Fake Voice:** fake deafen no longer shows you muted by default; the two toggles are separate as in the original.
+- **Last Online:** only a real offline status stamps the time (invisible no longer counts), and the time starts in the short form.
+- **Download All Attachments:** Discord's media proxy links are used by default.
+- **Copy Profile Colors:** copies your global colours in a server by default again.
+- **Forward Meta:** the jump link to the original message shows by default.
+- **Better Joined Date:** days are counted by elapsed time, as the original did.
+- **Download Voice Message:** only audio attachments are taken, not every file on a voice message.
+- **Message Fetch Timer:** a channel keeps its first timing instead of being overwritten by every fetch.
 - **Custom RPC:** the activity now waits for Discord to be ready after a fresh start instead of giving up on the first try, so it comes back on its own after restarting Discord.
 - **Custom RPC:** the activity re-shows itself every 30 seconds, so another app pushing its own activity does not steal the headline slot on your profile.
 - **StreamEnhancer:** Stream picture (each streamer's brightness, contrast, saturation, hue and warmth, drawn on the GPU matrix Phoenix draws Go Live and cameras with), a higher Go Live frame rate and the encoder's own limit lifted with the cap, and a read-only camera check that logs where the camera's 720p30 comes from.

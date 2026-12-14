@@ -1,1 +1,0 @@
-- **Deck:** a "Fake deafen mutes too" setting, screen keys keep the last good screen list after a failed read, each screen slot keeps its own share route, and the screen list refreshes on its own.
