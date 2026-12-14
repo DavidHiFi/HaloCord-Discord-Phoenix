@@ -15,7 +15,6 @@
 
 (() => {
   const VERSION = "1.0.3";
-  const WATCH_TOGETHER = "880218394199220334";
 
   const settings = phoenix.settings.define({
     port: { type: "number", title: "Bridge port", description: "Where the Stream Deck plugin listens on this computer.", default: 47830 },

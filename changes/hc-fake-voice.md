@@ -1,0 +1,1 @@
+- **Fake Voice:** new "Cut mic" setting really mutes your mic while others see it unmuted, and fake switch changes reach others in the call at once instead of at your next voice change.
