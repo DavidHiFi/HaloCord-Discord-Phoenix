@@ -16,7 +16,7 @@ pub struct Seen {
 
 /// Folds one status into what we know. Returns whether anything changed.
 pub fn update(map: &mut HashMap<u64, Seen>, user: u64, status: &str, now: u64) -> bool {
-   let offline = matches!(status, "offline" | "invisible");
+   let offline = status == "offline";
    match map.get_mut(&user) {
       Some(seen) if !offline => {
          let changed = !seen.online || seen.last_offline.is_some();

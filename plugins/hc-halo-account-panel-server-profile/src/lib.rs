@@ -42,7 +42,7 @@ struct Options {
       title = "Show my server profile",
       description = "In a server where you set a nickname or a server picture, show them above \
                      your account row. Off hides it",
-      default = true
+      default = false
    )]
    show:    bool,
    #[setting(

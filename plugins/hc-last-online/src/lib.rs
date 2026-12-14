@@ -73,7 +73,7 @@ struct Options {
       key = "wording",
       title = "Wording",
       description = "How the time is written",
-      default = Wording::Ago
+      default = Wording::Short
    )]
    wording: Wording,
    #[setting(

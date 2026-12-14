@@ -19,11 +19,11 @@ pub const fn created(id: u64) -> u64 {
    (id >> 22) + DISCORD_EPOCH
 }
 
-/// Whole days from `then` to `now`, both in local milliseconds, counted by
-/// calendar day as BetterJoinedDate did, never below zero.
+/// Whole elapsed days from `then` to `now`, both in local milliseconds,
+/// never below zero.
 #[must_use]
 pub fn days_between(then: i64, now: i64) -> i64 {
-   (now.div_euclid(86_400_000) - then.div_euclid(86_400_000)).max(0)
+   (now - then).max(0) / 86_400_000
 }
 
 /// "Today", "Yesterday" or "N days ago".
@@ -113,10 +113,11 @@ mod tests {
    }
 
    #[test]
-   fn counts_calendar_days() {
+   fn counts_elapsed_days() {
       let day = 86_400_000;
       assert_eq!(days_between(10 * day + 5, 10 * day + 9), 0);
-      assert_eq!(days_between(10 * day + day - 1, 11 * day), 1);
+      assert_eq!(days_between(10 * day + day - 1, 11 * day), 0);
+      assert_eq!(days_between(10 * day + day - 1, 12 * day), 1);
       assert_eq!(days_between(11 * day, 10 * day), 0);
       assert_eq!(ago(0), "Today");
       assert_eq!(ago(1), "Yesterday");
