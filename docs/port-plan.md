@@ -314,3 +314,10 @@ From the p10 list (statuscommand to ZIPplus). Quest Completer was already ported
 - Better Ban Reasons (`plugins/hc-better-ban-reasons`, switched off): Phoenix has no ban modal for plugins, so `/betterban <person> [reason]` picks from your saved reasons (each with its delete window), Discord's plain ones, or a written reason, then confirms before banning.
 - Audit Log Channel (`plugins/hc-audit-log-channel`): the channel-list row waits on a sidebar hook, so the page opens from the server's menu instead, with search over the loaded entries, loading older entries, and the name-hiding the original page did in Streamer Mode.
 - Client Side Block (`plugins/hc-client-side-block`): the message-hiding core (blocked people and your list, server lists, a person's menu toggle) through the rewrite hide hook. Hiding voice channels, member list entries, empty role headings and reply bars waits on fork hooks; those settings stay and say so.
+
+## Plugins that need HaloBridge's desktop helper (13 December 2026)
+
+Both load on stock Sunbird; what they do comes from the same desktop helper `hc-halo-bridge` talks to, which is part of a Linux desktop setup and not in this repo.
+
+- Clips (`plugins/hc-halo-clips`, from HaloCord Yapfast's Clips): Clip and Record buttons in the account row and `/clip`. Phoenix's own clip recorder is Windows-only, so the helper keeps the last 30 seconds of the stream you share or watch and saves or records it; without the helper every press says so.
+- Music Controls (`plugins/hc-halo-music-panel`, from HaloCord PanelLayout's music and ping monitor modules): the song playing in any desktop media player, with its buttons, and a ping, memory and uptime line above the account. Plugins cannot read the desktop's players, so the helper reads them; the ping works without it. HaloCord's synced lyrics are not ported.
