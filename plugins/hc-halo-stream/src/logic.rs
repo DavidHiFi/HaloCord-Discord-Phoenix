@@ -88,9 +88,356 @@ pub fn preview_answer(answer: &[u8]) -> Result<String, String> {
    }
 }
 
+/// The streamer a stream key names: `guild:{guild}:{channel}:{user}` or `call:{channel}:{user}`.
+#[must_use]
+pub fn streamer_of(key: &str) -> Option<u64> {
+   match stream_kind(key) {
+      StreamKind::Server | StreamKind::Call => key.rsplit(':').next()?.parse().ok(),
+      StreamKind::Other => None,
+   }
+}
+
+/// One streamer's picture, as StreamEnhancer's Picture panel kept it.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Picture {
+   pub brightness: f64,
+   pub contrast:   f64,
+   pub saturation: f64,
+   pub hue:        f64,
+   pub warmth:     f64,
+   pub enhance:    bool,
+}
+
+impl Default for Picture {
+   fn default() -> Self {
+      Self { brightness: 1.0, contrast: 1.0, saturation: 1.0, hue: 0.0, warmth: 0.0, enhance: false }
+   }
+}
+
+/// Each slider: its name, least, most and step.
+pub const BRIGHTNESS: (f64, f64, f64) = (0.5, 1.8, 0.01);
+pub const CONTRAST: (f64, f64, f64) = (0.5, 1.6, 0.01);
+pub const SATURATION: (f64, f64, f64) = (0.0, 2.0, 0.01);
+pub const HUE: (f64, f64, f64) = (-180.0, 180.0, 1.0);
+pub const WARMTH: (f64, f64, f64) = (-1.0, 1.0, 0.01);
+/// The most streamers kept, so the saved list can't grow without end.
+pub const MOST_PICTURES: usize = 200;
+
+/// Rec. 709's weights of red, green and blue in what the eye sees as light.
+const LUMA: [f64; 3] = [0.2126, 0.7152, 0.0722];
+/// The middle grey contrast turns around, 128 of 255.
+const MID: f64 = 128.0 / 255.0;
+/// Saturation is drawn at least this much, so the colours never flatten to one line (the matrix
+/// would then have no inverse to draw it through); grey to the eye.
+const LEAST_SATURATION: f64 = 0.05;
+
+fn clamp(value: f64, (least, most, _): (f64, f64, f64), plain: f64) -> f64 {
+   if value.is_finite() { value.clamp(least, most) } else { plain }
+}
+
+impl Picture {
+   /// The picture with every value inside its slider's range.
+   #[must_use]
+   pub fn clamped(self) -> Self {
+      Self {
+         brightness: clamp(self.brightness, BRIGHTNESS, 1.0),
+         contrast:   clamp(self.contrast, CONTRAST, 1.0),
+         saturation: clamp(self.saturation, SATURATION, 1.0),
+         hue:        clamp(self.hue, HUE, 0.0),
+         warmth:     clamp(self.warmth, WARMTH, 0.0),
+         enhance:    self.enhance,
+      }
+   }
+
+   /// Whether it draws the stream as Discord does.
+   #[must_use]
+   pub fn plain(self) -> bool {
+      let near = |value: f64, to: f64| (value - to).abs() < 0.005;
+      let picture = self.clamped();
+      !picture.enhance
+         && near(picture.brightness, 1.0)
+         && near(picture.contrast, 1.0)
+         && near(picture.saturation, 1.0)
+         && near(picture.hue, 0.0)
+         && near(picture.warmth, 0.0)
+   }
+
+   /// The colour change, `rgb' = m · rgb + b` with RGB from 0 to 1, as rows of three
+   /// coefficients and the offset. Levels first (brightness and warmth scale each channel,
+   /// contrast turns around the middle grey), then saturation and hue turn the colours keeping
+   /// each one's light, as the Picture panel drew them.
+   #[must_use]
+   pub fn affine(self) -> [[f64; 4]; 3] {
+      let picture = self.clamped();
+      let (mut brightness, mut contrast, mut saturation) = (picture.brightness, picture.contrast, picture.saturation);
+      if picture.enhance {
+         brightness *= 1.04;
+         contrast *= 1.12;
+         saturation *= 1.25;
+      }
+      let saturation = saturation.max(LEAST_SATURATION);
+      let gains = [1.0 + 0.15 * picture.warmth, 1.0, 1.0 - 0.15 * picture.warmth];
+      let turn = multiply(hue_matrix(picture.hue), saturation_matrix(saturation));
+      let offset = MID * (1.0 - contrast);
+      let mut out = [[0.0; 4]; 3];
+      for (row, line) in out.iter_mut().enumerate() {
+         for column in 0..3 {
+            line[column] = turn[row][column] * contrast * brightness * gains[column];
+         }
+         // Grey stays grey through the turn: each row's offset is the turn's row times the levels'.
+         line[3] = (0..3).map(|k| turn[row][k] * offset).sum();
+      }
+      out
+   }
+
+   /// What the native library takes: `m=` and the twelve numbers.
+   #[must_use]
+   pub fn native_arg(self) -> String {
+      let numbers = self.affine().iter().flatten().map(|n| format!("{n:.6}")).collect::<Vec<_>>();
+      format!("m={}", numbers.join(","))
+   }
+}
+
+fn saturation_matrix(saturation: f64) -> [[f64; 3]; 3] {
+   let mut matrix = [[0.0; 3]; 3];
+   for (row, line) in matrix.iter_mut().enumerate() {
+      for (column, cell) in line.iter_mut().enumerate() {
+         *cell = (1.0 - saturation) * LUMA[column] + if row == column { saturation } else { 0.0 };
+      }
+   }
+   matrix
+}
+
+/// The hue turned by `degrees`, keeping each colour's light (as CSS's hue-rotate).
+fn hue_matrix(degrees: f64) -> [[f64; 3]; 3] {
+   let (sin, cos) = degrees.to_radians().sin_cos();
+   [
+      [0.213 + cos * 0.787 - sin * 0.213, 0.715 - cos * 0.715 - sin * 0.715, 0.072 - cos * 0.072 + sin * 0.928],
+      [0.213 - cos * 0.213 + sin * 0.143, 0.715 + cos * 0.285 + sin * 0.140, 0.072 - cos * 0.072 - sin * 0.283],
+      [0.213 - cos * 0.213 - sin * 0.787, 0.715 - cos * 0.715 + sin * 0.715, 0.072 + cos * 0.928 + sin * 0.072],
+   ]
+}
+
+fn multiply(a: [[f64; 3]; 3], b: [[f64; 3]; 3]) -> [[f64; 3]; 3] {
+   let mut product = [[0.0; 3]; 3];
+   for (row, line) in product.iter_mut().enumerate() {
+      for (column, cell) in line.iter_mut().enumerate() {
+         *cell = (0..3).map(|k| a[row][k] * b[k][column]).sum();
+      }
+   }
+   product
+}
+
+/// The streamers' pictures as saved: `{"<user id>": [brightness, contrast, saturation, hue,
+/// warmth, enhance 0 or 1], ...}`, plain pictures left out.
+#[must_use]
+pub fn encode_pictures(pictures: &std::collections::BTreeMap<u64, Picture>) -> String {
+   let rows = pictures
+      .iter()
+      .filter(|(_, picture)| !picture.plain())
+      .take(MOST_PICTURES)
+      .map(|(user, picture)| {
+         let p = picture.clamped();
+         format!(
+            "\"{user}\":[{:.3},{:.3},{:.3},{:.1},{:.3},{}]",
+            p.brightness,
+            p.contrast,
+            p.saturation,
+            p.hue,
+            p.warmth,
+            u8::from(p.enhance)
+         )
+      })
+      .collect::<Vec<_>>();
+   format!("{{{}}}", rows.join(","))
+}
+
+/// One saved row read back: six numbers, the last 0 or 1.
+#[must_use]
+pub fn decode_picture(numbers: &[f64]) -> Option<Picture> {
+   let [brightness, contrast, saturation, hue, warmth, enhance] = numbers else {
+      return None;
+   };
+   let picture = Picture {
+      brightness: *brightness,
+      contrast:   *contrast,
+      saturation: *saturation,
+      hue:        *hue,
+      warmth:     *warmth,
+      enhance:    *enhance >= 0.5,
+   };
+   numbers.iter().all(|n| n.is_finite()).then(|| picture.clamped())
+}
+
+/// Whose picture is drawn. The library adjusts every video frame Phoenix draws on the GPU (it
+/// can't tell whose a frame is), so a picture is drawn only while one stream is watched: that
+/// streamer's. With several watched, none (Discord's own). Until the watched streams are known
+/// for sure (the plugin may have started while some were on screen, which no event names), and
+/// while none is watched, only the streamer whose panel is open, so its sliders show.
+#[must_use]
+pub fn drawn_streamer(watching: &Watching, panel: Option<u64>) -> Option<u64> {
+   if !watching.sure {
+      return panel;
+   }
+   match watching.count() {
+      0 => panel,
+      1 => watching.streamer(),
+      _ => None,
+   }
+}
+
+/// The streams this client watches, newest last, from `STREAM_CREATE` and `STREAM_DELETE`; the
+/// newest one watched is the one whose picture is drawn.
+#[derive(Debug, Default)]
+pub struct Watching {
+   keys: Vec<String>,
+   /// Whether `keys` are all the streams watched: from the gateway's `READY` (a fresh start,
+   /// nothing watched yet) or this account leaving its call, until the plugin stops.
+   sure: bool,
+}
+
+impl Watching {
+   /// Nothing is watched now (a fresh session, or the call left): every later stream is known.
+   pub fn start_over(&mut self) {
+      self.keys.clear();
+      self.sure = true;
+   }
+
+   /// A stream joined (or updated), unless it is `me`'s own.
+   pub fn join(&mut self, key: &str, me: u64) {
+      if streamer_of(key).is_none_or(|user| user == me) {
+         return;
+      }
+      if !self.keys.iter().any(|known| known == key) {
+         self.keys.push(key.to_owned());
+      }
+   }
+
+   pub fn leave(&mut self, key: &str) {
+      self.keys.retain(|known| known != key);
+   }
+
+   /// The streamer drawn now: the newest stream still watched.
+   #[must_use]
+   pub fn streamer(&self) -> Option<u64> {
+      self.keys.last().and_then(|key| streamer_of(key))
+   }
+
+   /// How many streams are watched.
+   #[must_use]
+   pub fn count(&self) -> usize {
+      self.keys.len()
+   }
+
+   /// Whether `user`'s stream is watched.
+   #[must_use]
+   pub fn watches(&self, user: u64) -> bool {
+      self.keys.iter().any(|key| streamer_of(key) == Some(user))
+   }
+}
+
 #[cfg(test)]
 mod tests {
    use super::*;
+
+   fn apply(affine: [[f64; 4]; 3], rgb: [f64; 3]) -> [f64; 3] {
+      [0, 1, 2].map(|row| (0..3).map(|k| affine[row][k] * rgb[k]).sum::<f64>() + affine[row][3])
+   }
+
+   #[test]
+   fn a_plain_picture_draws_as_discord() {
+      let plain = Picture::default();
+      assert!(plain.plain());
+      let affine = plain.affine();
+      for rgb in [[0.0, 0.0, 0.0], [1.0, 1.0, 1.0], [0.2, 0.6, 0.9]] {
+         let out = apply(affine, rgb);
+         for i in 0..3 {
+            assert!((out[i] - rgb[i]).abs() < 1e-3, "{rgb:?} -> {out:?}");
+         }
+      }
+      assert!(!Picture { enhance: true, ..plain }.plain());
+      assert!(!Picture { hue: 10.0, ..plain }.plain());
+   }
+
+   #[test]
+   fn the_sliders_move_the_picture_the_right_way() {
+      let grey = [0.5, 0.5, 0.5];
+      let brighter = apply(Picture { brightness: 1.4, ..Picture::default() }.affine(), grey);
+      assert!(brighter.iter().all(|c| *c > 0.6), "{brighter:?}");
+      let warmer = apply(Picture { warmth: 1.0, ..Picture::default() }.affine(), grey);
+      assert!(warmer[0] > grey[0] && warmer[2] < grey[2], "{warmer:?}");
+      // Contrast turns around the middle grey: dark gets darker, light lighter, mid stays.
+      let contrast = Picture { contrast: 1.5, ..Picture::default() }.affine();
+      assert!(apply(contrast, [0.2; 3])[0] < 0.2 && apply(contrast, [0.8; 3])[0] > 0.8);
+      assert!((apply(contrast, [MID; 3])[1] - MID).abs() < 1e-3);
+      // No saturation: grey to the eye, but never quite flat.
+      let grey_out = apply(Picture { saturation: 0.0, ..Picture::default() }.affine(), [1.0, 0.0, 0.0]);
+      assert!((grey_out[0] - grey_out[1]).abs() < 0.06 && (grey_out[1] - grey_out[2]).abs() < 0.06, "{grey_out:?}");
+      // Hue keeps grey grey.
+      let turned = apply(Picture { hue: 120.0, ..Picture::default() }.affine(), grey);
+      assert!(turned.iter().all(|c| (c - 0.5).abs() < 0.01), "{turned:?}");
+   }
+
+   #[test]
+   fn values_are_held_to_the_sliders() {
+      let wild = Picture { brightness: 9.0, contrast: -1.0, saturation: f64::NAN, hue: 500.0, warmth: -3.0, enhance: false };
+      let held = wild.clamped();
+      assert_eq!(held, Picture { brightness: 1.8, contrast: 0.5, saturation: 1.0, hue: 180.0, warmth: -1.0, enhance: false });
+      let arg = Picture { brightness: 1.2, ..Picture::default() }.native_arg();
+      assert!(arg.starts_with("m=") && arg[2..].split(',').count() == 12, "{arg}");
+   }
+
+   #[test]
+   fn pictures_are_saved_and_read_back() {
+      let mut pictures = std::collections::BTreeMap::new();
+      pictures.insert(42, Picture { brightness: 1.2, hue: -30.0, enhance: true, ..Picture::default() });
+      pictures.insert(7, Picture::default());
+      let saved = encode_pictures(&pictures);
+      assert_eq!(saved, "{\"42\":[1.200,1.000,1.000,-30.0,0.000,1]}");
+      assert_eq!(decode_picture(&[1.2, 1.0, 1.0, -30.0, 0.0, 1.0]), Some(Picture { brightness: 1.2, hue: -30.0, enhance: true, ..Picture::default() }));
+      assert_eq!(decode_picture(&[1.0, 1.0, 1.0, 0.0, 0.0]), None);
+      assert_eq!(decode_picture(&[f64::INFINITY, 1.0, 1.0, 0.0, 0.0, 0.0]), None);
+   }
+
+   #[test]
+   fn the_newest_watched_stream_is_drawn() {
+      let mut watching = Watching::default();
+      watching.join("guild:1:2:30", 9);
+      watching.join("call:5:40", 9);
+      watching.join("guild:1:2:9", 9);
+      assert_eq!(watching.streamer(), Some(40));
+      assert!(!watching.watches(9), "your own stream isn't watched");
+      watching.join("guild:1:2:30", 9);
+      assert_eq!(watching.streamer(), Some(40), "an update keeps the order");
+      watching.leave("call:5:40");
+      assert_eq!(watching.streamer(), Some(30));
+      assert!(watching.watches(30) && !watching.watches(40));
+      watching.join("other", 9);
+      assert_eq!(watching.streamer(), Some(30), "a key of another shape is left out");
+      assert_eq!(watching.count(), 1);
+   }
+
+   #[test]
+   fn a_picture_is_drawn_only_for_one_stream() {
+      let mut watching = Watching::default();
+      // Started mid-call: a stream already watched is unknown, so only the panel's preview.
+      watching.join("guild:1:2:40", 9);
+      assert_eq!(drawn_streamer(&watching, None), None, "another stream may be on screen");
+      assert_eq!(drawn_streamer(&watching, Some(40)), Some(40));
+      watching.start_over();
+      assert_eq!(drawn_streamer(&watching, None), None);
+      assert_eq!(drawn_streamer(&watching, Some(5)), Some(5), "nothing known watched: the open panel's");
+      watching.join("guild:1:2:30", 9);
+      assert_eq!(drawn_streamer(&watching, None), Some(30));
+      assert_eq!(drawn_streamer(&watching, Some(5)), Some(30), "another's panel never tints the watched stream");
+      watching.join("guild:1:2:40", 9);
+      assert_eq!(drawn_streamer(&watching, Some(30)), None, "two streams on screen: Discord's own");
+      watching.leave("guild:1:2:30");
+      assert_eq!(drawn_streamer(&watching, None), Some(40));
+      assert_eq!(streamer_of("guild:1:2:3"), Some(3));
+      assert_eq!(streamer_of("call:2:3"), Some(3));
+      assert_eq!(streamer_of("guild:1:2"), None);
+   }
 
    #[test]
    fn the_preview_upload_matches() {
