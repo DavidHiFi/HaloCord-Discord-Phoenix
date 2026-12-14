@@ -65,7 +65,7 @@ struct Options {
    deaf_keys:    String,
    #[setting(key = "cameraKeys", title = "Fake camera keys", description = "Like ctrl+k. Needs Ctrl or Alt. Empty turns the keys off", default = "")]
    video_keys:   String,
-   #[setting(key = "commands", title = "Add the commands", description = "Add /fakemute, /fakedeafen and /fakecamera", default = false)]
+   #[setting(key = "commands", title = "Add the commands", description = "Add /fakemute, /fakedeafen, /fakedeafen_mute and /fakecamera", default = false)]
    commands:     bool,
    #[setting(key = "announce", title = "Say when it switches", description = "Show a short note when a button, key or command flips a switch", default = true)]
    announce:     bool,
@@ -118,7 +118,7 @@ impl Part {
       }
    }
 
-   /// Tags: buttons 1 to 3, keys 11 to 13, commands 21 to 23.
+   /// Tags: buttons 1 to 3, keys 11 to 13, commands 21 to 23, both mute and deafen 24.
    const fn tag(self, base: u32) -> u32 {
       base + self as u32 + 1
    }
@@ -131,6 +131,7 @@ impl Part {
 const BUTTONS: u32 = 0;
 const KEYS: u32 = 10;
 const COMMANDS: u32 = 20;
+const BOTH: u32 = 24;
 const SEND: u32 = 30;
 
 const MIC: &str = concat!(
@@ -153,6 +154,7 @@ struct State {
    buttons:  [Option<(Node, Mounted)>; 3],
    _keys:    [Option<Mounted>; 3],
    _command: [Option<Command>; 3],
+   _both:    Option<Command>,
    _hook:    Option<SendHook>,
 }
 
@@ -230,6 +232,7 @@ impl State {
    }
 
    fn place_commands(&mut self, wanted: bool) {
+      self._both = None;
       for part in PARTS {
          self._command[part.index()] = None;
          if !wanted {
@@ -241,19 +244,50 @@ impl State {
             Err(err) => write(Level::Info, &format!("hc-fake-voice: no /{}: {err:?}", part.command())),
          }
       }
+      if wanted {
+         match register(BOTH, "fakedeafen_mute", "Switch fake mute and deafen on or off together", None) {
+            Ok(command) => self._both = Some(command),
+            Err(err) => write(Level::Info, &format!("hc-fake-voice: no /fakedeafen_mute: {err:?}")),
+         }
+      }
    }
 }
 
-/// Flips `part`, saves it as the setting and returns the note to show.
+/// Flips `part`, saves it as the setting and returns the note to show. Turning fake deafen on with auto-mute on also turns fake mute on, as the old clients did.
 fn flip(part: Part) -> String {
-   let on = STATE.with_borrow_mut(|state| {
+   let (on, mute_too) = STATE.with_borrow_mut(|state| {
       let on = !state.on(part);
-      state.set(part, on);
-      state.refresh(part);
-      on
+      let mute_too = matches!(part, Part::Deaf) && on && state.fake.auto_mute;
+      if matches!(part, Part::Deaf) {
+         state.fake = logic::deafen_switched(state.fake, on);
+         state.refresh(Part::Deaf);
+         state.refresh(Part::Mute);
+      } else {
+         state.set(part, on);
+         state.refresh(part);
+      }
+      (on, mute_too)
    });
    settings::set(part.key(), &settings::Value::Switch(on));
+   if mute_too {
+      settings::set(Part::Mute.key(), &settings::Value::Switch(true));
+   }
    logic::note(part.word(), on)
+}
+
+/// Flips fake mute and fake deafen together, as `/fakedeafen_mute` did in the old clients.
+fn flip_both() -> String {
+   let on = STATE.with_borrow_mut(|state| {
+      let on = !(state.fake.mute && state.fake.deaf);
+      state.set(Part::Mute, on);
+      state.set(Part::Deaf, on);
+      state.refresh(Part::Mute);
+      state.refresh(Part::Deaf);
+      on
+   });
+   settings::set(Part::Mute.key(), &settings::Value::Switch(on));
+   settings::set(Part::Deaf.key(), &settings::Value::Switch(on));
+   format!("Fake mute and deafen are now {}.", if on { "on" } else { "off" })
 }
 
 fn keys_text(options: &Options, part: Part) -> &str {
@@ -332,6 +366,9 @@ impl Plugin for FakeVoice {
    }
 
    async fn command(tag: u32, _args: String, _place: Place) -> Outcome {
+      if tag == BOTH {
+         return Outcome::Reply(flip_both());
+      }
       Part::from_tag(tag).map_or(Outcome::None, |part| Outcome::Reply(flip(part)))
    }
 

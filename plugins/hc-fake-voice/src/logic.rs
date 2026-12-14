@@ -17,6 +17,16 @@ impl Fake {
    }
 }
 
+/// `fake` with fake deafen switched to `on`. When auto-mute is on, switching fake deafen on also switches fake mute on, the way the old clients did. Switching it off leaves fake mute as it was.
+#[must_use]
+pub const fn deafen_switched(mut fake: Fake, on: bool) -> Fake {
+   fake.deaf = on;
+   if on && fake.auto_mute {
+      fake.mute = true;
+   }
+   fake
+}
+
 /// `d` with each faked field forced to true, or `None` when nothing needs changing.
 #[must_use]
 pub fn rewrite(d: &str, fake: Fake) -> Option<String> {
@@ -125,6 +135,16 @@ mod tests {
       let out = rewrite(FRAME, fake).unwrap();
       assert!(out.contains(r#""self_mute":false"#));
       assert!(out.contains(r#""self_deaf":true"#));
+   }
+
+   #[test]
+   fn deafen_switch_also_mutes_when_auto_mute_is_on() {
+      let fake = deafen_switched(Fake { auto_mute: true, ..Fake::default() }, true);
+      assert!(fake.deaf && fake.mute);
+      let fake = deafen_switched(Fake { auto_mute: true, mute: true, ..Fake::default() }, false);
+      assert!(!fake.deaf && fake.mute);
+      let fake = deafen_switched(Fake::default(), true);
+      assert!(fake.deaf && !fake.mute);
    }
 
    #[test]

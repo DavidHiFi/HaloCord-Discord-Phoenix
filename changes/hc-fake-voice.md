@@ -1,0 +1,1 @@
+- **Fake Voice:** new /fakedeafen_mute switches fake mute and deafen together. With "Fake deafen mutes too" on, turning fake deafen on also turns fake mute on.
