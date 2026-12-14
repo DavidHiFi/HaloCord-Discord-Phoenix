@@ -64,6 +64,13 @@ struct Options {
    )]
    ignore_bots: bool,
    #[setting(
+      key = "ignoreSelf",
+      title = "Ignore my own reactions",
+      description = "Skip reactions you add yourself",
+      default = true
+   )]
+   ignore_self: bool,
+   #[setting(
       key = "quietSeconds",
       title = "Quiet time per message (seconds)",
       description = "After a banner, stay quiet about the same message for this long",
@@ -139,6 +146,7 @@ impl Plugin for ReactionLogger {
          in_dms:      options.dms,
          in_servers:  options.servers,
          ignore_bots: options.ignore_bots,
+         ignore_self: options.ignore_self,
          quiet:       (options.quiet.clamp(0.0, 86_400.0) * 1000.0) as u64,
       };
       if !RECENT.with_borrow_mut(|recent| recent.admit(&reaction, &rules)) {
