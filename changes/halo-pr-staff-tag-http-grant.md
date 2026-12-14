@@ -1,0 +1,1 @@
+- **Staff Tag:** asks for web access, so Sunbird no longer drops the crown badge on profiles: the crown picture comes from outside Discord.
