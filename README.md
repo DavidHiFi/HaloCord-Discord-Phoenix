@@ -60,7 +60,7 @@ Adding the repository once is all it takes. New plugins and updates come from th
 <!-- plugins:start (made by `cargo hcs readme` from each plugin's [package.metadata.hcs]; edit those, not this list) -->
 
 <details>
-<summary><b>Every plugin (399)</b></summary>
+<summary><b>Every plugin (401)</b></summary>
 
 <br>
 
@@ -266,6 +266,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Better User Tools:** Adds mic test and go quiet buttons beside your mute and deafen buttons. *(off)*
 - **Call Preferences:** Opens streams in your call and joins calls unmuted or deafened, as you choose. *(off)*
 - **Click to Unmute:** Right-click someone in a call to mute or unmute them for yourself.
+- **Clips:** Clip the last 30 seconds of a stream, or record it, with HaloBridge's desktop helper.
 - **Decibel Limiter:** Mutes anyone suddenly shouting in voice for a moment, then puts their sound back. *(off)*
 - **Disable Cameras:** Your camera starts off every time you join a voice channel. *(off)*
 - **Disconnect User:** Disconnects a chosen person from voice every time they join one, where you can move people. *(off)*
@@ -287,7 +288,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Status While Active:** Changes your status while you're in voice and puts it back after. *(off)*
 - **Stereo Loader:** True stereo microphone audio at up to 510 kbit/s, from 99f9's PhoenixStereo. Windows only. *(off)*
 - **Stereo Mode:** A button by your name that turns your mic's voice processing off and back on. *(off)*
-- **StreamEnhancer:** Your own picture as your Go Live preview, and a higher Go Live bit rate cap. Linux only. *(off)*
+- **StreamEnhancer:** Your own Go Live preview picture, a higher bit rate cap and frame rate, a send format your viewers can play, and per-streamer picture settings. Linux only. *(off)*
 - **Toggle Video Bind:** A key that turns your camera on and off while you are in a call.
 - **Universal Volume:** Sets everyone in your voice channel to the same volume, new people too. *(off)*
 - **VC Narrator:** Says who joins, leaves and moves in your voice channel. *(off)*
@@ -442,6 +443,7 @@ These act as you on your account.
 - **Lyrics Status:** Shows the song lyric you're hearing in Dopamine, Spotify or TIDAL as your status. *(off)*
 - **Message Burst:** Messages you send quickly in a row get added to your last message. *(off)*
 - **Modes:** Save your status and theme as modes and switch between them in one click. *(off)*
+- **Music Controls:** Your desktop music player above your account, and a ping and memory line. Needs HaloBridge's helper.
 - **Mute All Servers:** Mutes every server you're in at once. *(off)*
 - **Navidrome RPC:** Shows the song playing on your Navidrome server as your Listening to status. *(off)*
 - **Pause Invites Forever:** Pause all invites to a server you run, with no end date. *(off)*

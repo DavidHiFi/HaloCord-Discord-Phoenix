@@ -7,7 +7,10 @@ it off, Discord's voice is left exactly as it is. Change it only outside calls.
 - **Stereo loader**: the microphone's bit rate up to 510 kbit/s, on the microphone's encoder only
   (Discord's own rate put back after each frame and when switched off), paired with Phoenix's
   "studio" input profile (echo cancellation, noise suppression and auto gain off); your earlier
-  profile comes back when switched off.
+  profile comes back when switched off. The profile is put on at start and again after each READY
+  (a start before sign-in, an account switch, a reconnect), trying for about a minute and a half
+  while the commands don't answer yet, then once more 30 s later in case Discord put its saved
+  profile back; the log says what it set.
 - **HaloAudio** on the microphone: a sixteen-band equalizer with HaloAudio's presets, reverb, and a
   switch that sends silence. On call voices: a boost up to 1000%, an off switch and a pan for stereo
   voices.
@@ -19,6 +22,16 @@ The library finds Phoenix's Opus encoder and decoder by pattern in `libdiscord_m
 disk (never by fixed address) and maps them to their live address; if any step fails it logs
 "not found" and stays off. When Discord's voice runs out of process (`LIBDISCORD_MEDIA_MODE=oop`)
 no hook in Phoenix's process reaches it, so the plugin says so and stays off.
+
+## With a Sunbird build that has Stereo voice
+
+Sunbird builds with Stereo voice (DavidHiFi/sunbird's `stereo`, on Linux too) hold the encoder's
+channels and bit rate themselves while their **Stereo voice** switch is on: the engine's bit rate
+setting then has no effect. With **Two channels** on, the microphone's encoder has two channels but
+keeps Discord's voice application (2048), so the engine still finds it: HaloAudio's microphone
+effects and the silence switch work on both channels. Everything on call voices (boost, pan,
+MicSpamGuard, Force Mono) is unchanged. With Stereo voice off, the engine's bit rate
+applies as before.
 
 ## Building
 

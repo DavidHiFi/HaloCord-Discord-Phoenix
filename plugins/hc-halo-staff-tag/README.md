@@ -11,7 +11,9 @@ anyone holding a permission to moderate or manage get a mark in four places, eac
 - **On profiles**: a crown badge, its tooltip the label ("Owner", "Admin", "Management"), on a
   profile opened in the server. The plugin adds it to the `/users/{id}/profile` answer, the way
   profile badges reach Desktop Phoenix's popout; the picture is Twemoji's crown (CC-BY 4.0) from
-  jsDelivr, since Phoenix draws profile badges from an image address.
+  jsDelivr, since Phoenix draws profile badges from an image address. That address is outside
+  Discord, so the plugin needs the `http` grant: Sunbird drops a response rewrite that points
+  Discord at a host the plugin may not reach.
 
 The crown, the role colour (off: gold, silver and bronze) and the three labels are settings too, as
 are skipping bots and yourself. Roles come from what Discord already keeps for the server (its

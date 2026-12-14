@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **StreamEnhancer:** Stream picture (each streamer's brightness, contrast, saturation, hue and warmth, drawn on the GPU matrix Phoenix draws Go Live and cameras with), a higher Go Live frame rate and the encoder's own limit lifted with the cap, and a read-only camera check that logs where the camera's 720p30 comes from.
+- **StreamEnhancer:** Stream video format: Go Live sends the codec Discord's server picks for everyone watching (Auto), so a viewer whose app can't play AV1 gets H.265 or H.264 instead of "failed to start stream".
+- **Clips:** new plugin. Clip and Record buttons by your account, and `/clip`, save the last 30 seconds of the stream you share or watch, or record it, through HaloBridge's desktop helper.
+- **Music Controls:** new plugin. The song playing in your desktop music player, with previous, play or pause and next, and a line with your ping, Discord's memory and how long it has run, above your account. The music, memory and run time need HaloBridge's desktop helper.
+- **HaloCord Engine:** the studio input profile is put on again after each READY, trying for about a minute and a half while Discord's commands don't answer yet (a start before sign-in left it off before), and checked once more 30 s later; the log says what it set. The README says how it shares the microphone with a Sunbird build that has Stereo voice.
+- **Account Panel Server Profile:** when the panel above your account is only added on a later try, it now shows your server profile straight away instead of staying empty until you change servers.
+- **Staff Tag:** asks for web access, so Sunbird no longer drops the crown badge on profiles: the crown picture comes from outside Discord.
 - **Image Zoom:** new plugin that zooms an opened picture with the mouse wheel alone. Windows only for now.
 - **In Role:** a click on a role in someone's profile now shows who else has it. Windows only for now.
 - **Sunbird pin:** the plugins now build against fork `dc7c5ba3`, which lets a plugin zoom pictures with the plain mouse wheel.
