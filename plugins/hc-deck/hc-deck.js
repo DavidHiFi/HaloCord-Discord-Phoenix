@@ -1,5 +1,5 @@
 // @description Lets the HaloCord Stream Deck keys drive Discord: mute, deafen, camera, screen share, push to talk, leave, and the fake voice switches.
-// @version 1.0.3
+// @version 1.0.4
 // @author DavidHiFi
 // @platform windows
 // @permissions gateway discord http hooks
@@ -14,7 +14,7 @@
 // command runner takes the store lock a hook already holds.
 
 (() => {
-  const VERSION = "1.0.3";
+  const VERSION = "1.0.4";
   const WATCH_TOGETHER = "880218394199220334";
 
   const settings = phoenix.settings.define({
@@ -272,6 +272,13 @@
     return typeof kind === "string" && kind ? kind : "screen";
   };
 
+  // The client's start_stream takes no source, so a screen key has to set
+  // the video source first. Discord's own op for that is SetVideoSource
+  // {id, kind}; the Sunbird fork answers the matching set_video_source
+  // command (older calls used the name set_stream_source, which the fork
+  // still accepts). Screen keys send kind "screen" unless Discord's own
+  // list for that entry says otherwise.
+  //
   // null: untried, true: the fork hook answered, false: this loader has no
   // such command. Only a missing command settles it, so a timeout or a bad
   // id on one press does not switch the hook off for later presses. This
@@ -284,7 +291,7 @@
     const id = screenId(source);
     if (id == null) return false;
     try {
-      await command("set_stream_source", { id: String(id), kind: screenKind(source) });
+      await command("set_video_source", { id: String(id), kind: screenKind(source) });
       streamSourceWorks = true;
       return true;
     } catch (error) {
@@ -350,9 +357,12 @@
       // a different candidate on the next press. Each screen slot keeps
       // its own route; the plain share key keeps "share".
       const routeKey = slot ? `share-${slot}` : "share";
+      // Set the source before starting, then start with no source field:
+      // the client ignores the choice otherwise and shares the primary
+      // screen. When the hook is missing or refuses, this still starts
+      // sharing there, which is the fallback every screen key had.
       if (id != null) await trySetStreamSource(source);
       const done = await attempt(routeKey, [
-        ...(id != null ? [["start_stream", { source_id: id }], ["start_stream", { source: id }]] : []),
         ["start_stream", {}],
       ]);
       // The Stream Deck keys look sharing support up under "share", so a

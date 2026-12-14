@@ -65,8 +65,13 @@ function pretendClient({ port, commands = COMMANDS, overrides = {} }) {
     { id: 'screen:left', name: 'Left', bounds: { x: -1920, y: 0, width: 1920, height: 1080 } },
     { id: 'screen:right', name: 'Right', bounds: { x: 2560, y: 0, width: 1920, height: 1080 } },
   ];
+  // The fork hook is not a Discord command, so it never appears in hello;
+  // the plugin calls it directly. It remembers the chosen source, and
+  // start_stream (which takes no source field) shares that source.
+  const chosen = { source: null };
   const run = {
     hello: () => ({ commands }),
+    set_video_source: (args) => { chosen.source = args; return null; },
     voice_state: () => ({ ...voice }),
     voice_input_mode: () => ({ mode: 'voice_activity' }),
     voice_screens: () => screens,
@@ -78,7 +83,7 @@ function pretendClient({ port, commands = COMMANDS, overrides = {} }) {
     start_camera: () => { voice.self_video = true; sendVoice(); return null; },
     stop_camera: () => { voice.self_video = false; sendVoice(); return null; },
     leave_voice: () => { voice.channel_id = null; sendVoice(); return null; },
-    start_stream: (args) => { send(18, { type: 'guild', guild_id: voice.guild_id, channel_id: voice.channel_id, source: args.source_id }); return null; },
+    start_stream: () => { send(18, { type: 'guild', guild_id: voice.guild_id, channel_id: voice.channel_id, source: chosen.source ? chosen.source.id : null }); return null; },
     stop_stream: () => { send(19, { stream_key: 'x' }); return null; },
     ...overrides,
   };
@@ -101,7 +106,7 @@ function pretendClient({ port, commands = COMMANDS, overrides = {} }) {
       me: async () => ({ id: '42' }),
       async command(name, args) {
         calls.push([name, args]);
-        if (!commands.includes(name) && name !== 'hello') throw new Error(`unknown variant \`${name}\``);
+        if (!commands.includes(name) && name !== 'hello' && name !== 'set_video_source') throw new Error(`unknown variant \`${name}\``);
         const fn = run[name];
         if (!fn) throw new Error(`unknown variant \`${name}\``);
         return fn(args || {});
@@ -169,12 +174,19 @@ test('real keys use the client\'s own commands', async (t) => {
   // Screens: slot 1 is left of the main screen, 2 the main one, 3 the right, 4 none.
   const left = await bridge.press('screen-1');
   assert.ok(left.ok, left.error);
-  assert.deepStrictEqual(plain(client.calls.filter(([n]) => n === 'start_stream').pop()[1]), { source_id: 'screen:left' });
+  // The source is set through the hook, with kind screen, before starting;
+  // start_stream itself takes no source field.
+  const leftSourceAt = client.calls.findIndex(([n]) => n === 'set_video_source');
+  const leftStartAt = client.calls.findIndex(([n]) => n === 'start_stream');
+  assert.ok(leftSourceAt >= 0 && leftStartAt > leftSourceAt, 'set_video_source must come before start_stream');
+  assert.deepStrictEqual(plain(client.calls[leftSourceAt][1]), { id: 'screen:left', kind: 'screen' });
+  assert.deepStrictEqual(plain(client.calls.filter(([n]) => n === 'start_stream').pop()[1]), {});
   let view = bridge.view();
   assert.deepStrictEqual(view.screens.map((s) => [s.present, s.active]), [[true, true], [true, false], [true, false], [false, false]]);
   // Another screen key jumps to that screen.
   assert.ok((await bridge.press('screen-3')).ok);
-  assert.deepStrictEqual(plain(client.calls.filter(([n]) => n === 'start_stream').pop()[1]), { source_id: 'screen:right' });
+  assert.deepStrictEqual(plain(client.calls.filter(([n]) => n === 'set_video_source').pop()[1]), { id: 'screen:right', kind: 'screen' });
+  assert.deepStrictEqual(plain(client.calls.filter(([n]) => n === 'start_stream').pop()[1]), {});
   // The same key again stops sharing.
   assert.ok((await bridge.press('screen-3')).ok);
   view = bridge.view();
@@ -248,6 +260,15 @@ test('without a resend command, fake mute still reaches others by a quick mute t
   assert.strictEqual(lastVoice(client).self_mute, true);
   assert.strictEqual(client.voice.self_mute, false, 'two toggles leave the mic where it was');
   assert.strictEqual(client.calls.filter(([n]) => n === 'toggle_self_mute').length, 2);
+});
+
+test('without the video source hook, a screen key still shares (the primary screen)', async (t) => {
+  const { bridge, client } = await setup(t, {
+    overrides: { set_video_source: () => { throw new Error('unknown variant `set_video_source`'); } },
+  });
+  assert.ok((await bridge.press('screen-2')).ok);
+  assert.deepStrictEqual(plain(client.calls.filter(([n]) => n === 'start_stream').pop()[1]), {});
+  assert.strictEqual(bridge.view().sharing, true);
 });
 
 test('a key Discord has no command for shows as not available', async (t) => {

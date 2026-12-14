@@ -1,0 +1,1 @@
+- **Stream Deck:** screen keys now tell Discord which screen to share before starting, so keys 1 to 4 no longer all share the main screen. Without the Sunbird hook for it, keys fall back to sharing the main screen as before.
