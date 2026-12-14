@@ -1,0 +1,1 @@
+- **Music Panel:** the panels now appear even when the plugin starts before the user area exists.
