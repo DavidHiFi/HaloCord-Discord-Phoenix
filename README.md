@@ -60,7 +60,7 @@ Adding the repository once is all it takes. New plugins and updates come from th
 <!-- plugins:start (made by `cargo hcs readme` from each plugin's [package.metadata.hcs]; edit those, not this list) -->
 
 <details>
-<summary><b>Every plugin (401)</b></summary>
+<summary><b>Every plugin (402)</b></summary>
 
 <br>
 
@@ -379,6 +379,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Mutual Server Members:** Lists everyone who is in both of two servers you pick.
 - **Mutual Servers:** Right-click someone to see the servers you share, with their join date and top roles.
 - **No Onboarding:** Answers a server's welcome questions for you, so you get straight in. *(off)*
+- **NSFW Gate Bypass:** Treats your account as a verified adult and drops the age gate on channels, servers and invites. Only you see the change. *(off)*
 - **Owner Crown:** Always shows the crown next to the server owner, even in big servers.
 - **People Info:** A Mod View page of what a server knows about a member. *(off)*
 - **Pin DMs:** Pin people's DMs: a pin after their name and `/pinned` to open them.
