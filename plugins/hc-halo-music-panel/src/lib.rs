@@ -141,6 +141,24 @@ struct State {
 
 thread_local! {
    static STATE: RefCell<State> = RefCell::new(State::default());
+   /// What each panel last got (music, monitor), so an unchanged panel is not sent again:
+   /// every update makes Discord lay out the user area anew.
+   static SENT: RefCell<[Option<String>; 2]> = const { RefCell::new([None, None]) };
+}
+
+/// Sends `shown` to `view` unless it already shows exactly that.
+fn show(slot: usize, view: &UserPanel, shown: Option<&Panel>) {
+   let key = format!("{shown:?}");
+   let fresh = SENT.with_borrow_mut(|sent| {
+      let fresh = sent[slot].as_deref() != Some(key.as_str());
+      if fresh {
+         sent[slot] = Some(key);
+      }
+      fresh
+   });
+   if fresh {
+      view.update(shown);
+   }
 }
 
 fn log(level: Level, text: &str) {
@@ -189,7 +207,7 @@ fn draw(state: &State, options: &Options) {
    let time = now();
    if let Some(view) = &state.music {
       let shown = state.song.as_ref().filter(|_| options.music).map(|song| music_panel(song, time));
-      view.update(shown.as_ref());
+      show(0, view, shown.as_ref());
    }
    if let Some(view) = &state.monitor {
       let ping = state.ping.filter(|_| options.ping);
@@ -207,7 +225,7 @@ fn draw(state: &State, options: &Options) {
          progress: None,
          buttons:  Vec::new(),
       });
-      view.update(shown.as_ref());
+      show(1, view, shown.as_ref());
    }
 }
 
@@ -405,7 +423,7 @@ impl Plugin for MusicPanel {
                if STATE.with_borrow(|state| state.turn) != id {
                   return;
                }
-               STATE.with_borrow_mut(|state| ensure_panels(state));
+               STATE.with_borrow_mut(ensure_panels);
                STATE.with_borrow(|state| draw(state, &options));
                sleep(1000).await;
             }
