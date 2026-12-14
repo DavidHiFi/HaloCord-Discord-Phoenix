@@ -1,0 +1,1 @@
+- **Follow Majority** follows at 75 percent, **Random Voice** skips channels with fewer than 4 people, **USRBG** reads from the live host, and **Click to Unmute** starts off, as the originals did.

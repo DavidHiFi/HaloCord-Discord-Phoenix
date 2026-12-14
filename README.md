@@ -265,7 +265,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **AutoDeco:** Disconnects you from voice when a person you pick joins your channel. *(off)*
 - **Better User Tools:** Adds mic test and go quiet buttons beside your mute and deafen buttons. *(off)*
 - **Call Preferences:** Opens streams in your call and joins calls unmuted or deafened, as you choose. *(off)*
-- **Click to Unmute:** Right-click someone in a call to mute or unmute them for yourself.
+- **Click to Unmute:** Right-click someone in a call to mute or unmute them for yourself. *(off)*
 - **Clips:** Clip the last 30 seconds of a stream, or record it, with HaloBridge's desktop helper.
 - **Decibel Limiter:** Mutes anyone suddenly shouting in voice for a moment, then puts their sound back. *(off)*
 - **Disable Cameras:** Your camera starts off every time you join a voice channel. *(off)*

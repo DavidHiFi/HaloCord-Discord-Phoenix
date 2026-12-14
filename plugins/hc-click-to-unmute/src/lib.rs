@@ -84,6 +84,7 @@ struct ClickToUnmute;
     description: "Mute or unmute someone in your call for yourself from their right-click menu",
     version: "0.1.0",
     author: "DavidHiFi",
+    enabled: false,
 )]
 impl Plugin for ClickToUnmute {
     async fn init() -> Result<(), String> {
