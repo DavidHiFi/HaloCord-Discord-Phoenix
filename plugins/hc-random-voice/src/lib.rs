@@ -50,7 +50,7 @@ struct Options {
    button:  bool,
    #[setting(key = "servers", title = "Only these servers", description = "Server IDs to pick from, split by commas. Empty picks from every server", default = "")]
    servers: String,
-   #[setting(key = "minPeople", title = "Fewest people", description = "Skip channels with fewer people than this", default = 1.0)]
+   #[setting(key = "minPeople", title = "Fewest people", description = "Skip channels with fewer people than this", default = 4.0)]
    min:     f64,
    #[setting(key = "maxPeople", title = "Most people", description = "Skip channels with more people than this. 0 means no limit", default = 0.0)]
    max:     f64,

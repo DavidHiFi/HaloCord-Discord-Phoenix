@@ -4,7 +4,9 @@ HaloCord's AccountPanelServerProfile on Sunbird. In a server where you set a nic
 picture, a one-line panel above your account row shows them. Where you have no server profile it
 shows nothing, as HaloCord did. The picture is a setting.
 
-Phoenix gives plugins no slot inside the account row itself, so it is a panel just above it.
+The original swapped the profile popout a click on the account panel opened, and
+put the other choice on a right click of it. Phoenix has no hook for either, so
+this keeps the server name and picture as a panel just above the account row.
 
 `current_place()` names no server on desktop Sunbird (its `Platform::here` fills only the
 channel), so the plugin finds the open server from the channel's row in Phoenix's cache (its key is

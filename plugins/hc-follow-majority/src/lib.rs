@@ -28,7 +28,7 @@ use tracker::{
 
 #[derive(sunbird_sdk::Settings)]
 struct Options {
-   #[setting(key = "percent", title = "Share that must move (percent)", description = "Follow once at least this share of the people you were with are in one other channel", default = 50.0)]
+   #[setting(key = "percent", title = "Share that must move (percent)", description = "Follow once at least this share of the people you were with are in one other channel", default = 75.0)]
    percent: f64,
    #[setting(key = "minPeople", title = "Fewest people", description = "Follow only when at least this many of them moved together", default = 2.0)]
    least:   f64,

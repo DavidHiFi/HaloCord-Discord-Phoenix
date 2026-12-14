@@ -38,7 +38,7 @@ struct Options {
       key = "api",
       title = "USRBG address",
       description = "Where the list of banners is read",
-      default = "https://usrbg.is-hardlyonfire.com/users"
+      default = "https://usrbg.is-hardly.online/users"
    )]
    api:           String,
    #[setting(
