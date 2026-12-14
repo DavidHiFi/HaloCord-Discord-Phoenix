@@ -1,2 +1,0 @@
-- Quest Completer: the server list button's quest glyph is the exact TestCord Questify path again (a copied arc was wrong and broke the shape).
-- Plain Folder Icon: folders are now filled with each folder's own colour by default, the way the old client drew them, instead of the twemoji picture whose colour never changed.

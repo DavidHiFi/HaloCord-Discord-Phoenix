@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Quest Completer: the server list button's quest glyph is the exact TestCord Questify path again (a copied arc was wrong and broke the shape).
+- Plain Folder Icon: folders are now filled with each folder's own colour by default, the way the old client drew them, instead of the twemoji picture whose colour never changed.
+- **Music Panel:** the panels now appear even when the plugin starts before the user area exists.
 - **Custom RPC:** Party size and Party max settings, shown when both are set.
 - **Deck:** a "Fake deafen mutes too" setting, screen keys keep the last good screen list after a failed read, each screen slot keeps its own share route, and the screen list refreshes on its own.
 - **Fake Voice:** new /fakedeafen_mute switches fake mute and deafen together. With "Fake deafen mutes too" on, turning fake deafen on also turns fake mute on.
