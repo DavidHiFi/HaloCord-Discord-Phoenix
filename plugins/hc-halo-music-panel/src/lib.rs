@@ -141,6 +141,24 @@ struct State {
 
 thread_local! {
    static STATE: RefCell<State> = RefCell::new(State::default());
+   /// What each panel last got (music, monitor), so an unchanged panel is not sent again:
+   /// every update makes Discord lay out the user area anew.
+   static SENT: RefCell<[Option<String>; 2]> = const { RefCell::new([None, None]) };
+}
+
+/// Sends `shown` to `view` unless it already shows exactly that.
+fn show(slot: usize, view: &UserPanel, shown: Option<&Panel>) {
+   let key = format!("{shown:?}");
+   let fresh = SENT.with_borrow_mut(|sent| {
+      let fresh = sent[slot].as_deref() != Some(key.as_str());
+      if fresh {
+         sent[slot] = Some(key);
+      }
+      fresh
+   });
+   if fresh {
+      view.update(shown);
+   }
 }
 
 fn log(level: Level, text: &str) {
@@ -174,11 +192,22 @@ fn music_panel(song: &Song, time: u64) -> Panel {
    }
 }
 
+/// Adds each panel the host does not hold yet, music first: the host keeps panels in the
+/// order they were added, and the monitor only follows once the music panel is held.
+fn ensure_panels(state: &mut State) {
+   if state.music.is_none() {
+      state.music = add_user_panel(None).ok();
+   }
+   if state.music.is_some() && state.monitor.is_none() {
+      state.monitor = add_user_panel(None).ok();
+   }
+}
+
 fn draw(state: &State, options: &Options) {
    let time = now();
    if let Some(view) = &state.music {
       let shown = state.song.as_ref().filter(|_| options.music).map(|song| music_panel(song, time));
-      view.update(shown.as_ref());
+      show(0, view, shown.as_ref());
    }
    if let Some(view) = &state.monitor {
       let ping = state.ping.filter(|_| options.ping);
@@ -196,7 +225,7 @@ fn draw(state: &State, options: &Options) {
          progress: None,
          buttons:  Vec::new(),
       });
-      view.update(shown.as_ref());
+      show(1, view, shown.as_ref());
    }
 }
 
@@ -361,12 +390,8 @@ struct MusicPanel;
 )]
 impl Plugin for MusicPanel {
    async fn init() -> Result<(), String> {
-      let music = add_user_panel(None).map_err(|err| format!("user panel: {}", err.name()))?;
-      let monitor = add_user_panel(None).map_err(|err| format!("user panel: {}", err.name()))?;
-      STATE.with_borrow_mut(|state| {
-         state.music = Some(music);
-         state.monitor = Some(monitor);
-      });
+      // No panels here: the user area may not exist yet when plugins start, so the
+      // tick loop adds them and retries until the host holds them.
       let challenge = challenge().await;
       if storage::set(CHALLENGE, &format!("\"{challenge}\"")).is_err() {
          log(Level::Warn, "could not keep the helper's challenge; no music shown");
@@ -398,6 +423,7 @@ impl Plugin for MusicPanel {
                if STATE.with_borrow(|state| state.turn) != id {
                   return;
                }
+               STATE.with_borrow_mut(ensure_panels);
                STATE.with_borrow(|state| draw(state, &options));
                sleep(1000).await;
             }
