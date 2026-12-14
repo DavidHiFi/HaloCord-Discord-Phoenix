@@ -15,6 +15,8 @@ pub struct Look {
    pub small_text:  String,
    /// Up to two, each a label and a link.
    pub buttons:     Vec<(String, String)>,
+   /// (in the party, the most in it) when both are set.
+   pub party:       Option<(u32, u32)>,
    /// Start time in milliseconds since the Unix epoch, for the elapsed timer.
    pub start:       Option<u64>,
 }
@@ -110,6 +112,9 @@ pub fn activity(look: &Look) -> String {
       }
       out.push(']');
    }
+   if let Some(party) = look.party.filter(|party| party.0 > 0 && party.1 > 0) {
+      let _ = write!(out, ",\"party\":{{\"size\":[{},{}]}}", party.0, party.1);
+   }
    if let Some(start) = look.start {
       let _ = write!(out, ",\"timestamps\":{{\"start\":{start}}}");
    }
@@ -159,5 +164,15 @@ mod tests {
    fn cuts_long_lines() {
       let look = Look { details: "a".repeat(300), ..Look::default() };
       assert_eq!(activity(&look).len(), "{\"type\":0,\"details\":\"\"}".len() + 128);
+   }
+
+   #[test]
+   fn party_only_when_both_set() {
+      let both = Look { party: Some((1, 30)), ..Look::default() };
+      assert_eq!(activity(&both), "{\"type\":0,\"party\":{\"size\":[1,30]}}");
+      let no_size = Look { party: Some((0, 30)), ..Look::default() };
+      assert_eq!(activity(&no_size), "{\"type\":0}");
+      let no_most = Look { party: Some((1, 0)), ..Look::default() };
+      assert_eq!(activity(&no_most), "{\"type\":0}");
    }
 }

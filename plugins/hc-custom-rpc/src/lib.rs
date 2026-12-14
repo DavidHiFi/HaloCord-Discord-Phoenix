@@ -76,6 +76,10 @@ struct Options {
    two_url:     String,
    #[setting(key = "timestampMode", title = "Timer", description = "Show how long the activity has been up", default = Timer::None)]
    timer:       Timer,
+   #[setting(key = "partySize", title = "Party size", description = "How many are in the party, with Party max. 0 for none", default = 0.0)]
+   party_size:  f64,
+   #[setting(key = "partyMaxSize", title = "Party max", description = "The most the party can hold, with Party size. 0 for none", default = 0.0)]
+   party_max:   f64,
 }
 
 #[derive(Default)]
@@ -88,6 +92,14 @@ struct State {
 thread_local! {
    static STATE: RefCell<State> = RefCell::new(State::default());
    static RUN: Cell<u64> = const { Cell::new(0) };
+}
+
+fn party(options: &Options) -> Option<(u32, u32)> {
+   #[expect(clippy::cast_possible_truncation, clippy::cast_sign_loss, reason = "clamped")]
+   let size = options.party_size.clamp(0.0, f64::from(u32::MAX)) as u32;
+   #[expect(clippy::cast_possible_truncation, clippy::cast_sign_loss, reason = "clamped")]
+   let most = options.party_max.clamp(0.0, f64::from(u32::MAX)) as u32;
+   (size > 0 && most > 0).then_some((size, most))
 }
 
 fn look(options: &Options, started: u64) -> Look {
@@ -105,6 +117,7 @@ fn look(options: &Options, started: u64) -> Look {
       small_image: options.small_image.clone(),
       small_text:  options.small_text.clone(),
       buttons:     vec![(options.one_label.clone(), options.one_url.clone()), (options.two_label.clone(), options.two_url.clone())],
+      party:       party(options),
       start:       (options.timer == Timer::Since).then_some(started),
    }
 }
