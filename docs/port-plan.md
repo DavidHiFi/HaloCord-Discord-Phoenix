@@ -321,3 +321,7 @@ Both load on stock Sunbird; what they do comes from the same desktop helper `hc-
 
 - Clips (`plugins/hc-halo-clips`, from HaloCord Yapfast's Clips): Clip and Record buttons in the account row and `/clip`. Phoenix's own clip recorder is Windows-only, so the helper keeps the last 30 seconds of the stream you share or watch and saves or records it; without the helper every press says so.
 - Music Controls (`plugins/hc-halo-music-panel`, from HaloCord PanelLayout's music and ping monitor modules): the song playing in any desktop media player, with its buttons, and a ping, memory and uptime line above the account. Plugins cannot read the desktop's players, so the helper reads them; the ping works without it. HaloCord's synced lyrics are not ported.
+
+## o5 parity ports (15 December 2026)
+
+- NSFW Gate Bypass (`plugins/hc-nsfw-gate-bypass`, off at first): rewrites the signed-in user in `READY` and `USER_UPDATE` (adult birthday, age group, verification status, `nsfw_allowed`, the two flags the original adds), clears `nsfw` and `nsfw_level` on servers and channels in `READY`, `GUILD_CREATE`, `CHANNEL_CREATE` and `CHANNEL_UPDATE`, and marks invite lookups age verified. Left out: the original's stage speaker override, a client store check with no gateway or API field (see `docs/handoff/o5-parity-hooks.md`).

@@ -1,0 +1,1 @@
+- **NSFW Gate Bypass:** new plugin, off at first. Your account reads as a verified adult and channels, servers and invites lose their age gate, on this device only, as TestCord's NSFWGateBypass did. The original's stage speaker check has no Phoenix counterpart yet.
