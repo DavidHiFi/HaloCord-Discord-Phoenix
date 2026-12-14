@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **HaloCord Engine:** the studio input profile is put on again after each READY, trying for about a minute and a half while Discord's commands don't answer yet (a start before sign-in left it off before), and checked once more 30 s later; the log says what it set. The README says how it shares the microphone with a Sunbird build that has Stereo voice.
+- **Account Panel Server Profile:** when the panel above your account is only added on a later try, it now shows your server profile straight away instead of staying empty until you change servers.
+- **Staff Tag:** asks for web access, so Sunbird no longer drops the crown badge on profiles: the crown picture comes from outside Discord.
 - **Image Zoom:** new plugin that zooms an opened picture with the mouse wheel alone. Windows only for now.
 - **In Role:** a click on a role in someone's profile now shows who else has it. Windows only for now.
 - **Sunbird pin:** the plugins now build against fork `dc7c5ba3`, which lets a plugin zoom pictures with the plain mouse wheel.

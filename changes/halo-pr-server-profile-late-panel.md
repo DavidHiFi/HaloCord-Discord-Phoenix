@@ -1,1 +1,0 @@
-- **Account Panel Server Profile:** when the panel above your account is only added on a later try, it now shows your server profile straight away instead of staying empty until you change servers.
