@@ -398,9 +398,9 @@ struct StaffTag;
    platform: "desktop",
    tags: Hook,
    settings: Options,
-   grants: [gateway, discord_write],
+   grants: [gateway, discord_write, http],
    description: "Marks a server's owner, admins and moderators with a crown after their name on messages, in the member list and in voice channels, and a badge on their profile",
-   version: "0.2.2",
+   version: "0.2.3",
    author: "Halo",
 )]
 impl Plugin for StaffTag {
