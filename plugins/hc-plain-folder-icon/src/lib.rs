@@ -22,12 +22,14 @@ use sunbird::plugin::{
    },
 };
 
-/// Twemoji's folder, served free by jsDelivr.
-const PICTURE: &str = "https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/72x72/1f4c1.png";
+/// A plain folder filled with the folder's colour. Iconify serves the
+/// shape recoloured by the `color` query, which `{color}` fills (the
+/// `%23` is the `#` the colour needs, percent-encoded for the query).
+const PICTURE: &str = "https://api.iconify.design/mdi/folder.svg?color=%23{color}";
 
 #[derive(sunbird_sdk::Settings)]
 struct Options {
-   #[setting(key = "pictureUrl", title = "Folder picture", description = "Web link of the picture drawn in place of the small server icons. {color} becomes the folder's colour as six hex digits", default = "https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/72x72/1f4c1.png")]
+   #[setting(key = "pictureUrl", title = "Folder picture", description = "Web link of the picture drawn in place of the small server icons. {color} becomes the folder's colour as six hex digits", default = "https://api.iconify.design/mdi/folder.svg?color=%23{color}")]
    picture:  String,
    #[setting(key = "defaultColor", title = "Colour for folders without one", description = "Used for {color} when a folder has no colour set", default = "#5865f2")]
    fallback: String,
@@ -106,7 +108,7 @@ struct PlainFolderIcon;
    settings: Options,
    grants: [gateway, http],
    description: "Shows a plain folder picture on server folders in place of the small server icons",
-   version: "0.1.0",
+   version: "0.1.1",
    author: "DavidHiFi",
    tags: Hook,
 )]
