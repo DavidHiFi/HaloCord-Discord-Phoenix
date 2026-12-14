@@ -29,7 +29,7 @@ use sunbird::plugin::{
 struct Options {
    #[setting(key = "includePings", title = "Count pings", description = "Messages that mention the author count as replies too", default = false)]
    include_pings:  bool,
-   #[setting(key = "includeAuthor", title = "Count the author's own replies", description = "Replies the author made to their own message count too", default = false)]
+   #[setting(key = "includeAuthor", title = "Count replies to the author", description = "Messages that reply to any message by this author count too", default = false)]
    include_author: bool,
    #[setting(key = "pages", title = "How far to look", description = "Pages of 100 later messages to search before giving up", default = 10.0)]
    pages:          f64,
@@ -96,10 +96,15 @@ async fn find(channel: u64, target: u64, author: u64) -> Result<Option<u64>, Str
    };
    #[expect(clippy::cast_possible_truncation, clippy::cast_sign_loss, reason = "clamped first")]
    let pages = options.pages.clamp(1.0, 100.0) as u32;
+   let mut known: std::collections::HashMap<u64, u64> = std::collections::HashMap::new();
+   known.insert(target, author);
    let mut after = target;
    for _ in 0..pages {
       let seen = page(&logic::page_path(channel, after)).await?;
-      if let Some(reply) = logic::first_reply(&seen, target, author, rules) {
+      for each in &seen {
+         known.insert(each.id, each.author);
+      }
+      if let Some(reply) = logic::first_reply(&seen, target, author, rules, &known) {
          return Ok(Some(reply));
       }
       match logic::next_after(&seen) {

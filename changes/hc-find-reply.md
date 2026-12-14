@@ -1,0 +1,1 @@
+- **Find Reply:** "Count replies to the author" now counts replies to any of the author's messages, as the original did. The author's own reply to the message always counts.

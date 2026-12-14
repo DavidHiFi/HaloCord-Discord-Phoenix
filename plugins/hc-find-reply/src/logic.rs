@@ -1,5 +1,7 @@
 //! Finding the first reply to a message in pages of later messages.
 
+use std::collections::HashMap;
+
 /// A later message, as much of it as the search needs.
 #[derive(Clone, PartialEq, Eq, Debug)]
 pub struct Later {
@@ -15,19 +17,30 @@ pub struct Later {
 pub struct Rules {
    /// Messages that mention the author count too.
    pub pings:  bool,
-   /// Replies by the message's own author count too.
+   /// Messages that reply to any message by the author count too.
    pub author: bool,
 }
 
-/// The first reply to message `target` by `author` among `later`, oldest first.
+/// The first reply to message `target` by `author` among `later`, oldest first. `known` maps
+/// message ids to their authors, so a reply to any of the author's messages can count.
 #[must_use]
-pub fn first_reply(later: &[Later], target: u64, author: u64, rules: Rules) -> Option<u64> {
+pub fn first_reply(
+   later: &[Later],
+   target: u64,
+   author: u64,
+   rules: Rules,
+   known: &HashMap<u64, u64>,
+) -> Option<u64> {
    let mut sorted: Vec<&Later> = later.iter().filter(|each| each.id > target).collect();
    sorted.sort_by_key(|each| each.id);
    sorted
       .into_iter()
-      .filter(|each| rules.author || each.author != author)
-      .find(|each| each.replies == Some(target) || (rules.pings && each.mentions.contains(&author)))
+      .find(|each| {
+         each.replies == Some(target)
+            || (rules.pings && each.mentions.contains(&author))
+            || (rules.author
+               && each.replies.is_some_and(|replied| known.get(&replied) == Some(&author)))
+      })
       .map(|each| each.id)
 }
 
@@ -54,26 +67,36 @@ mod tests {
    #[test]
    fn finds_the_oldest_reply() {
       let page = [later(30, 2, Some(10), &[]), later(20, 3, Some(10), &[]), later(15, 4, None, &[])];
-      assert_eq!(first_reply(&page, 10, 1, Rules::default()), Some(20));
+      assert_eq!(first_reply(&page, 10, 1, Rules::default(), &HashMap::new()), Some(20));
    }
 
    #[test]
-   fn skips_own_replies_unless_asked() {
+   fn counts_the_authors_own_reply_to_the_message() {
       let page = [later(20, 1, Some(10), &[]), later(30, 2, Some(10), &[])];
-      assert_eq!(first_reply(&page, 10, 1, Rules::default()), Some(30));
-      assert_eq!(first_reply(&page, 10, 1, Rules { author: true, pings: false }), Some(20));
+      assert_eq!(first_reply(&page, 10, 1, Rules::default(), &HashMap::new()), Some(20));
+   }
+
+   #[test]
+   fn author_rule_counts_replies_to_any_of_the_authors_messages() {
+      let known: HashMap<u64, u64> = [(5, 1), (6, 2)].into_iter().collect();
+      let page = [later(15, 1, Some(5), &[]), later(20, 3, Some(5), &[]), later(30, 4, Some(6), &[])];
+      let on = Rules { pings: false, author: true };
+      assert_eq!(first_reply(&page, 10, 1, Rules::default(), &known), None);
+      assert_eq!(first_reply(&page, 10, 1, on, &known), Some(15));
+      let only_other = [later(30, 4, Some(6), &[])];
+      assert_eq!(first_reply(&only_other, 10, 1, on, &known), None);
    }
 
    #[test]
    fn pings_count_when_asked() {
       let page = [later(20, 2, None, &[1]), later(30, 3, Some(10), &[])];
-      assert_eq!(first_reply(&page, 10, 1, Rules::default()), Some(30));
-      assert_eq!(first_reply(&page, 10, 1, Rules { pings: true, author: false }), Some(20));
+      assert_eq!(first_reply(&page, 10, 1, Rules::default(), &HashMap::new()), Some(30));
+      assert_eq!(first_reply(&page, 10, 1, Rules { pings: true, author: false }, &HashMap::new()), Some(20));
    }
 
    #[test]
    fn nothing_found() {
-      assert_eq!(first_reply(&[later(20, 2, Some(5), &[])], 10, 1, Rules::default()), None);
+      assert_eq!(first_reply(&[later(20, 2, Some(5), &[])], 10, 1, Rules::default(), &HashMap::new()), None);
    }
 
    #[test]
