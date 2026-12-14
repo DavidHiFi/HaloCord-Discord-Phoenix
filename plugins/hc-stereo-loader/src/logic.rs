@@ -13,6 +13,8 @@ pub struct Wanted {
    pub complexity:       f64,
    pub lsb_depth:        f64,
    pub apm_stereo_guard: bool,
+   pub raw_pcm:          bool,
+   pub verbose_stats:    bool,
    pub ui_enabled:       bool,
 }
 
@@ -54,7 +56,8 @@ fn flag(value: bool) -> &'static str {
 pub fn lines(wanted: &Wanted) -> String {
    format!(
       "enabled={}\ngain_db={}\ncbr={}\nforce_celt={}\nmusic_signal={}\nfullband={}\n\
-       disable_dtx={}\ncomplexity={}\nlsb_depth={}\napm_stereo_guard={}\nui_enabled={}\n",
+       disable_dtx={}\ncomplexity={}\nlsb_depth={}\napm_stereo_guard={}\nraw_pcm={}\n\
+       verbose_stats={}\nui_enabled={}\n",
       flag(wanted.enabled),
       gain_db(wanted.gain_db),
       flag(wanted.cbr),
@@ -65,6 +68,8 @@ pub fn lines(wanted: &Wanted) -> String {
       complexity(wanted.complexity),
       lsb_depth(wanted.lsb_depth),
       flag(wanted.apm_stereo_guard),
+      flag(wanted.raw_pcm),
+      flag(wanted.verbose_stats),
       flag(wanted.ui_enabled),
    )
 }
@@ -85,6 +90,8 @@ mod tests {
          complexity:       10.0,
          lsb_depth:        24.0,
          apm_stereo_guard: true,
+         raw_pcm:          true,
+         verbose_stats:    false,
          ui_enabled:       false,
       }
    }
@@ -103,6 +110,8 @@ mod tests {
          "complexity",
          "lsb_depth",
          "apm_stereo_guard",
+         "raw_pcm",
+         "verbose_stats",
          "ui_enabled",
       ] {
          assert!(text.lines().any(|line| line.starts_with(&format!("{key}="))), "{key} missing");
@@ -126,12 +135,16 @@ mod tests {
          complexity:       10.0,
          lsb_depth:        24.0,
          apm_stereo_guard: true,
+         raw_pcm:          true,
+         verbose_stats:    false,
          ui_enabled:       false,
       });
       assert!(text.contains("gain_db=0\n"), "{text}");
       assert!(text.contains("complexity=10\n"), "{text}");
       assert!(text.contains("lsb_depth=24\n"), "{text}");
       assert!(text.contains("ui_enabled=false\n"), "{text}");
+      assert!(text.contains("raw_pcm=true\n"), "{text}");
+      assert!(text.contains("verbose_stats=false\n"), "{text}");
    }
 
    #[test]

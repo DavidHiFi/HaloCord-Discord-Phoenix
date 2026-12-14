@@ -75,6 +75,8 @@ struct Config {
    complexity:       u8,
    lsb_depth:        u8,
    apm_stereo_guard: bool,
+   raw_pcm:          bool,
+   verbose_stats:    bool,
    ui_enabled:       bool,
    ui_minimized:     bool,
 }
@@ -92,6 +94,8 @@ impl Default for Config {
          complexity:       10,
          lsb_depth:        24,
          apm_stereo_guard: true,
+         raw_pcm:          false,
+         verbose_stats:    false,
          ui_enabled:       false,
          ui_minimized:     true,
       }
@@ -134,6 +138,8 @@ impl Config {
                }
             },
             "apm_stereo_guard" => self.apm_stereo_guard = on,
+            "raw_pcm" => self.raw_pcm = on,
+            "verbose_stats" => self.verbose_stats = on,
             "ui_enabled" => self.ui_enabled = on,
             "ui_minimized" => self.ui_minimized = on,
             _ => {},
@@ -148,8 +154,8 @@ impl Config {
       let flag = |value: bool| if value { "true" } else { "false" };
       format!(
          "enabled={}\ngain_db={}\ncbr={}\nforce_celt={}\nmusic_signal={}\nfullband={}\n\
-          disable_dtx={}\ncomplexity={}\nlsb_depth={}\napm_stereo_guard={}\nui_enabled={}\n\
-          ui_minimized={}\n",
+          disable_dtx={}\ncomplexity={}\nlsb_depth={}\napm_stereo_guard={}\nraw_pcm={}\n\
+          verbose_stats={}\nui_enabled={}\nui_minimized={}\n",
          flag(self.enabled),
          self.gain_db,
          flag(self.cbr),
@@ -160,6 +166,8 @@ impl Config {
          self.complexity,
          self.lsb_depth,
          flag(self.apm_stereo_guard),
+         flag(self.raw_pcm),
+         flag(self.verbose_stats),
          flag(self.ui_enabled),
          flag(self.ui_minimized),
       )
@@ -379,8 +387,9 @@ mod tests {
    #[test]
    fn settings_round_trip_through_the_ini() {
       let mut config = Config::default();
-      config.apply("enabled=true\ngain_db=6\ncomplexity=9\nlsb_depth=16\ncbr=false\nui_enabled=true\n");
+      config.apply("enabled=true\ngain_db=6\ncomplexity=9\nlsb_depth=16\ncbr=false\nraw_pcm=true\nui_enabled=true\n");
       assert!(config.enabled);
+      assert!(config.raw_pcm);
       assert_eq!(config.gain_db, 6);
       assert_eq!(config.complexity, 9);
       assert_eq!(config.lsb_depth, 16);

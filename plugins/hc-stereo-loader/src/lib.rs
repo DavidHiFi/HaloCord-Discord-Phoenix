@@ -108,6 +108,20 @@ struct Options {
       default = true
    )]
    apm_stereo_guard: bool,
+   #[setting(
+      key = "rawPcm",
+      title = "Lossless microphone (skip Discord's processing)",
+      description = "Sends your microphone to Opus exactly as Windows captures it: no low cut, noise suppression, echo cancelling or auto gain. Discord still listens for when you speak. Use headphones, since echo cancelling is skipped too. Join a call after changing it.",
+      default = true
+   )]
+   raw_pcm:          bool,
+   #[setting(
+      key = "verboseStats",
+      title = "Diagnostics log",
+      description = "Writes level, stereo and bit rate readings to phoenix_stereo.log every few seconds while you are in a call.",
+      default = false
+   )]
+   verbose_stats:    bool,
 }
 
 impl Options {
@@ -123,6 +137,8 @@ impl Options {
          complexity:       self.complexity,
          lsb_depth:        self.lsb_depth,
          apm_stereo_guard: self.apm_stereo_guard,
+         raw_pcm:          self.raw_pcm,
+         verbose_stats:    self.verbose_stats,
          // Always off: the hook's floating overlay window is never shown (see the module docs).
          ui_enabled:       false,
       }
@@ -178,7 +194,7 @@ struct StereoLoader;
    settings: Options,
    grants: [native],
    description: "Stereo Loader: true stereo microphone audio at up to 510 kbit/s, from 99f9's PhoenixStereo",
-   version: "0.1.1",
+   version: "0.2.0",
    author: "DavidHiFi",
    enabled: false,
 )]
