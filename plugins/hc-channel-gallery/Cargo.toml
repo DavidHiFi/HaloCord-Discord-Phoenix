@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Copy things"
 blurb   = '''**Channel Gallery:** See every picture in a channel or DM as a grid.'''
+source    = "TestCord"
+developer = "Benjii"

@@ -2,3 +2,5 @@
 [hcs]
 section = "Stream Deck"
 blurb   = '''**Stream Deck Keys:** Mute, deafen, camera, screen share and push to talk keys for Stream Deck. [Setup guide](streamdeck/README.md).'''
+source    = "HaloCord"
+developer = "DavidHiFi"

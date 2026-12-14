@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Account tools"
 blurb   = '''**Clone Emoji:** Copies a custom emoji from a message into your own server. Off at first.'''
+source    = "Vencord"
+developer = "V"

@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Chat"
 blurb   = '''**AI Chat:** `/ai` chats with an AI, using your own key. Only you see the answers. Off at first.'''
+source    = "TestCord"
+developer = "Nightcord"

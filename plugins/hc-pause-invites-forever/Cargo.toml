@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Account tools"
 blurb   = '''**Pause Invites Forever:** Pause all invites to a server you run, with no end date. Off at first.'''
+source    = "Vencord"
+developer = "Dolfies"

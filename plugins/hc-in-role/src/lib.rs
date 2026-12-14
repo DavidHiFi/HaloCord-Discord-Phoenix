@@ -1,5 +1,5 @@
-//! In Role: who has a role, from `/inrole`, a message that mentions the role, or the Roles row on
-//! a person's menu (Equicord's ClickableRoles).
+//! In Role: who has a role, from `/inrole`, a message that mentions the role, the Roles row on a
+//! person's menu or a click on a role in a profile (Equicord's ClickableRoles).
 //!
 //! The list is the members the client has cached plus the ones Discord names when asked, which is at
 //! most 100 a role. For @everyone, or when Discord refuses, it is the cached members alone.
@@ -44,6 +44,7 @@ use sunbird::plugin::{
       MessageAction,
       Mounted,
       Node,
+      RoleHook,
       Scroll,
       Space,
       Stack,
@@ -54,6 +55,7 @@ use sunbird::plugin::{
       choose,
       copy,
       current_place,
+      hook_role_presses,
       insert_composer,
       open_page,
       toast,
@@ -85,6 +87,13 @@ struct Options {
    )]
    person:  bool,
    #[setting(
+      key = "roleClick",
+      title = "Click a role in a profile",
+      description = "Left-click a role in someone's profile to see who else has it",
+      default = true
+   )]
+   click:   bool,
+   #[setting(
       key = "maxPeople",
       title = "Most people shown",
       description = "How many rows the page shows at most",
@@ -105,6 +114,7 @@ const PAGE: u32 = 2;
 const STATIC: u32 = 3;
 const MESSAGE_ROW: u32 = 4;
 const PERSON_ROW: u32 = 5;
+const ROLE_CLICK: u32 = 6;
 /// Row buttons: two tags per person from here, mention then copy.
 const ROWS: u32 = 1000;
 
@@ -122,6 +132,11 @@ const MEMBERS: &str = "SELECT ltrim(substr(m.k, 22), '0'),
 const ROLE_NAME: &str = "SELECT json_extract(r.value, '$.name')
    FROM guilds g, json_each(CAST(g.v AS TEXT), '$.roles') r
    WHERE g.k = printf('%020d', ?1) AND json_extract(r.value, '$.id') = ?2";
+
+/// The server that has role ?1. Role ids are unique across servers.
+const ROLE_SERVER: &str = "SELECT ltrim(g.k, '0') FROM guilds g
+   WHERE EXISTS (SELECT 1 FROM json_each(CAST(g.v AS TEXT), '$.roles') r
+      WHERE json_extract(r.value, '$.id') = ?1)";
 
 /// The users of JSON id list ?1 the cache can name. User keys are zero-padded to 20 digits.
 const NAMES: &str = "SELECT ltrim(u.k, '0'),
@@ -147,6 +162,7 @@ struct State {
    command: Option<Command>,
    row:     Option<Action>,
    person:  Option<Action>,
+   click:   Option<RoleHook>,
    page:    Option<Page>,
 }
 
@@ -210,6 +226,26 @@ fn add_person_row(on: bool) -> Result<(), String> {
       .map_err(|err| format!("person row: {}", err.name()))?;
    STATE.with_borrow_mut(|state| state.person = Some(action));
    Ok(())
+}
+
+fn hook_clicks(on: bool) -> Result<(), String> {
+   STATE.with_borrow_mut(|state| state.click = None);
+   if !on {
+      return Ok(());
+   }
+   let hook = hook_role_presses(ROLE_CLICK).map_err(|err| format!("role clicks: {}", err.name()))?;
+   STATE.with_borrow_mut(|state| state.click = Some(hook));
+   Ok(())
+}
+
+/// Opens the page of `role`, in whichever server it belongs to.
+async fn show_clicked(role: u64) -> Result<(), String> {
+   let rows = sql(ROLE_SERVER.to_owned(), vec![role.to_string()]).await?.rows;
+   let guild = rows
+      .first()
+      .and_then(|row| text(row.first())?.parse().ok())
+      .ok_or("this role's server is not loaded")?;
+   show(guild, role).await
 }
 
 /// Asks which of `user`'s roles in `guild` to look at, then opens its page.
@@ -401,8 +437,8 @@ struct InRole;
    platform: "desktop",
    settings: Options,
    grants: [gateway, discord_read],
-   description: "See who has a role, with /inrole, from a message that mentions it or from a person's menu",
-   version: "0.1.0",
+   description: "See who has a role, with /inrole, from a message that mentions it, a person's menu or a role in a profile",
+   version: "0.2.0",
    author: "DavidHiFi",
 )]
 impl Plugin for InRole {
@@ -410,9 +446,11 @@ impl Plugin for InRole {
       declare()?;
       let options = Options::load();
       add_row(options.row)?;
-      // The command and message row work without it.
-      if let Err(err) = add_person_row(options.person) {
-         write(Level::Warn, &format!("in-role: {err}"));
+      // The command and message row work without these.
+      for done in [add_person_row(options.person), hook_clicks(options.click)] {
+         if let Err(err) = done {
+            write(Level::Warn, &format!("in-role: {err}"));
+         }
       }
       Ok(())
    }
@@ -422,6 +460,7 @@ impl Plugin for InRole {
          OptionsKey::Name => declare(),
          OptionsKey::Row => add_row(settings.row),
          OptionsKey::Person => add_person_row(settings.person),
+         OptionsKey::Click => hook_clicks(settings.click),
          _ => Ok(()),
       };
       if let Err(err) = done {
@@ -477,6 +516,12 @@ impl Plugin for InRole {
          return;
       };
       if let Err(err) = pick_role(guild, id).await {
+         toast(&format!("Could not open the list: {err}"));
+      }
+   }
+
+   async fn role_press(_tag: u32, role: u64) {
+      if let Err(err) = show_clicked(role).await {
          toast(&format!("Could not open the list: {err}"));
       }
    }

@@ -15,3 +15,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Copy things"
 blurb   = '''**Copy User Mention:** Right-click someone to copy their mention.'''
+source    = "Equicord"
+developer = "Cortex"

@@ -7,7 +7,9 @@ native library is never loaded and Discord's voice is left exactly as it is.
 
 Phoenix's voice engine hands the microphone to Opus as mono. The hook finds the encoder setup in
 `discord_media_core.dll` by pattern on every start (never a fixed address) and keeps the left and
-right channels apart at a fixed 510 kbit/s. Its settings are gain (-12 to 30 dB), constant bit
+right channels apart at a fixed 510 kbit/s (PhoenixStereo fixes the bitrate and forces 2 channels
+when on; there is no sample-rate setting, the device rate is kept, so the microphone must be
+2 channels at 48,000 Hz in Windows sound settings). Its settings are gain (-12 to 30 dB), constant bit
 rate, CELT-only mode, music signal, fullband, DTX off, encoder effort, sample depth and the APM
 stereo guard. The hook's own floating overlay window is never shown: the native library always
 writes `ui_enabled=false` to the hook's INI before loading the hook (the hook defaults that

@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Chat"
 blurb   = '''**Pronouns:** Shows people's pronouns next to their name in chat. Off at first.'''
+source    = "Vencord"
+developer = "Tyman, TheKodeToad, Ven and Elvyra"

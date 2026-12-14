@@ -15,3 +15,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Chat"
 blurb   = '''**Auto Zipper:** `/zip` packs files you pick into one zip and sends it to the chat. Off at first.'''
+source    = "Equicord"
+developer = "Snowy"

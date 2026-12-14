@@ -13,6 +13,9 @@ pub const NAME_BASE: u32 = 3000;
 /// First tag of the server buttons, one per row.
 pub const SERVER_BASE: u32 = 4000;
 
+/// First tag of the deafen buttons, one per row.
+pub const DEAFEN_BASE: u32 = 5000;
+
 /// Someone in the call.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Person {
@@ -31,6 +34,7 @@ pub enum Press {
    Dm(usize),
    Mute(usize),
    Server(usize),
+   Deafen(usize),
 }
 
 /// Which row button `tag` is, if it is one.
@@ -41,8 +45,10 @@ pub fn press(tag: u32) -> Option<Press> {
       row(DM_BASE).map(Press::Dm)
    } else if (MUTE_BASE..NAME_BASE).contains(&tag) {
       row(MUTE_BASE).map(Press::Mute)
-   } else if tag >= SERVER_BASE {
+   } else if (SERVER_BASE..DEAFEN_BASE).contains(&tag) {
       row(SERVER_BASE).map(Press::Server)
+   } else if tag >= DEAFEN_BASE {
+      row(DEAFEN_BASE).map(Press::Deafen)
    } else {
       None
    }
@@ -54,10 +60,13 @@ pub fn placeholder(user: u64) -> String {
    format!("User {user}")
 }
 
-/// Everyone but `me`, by name, at most [`MOST_SHOWN`], and how many more there were.
+/// Everyone in the call, by name, at most [`MOST_SHOWN`], and how many more there were.
+/// `me` is left out unless `include_self`: the original's own-row setting chooses that.
 #[must_use]
-pub fn rows(mut people: Vec<Person>, me: Option<u64>) -> (Vec<Person>, usize) {
-   people.retain(|person| Some(person.user) != me);
+pub fn rows(mut people: Vec<Person>, me: Option<u64>, include_self: bool) -> (Vec<Person>, usize) {
+   if !include_self {
+      people.retain(|person| Some(person.user) != me);
+   }
    people.sort_by(|a, b| a.name.to_lowercase().cmp(&b.name.to_lowercase()).then(a.user.cmp(&b.user)));
    people.dedup_by_key(|person| person.user);
    let hidden = people.len().saturating_sub(MOST_SHOWN);
@@ -98,6 +107,42 @@ pub fn line(person: &Person) -> String {
 #[must_use]
 pub const fn mute_label(muted_for_me: bool) -> &'static str {
    if muted_for_me { "Unmute for me" } else { "Mute for me" }
+}
+
+/// Whether someone counts as deafened for you: muted by you, and their camera hidden by you
+/// when the deafen button hides cameras.
+#[must_use]
+pub const fn deafened_for_me(muted_for_me: bool, video_off_for_me: bool, disable_video: bool) -> bool {
+   muted_for_me && (!disable_video || video_off_for_me)
+}
+
+/// The label of a deafen button, from whether they are deafened for you now.
+#[must_use]
+pub const fn deafen_label(deafened_for_me: bool) -> &'static str {
+   if deafened_for_me { "Undeafen for me" } else { "Deafen for me" }
+}
+
+/// Which name a person is shown by: both names, only the display name, or only the username.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum NameShow {
+   Both,
+   Global,
+   Username,
+}
+
+/// A person's shown name from their username and display name, the original's way: both are
+/// "Display Name / @username", and a missing display name falls back to "@username".
+#[must_use]
+pub fn display_name(username: &str, global: Option<&str>, show: NameShow) -> String {
+   let at = format!("@{username}");
+   match show {
+      NameShow::Username => at,
+      NameShow::Global => global.filter(|name| !name.is_empty()).map_or(at, ToOwned::to_owned),
+      NameShow::Both => match global {
+         Some(name) if !name.is_empty() => format!("{name} / {at}"),
+         _ => at,
+      },
+   }
 }
 
 /// A server mute or deafen to put on (`true`) or take off.
@@ -192,21 +237,26 @@ mod tests {
       assert_eq!(press(NAME_BASE), None);
       assert_eq!(press(SERVER_BASE + 2), Some(Press::Server(2)));
       assert_eq!(press(SERVER_BASE + 50), None);
+      assert_eq!(press(DEAFEN_BASE + 1), Some(Press::Deafen(1)));
+      assert_eq!(press(DEAFEN_BASE + 50), None);
       assert_eq!(press(5), None);
    }
 
    #[test]
    fn leaves_out_me_and_sorts() {
       let people = vec![person(3, "zed"), person(1, "Me"), person(2, "amy"), person(2, "amy")];
-      let (shown, hidden) = rows(people, Some(1));
+      let (shown, hidden) = rows(people, Some(1), false);
       assert_eq!(shown.iter().map(|p| p.user).collect::<Vec<_>>(), vec![2, 3]);
       assert_eq!(hidden, 0);
+      let people = vec![person(3, "zed"), person(1, "Me"), person(2, "amy")];
+      let (shown, _) = rows(people, Some(1), true);
+      assert_eq!(shown.iter().map(|p| p.user).collect::<Vec<_>>(), vec![2, 1, 3]);
    }
 
    #[test]
    fn caps_the_list() {
       let people: Vec<Person> = (0..60).map(|n| person(n + 10, &format!("p{n:02}"))).collect();
-      let (shown, hidden) = rows(people, None);
+      let (shown, hidden) = rows(people, None, false);
       assert_eq!(shown.len(), MOST_SHOWN);
       assert_eq!(hidden, 10);
       assert!(subtitle(hidden).contains("10 more"));
@@ -234,6 +284,24 @@ mod tests {
       assert_eq!(ServerChange::Deafen(false).label(), "Lift server deafen");
       assert!(refusal(403).contains("may not"));
       assert!(refusal(500).contains("500"));
+   }
+
+   #[test]
+   fn deafens_for_me_only_with_video_state_when_it_counts() {
+      assert!(deafened_for_me(true, true, true));
+      assert!(deafened_for_me(true, false, false));
+      assert!(!deafened_for_me(true, false, true));
+      assert!(!deafened_for_me(false, true, true));
+      assert_eq!(deafen_label(true), "Undeafen for me");
+      assert_eq!(deafen_label(false), "Deafen for me");
+   }
+
+   #[test]
+   fn shows_names_the_originals_way() {
+      assert_eq!(display_name("amy", Some("Amy A"), NameShow::Both), "Amy A / @amy");
+      assert_eq!(display_name("amy", None, NameShow::Both), "@amy");
+      assert_eq!(display_name("amy", Some(""), NameShow::Global), "@amy");
+      assert_eq!(display_name("amy", Some("Amy A"), NameShow::Username), "@amy");
    }
 
    #[test]

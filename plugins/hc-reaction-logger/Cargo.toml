@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Notifications"
 blurb   = '''**Reaction Logger:** Tells you when someone reacts to your messages.'''
+source    = "TestCord"
+developer = "x2b"

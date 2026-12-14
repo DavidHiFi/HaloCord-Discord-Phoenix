@@ -29,6 +29,7 @@ use sunbird::plugin::{
       MenuTarget,
       PictureShape,
       add_menu_action,
+      current_place,
       notify,
       notify_picture,
       toast,
@@ -101,6 +102,13 @@ struct Options {
       default = true
    )]
    avatar:   bool,
+   #[setting(
+      key = "skipOpenChannel",
+      title = "Quiet in the open chat",
+      description = "Say nothing for messages in the chat you are reading right now",
+      default = false
+   )]
+   skip_open: bool,
    #[setting(
       key = "userIds",
       title = "More people to watch",
@@ -418,6 +426,12 @@ impl Plugin for NotifyUserChanges {
                return;
             };
             if !options.message || STATE.with_borrow(|state| state.me == Some(user)) || !watching(user) {
+               return;
+            }
+            if options.skip_open
+               && let Some(open) = current_place().channel
+               && Some(open) == id(&json, "channel_id")
+            {
                return;
             }
             learn(&author);

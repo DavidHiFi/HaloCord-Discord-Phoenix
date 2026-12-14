@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Account tools"
 blurb   = '''**Fake URL:** `/fakeurl` sends a link that shows one text but opens another page. Off at first.'''
+source    = "TestCord"
+developer = "x2b"

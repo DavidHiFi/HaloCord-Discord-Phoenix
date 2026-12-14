@@ -146,6 +146,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "hc-anti-filter"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
 name = "hc-anti-move"
 version = "0.1.0"
 dependencies = [
@@ -162,6 +169,13 @@ dependencies = [
 
 [[package]]
 name = "hc-at-someone"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
+name = "hc-auto-reply"
 version = "0.1.0"
 dependencies = [
  "sunbird-sdk",
@@ -352,6 +366,13 @@ dependencies = [
 
 [[package]]
 name = "hc-chat-gpt"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
+name = "hc-chatgpt-writing"
 version = "0.1.0"
 dependencies = [
  "sunbird-sdk",
@@ -886,6 +907,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "hc-halo-fake-dms"
+version = "0.1.3"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
 name = "hc-halo-fake-friends"
 version = "0.1.0"
 dependencies = [
@@ -1034,6 +1062,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "hc-hide-soap"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
 name = "hc-home-typing"
 version = "0.1.0"
 dependencies = [
@@ -1139,6 +1174,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "hc-keyboard-sounds"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
+name = "hc-kfo-cleanup-suite"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
 name = "hc-last-active"
 version = "0.1.0"
 dependencies = [
@@ -1160,6 +1209,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "hc-leash"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
 name = "hc-leave-all-groups"
 version = "0.1.0"
 dependencies = [
@@ -1174,6 +1230,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "hc-local-message-edit"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
 name = "hc-long-msg-txt"
 version = "0.1.0"
 dependencies = [
@@ -1182,6 +1245,20 @@ dependencies = [
 
 [[package]]
 name = "hc-lyrics-status"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
+name = "hc-markdown-tables"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
+name = "hc-media-status"
 version = "0.1.0"
 dependencies = [
  "sunbird-sdk",
@@ -1251,6 +1328,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "hc-mimic-troll"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
 name = "hc-mini-games"
 version = "0.1.0"
 dependencies = [
@@ -1281,6 +1365,13 @@ dependencies = [
 
 [[package]]
 name = "hc-more-commands"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
+name = "hc-more-react"
 version = "0.1.0"
 dependencies = [
  "sunbird-sdk",
@@ -2612,7 +2703,7 @@ checksum = "3a219298ac11a56ea9a6d2120044824d6f01aeb034955e7af7bc16858527deea"
 [[package]]
 name = "sunbird-sdk"
 version = "0.8.1"
-source = "git+https://github.com/DavidHiFi/sunbird?rev=d635853b14bfdeea084e534dd29de17db38318ae#d635853b14bfdeea084e534dd29de17db38318ae"
+source = "git+https://github.com/DavidHiFi/sunbird?rev=c81832f752d78db29c72b4ffea10388e7a4af136#c81832f752d78db29c72b4ffea10388e7a4af136"
 dependencies = [
  "sunbird-sdk-macros",
  "talc",
@@ -2622,7 +2713,7 @@ dependencies = [
 [[package]]
 name = "sunbird-sdk-macros"
 version = "0.8.1"
-source = "git+https://github.com/DavidHiFi/sunbird?rev=d635853b14bfdeea084e534dd29de17db38318ae#d635853b14bfdeea084e534dd29de17db38318ae"
+source = "git+https://github.com/DavidHiFi/sunbird?rev=c81832f752d78db29c72b4ffea10388e7a4af136#c81832f752d78db29c72b4ffea10388e7a4af136"
 dependencies = [
  "proc-macro2",
  "quote",

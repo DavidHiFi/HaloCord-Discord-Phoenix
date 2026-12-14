@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "People and servers"
 blurb   = '''**Owner Crown:** Always shows the crown next to the server owner, even in big servers.'''
+source    = "Vencord"
+developer = "D3SOX"

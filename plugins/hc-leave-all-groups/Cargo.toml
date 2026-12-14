@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "People and servers"
 blurb   = '''**Leave All Groups:** Leaves all your group DMs at once, after asking first. Off at first.'''
+source    = "TestCord"
+developer = "x2b"

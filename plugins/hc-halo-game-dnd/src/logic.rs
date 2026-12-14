@@ -10,16 +10,18 @@ pub struct Session {
    pub games:  Vec<String>,
 }
 
-/// What the plugin set aside when it set Do Not Disturb, kept on disk so a restart mid-game still
-/// knows what to put back.
+/// What the plugin set aside when it set the chosen status, kept on disk so a restart mid-game
+/// still knows what to put back.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Hold {
    /// The status it replaced (`online` or `idle`, or `invisible` when that is allowed).
    pub previous: String,
-   /// When it set Do Not Disturb (ms).
+   /// When it set the chosen status (ms).
    pub since:    u64,
    /// You changed your status yourself while it held, so it puts nothing back.
    pub touched:  bool,
+   /// The status the plugin set (`dnd` for holds saved before this was stored).
+   pub target:   String,
 }
 
 /// A hold older than this is dropped without putting anything back: Discord has been closed for
@@ -28,7 +30,7 @@ pub const MAX_HOLD_MS: u64 = 24 * 60 * 60 * 1000;
 
 #[must_use]
 pub fn encode(hold: &Hold) -> String {
-   format!("\"{}|{}|{}\"", hold.previous, hold.since, u8::from(hold.touched))
+   format!("\"{}|{}|{}|{}\"", hold.previous, hold.since, u8::from(hold.touched), hold.target)
 }
 
 #[must_use]
@@ -42,7 +44,17 @@ pub fn decode(stored: &str) -> Option<Hold> {
       "1" => true,
       _ => return None,
    };
-   parts.next().is_none().then_some(Hold { previous, since, touched })
+   // Holds saved before the target was stored were always Do Not Disturb.
+   let target = match parts.next() {
+      Some(target) => known(target)?.to_owned(),
+      None => "dnd".to_owned(),
+   };
+   parts.next().is_none().then_some(Hold {
+      previous,
+      since,
+      touched,
+      target,
+   })
 }
 
 /// `status` when it is one of the four a person picks.
@@ -129,31 +141,33 @@ pub fn step(
    }
 }
 
-/// The status to set aside when a game starts, given the status you picked, or none to change
-/// nothing: already Do Not Disturb, or Invisible (Do Not Disturb would show you) unless allowed.
+/// The status to set aside when a game starts, given the status you have now and the one the
+/// settings picked to set, or none to change nothing: already that status, or Invisible (the
+/// chosen status would show you) unless allowed.
 #[must_use]
-pub fn set_aside(status: &str, invisible_too: bool) -> Option<&'static str> {
-   match known(status)? {
-      "online" => Some("online"),
-      "idle" => Some("idle"),
-      "invisible" if invisible_too => Some("invisible"),
-      _ => None,
+pub fn set_aside(status: &str, invisible_too: bool, target: &str) -> Option<&'static str> {
+   let current = known(status)?;
+   let chosen = known(target)?;
+   if current == chosen || (current == "invisible" && !invisible_too) {
+      None
+   } else {
+      Some(current)
    }
 }
 
 /// The status to put back when the game ends, given what Discord has now, or none: you changed it
-/// yourself while playing (it isn't Do Not Disturb any more, or you touched it on the way).
+/// yourself while playing (it isn't the chosen status any more, or you touched it on the way).
 #[must_use]
 pub fn put_back(hold: &Hold, status_now: &str) -> Option<String> {
-   (!hold.touched && status_now == "dnd").then(|| hold.previous.clone())
+   (!hold.touched && status_now == hold.target).then(|| hold.previous.clone())
 }
 
 /// Whether a status Discord reported means you changed it yourself while it held. `confirmed`:
-/// Discord has reported Do Not Disturb since the plugin set it, so a different status after that
-/// is new, not a report from before the change.
+/// Discord has reported the chosen status since the plugin set it, so a different status after
+/// that is new, not a report from before the change.
 #[must_use]
 pub fn touches(hold: &Hold, reported: &str, confirmed: bool) -> bool {
-   !hold.touched && confirmed && known(reported).is_some() && reported != "dnd"
+   !hold.touched && confirmed && known(reported).is_some() && reported != hold.target
 }
 
 /// Whether you picked another status while a game was starting (before the plugin acted): the
@@ -181,11 +195,16 @@ mod tests {
 
    #[test]
    fn holds_round_trip() {
-      let hold = Hold { previous: "idle".into(), since: 42, touched: true };
+      let hold = Hold { previous: "idle".into(), since: 42, touched: true, target: "idle".into() };
       assert_eq!(decode(&encode(&hold)), Some(hold));
       for bad in ["", "\"online|x|0\"", "\"busy|1|0\"", "\"online|1|2\"", "\"online|1|0|9\"", "online|1|0"] {
          assert_eq!(decode(bad), None, "{bad}");
       }
+      assert_eq!(
+         decode("\"online|7|0\""),
+         Some(Hold { previous: "online".into(), since: 7, touched: false, target: "dnd".into() }),
+         "holds saved before the target was stored were Do Not Disturb"
+      );
    }
 
    #[test]
@@ -220,7 +239,7 @@ mod tests {
 
    #[test]
    fn ends_after_the_quiet_delay() {
-      let hold = Hold { previous: "online".into(), since: 0, touched: false };
+      let hold = Hold { previous: "online".into(), since: 0, touched: false, target: "dnd".into() };
       assert_eq!(step(0, Some(&hold), Some(5 * S), None, true, 100 * S, 10 * S, 30 * S), Step::Wait);
       assert_eq!(step(0, Some(&hold), None, Some(80 * S), true, 100 * S, 10 * S, 30 * S), Step::Wait);
       assert_eq!(step(0, Some(&hold), None, Some(70 * S), true, 100 * S, 10 * S, 30 * S), Step::End);
@@ -240,28 +259,39 @@ mod tests {
 
    #[test]
    fn never_overrides_his_own_choice() {
-      assert_eq!(set_aside("online", false), Some("online"));
-      assert_eq!(set_aside("idle", false), Some("idle"));
-      assert_eq!(set_aside("dnd", false), None, "already Do Not Disturb");
-      assert_eq!(set_aside("invisible", false), None, "Do Not Disturb would show you");
-      assert_eq!(set_aside("invisible", true), Some("invisible"));
-      assert_eq!(set_aside("", false), None);
+      assert_eq!(set_aside("online", false, "dnd"), Some("online"));
+      assert_eq!(set_aside("idle", false, "dnd"), Some("idle"));
+      assert_eq!(set_aside("dnd", false, "dnd"), None, "already Do Not Disturb");
+      assert_eq!(set_aside("invisible", false, "dnd"), None, "Do Not Disturb would show you");
+      assert_eq!(set_aside("invisible", true, "dnd"), Some("invisible"));
+      assert_eq!(set_aside("", false, "dnd"), None);
+      assert_eq!(set_aside("idle", false, "idle"), None, "already Idle");
+      assert_eq!(set_aside("online", false, "idle"), Some("online"));
+      assert_eq!(set_aside("invisible", false, "idle"), None, "Idle would show you too");
 
-      let hold = Hold { previous: "online".into(), since: 0, touched: false };
+      let hold = Hold { previous: "online".into(), since: 0, touched: false, target: "dnd".into() };
       assert_eq!(put_back(&hold, "dnd").as_deref(), Some("online"));
       assert_eq!(put_back(&hold, "idle"), None, "you picked Idle while playing");
       assert_eq!(put_back(&Hold { touched: true, ..hold.clone() }, "dnd"), None, "you changed it and back");
+
+      let idle_hold = Hold { target: "idle".into(), ..hold };
+      assert_eq!(put_back(&idle_hold, "idle").as_deref(), Some("online"));
+      assert_eq!(put_back(&idle_hold, "dnd"), None, "you picked Do Not Disturb while playing");
    }
 
    #[test]
    fn status_reports_after_confirmation_touch() {
-      let hold = Hold { previous: "online".into(), since: 0, touched: false };
+      let hold = Hold { previous: "online".into(), since: 0, touched: false, target: "dnd".into() };
       assert!(!touches(&hold, "online", false), "not confirmed: may be from before the change");
       assert!(touches(&hold, "online", true));
       assert!(touches(&hold, "idle", true), "picked Idle, even if you go back to DND later");
       assert!(!touches(&hold, "dnd", true));
       assert!(!touches(&hold, "offline", true), "not a status you pick");
-      assert!(!touches(&Hold { touched: true, ..hold }, "idle", true));
+      assert!(!touches(&Hold { touched: true, ..hold.clone() }, "idle", true));
+
+      let idle_hold = Hold { target: "idle".into(), ..hold };
+      assert!(!touches(&idle_hold, "idle", true), "still the chosen status");
+      assert!(touches(&idle_hold, "dnd", true), "picked Do Not Disturb while held at Idle");
    }
 
    #[test]

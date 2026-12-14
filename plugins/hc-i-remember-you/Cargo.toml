@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "People and servers"
 blurb   = '''**I Remember You:** Keeps a list of the people you talk to, so you still have their names if you lose a server.'''
+source    = "Equicord"
+developer = "zoodogood"

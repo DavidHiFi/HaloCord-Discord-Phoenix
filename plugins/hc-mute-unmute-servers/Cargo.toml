@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Notifications"
 blurb   = '''**Mute Unmute Servers:** Mutes or unmutes every server or DM at once. Off at first.'''
+source    = "TestCord"
+developer = "x2b"

@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Chat"
 blurb   = '''**No Bullet Points:** Stops lines starting with `-` or `*` turning into a bullet list.'''
+source    = "HaloCord"
+developer = "DavidHiFi"

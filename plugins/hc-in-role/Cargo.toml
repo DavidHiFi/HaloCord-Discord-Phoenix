@@ -1,6 +1,6 @@
 [package]
 name              = "hc-in-role"
-version           = "0.1.0"
+version           = "0.2.0"
 edition.workspace = true
 license.workspace = true
 publish.workspace = true
@@ -13,4 +13,6 @@ sunbird-sdk = { workspace = true }
 
 [package.metadata.hcs]
 section = "People and servers"
-blurb   = '''**In Role:** See who has a role, with `/inrole` or from a person's right-click menu.'''
+blurb   = '''**In Role:** See who has a role, with `/inrole`, a person's menu or a click on a role in their profile.'''
+source    = "Equicord"
+developer = "nin0dev"

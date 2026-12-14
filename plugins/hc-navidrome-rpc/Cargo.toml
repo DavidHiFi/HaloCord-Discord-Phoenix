@@ -14,3 +14,5 @@ sunbird-sdk = { workspace = true }
 [package.metadata.hcs]
 section = "Account tools"
 blurb   = '''**Navidrome RPC:** shows the song playing on your Navidrome server as your Listening to status. Off at first.'''
+source    = "TestCord"
+developer = "x2b"
