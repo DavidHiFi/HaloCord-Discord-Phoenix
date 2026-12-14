@@ -1,0 +1,1 @@
+- **Quest Completer:** the missing quest button is back under Home in the server list, showing how many quests are running or waiting. Pressing it finishes every quest the plugin can, accepting new ones too.

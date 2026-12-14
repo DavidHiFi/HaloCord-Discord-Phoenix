@@ -13,6 +13,7 @@ use std::{
    },
 };
 
+use exports::sunbird::plugin::ui_handler::Event as UiEvent;
 use logic::{
    Kind,
    Rng,
@@ -48,11 +49,21 @@ use sunbird::plugin::{
       write,
    },
    storage,
+   types::Place,
    ui::{
+      Button,
+      ButtonStyle,
+      Component,
+      Icon,
+      Mounted,
+      Node,
+      mount,
       notify,
       play_sound,
+      toast,
    },
 };
+use sunbird_sdk::Slot;
 
 #[derive(Clone, Copy, PartialEq, Eq, sunbird_sdk::Choice)]
 enum Sound {
@@ -75,6 +86,16 @@ impl Sound {
          Self::None => None,
       }
    }
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, sunbird_sdk::Choice)]
+enum ButtonDisplay {
+   #[choice(value = "always", label = "Always")]
+   Always,
+   #[choice(value = "unclaimed", label = "Only when quests are waiting")]
+   Unclaimed,
+   #[choice(value = "never", label = "Never")]
+   Never,
 }
 
 #[derive(sunbird_sdk::Settings)]
@@ -266,6 +287,15 @@ struct Options {
       default = true
    )]
    warn_hidden:  bool,
+   #[setting(
+      key = "questButtonDisplay",
+      title = "Server list quest button",
+      description = "Shows the quest button under Home in the server list, with how many quests \
+                     are running or waiting. Pressing it finishes every quest it can, accepting \
+                     new ones too",
+      default = ButtonDisplay::Always
+   )]
+   quest_button_display: ButtonDisplay,
 }
 
 impl Options {
@@ -290,6 +320,7 @@ enum Hook {
    Poll,
    Run,
    Queue,
+   Button,
 }
 
 #[derive(Default)]
@@ -300,6 +331,9 @@ struct State {
    queue:      VecDeque<u64>,
    draining:   bool,
    _hooks:     Vec<Interceptor>,
+   waiting:    usize,
+   drawn:      Option<String>,
+   button:     Option<(Node, Mounted)>,
 }
 
 thread_local! {
@@ -747,6 +781,7 @@ async fn run(id: u64, generation: u64) {
    STATE.with_borrow_mut(|state| {
       state.active.remove(&id);
    });
+   refresh_button();
 }
 
 async fn drain(generation: u64) {
@@ -793,6 +828,111 @@ fn start(id: u64) {
       Some(_) => defer(Hook::Queue.into(), generation),
       None => {},
    }
+   refresh_button();
+}
+
+/// The quest glyph the original button wore, as drawn in the server list.
+const QUEST_SVG: &str = concat!(
+   r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">"#,
+   r#"<path fill="currentColor" d="M7.5 21.7a8.95 8.95 0 0 1 9 0 1 1 0 0 0 1-1.73"#,
+   r#"c-.6-.35-1.24-.64-1.9-.87.54-.3 1.05-.65 1.52-1.07a3.98 3.98 0 0 0 5.49-1.8"#,
+   r#".77.77 0 0 0-.24-.95 3.98 3.98 0 0 0-2.02-.76A4 4 0 0 0 23 10.47a.76.76 "#,
+   r#"0 0 0-.71-.71 4.06 4.06 0 0 0-1.6.22 3.99 3.99 0 0 0 .54-5.35.77.77 0 0 0-"#,
+   r#".95-.24c-.75.36-1.37.95-1.77 1.67V6a4 4 0 0 0-4.9-3.9.77.77 0 0 0-.6.72 4"#,
+   r#" 4 0 0 0 3.7 4.17c.89 1.3 1.3 2.95 1.3 4.51 0 3.66-2.75 6.5-6 6.5s-6-2.84-6"#,
+   r#"-6.5c0-1.56.41-3.21 1.3-4.51A4 4 0 0 0 11 2.82a.77.77 0 0 0-.6-.72 4.01 4"#,
+   r#" 4 0 0 0-4.9 3.96A4.02 4.02 0 0 0 3.73 4.4a.77.77 0 0 0-.95.24 3.98 3.98 0"#,
+   r#" 0 0 0 .55 5.35 4 4 0 0 0-1.6-.22.76.76 0 0 0-.72.71l-.01.28a4 4 0 0 0 2.65"#,
+   r#" 3.77c-.75.06-1.45.33-2.02.76-.3.22-.4.62-.24.95a4 4 0 0 0 5.49 1.8c.47.42"#,
+   r#" .98.78 1.53 1.07-.67.23-1.3.52-1.91.87a1 1 0 1 0 1 1.73Z"/></svg>"#,
+);
+
+fn quest_button(label: &str) -> Component {
+   Component::Button(Button {
+      label: label.to_owned(),
+      icon: Some(Icon::Svg(QUEST_SVG.to_owned())),
+      style: ButtonStyle::Secondary,
+      active: false,
+      disabled: false,
+   })
+}
+
+/// Mounts, updates or removes the quest button under Home in the server list.
+fn refresh_button() {
+   let display = Options::load().quest_button_display;
+   let (running, waiting) = STATE.with_borrow(|state| (state.active.len(), state.waiting));
+   let label = match display {
+      ButtonDisplay::Never => None,
+      ButtonDisplay::Always => Some(logic::button_label(running, waiting)),
+      ButtonDisplay::Unclaimed => {
+         (running > 0 || waiting > 0).then(|| logic::button_label(running, waiting))
+      },
+   };
+   STATE.with_borrow_mut(|state| {
+      if state.drawn == label && state.button.is_some() == label.is_some() {
+         return;
+      }
+      state.drawn.clone_from(&label);
+      let Some(label) = label else {
+         state.button = None;
+         return;
+      };
+      let component = quest_button(&label);
+      if let Some((node, _)) = &state.button {
+         let _ = node.update(&component);
+         return;
+      }
+      match Node::create(Hook::Button.into(), &component)
+         .and_then(|node| Ok((mount(Slot::ServerList.name(), &node)?, node)))
+      {
+         Ok((mounted, node)) => state.button = Some((node, mounted)),
+         Err(err) => {
+            state.drawn = None;
+            log(&format!("no quest button in the server list: {}", err.name()));
+         },
+      }
+   });
+}
+
+/// Pressing the server-list button: accepts and finishes every quest this
+/// plugin can finish right now, including ones accepted before it started.
+async fn complete_all_manual() {
+   let options = Options::load();
+   if options.pause_complete {
+      toast("Quest Completer: finishing is paused in this plugin's settings");
+      return;
+   }
+   let list = quests().await;
+   let active = STATE.with_borrow(|state| state.active.clone());
+   let mut rows = Vec::new();
+   for quest in &list {
+      let Some(id) = text(quest, &["id"]).and_then(|id| id.parse::<u64>().ok()) else {
+         continue;
+      };
+      if active.contains(&id) {
+         continue;
+      }
+      let enrolled = text(quest, &["user_status", "enrolled_at"]).is_some();
+      rows.push((id, enrolled, plan(quest, &options).is_some()));
+   }
+   let mut started = 0;
+   let mut accepted = 0;
+   for (id, enrolled) in logic::manual_starts(&rows) {
+      if enrolled {
+         start(id);
+         started += 1;
+         continue;
+      }
+      let body = "{\"location\":11,\"is_targeted\":false,\"metadata_raw\":null}".to_owned();
+      if post(id, "enroll", body).await.is_some() {
+         accepted += 1;
+         start(id);
+         started += 1;
+      }
+   }
+   log(&format!("button press started {started} quests, {accepted} just accepted"));
+   toast(&logic::manual_summary(started, accepted));
+   refresh_button();
 }
 
 // --- new quests
@@ -803,6 +943,15 @@ fn start(id: u64) {
 async fn look(list: &[Value]) {
    let options = Options::load();
    warn_if_hidden(&options, list);
+   let active = STATE.with_borrow(|state| state.active.clone());
+   let waiting = list
+      .iter()
+      .filter(|quest| plan(quest, &options).is_some())
+      .filter_map(|quest| text(quest, &["id"])?.parse::<u64>().ok())
+      .filter(|id| !active.contains(id))
+      .count();
+   STATE.with_borrow_mut(|state| state.waiting = waiting);
+   refresh_button();
    if list.is_empty() {
       return;
    }
@@ -923,7 +1072,7 @@ struct QuestCompleter;
    enabled: false,
    warning: "Finishes Discord quests for you. Discord's rules forbid this and can take rewards away or ban the account",
    description: "Finishes the quests you accept: videos, PC, console and activity play quests",
-   version: "0.2.0",
+   version: "0.3.0",
    author: "HaloCord (from TestCord's Questify)",
 )]
 impl Plugin for QuestCompleter {
@@ -947,6 +1096,7 @@ impl Plugin for QuestCompleter {
          state.generation = now();
       });
       restart_poll();
+      refresh_button();
       Ok(())
    }
 
@@ -956,7 +1106,7 @@ impl Plugin for QuestCompleter {
          Hook::Poll => poll(id).await,
          Hook::Queue => drain(id).await,
          Hook::Run => run(id, generation).await,
-         Hook::Enroll | Hook::List => {},
+         Hook::Enroll | Hook::List | Hook::Button => {},
       }
    }
 
@@ -980,12 +1130,20 @@ impl Plugin for QuestCompleter {
       }
    }
 
+   async fn ui_event(tag: Hook, event: UiEvent, _place: Place) {
+      if matches!((tag, event), (Hook::Button, UiEvent::Press)) {
+         complete_all_manual().await;
+      }
+   }
+
    async fn setting_changed(key: OptionsKey, _options: Options) {
-      if matches!(
-         key,
-         OptionsKey::Interval | OptionsKey::AllAccepted | OptionsKey::PauseComplete | OptionsKey::PauseEnroll
-      ) {
-         restart_poll();
+      match key {
+         OptionsKey::Interval
+         | OptionsKey::AllAccepted
+         | OptionsKey::PauseComplete
+         | OptionsKey::PauseEnroll => restart_poll(),
+         OptionsKey::QuestButtonDisplay => refresh_button(),
+         _ => {},
       }
    }
 }
