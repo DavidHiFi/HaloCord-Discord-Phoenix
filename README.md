@@ -452,7 +452,7 @@ These act as you on your account.
 - **Profile Copy:** Copies someone's avatar, name, bio and colours onto your profile. Undo puts yours back. *(off)*
 - **Profile Sets:** Save your profile as a set and switch back to it later. *(off)*
 - **Purge DMs:** Deletes every message you sent in a DM with someone. *(off)*
-- **Quest Completer:** Finishes the Discord quests you accept and plays a sound when each is ready. *(off)*
+- **Quest Completer:** Finishes quests from its button under Home and plays a sound when each is ready. *(off)*
 - **Quick Msg:** `/quickmsg` sends a message that deletes itself after a while. *(off)*
 - **Quick React:** Your own quick list of emoji to react with from a message's right-click menu. *(off)*
 - **Repeat Messages:** Sends a message again, or as a reply to the original. *(off)*

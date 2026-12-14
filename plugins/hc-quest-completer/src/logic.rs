@@ -385,6 +385,46 @@ pub fn id_text(ids: &[u64]) -> String {
    ids.iter().map(u64::to_string).collect::<Vec<_>>().join(",")
 }
 
+/// The number the server-list button shows: quests running now, else quests
+/// still waiting to be finished. Empty draws the icon alone.
+#[must_use]
+pub fn button_label(running: usize, waiting: usize) -> String {
+   if running > 0 {
+      running.to_string()
+   } else if waiting > 0 {
+      waiting.to_string()
+   } else {
+      String::new()
+   }
+}
+
+/// Quests a press on the server-list button should start, as (id, already
+/// accepted): completable ones only, each once, in list order.
+#[must_use]
+pub fn manual_starts(quests: &[(u64, bool, bool)]) -> Vec<(u64, bool)> {
+   let mut starts = Vec::new();
+   for &(id, enrolled, completable) in quests {
+      if completable && !starts.iter().any(|&(have, _)| have == id) {
+         starts.push((id, enrolled));
+      }
+   }
+   starts
+}
+
+/// What the toast after a press on the server-list button says.
+#[must_use]
+pub fn manual_summary(started: usize, accepted: usize) -> String {
+   if started == 0 {
+      return "Quest Completer: no quests to finish right now".to_owned();
+   }
+   let noun = if started == 1 { "quest" } else { "quests" };
+   if accepted > 0 {
+      format!("Quest Completer: finishing {started} {noun}, {accepted} just accepted")
+   } else {
+      format!("Quest Completer: finishing {started} {noun}")
+   }
+}
+
 #[cfg(test)]
 mod tests {
    use super::*;
@@ -555,5 +595,27 @@ mod tests {
       );
       assert_eq!(id_list("1, 2,x,3"), vec![1, 2, 3]);
       assert_eq!(id_text(&[1, 2]), "1,2");
+   }
+
+   #[test]
+   fn button_shows_running_then_waiting() {
+      assert_eq!(button_label(0, 0), "");
+      assert_eq!(button_label(0, 3), "3");
+      assert_eq!(button_label(2, 3), "2");
+   }
+
+   #[test]
+   fn a_press_starts_completable_quests_once() {
+      let starts =
+         manual_starts(&[(1, true, true), (2, false, true), (3, true, false), (2, false, true)]);
+      assert_eq!(starts, vec![(1, true), (2, false)]);
+      assert!(manual_starts(&[]).is_empty());
+   }
+
+   #[test]
+   fn a_press_summary_counts() {
+      assert_eq!(manual_summary(0, 0), "Quest Completer: no quests to finish right now");
+      assert_eq!(manual_summary(1, 0), "Quest Completer: finishing 1 quest");
+      assert_eq!(manual_summary(3, 1), "Quest Completer: finishing 3 quests, 1 just accepted");
    }
 }
