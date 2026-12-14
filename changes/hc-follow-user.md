@@ -1,0 +1,1 @@
+- **Follow User:** picking Follow joins them at once; "Only while I'm in voice" gates automatic following only.

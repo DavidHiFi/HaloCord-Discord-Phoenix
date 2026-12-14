@@ -145,8 +145,8 @@ impl Plugin for FollowUser {
       }
       let (seat, mine) = STATE.with_borrow(|state| (state.tracker.seats.find(id), my_channel(&state.tracker)));
       if let Some((guild, seat)) = seat {
-         let options = Options::load();
-         let rules = Rules { leave: false, in_only: options.in_only };
+         // Picking Follow joins at once: the only-in-voice switch gates automatic following only.
+         let rules = Rules { leave: false, in_only: false };
          run(logic::step(None, Some((guild, seat.channel)), mine, rules)).await;
       }
    }
