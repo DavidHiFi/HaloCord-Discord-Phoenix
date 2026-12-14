@@ -82,7 +82,7 @@ fn audio(message: &Message, all_audio: bool) -> Vec<String> {
       .attachments()
       .into_iter()
       .filter(|file| {
-         voice || logic::is_audio(file.filename().as_deref(), file.content_type().as_deref())
+         logic::is_audio(file.filename().as_deref(), file.content_type().as_deref())
       })
       .filter_map(|file| file.url().or_else(|| file.proxy_url()))
       .collect()

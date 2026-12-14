@@ -48,7 +48,7 @@ struct Options {
       key = "serverProfile",
       title = "Prefer server profile",
       description = "In a server, copy the colours of the person's server profile when they set one",
-      default = true
+      default = false
    )]
    server: bool,
    #[setting(

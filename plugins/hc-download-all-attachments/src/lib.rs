@@ -61,7 +61,7 @@ struct Options {
       key = "useProxy",
       title = "Use Discord's media proxy",
       description = "Take media.discordapp.net links in place of the original file links",
-      default = false
+      default = true
    )]
    proxy:     bool,
    #[setting(

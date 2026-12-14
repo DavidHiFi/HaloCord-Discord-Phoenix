@@ -1,0 +1,11 @@
+- **Show Connections:** platform logos and GitHub organizations now show by default, as the original did.
+- **Account Panel Server Profile:** the strip above your account row now starts off, as the original did.
+- **Better Formatting:** marks inside backticks are formatted by default again.
+- **Fake Voice:** fake deafen no longer shows you muted by default; the two toggles are separate as in the original.
+- **Last Online:** only a real offline status stamps the time (invisible no longer counts), and the time starts in the short form.
+- **Download All Attachments:** Discord's media proxy links are used by default.
+- **Copy Profile Colors:** copies your global colours in a server by default again.
+- **Forward Meta:** the jump link to the original message shows by default.
+- **Better Joined Date:** days are counted by elapsed time, as the original did.
+- **Download Voice Message:** only audio attachments are taken, not every file on a voice message.
+- **Message Fetch Timer:** a channel keeps its first timing instead of being overwritten by every fetch.
