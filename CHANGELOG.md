@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Custom RPC:** the activity now waits for Discord to be ready after a fresh start instead of giving up on the first try, so it comes back on its own after restarting Discord.
+- **Custom RPC:** the activity re-shows itself every 30 seconds, so another app pushing its own activity does not steal the headline slot on your profile.
 - **StreamEnhancer:** Stream picture (each streamer's brightness, contrast, saturation, hue and warmth, drawn on the GPU matrix Phoenix draws Go Live and cameras with), a higher Go Live frame rate and the encoder's own limit lifted with the cap, and a read-only camera check that logs where the camera's 720p30 comes from.
 - **StreamEnhancer:** Stream video format: Go Live sends the codec Discord's server picks for everyone watching (Auto), so a viewer whose app can't play AV1 gets H.265 or H.264 instead of "failed to start stream".
 - **Clips:** new plugin. Clip and Record buttons by your account, and `/clip`, save the last 30 seconds of the stream you share or watch, or record it, through HaloBridge's desktop helper.
