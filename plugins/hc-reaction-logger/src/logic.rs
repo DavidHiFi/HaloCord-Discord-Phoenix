@@ -18,6 +18,7 @@ pub struct Rules {
    pub in_dms:      bool,
    pub in_servers:  bool,
    pub ignore_bots: bool,
+   pub ignore_self: bool,
    /// Milliseconds to stay quiet about the same message after a banner.
    pub quiet:       u64,
 }
@@ -29,7 +30,10 @@ pub struct Recent(HashMap<u64, u64>);
 impl Recent {
    /// Whether `reaction` gets a banner, and notes it when it does.
    pub fn admit(&mut self, reaction: &Reaction, rules: &Rules) -> bool {
-      if reaction.author != Some(reaction.me) || reaction.user == reaction.me {
+      if reaction.author != Some(reaction.me) {
+         return false;
+      }
+      if rules.ignore_self && reaction.user == reaction.me {
          return false;
       }
       if reaction.bot && rules.ignore_bots {
@@ -71,6 +75,7 @@ mod tests {
       in_dms:      true,
       in_servers:  true,
       ignore_bots: true,
+      ignore_self: true,
       quiet:       10_000,
    };
 
@@ -94,6 +99,8 @@ mod tests {
       theirs.author = Some(3);
       assert!(!recent.admit(&theirs, &RULES));
       assert!(recent.admit(&on(2, None, 7, 0), &RULES));
+      let log_self = Rules { ignore_self: false, ..RULES };
+      assert!(recent.admit(&on(1, None, 9, 0), &log_self));
       let mut bot = on(2, None, 8, 0);
       bot.bot = true;
       assert!(!recent.admit(&bot, &RULES));

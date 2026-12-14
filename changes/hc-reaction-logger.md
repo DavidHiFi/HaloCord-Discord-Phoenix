@@ -1,0 +1,1 @@
+- **Reaction Logger:** an "Ignore my own reactions" setting, on by default as in the original.
