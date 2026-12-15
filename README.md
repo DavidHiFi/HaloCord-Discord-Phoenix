@@ -60,7 +60,7 @@ Adding the repository once is all it takes. New plugins and updates come from th
 <!-- plugins:start (made by `cargo hcs readme` from each plugin's [package.metadata.hcs]; edit those, not this list) -->
 
 <details>
-<summary><b>Every plugin (402)</b></summary>
+<summary><b>Every plugin (403)</b></summary>
 
 <br>
 
@@ -280,6 +280,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Hook:** Brings a hooked person back to your voice channel when they leave it, and returns you to an anchored person's channel when you are moved. *(off)*
 - **Leash:** Keeps one person with you, moving them to your voice channel when you change. *(off)*
 - **Pin to Voice Channel:** Stay in one voice channel. It puts you back if you are moved or dropped.
+- **Ping Under Name:** Moves the call ping from under the call timer to underneath your name.
 - **Random Voice:** A dice button that joins a random voice channel with people in it. *(off)*
 - **Share VC Ban:** Lets people you trust post a voice ban command with one short message. *(off)*
 - **Solo Audio:** Right-click someone in voice and pick Solo to hear only them. Only you hear the change.
