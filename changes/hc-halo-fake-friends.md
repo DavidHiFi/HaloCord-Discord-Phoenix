@@ -1,0 +1,1 @@
+- **Fake Friends:** Fake Friend, Fake Friend Request, Cancel fake request and Remove from fake friends rows on a person's menu, like the original. `/fakefriend` stays as it was.
