@@ -1,1 +1,0 @@
-- **Sunbird pin:** the plugins now build against fork `92057072`, which fixes the folder picture crash and tells a plugin when you click a role heading in the member list.

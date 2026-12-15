@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Sunbird pin:** the plugins now build against fork `92057072`, which fixes the folder picture crash and tells a plugin when you click a role heading in the member list.
 - **Fake Voice:** new "Cut mic" setting really mutes your mic while others see it unmuted, and fake switch changes reach others in the call at once instead of at your next voice change.
 - **NSFW Gate Bypass:** new plugin, off at first. Your account reads as a verified adult and channels, servers and invites lose their age gate, on this device only, as TestCord's NSFWGateBypass did. The original's stage speaker check has no Phoenix counterpart yet.
 - Quest Completer: the server list button's quest glyph is the exact TestCord Questify path again (a copied arc was wrong and broke the shape).
