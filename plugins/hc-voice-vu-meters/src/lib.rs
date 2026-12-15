@@ -6,27 +6,14 @@ use std::{
 };
 
 use exports::sunbird::plugin::ui_handler::Event;
-use logic::{
-   Meter,
-   Surface,
-   Who,
-};
+use logic::Pair;
 use sunbird::plugin::{
    host::now,
-   settings,
-   types::{
-      Icon,
-      Place,
-   },
+   types::Place,
    ui::{
-      Button,
-      ButtonStyle,
-      Component,
       Decorator,
       Glyph,
       GlyphArt,
-      Mounted,
-      Node,
       Panel,
       PanelButton,
       PanelProgress,
@@ -35,7 +22,6 @@ use sunbird::plugin::{
       UserPanel,
       add_user_panel,
       decorate,
-      mount,
       toast,
    },
    voice::{
@@ -44,203 +30,71 @@ use sunbird::plugin::{
       LevelWatch,
    },
 };
-use sunbird_sdk::{
-   Decoration,
-   Slot,
-};
+use sunbird_sdk::Decoration;
 
 const LEVELS: u32 = 1;
 const NAMES: u32 = 2;
 const CHANNEL: u32 = 3;
-const TOGGLE: u32 = 4;
 const RESET: u32 = 5;
 const HIDE: u32 = 6;
-/// How often the plugin asks whether the account is deafened.
+/// How often the plugin asks which voice channel the account is in.
 const STATE_EVERY_MS: u64 = 1000;
 /// The meter beside a name, three times as wide as tall.
 const WIDTH: u32 = 30;
-const METER_ICON: &str = r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="currentColor" d="M3 14h3v7H3zm5-4h3v11H8zm5-6h3v17h-3zm5 9h3v8h-3z"/></svg>"#;
-
-#[derive(Clone, Copy, PartialEq, Eq, sunbird_sdk::Choice)]
-enum Rate {
-   #[choice(value = "15", label = "15 FPS")]
-   Fps15,
-   #[choice(value = "24", label = "24 FPS")]
-   Fps24,
-   #[choice(value = "30", label = "30 FPS")]
-   Fps30,
-   #[choice(value = "60", label = "60 FPS (Sunbird draws 30 at most)")]
-   Fps60,
-}
-
-impl Rate {
-   const fn fps(self) -> u32 {
-      match self {
-         Self::Fps15 => 15,
-         Self::Fps24 => 24,
-         Self::Fps30 => 30,
-         Self::Fps60 => 60,
-      }
-   }
-}
-
-#[derive(Clone, Copy, PartialEq, Eq, sunbird_sdk::Choice)]
-enum Users {
-   #[choice(value = "all", label = "Everyone")]
-   All,
-   #[choice(value = "self", label = "Only you")]
-   Me,
-   #[choice(value = "others", label = "Only others")]
-   Others,
-}
-
-#[derive(Clone, Copy, PartialEq, Eq, sunbird_sdk::Choice)]
-enum Surfaces {
-   #[choice(value = "voice", label = "Voice only")]
-   Voice,
-   #[choice(value = "streams", label = "Screen shares only")]
-   Streams,
-   #[choice(value = "both", label = "Both")]
-   Both,
-}
+/// The original drew every animation frame; Sunbird draws 30 a second at most.
+const FPS: u32 = 30;
 
 #[derive(sunbird_sdk::Settings)]
 struct Options {
    #[setting(
-      key = "showMeters",
-      title = "Show meters",
-      description = "Draws a level meter beside everyone in your voice channel",
-      default = true
-   )]
-   show:          bool,
-   #[setting(
       key = "floorDb",
-      title = "Bottom of the scale (dB)",
-      description = "-60 matches SonoBus. Raise it to make quiet talkers move the meter more. -90 to -10",
+      title = "Meter floor",
+      description = "Lowest level shown on the meter, in dB. Lower values make quiet voices more visible. -80 to -20",
       default = -60.0
    )]
-   floor:         f64,
-   #[setting(
-      key = "frameRate",
-      title = "Frame rate",
-      description = "How often the meters move. Higher looks smoother and costs a little more",
-      default = Rate::Fps15
-   )]
-   rate:          Rate,
-   #[setting(
-      key = "showUserAreaButton",
-      title = "Button by mute and deafen",
-      description = "Adds a button next to mute and deafen that turns the meters on and off",
-      default = true
-   )]
-   button:        bool,
+   floor:   f64,
    #[setting(
       key = "showPeak",
-      title = "Peak line",
-      description = "Shows a thin line at the loudest recent level on each meter",
+      title = "Show peak markers",
+      description = "Draws a marker at the highest recent level on each side. It holds for 1.5 seconds, then falls at 12 dB a second",
       default = true
    )]
-   peak:          bool,
-   #[setting(
-      key = "peakHoldEnabled",
-      title = "Hold the peak",
-      description = "Keeps the peak line still for a moment and a half before it falls",
-      default = true
-   )]
-   hold:          bool,
-   #[setting(
-      key = "showPeakNumbers",
-      title = "Peak numbers",
-      description = "Shows the loudest level in dB beside each meter",
-      default = true
-   )]
-   numbers:       bool,
-   #[setting(
-      key = "peakNumberUsers",
-      title = "Whose meters show a number",
-      description = "Pick everyone, only you or only other people",
-      default = Users::All
-   )]
-   number_users:  Users,
-   #[setting(
-      key = "peakNumberSurfaces",
-      title = "Which sound shows a number",
-      description = "Pick voice, screen share sound or both",
-      default = Surfaces::Both
-   )]
-   number_sounds: Surfaces,
+   peak:    bool,
    #[setting(
       key = "showSelf",
-      title = "Your own microphone",
-      description = "Shows a meter for your microphone, beside your name and in a panel above your account",
+      title = "Show your own meter",
+      description = "Shows your own mic level next to your name",
       default = true
    )]
-   me:            bool,
+   me:      bool,
    #[setting(
       key = "selfPanel",
-      title = "Microphone panel",
-      description = "Shows your microphone level and peak in a panel above your account while in voice",
+      title = "Mic panel",
+      description = "Shows your mic level and peak in a panel above your account while in voice. Sunbird only: it stands in for the call tile meter until Sunbird can draw on call tiles",
       default = true
    )]
-   panel:         bool,
+   panel:   bool,
    #[setting(
       key = "channelMeter",
       title = "Meter on your channel",
-      description = "Shows the loudest person's level at the end of your voice channel's row",
+      description = "Shows the loudest person's level at the end of your voice channel's row. Sunbird only: it stands in for the meters beside each name in the channel list until Sunbird can draw there",
       default = true
    )]
-   channel:       bool,
-   #[setting(
-      key = "showWhileDeafened",
-      title = "Show while deafened",
-      description = "Keeps the meters moving while you are deafened",
-      default = true
-   )]
-   deafened:      bool,
-   #[setting(
-      key = "showMutedStreamAudio",
-      title = "Screen share sound",
-      description = "Shows a second meter for the sound of someone's screen share",
-      default = true
-   )]
-   streams:       bool,
+   channel: bool,
 }
-
-impl Options {
-   const fn who(&self) -> Who {
-      match self.number_users {
-         Users::All => Who::All,
-         Users::Me => Who::Me,
-         Users::Others => Who::Others,
-      }
-   }
-
-   const fn sounds(&self) -> Surface {
-      match self.number_sounds {
-         Surfaces::Voice => Surface::Voice,
-         Surfaces::Streams => Surface::Streams,
-         Surfaces::Both => Surface::Both,
-      }
-   }
-}
-
-/// A meter's key: the person and whether it is their screen share's sound.
-type Key = (u64, bool);
 
 #[derive(Default)]
 struct State {
    watch:      Option<LevelWatch>,
    names:      Option<Decorator>,
    end:        Option<Decorator>,
-   button:     Option<(Node, Mounted)>,
    panel:      Option<UserPanel>,
-   meters:     HashMap<Key, Meter>,
-   mine:       HashMap<Key, bool>,
-   drawn:      HashMap<Key, (u8, u8, i16)>,
+   meters:     HashMap<u64, Pair>,
+   me:         Option<u64>,
+   drawn:      HashMap<u64, [u8; 4]>,
    channel:    Option<u64>,
-   loudest:    (u8, u8, i16),
-   panel_seen: (u8, u8, i16),
-   deafened:   bool,
+   loudest:    [u8; 4],
+   panel_seen: [u8; 4],
    checked_at: u64,
    hidden:     bool,
 }
@@ -249,56 +103,22 @@ thread_local! {
    static STATE: RefCell<State> = RefCell::new(State::default());
 }
 
-fn meter_glyph(meter: &Meter, peak: bool) -> Glyph {
+fn meter_glyph(pair: &Pair, peak: bool) -> Glyph {
+   let top = if peak { pair.left.peak.max(pair.right.peak) } else { 0.0 };
    Glyph {
-      art:   GlyphArt::Svg(logic::svg(meter.level, peak.then_some(meter.peak), WIDTH)),
-      color: Some(logic::color(meter.level.max(if peak { meter.peak } else { 0.0 }))),
+      art:   GlyphArt::Svg(logic::svg(pair, peak, WIDTH)),
+      color: Some(logic::color(pair.level().max(top))),
       uri:   None,
    }
 }
 
-fn button_node(on: bool) -> Component {
-   Component::Button(Button {
-      label:    if on { "Hide VU meters" } else { "Show VU meters" }.to_owned(),
-      icon:     Some(Icon::Svg(METER_ICON.to_owned())),
-      style:    ButtonStyle::Icon,
-      active:   on,
-      disabled: false,
-   })
-}
-
-/// Puts the button by mute and deafen up or down to match the settings.
-fn sync_button(options: &Options) {
-   STATE.with_borrow_mut(|state| {
-      if !options.button {
-         state.button = None;
-         return;
-      }
-      if let Some((node, _)) = &state.button {
-         let _ = node.update(&button_node(options.show));
-         return;
-      }
-      let Ok(node) = Node::create(TOGGLE, &button_node(options.show)) else {
-         return;
-      };
-      if let Ok(mounted) = mount(Slot::AccountActions.name(), &node) {
-         state.button = Some((node, mounted));
-      }
-   });
-}
-
-/// Starts or stops listening to levels to match the settings, and wipes what was drawn.
-fn sync_watch(options: &Options) {
-   let watch = if options.show {
-      match voice::watch_levels(LEVELS, logic::fps(options.rate.fps()), options.streams) {
-         Ok(watch) => Some(watch),
-         Err(err) => {
-            toast(&format!("VU meters can't start: {}", err.name()));
-            None
-         },
-      }
-   } else {
-      None
+fn start_watch() {
+   let watch = match voice::watch_levels(LEVELS, FPS, false) {
+      Ok(watch) => Some(watch),
+      Err(err) => {
+         toast(&format!("VU meters can't start: {}", err.name()));
+         None
+      },
    };
    STATE.with_borrow_mut(|state| {
       state.watch = watch;
@@ -307,31 +127,31 @@ fn sync_watch(options: &Options) {
 }
 
 fn clear(state: &mut State) {
-   let keys: Vec<Key> = state.meters.keys().copied().collect();
+   let users: Vec<u64> = state.meters.keys().copied().collect();
    state.meters.clear();
-   state.mine.clear();
+   state.me = None;
    state.drawn.clear();
    if let Some(names) = &state.names {
-      for (user, _) in keys {
+      for user in users {
          names.invalidate(Some(user));
       }
    }
    if let (Some(end), Some(channel)) = (&state.end, state.channel) {
       end.invalidate(Some(channel));
    }
-   state.loudest = (0, 0, 0);
+   state.loudest = [0; 4];
    if let Some(panel) = &state.panel {
       panel.update(None);
    }
 }
 
-fn panel_of(meter: &Meter) -> Panel {
+fn panel_of(pair: &Pair) -> Panel {
    Panel {
       image:    None,
-      title:    "Your microphone".to_owned(),
-      subtitle: format!("Peak {}", logic::db_text(meter.peak_db)),
+      title:    "Your mic".to_owned(),
+      subtitle: format!("Peak {}", logic::db_text(pair.peak_db())),
       progress: Some(PanelProgress {
-         value: meter.level,
+         value: pair.level(),
          start: String::new(),
          end:   String::new(),
       }),
@@ -352,8 +172,8 @@ fn panel_of(meter: &Meter) -> Panel {
    }
 }
 
-/// Asks the voice engine where the account sits and whether it is deafened, at most once a second.
-async fn check_state(at: u64) {
+/// Asks the voice engine which channel the account sits in, at most once a second.
+async fn check_channel(at: u64) {
    let due = STATE.with_borrow(|state| at.saturating_sub(state.checked_at) >= STATE_EVERY_MS);
    if !due {
       return;
@@ -363,7 +183,6 @@ async fn check_state(at: u64) {
    };
    STATE.with_borrow_mut(|state| {
       state.checked_at = at;
-      state.deafened = found.self_deaf;
       if state.channel != found.channel {
          if let (Some(end), Some(old)) = (&state.end, state.channel) {
             end.invalidate(Some(old));
@@ -377,52 +196,44 @@ fn take(levels: &[Level], options: &Options) {
    let floor = logic::floor(options.floor);
    let at = now();
    STATE.with_borrow_mut(|state| {
-      if levels.is_empty() || (state.deafened && !options.deafened) {
+      if levels.is_empty() {
          clear(state);
-         if levels.is_empty() {
-            state.hidden = false;
-            state.channel = None;
-         }
+         state.hidden = false;
+         state.channel = None;
          return;
       }
       let mut live = Vec::with_capacity(levels.len());
       for level in levels {
-         if level.mine && !options.me {
+         if level.from_stream || (level.mine && !options.me) {
             continue;
          }
-         if level.from_stream && !options.streams {
-            continue;
+         live.push(level.user);
+         if level.mine {
+            state.me = Some(level.user);
          }
-         let key = (level.user, level.from_stream);
-         live.push(key);
-         state.mine.insert(key, level.mine);
-         state.meters.entry(key).or_default().step(level.db, floor, at, options.hold);
+         state.meters.entry(level.user).or_default().step(level.db, level.right_db, floor, at);
       }
-      let gone: Vec<Key> = state.meters.keys().filter(|key| !live.contains(key)).copied().collect();
-      for key in &gone {
-         state.meters.remove(key);
-         state.mine.remove(key);
-         state.drawn.remove(key);
-      }
-      let mut changed: Vec<u64> = gone.iter().map(|(user, _)| *user).collect();
-      for (key, meter) in &state.meters {
-         let look = meter.bucket(options.numbers);
-         if state.drawn.insert(*key, look) != Some(look) {
-            changed.push(key.0);
+      let gone: Vec<u64> = state.meters.keys().filter(|user| !live.contains(user)).copied().collect();
+      for user in &gone {
+         state.meters.remove(user);
+         state.drawn.remove(user);
+         if state.me == Some(*user) {
+            state.me = None;
          }
       }
-      changed.sort_unstable();
-      changed.dedup();
+      let mut changed = gone;
+      for (user, pair) in &state.meters {
+         let look = pair.bucket();
+         if state.drawn.insert(*user, look) != Some(look) {
+            changed.push(*user);
+         }
+      }
       if let Some(names) = &state.names {
          for user in changed {
             names.invalidate(Some(user));
          }
       }
-      let loudest = state
-         .meters
-         .values()
-         .max_by(|a, b| a.level.total_cmp(&b.level))
-         .map_or((0, 0, 0), |meter| meter.bucket(false));
+      let loudest = state.meters.values().max_by(|a, b| a.level().total_cmp(&b.level())).map_or([0; 4], Pair::bucket);
       if loudest != state.loudest {
          state.loudest = loudest;
          if let (Some(end), Some(channel)) = (&state.end, state.channel) {
@@ -434,29 +245,24 @@ fn take(levels: &[Level], options: &Options) {
 }
 
 fn draw_panel(state: &mut State, options: &Options) {
-   let me = state
-      .mine
-      .iter()
-      .find(|((_, stream), mine)| **mine && !stream)
-      .and_then(|(key, _)| state.meters.get(key))
-      .copied();
+   let me = state.me.and_then(|user| state.meters.get(&user)).copied();
    let want = options.panel && options.me && !state.hidden;
    match (want, me) {
-      (true, Some(meter)) => {
-         let look = meter.bucket(true);
+      (true, Some(pair)) => {
+         let look = pair.bucket();
          if state.panel.is_some() && look == state.panel_seen {
             return;
          }
          state.panel_seen = look;
          if let Some(panel) = &state.panel {
-            panel.update(Some(&panel_of(&meter)));
-         } else if let Ok(panel) = add_user_panel(Some(&panel_of(&meter))) {
+            panel.update(Some(&panel_of(&pair)));
+         } else if let Ok(panel) = add_user_panel(Some(&panel_of(&pair))) {
             state.panel = Some(panel);
          }
       },
       _ => {
          if state.panel.take().is_some() {
-            state.panel_seen = (0, 0, 0);
+            state.panel_seen = [0; 4];
          }
       },
    }
@@ -464,11 +270,11 @@ fn draw_panel(state: &mut State, options: &Options) {
 
 fn reset_peaks() {
    STATE.with_borrow_mut(|state| {
-      for meter in state.meters.values_mut() {
-         meter.reset_peak();
+      for pair in state.meters.values_mut() {
+         pair.reset_peak();
       }
       state.drawn.clear();
-      state.panel_seen = (u8::MAX, 0, 0);
+      state.panel_seen = [u8::MAX; 4];
       if let Some(names) = &state.names {
          names.invalidate(None);
       }
@@ -481,8 +287,8 @@ struct VoiceVuMeters;
    platform: "desktop",
    settings: Options,
    grants: [voice],
-   description: "Shows a live level meter beside everyone in your voice channel",
-   version: "0.1.0",
+   description: "Draws left and right voice meters with a divider next to everyone in your voice channel",
+   version: "0.2.0",
    author: "Kurtzon",
 )]
 impl Plugin for VoiceVuMeters {
@@ -495,20 +301,17 @@ impl Plugin for VoiceVuMeters {
          state.names = Some(names);
          state.end = Some(end);
       });
-      let options = Options::load();
-      sync_button(&options);
-      sync_watch(&options);
+      start_watch();
       Ok(())
    }
 
-   async fn setting_changed(_key: OptionsKey, options: Options) {
-      sync_button(&options);
-      sync_watch(&options);
+   async fn setting_changed(_key: OptionsKey, _options: Options) {
+      STATE.with_borrow_mut(clear);
    }
 
    async fn voice_levels(_tag: u32, levels: Vec<Level>) {
       if !levels.is_empty() {
-         check_state(now()).await;
+         check_channel(now()).await;
       }
       take(&levels, &Options::load());
    }
@@ -518,14 +321,6 @@ impl Plugin for VoiceVuMeters {
          return;
       }
       match tag {
-         TOGGLE => {
-            let on = !Options::load().show;
-            settings::set("showMeters", &settings::Value::Switch(on));
-            let options = Options::load();
-            sync_button(&options);
-            sync_watch(&options);
-            toast(if on { "VU meters on" } else { "VU meters off" });
-         },
          RESET => reset_peaks(),
          HIDE => STATE.with_borrow_mut(|state| {
             state.hidden = true;
@@ -538,49 +333,21 @@ impl Plugin for VoiceVuMeters {
    fn render(tag: u32, id: u64) -> Option<Rendered> {
       let options = Options::load();
       STATE.with_borrow(|state| {
-         match tag {
-            NAMES => {
-               let mut icons = Vec::new();
-               let mut text = String::new();
-               for stream in [false, true] {
-                  let Some(meter) = state.meters.get(&(id, stream)) else {
-                     continue;
-                  };
-                  icons.push(meter_glyph(meter, options.peak));
-                  let mine = state.mine.get(&(id, stream)).copied().unwrap_or(false);
-                  if options.numbers
-                     && logic::shows_number(options.who(), options.sounds(), mine, stream)
-                  {
-                     if !text.is_empty() {
-                        text.push(' ');
-                     }
-                     text.push_str(&logic::db_text(meter.peak_db));
-                  }
-               }
-               (!icons.is_empty()).then(|| {
-                  Rendered {
-                     pieces: vec![Piece {
-                        text,
-                        color: None,
-                        icons,
-                     }],
-                     tint:   None,
-                  }
-               })
-            },
+         let pair = match tag {
+            NAMES => state.meters.get(&id)?,
             CHANNEL if options.channel && state.channel == Some(id) => {
-               let meter = state.meters.values().max_by(|a, b| a.level.total_cmp(&b.level))?;
-               Some(Rendered {
-                  pieces: vec![Piece {
-                     text:  String::new(),
-                     color: None,
-                     icons: vec![meter_glyph(meter, false)],
-                  }],
-                  tint:   None,
-               })
+               state.meters.values().max_by(|a, b| a.level().total_cmp(&b.level()))?
             },
-            _ => None,
-         }
+            _ => return None,
+         };
+         Some(Rendered {
+            pieces: vec![Piece {
+               text:  String::new(),
+               color: None,
+               icons: vec![meter_glyph(pair, options.peak)],
+            }],
+            tint:   None,
+         })
       })
    }
 }

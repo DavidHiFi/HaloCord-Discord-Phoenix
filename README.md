@@ -305,7 +305,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Voice Server Info:** Shows where the voice server you're on is. *(off)*
 - **Voice Spam Ban:** Bans people who keep rejoining a voice channel by posting your ban command. *(off)*
 - **Voice Stats:** Shows how long you've spent in voice with each person.
-- **Voice VU Meters:** Shows a live sound meter beside everyone in your voice call.
+- **Voice VU Meters:** Draws left and right voice meters with a divider beside everyone in your voice call.
 - **Volume Booster:** Lets the User Volume slider in a person's menu go to 400%. Off at first, because loud voices clip.
 - **Wait for Slot:** Join the queue for a full voice channel, and get in when a spot opens. *(off)*
 - **Webcam Start Notifier:** Tells you when someone in your call turns their camera on or off. *(off)*
