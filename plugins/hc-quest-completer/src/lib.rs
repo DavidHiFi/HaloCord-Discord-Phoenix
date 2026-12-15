@@ -59,6 +59,8 @@ use sunbird::plugin::{
       Node,
       mount,
       notify,
+      open_sunbird_settings,
+      open_url,
       play_sound,
       toast,
    },
@@ -97,6 +99,22 @@ enum ButtonDisplay {
    #[choice(value = "never", label = "Never")]
    Never,
 }
+
+/// What pressing the server-list button does, as the original's left click.
+#[derive(Clone, Copy, PartialEq, Eq, sunbird_sdk::Choice)]
+enum ButtonAction {
+   #[choice(value = "open-quests", label = "Open Quests")]
+   OpenQuests,
+   #[choice(value = "queue-all", label = "Queue All Quests")]
+   QueueAll,
+   #[choice(value = "plugin-settings", label = "Plugin Settings")]
+   PluginSettings,
+   #[choice(value = "nothing", label = "Nothing")]
+   Nothing,
+}
+
+/// Discord's Quests page, the original button's `/quest-home`.
+const QUEST_PAGE: &str = "discord://-/quest-home";
 
 #[derive(sunbird_sdk::Settings)]
 struct Options {
@@ -291,11 +309,18 @@ struct Options {
       key = "questButtonDisplay",
       title = "Server list quest button",
       description = "Shows the quest button under Home in the server list, with how many quests \
-                     are running or waiting. Pressing it finishes every quest it can, accepting \
-                     new ones too",
+                     are running or waiting",
       default = ButtonDisplay::Always
    )]
    quest_button_display: ButtonDisplay,
+   #[setting(
+      key = "questButtonLeftClickAction",
+      title = "Quest button click",
+      description = "What pressing the quest button does. Queue All Quests accepts and finishes \
+                     every quest it can",
+      default = ButtonAction::OpenQuests
+   )]
+   quest_button_left_click_action: ButtonAction,
 }
 
 impl Options {
@@ -1059,7 +1084,7 @@ struct QuestCompleter;
    enabled: false,
    warning: "Finishes Discord quests for you. Discord's rules forbid this and can take rewards away or ban the account",
    description: "Finishes the quests you accept: videos, PC, console and activity play quests",
-   version: "0.3.1",
+   version: "0.3.2",
    author: "HaloCord (from TestCord's Questify)",
 )]
 impl Plugin for QuestCompleter {
@@ -1119,7 +1144,18 @@ impl Plugin for QuestCompleter {
 
    async fn ui_event(tag: Hook, event: UiEvent, _place: Place) {
       if matches!((tag, event), (Hook::Button, UiEvent::Press)) {
-         complete_all_manual().await;
+         match Options::load().quest_button_left_click_action {
+            ButtonAction::OpenQuests => {
+               if open_url(QUEST_PAGE).is_err() {
+                  toast("Quest Completer: couldn't open the Quests page");
+               }
+            },
+            ButtonAction::QueueAll => complete_all_manual().await,
+            ButtonAction::PluginSettings => {
+               let _ = open_sunbird_settings(Some("hc-quest-completer"));
+            },
+            ButtonAction::Nothing => {},
+         }
       }
    }
 
