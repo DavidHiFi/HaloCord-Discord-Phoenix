@@ -1,0 +1,1 @@
+- **Fake Perm:** fake moderator rows (Change Nickname, Server Mute, Server Deafen, Disconnect, Timeout, Kick, Ban and Delete message) behind an off-at-first switch, on your screen only. The old hide-this-person behaviour and its saved list are gone, as in the original.
