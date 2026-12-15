@@ -8,10 +8,7 @@ use std::{
    },
 };
 
-use logic::{
-   Seen,
-   Style,
-};
+use logic::Seen;
 use sunbird::plugin::{
    gateway::{
       Filter,
@@ -25,33 +22,18 @@ use sunbird::plugin::{
       sleep,
    },
    json::Value,
-   log::{
-      Level,
-      write,
-   },
    storage,
    ui::{
       Decorator,
       Piece,
       Rendered,
       decorate,
-      toast,
    },
 };
 use sunbird_sdk::{
    Decoration,
    Event,
 };
-
-#[derive(Clone, Copy, sunbird_sdk::Choice)]
-enum Wording {
-   #[choice(value = "short", label = "3h")]
-   Short,
-   #[choice(value = "ago", label = "3h ago")]
-   Ago,
-   #[choice(value = "long", label = "Last online 3h ago")]
-   Long,
-}
 
 #[derive(sunbird_sdk::Settings)]
 struct Options {
@@ -69,35 +51,6 @@ struct Options {
       default = true
    )]
    keep:    bool,
-   #[setting(
-      key = "wording",
-      title = "Wording",
-      description = "How the time is written",
-      default = Wording::Short
-   )]
-   wording: Wording,
-   #[setting(
-      key = "maxDays",
-      title = "Forget after (days)",
-      description = "Stop showing the time once someone has been offline this many days",
-      default = 7.0
-   )]
-   days:    f64,
-   #[setting(
-      key = "color",
-      title = "Colour",
-      description = "Hex colour of the time, like #949ba4. Empty follows Discord's muted text",
-      default = ""
-   )]
-   color:   String,
-   #[setting(
-      key = "importTimes",
-      title = "Import times",
-      description = "Paste HaloCord's halocord-last-online.json here to add the times it saw, for people not listed yet",
-      default = "",
-      multiline
-   )]
-   import:  String,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, sunbird_sdk::Tag)]
@@ -113,6 +66,8 @@ enum Hook {
 const SEEN: &str = "seen";
 const MUTED: u32 = 0xFF94_9BA4;
 const MINUTE: u32 = 60_000;
+/// Times older than this are dropped and not shown, as in the original.
+const MAX_AGE: u64 = 7 * 86_400_000;
 /// Saves at most this often, so a burst of status changes is one write.
 const SAVE_EVERY: u64 = 30_000;
 /// The longest list kept; the oldest times go first past it.
@@ -135,18 +90,6 @@ thread_local! {
 fn id(json: &Value, key: &str) -> Option<u64> {
    let value = json.get(key)?;
    value.text().and_then(|text| text.parse().ok()).or_else(|| value.unsigned())
-}
-
-fn max_age(options: &Options) -> u64 {
-   (options.days.clamp(1.0, 365.0) * 86_400_000.0) as u64
-}
-
-fn color(hex: &str) -> u32 {
-   let hex = hex.trim().trim_start_matches('#');
-   match (hex.len(), u32::from_str_radix(hex, 16)) {
-      (6, Ok(rgb)) => 0xFF00_0000 | rgb,
-      _ => MUTED,
-   }
 }
 
 fn save(state: &mut State, force: bool) {
@@ -205,7 +148,7 @@ struct LastOnline;
    settings: Options,
    grants: [gateway],
    description: "Shows how long ago someone went offline, after their name in your DM list",
-   version: "0.1.0",
+   version: "0.1.1",
    author: "DavidHiFi",
    tags: Hook,
 )]
@@ -217,7 +160,7 @@ impl Plugin for LastOnline {
       } else {
          HashMap::new()
       };
-      logic::prune(&mut seen, now(), max_age(&options));
+      logic::prune(&mut seen, now(), MAX_AGE);
       let all = || Filter {
          channel: None,
          guild:   None,
@@ -246,25 +189,6 @@ impl Plugin for LastOnline {
    }
 
    async fn setting_changed(key: OptionsKey, settings: Options) {
-      if matches!(key, OptionsKey::Import) {
-         if settings.import.trim().is_empty() {
-            return;
-         }
-         let added = STATE.with_borrow_mut(|state| {
-            let added = logic::import(&mut state.seen, &settings.import, now(), max_age(&settings));
-            if added > 0 {
-               state.dirty = true;
-               save(state, true);
-               if let Some(decorator) = &state.decorator {
-                  decorator.invalidate(None);
-               }
-            }
-            added
-         });
-         write(Level::Info, &format!("hc-last-online: imported {added} times"));
-         toast(&format!("Added {added} last online times"));
-         return;
-      }
       STATE.with_borrow_mut(|state| {
          if matches!(key, OptionsKey::Keep) {
             if settings.keep {
@@ -285,9 +209,8 @@ impl Plugin for LastOnline {
          return;
       }
       sleep(MINUTE).await;
-      let options = Options::load();
       STATE.with_borrow_mut(|state| {
-         if logic::prune(&mut state.seen, now(), max_age(&options)) {
+         if logic::prune(&mut state.seen, now(), MAX_AGE) {
             state.dirty = true;
          }
          save(state, false);
@@ -339,18 +262,13 @@ impl Plugin for LastOnline {
          state.seen.get(&user)?.last_offline
       })?;
       let diff = now().saturating_sub(at);
-      if diff > max_age(&options) {
+      if diff > MAX_AGE {
          return None;
       }
-      let style = match options.wording {
-         Wording::Short => Style::Short,
-         Wording::Ago => Style::Ago,
-         Wording::Long => Style::Long,
-      };
       Some(Rendered {
          pieces: vec![Piece {
-            text:  logic::ago(diff, style),
-            color: Some(color(&options.color)),
+            text:  logic::ago(diff),
+            color: Some(MUTED),
             icons: Vec::new(),
          }],
          tint:   None,
