@@ -38,7 +38,7 @@ enum Expiry {
    Day,
    #[choice(value = "604800", label = "7 days")]
    Week,
-   #[choice(value = "0", label = "Never")]
+   #[choice(value = "0", label = "Forever")]
    Never,
 }
 
@@ -58,19 +58,19 @@ impl Expiry {
 
 #[derive(Clone, Copy, sunbird_sdk::Choice)]
 enum Uses {
-   #[choice(value = "0", label = "No limit")]
+   #[choice(value = "0", label = "Infinite")]
    NoLimit,
-   #[choice(value = "1", label = "1 use")]
+   #[choice(value = "1", label = "1")]
    One,
-   #[choice(value = "5", label = "5 uses")]
+   #[choice(value = "5", label = "5")]
    Five,
-   #[choice(value = "10", label = "10 uses")]
+   #[choice(value = "10", label = "10")]
    Ten,
-   #[choice(value = "25", label = "25 uses")]
+   #[choice(value = "25", label = "25")]
    TwentyFive,
-   #[choice(value = "50", label = "50 uses")]
+   #[choice(value = "50", label = "50")]
    Fifty,
-   #[choice(value = "100", label = "100 uses")]
+   #[choice(value = "100", label = "100")]
    Hundred,
 }
 
@@ -92,19 +92,26 @@ impl Uses {
 struct Options {
    #[setting(
       key = "inviteDuration",
-      title = "Expire after",
+      title = "Invite duration",
       description = "How long the invite dialog's first link lasts. Links you make from the \
                      dialog's own settings keep what you pick there",
       default = Expiry::Never
    )]
-   duration: Expiry,
+   duration:  Expiry,
    #[setting(
       key = "maxUses",
-      title = "Max number of uses",
+      title = "Invite use count",
       description = "How many times the invite dialog's first link works",
       default = Uses::NoLimit
    )]
-   uses:     Uses,
+   uses:      Uses,
+   #[setting(
+      key = "temporaryMembership",
+      title = "Temporary membership",
+      description = "People who join through the invite dialog's first link are removed when they go offline",
+      default = false
+   )]
+   temporary: bool,
 }
 
 thread_local! {
@@ -134,7 +141,7 @@ struct InviteDefaults;
    enabled: false,
    warning: "Changes how long the invite dialog's first link lasts and how often it works",
    description: "The invite dialog's first link never expires and has no use limit, or lasts as long as you choose",
-   version: "0.1.0",
+   version: "0.1.1",
    author: "Halo",
 )]
 impl Plugin for InviteDefaults {
@@ -168,10 +175,16 @@ impl Plugin for InviteDefaults {
       else {
          return RequestVerdict::Keep;
       };
-      if !json.set("max_age", &age.to_string()) || !json.set("max_uses", &uses.to_string()) {
+      if !json.set("max_age", &age.to_string())
+         || !json.set("max_uses", &uses.to_string())
+         || !json.set("temporary", if options.temporary { "true" } else { "false" })
+      {
          return RequestVerdict::Keep;
       }
-      write(Level::Info, &format!("invite-defaults: first link set to {age} s, {uses} uses"));
+      write(
+         Level::Info,
+         &format!("invite-defaults: first link set to {age} s, {uses} uses, temporary {}", options.temporary),
+      );
       RequestVerdict::Replace(json.to_text())
    }
 }
