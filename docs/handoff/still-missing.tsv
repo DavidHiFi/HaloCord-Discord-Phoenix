@@ -20,3 +20,4 @@ PlatformEmulator	impossible:the fork refuses gateway Identify rewrites on purpos
 RoundedVCPFP	needs-fork:new	Fork of FullVCPFP: fills the vc tile with the full-size avatar, with lightly rounded corne
 User area	needs-fork:new	How the card at the bottom of the channel list looks, and the buttons on it.
 
+VoiceVUMeters (call tiles and voice rows)	needs-fork:new:voice-participant-row-decoration + call-tile-decoration	The left and right meters beside each person under your voice channel in the channel list, and on call tiles (tileSurfaces voice/streams/both, tilePlacement background/avatar, tileMeterSide right/left, tileMeterHeight 25-100). hc-voice-vu-meters draws them beside names in the member list, as a single meter on your channel row and as a mic panel; Sunbird has no decoration slot for voice participant rows or call tiles, so those two places stay empty
