@@ -1,1 +1,0 @@
-- **Follow Majority:** counts like the original: Threshold (75%) of the people still in voice who shared your channel, at least two of them, moves within two minutes, a 10-second pause after following and a "Followed group to" note; the made-up Fewest people setting is gone.

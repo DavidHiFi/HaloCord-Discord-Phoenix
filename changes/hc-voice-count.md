@@ -1,1 +1,0 @@
-- **Voice Count:** matches the original: its two settings (Show user limit, Hide empty) under their original names, red when full; the made-up icon, colour and full-marking settings are gone.

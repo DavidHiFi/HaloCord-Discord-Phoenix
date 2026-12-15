@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Follow Majority:** counts like the original: Threshold (75%) of the people still in voice who shared your channel, at least two of them, moves within two minutes, a 10-second pause after following and a "Followed group to" note; the made-up Fewest people setting is gone.
+- **Invite Defaults:** adds the original's Temporary membership setting (off) and its option names (Forever, Infinite).
+- **Voice Count:** matches the original: its two settings (Show user limit, Hide empty) under their original names, red when full; the made-up icon, colour and full-marking settings are gone.
 - **Ping Under Name:** the call ping now sits underneath your name in the bottom left corner instead of under the call timer, with a switch to turn the move off.
 - **Fake Voice:** fake deafen also fakes mute by default now, as in the original ("Fake deafen mutes too" starts switched on).
 - **Fake Friends:** Fake Friend, Fake Friend Request, Cancel fake request and Remove from fake friends rows on a person's menu, like the original. `/fakefriend` stays as it was.

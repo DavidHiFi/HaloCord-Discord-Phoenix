@@ -1,1 +1,0 @@
-- **Invite Defaults:** adds the original's Temporary membership setting (off) and its option names (Forever, Infinite).
