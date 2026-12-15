@@ -1,9 +1,11 @@
 mod logic;
 mod tracker;
 
-use std::{
-   cell::RefCell,
-   collections::HashSet,
+use std::cell::RefCell;
+
+use logic::{
+   COOLDOWN,
+   Crew,
 };
 
 use sunbird::plugin::{
@@ -13,7 +15,10 @@ use sunbird::plugin::{
       Subscription,
       subscribe,
    },
-   host::current_user,
+   host::{
+      current_user,
+      now,
+   },
    log::{
       Level,
       write,
@@ -23,15 +28,19 @@ use sunbird::plugin::{
 };
 use tracker::{
    EVENTS,
+   Moved,
    Tracker,
 };
 
 #[derive(sunbird_sdk::Settings)]
 struct Options {
-   #[setting(key = "percent", title = "Share that must move (percent)", description = "Follow once at least this share of the people you were with are in one other channel", default = 75.0)]
-   percent: f64,
-   #[setting(key = "minPeople", title = "Fewest people", description = "Follow only when at least this many of them moved together", default = 2.0)]
-   least:   f64,
+   #[setting(
+      key = "threshold",
+      title = "Threshold",
+      description = "Percentage of your channel that has to move before you follow (50 to 100)",
+      default = 75.0
+   )]
+   threshold: f64,
 }
 
 /// Gateway hooks are `READ + index` into `EVENTS`.
@@ -39,38 +48,45 @@ const READ: u32 = 100;
 
 #[derive(Default)]
 struct State {
-   tracker: Tracker,
-   hooks:   Vec<Subscription>,
+   tracker:  Tracker,
+   hooks:    Vec<Subscription>,
    /// Your own channel, as last seen.
-   mine:    Option<u64>,
-   /// Everyone who shared it with you.
-   crew:    HashSet<u64>,
+   mine:     Option<u64>,
+   crew:     Crew,
+   cooldown: u64,
 }
 
 thread_local! {
    static STATE: RefCell<State> = RefCell::new(State::default());
 }
 
-fn whole(value: f64, most: f64) -> u32 {
-   if value.is_finite() && value > 0.0 { value.min(most).round() as u32 } else { 0 }
-}
-
-/// Updates the crew and says where to go, if most of it moved on.
-fn step(state: &mut State, me: u64, options: &Options) -> Option<(u64, u64)> {
-   let seat = state.tracker.seats.find(me);
-   let mine = seat.map(|(_, seat)| seat.channel);
-   if mine != state.mine {
-      state.mine = mine;
+/// Updates the group from the people who just moved and says where to go,
+/// with the channel's name, when most of it moved on.
+fn step(state: &mut State, me: u64, moved: &[Moved], threshold: f64, at: u64) -> Option<(u64, u64, String)> {
+   let Some((guild, mine)) = state.tracker.seats.find(me).map(|(guild, seat)| (guild, seat.channel)) else {
+      state.mine = None;
       state.crew.clear();
+      return None;
+   };
+   if state.mine != Some(mine) {
+      state.mine = Some(mine);
+      let here = state.tracker.seats.users(mine).into_iter().filter(|user| *user != me);
+      state.crew.rebuild(here);
+      return None;
    }
-   let (guild, mine) = seat.map(|(guild, seat)| (guild, seat.channel))?;
-   let here: Vec<u64> = state.tracker.seats.users(mine).into_iter().filter(|user| *user != me).collect();
-   state.crew.extend(here);
-   let crew: Vec<Option<u64>> = state.crew.iter().map(|user| state.tracker.seats.find(*user).map(|(_, seat)| seat.channel)).collect();
-   let channel = logic::target(&crew, mine, whole(options.percent, 100.0), whole(options.least, 1_000.0) as usize)?;
-   // Only channels in the same server, or the same call.
-   let room_guild = state.tracker.rooms.get(&channel).map_or(guild, |room| room.guild);
-   (room_guild == guild).then_some((guild, channel))
+   for change in moved.iter().filter(|change| change.user != me) {
+      state.crew.update(change.user, change.new.as_ref().map(|seat| seat.channel), mine, at);
+   }
+   if at < state.cooldown {
+      return None;
+   }
+   let channel = state.crew.target(at, threshold)?;
+   let room = state.tracker.rooms.get(&channel)?;
+   if room.guild != guild {
+      return None;
+   }
+   state.cooldown = at + COOLDOWN;
+   Some((guild, channel, room.name.clone()))
 }
 
 struct FollowMajority;
@@ -79,8 +95,8 @@ struct FollowMajority;
    platform: "desktop",
    settings: Options,
    grants: [gateway, voice],
-   description: "Moves you along when most of your voice channel moves to another channel",
-   version: "0.1.0",
+   description: "Automatically follows the crowd: when most of your voice channel moves somewhere else, you join them",
+   version: "0.1.1",
    author: "DavidHiFi",
    enabled: false,
 )]
@@ -103,19 +119,20 @@ impl Plugin for FollowMajority {
          return;
       };
       let json = payload.json();
-      let options = Options::load();
+      let threshold = Options::load().threshold.clamp(50.0, 100.0);
       let target = STATE.with_borrow_mut(|state| {
-         if state.tracker.read(index as usize, &json).is_empty() {
+         let moved = state.tracker.read(index as usize, &json);
+         if moved.is_empty() {
             return None;
          }
-         step(state, me, &options)
+         step(state, me, &moved, threshold, now())
       });
-      let Some((guild, channel)) = target else {
+      let Some((guild, channel, name)) = target else {
          return;
       };
-      if let Err(err) = voice::join((guild != 0).then_some(guild), channel).await {
-         write(Level::Info, &format!("hc-follow-majority: {}", err.name()));
-         toast("Follow Majority: could not move you with them");
+      match voice::join((guild != 0).then_some(guild), channel).await {
+         Ok(()) => toast(&format!("Followed group to {name}.")),
+         Err(err) => write(Level::Info, &format!("hc-follow-majority: {}", err.name())),
       }
    }
 }
