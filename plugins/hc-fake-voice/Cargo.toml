@@ -1,6 +1,6 @@
 [package]
 name              = "hc-fake-voice"
-version           = "0.2.1"
+version           = "0.3.0"
 edition.workspace = true
 license.workspace = true
 publish.workspace = true
@@ -13,6 +13,6 @@ sunbird-sdk = { workspace = true }
 
 [package.metadata.hcs]
 section = "Voice"
-blurb   = '''**Fake Voice:** others see you as muted, deafened or on camera while your mic, sound and camera keep working. Off at first.'''
+blurb   = '''**Fake Voice:** others see you as muted, deafened, on camera, sharing or in an activity while you are not. Off at first.'''
 source    = "TestCord"
 developer = "omaw"

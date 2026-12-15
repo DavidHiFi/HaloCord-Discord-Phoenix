@@ -6,6 +6,10 @@ pub struct Fake {
    pub mute:      bool,
    pub deaf:      bool,
    pub video:     bool,
+   /// Show as sharing a screen while nothing is shared.
+   pub stream:    bool,
+   /// Show as in a Watch Together activity while in none.
+   pub game:      bool,
    /// Fake deafen also shows you muted, the way a real deafen does.
    pub auto_mute: bool,
    /// The mic is really muted while others see it unmuted.
@@ -15,7 +19,7 @@ pub struct Fake {
 impl Fake {
    #[must_use]
    pub const fn any(self) -> bool {
-      self.mute || self.deaf || self.video || self.cut_mic
+      self.mute || self.deaf || self.video || self.stream || self.game || self.cut_mic
    }
 
    /// Whether others are shown muted.
@@ -43,7 +47,12 @@ pub fn rewrite(d: &str, fake: Fake) -> Option<String> {
    }
    let mut out = d.to_owned();
    let mut changed = false;
-   for (key, on) in [("self_mute", fake.shows_mute()), ("self_deaf", fake.deaf), ("self_video", fake.video)] {
+   for (key, on) in [
+      ("self_mute", fake.shows_mute()),
+      ("self_deaf", fake.deaf),
+      ("self_video", fake.video),
+      ("self_stream", fake.stream),
+   ] {
       if on && let Some(next) = force(&out, key, true) {
          out = next;
          changed = true;
@@ -54,6 +63,60 @@ pub fn rewrite(d: &str, fake: Fake) -> Option<String> {
       changed = true;
    }
    changed.then_some(out)
+}
+
+/// The activity a fake game shows: Watch Together, as the old clients launched it.
+pub const FAKE_ACTIVITY: &str = r#"{"name":"Watch Together","type":0,"application_id":"880218394199220334"}"#;
+
+/// The `d` of a presence frame (opcode 3) with the fake activity first in `activities`, or `None` when fake game is off or it is already there.
+#[must_use]
+pub fn presence_rewrite(d: &str, fake: Fake) -> Option<String> {
+   if !fake.game || !d.trim_start().starts_with('{') || d.contains(FAKE_ACTIVITY) {
+      return None;
+   }
+   if d.contains("\"activities\"") {
+      let rest = value_at(d, "activities")?;
+      if let Some(after) = rest.strip_prefix('[') {
+         let open = d.len() - rest.len();
+         let comma = if after.trim_start().starts_with(']') { "" } else { "," };
+         return Some(format!("{}[{FAKE_ACTIVITY}{comma}{after}", &d[..open]));
+      }
+      if let Some(after) = rest.strip_prefix("null") {
+         let at = d.len() - rest.len();
+         return Some(format!("{}[{FAKE_ACTIVITY}]{after}", &d[..at]));
+      }
+      return None;
+   }
+   let open = d.find('{')?;
+   let inner = d[open + 1..].trim_start();
+   let comma = if inner.starts_with('}') { "" } else { "," };
+   Some(format!("{}\"activities\":[{FAKE_ACTIVITY}]{comma}{}", &d[..=open], &d[open + 1..]))
+}
+
+/// `activities` as JSON text with the fake activity first.
+#[must_use]
+pub fn prepend_activity(activities: &str) -> String {
+   let text = activities.trim();
+   if text == "null" || text.is_empty() {
+      return format!("[{FAKE_ACTIVITY}]");
+   }
+   if let Some(inner) = text.strip_prefix('[').and_then(|rest| rest.strip_suffix(']')) {
+      if inner.trim().is_empty() {
+         return format!("[{FAKE_ACTIVITY}]");
+      }
+      return format!("[{FAKE_ACTIVITY},{inner}]");
+   }
+   format!("[{FAKE_ACTIVITY}]")
+}
+
+/// The note shown when fake activity flips. Unlike the voice switches it cannot be resent at once, since no presence frame is sent for it.
+#[must_use]
+pub fn game_note(on: bool) -> String {
+   if on {
+      String::from("Fake activity is on. You see it over your name now; others see it when your status next changes.")
+   } else {
+      String::from("Fake activity is off. Others see your real activity when your status next changes.")
+   }
 }
 
 /// Whether a voice state frame joins or stays in a channel with the real mic open, the moment a cut mic has to mute it.
@@ -252,5 +315,47 @@ mod tests {
       assert!(joins_unmuted(FRAME));
       assert!(!joins_unmuted(r#"{"channel_id":null,"self_mute":false}"#));
       assert!(!joins_unmuted(r#"{"channel_id":"2","self_mute":true}"#));
+   }
+
+   #[test]
+   fn fake_stream_forces_self_stream() {
+      let fake = Fake { stream: true, ..Fake::default() };
+      assert!(fake.any());
+      assert_eq!(
+         rewrite(FRAME, fake).unwrap(),
+         r#"{"self_stream":true,"guild_id":"1","channel_id":"2","self_mute":false,"self_deaf":false,"self_video":false,"flags":2}"#
+      );
+      let on = r#"{"self_stream":true}"#;
+      assert_eq!(rewrite(on, fake), None);
+   }
+
+   #[test]
+   fn presence_rewrite_puts_the_fake_activity_first() {
+      let fake = Fake { game: true, ..Fake::default() };
+      assert!(fake.any());
+      let frame = r#"{"status":"online","activities":[{"name":"Game","type":0}]}"#;
+      assert_eq!(
+         presence_rewrite(frame, fake).unwrap(),
+         format!(r#"{{"status":"online","activities":[{FAKE_ACTIVITY},{{"name":"Game","type":0}}]}}"#)
+      );
+      assert_eq!(presence_rewrite(r#"{"activities":[]}"#, fake).unwrap(), format!(r#"{{"activities":[{FAKE_ACTIVITY}]}}"#));
+      assert_eq!(presence_rewrite(r#"{"activities":null}"#, fake).unwrap(), format!(r#"{{"activities":[{FAKE_ACTIVITY}]}}"#));
+      assert_eq!(presence_rewrite(r#"{"status":"online"}"#, fake).unwrap(), format!(r#"{{"activities":[{FAKE_ACTIVITY}],"status":"online"}}"#));
+      assert_eq!(presence_rewrite(frame, Fake::default()), None);
+      let already = format!(r#"{{"activities":[{FAKE_ACTIVITY}]}}"#);
+      assert_eq!(presence_rewrite(&already, fake), None);
+   }
+
+   #[test]
+   fn prepend_activity_cases() {
+      assert_eq!(prepend_activity("null"), format!("[{FAKE_ACTIVITY}]"));
+      assert_eq!(prepend_activity("[]"), format!("[{FAKE_ACTIVITY}]"));
+      assert_eq!(prepend_activity(r#"[{"name":"Game"}]"#), format!(r#"[{FAKE_ACTIVITY},{{"name":"Game"}}]"#));
+   }
+
+   #[test]
+   fn game_notes() {
+      assert!(game_note(true).contains("You see it"));
+      assert!(game_note(false).contains("real activity"));
    }
 }

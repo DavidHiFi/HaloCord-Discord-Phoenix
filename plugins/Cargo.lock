@@ -871,7 +871,7 @@ dependencies = [
 
 [[package]]
 name = "hc-fake-voice"
-version = "0.1.0"
+version = "0.3.0"
 dependencies = [
  "sunbird-sdk",
 ]
