@@ -276,7 +276,7 @@ async fn confirm() {
          let nick = logic::clip_nick(&form.text);
          STATE.with_borrow_mut(|state| state.nicks.remove(&form.user));
          if !nick.is_empty() {
-            match rename_user(form.user, Some(guild), &nick).await {
+            match rename_user(form.user, Some(guild), nick.clone()).await {
                Ok(kept) => {
                   STATE.with_borrow_mut(|state| state.nicks.insert(form.user, kept));
                },
