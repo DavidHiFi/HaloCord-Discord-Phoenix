@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Quest Completer:** pressing the server-list quest button opens the Quests page, like the original. A new "Quest button click" setting picks Open Quests, Queue All Quests (the old behaviour), Plugin Settings or Nothing.
 - **Fake Voice:** your own avatar now shows the fake signs too, and fake screen sharing and a fake Watch Together activity join the switches. All five stay looks only: your mic, sound, camera, screen and real activity carry on as they were.
 - **Reaction Logger:** works like the original: reactions are gathered for the Delay (15 seconds) and then sent as one banner per emoji, with the reactor's picture; the made-up DM, server, banner and bot settings are gone.
 - **Dead Members:** draws only the original's red cross after the name of someone who left; the made-up label, colour and skip-bots settings are gone. The original's strikethrough style needs a Sunbird hook and is not offered.

@@ -1,1 +1,0 @@
-- **Quest Completer:** pressing the server-list quest button opens the Quests page, like the original. A new "Quest button click" setting picks Open Quests, Queue All Quests (the old behaviour), Plugin Settings or Nothing.
