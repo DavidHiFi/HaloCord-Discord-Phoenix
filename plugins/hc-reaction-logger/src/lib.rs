@@ -3,9 +3,8 @@ mod logic;
 use std::cell::RefCell;
 
 use logic::{
-   Reaction,
-   Recent,
-   Rules,
+   Batch,
+   Who,
 };
 use sunbird::plugin::{
    gateway::{
@@ -17,86 +16,63 @@ use sunbird::plugin::{
    },
    host::{
       current_user,
-      now,
+      sleep,
    },
    json::Value,
    ui::{
+      PictureShape,
       notify,
-      toast,
+      notify_picture,
    },
 };
 
 #[derive(sunbird_sdk::Settings)]
 struct Options {
    #[setting(
-      key = "dms",
-      title = "In direct messages",
-      description = "Tell me about reactions on my messages in DMs and group DMs",
-      default = true
+      key = "delay",
+      title = "Delay",
+      description = "Delay between notifications in seconds (the lower the more notifications will be sent)",
+      default = 15.0
    )]
-   dms:         bool,
-   #[setting(
-      key = "servers",
-      title = "In servers",
-      description = "Tell me about reactions on my messages in servers",
-      default = true
-   )]
-   servers:     bool,
-   #[setting(
-      key = "banner",
-      title = "Windows banner",
-      description = "Show a desktop banner. Off shows a small note inside Discord instead",
-      default = true
-   )]
-   banner:      bool,
-   #[setting(
-      key = "sticky",
-      title = "Keep banners up",
-      description = "Leave the banner until it is closed",
-      default = false
-   )]
-   sticky:      bool,
-   #[setting(
-      key = "ignoreBots",
-      title = "Ignore bots",
-      description = "Skip reactions added by bots",
-      default = true
-   )]
-   ignore_bots: bool,
+   delay:       f64,
    #[setting(
       key = "ignoreSelf",
-      title = "Ignore my own reactions",
-      description = "Skip reactions you add yourself",
+      title = "Ignore self",
+      description = "Ignores yourself from being logged",
       default = true
    )]
    ignore_self: bool,
-   #[setting(
-      key = "quietSeconds",
-      title = "Quiet time per message (seconds)",
-      description = "After a banner, stay quiet about the same message for this long",
-      default = 15.0
-   )]
-   quiet:       f64,
+}
+
+#[derive(Default)]
+struct State {
+   hook:  Option<Subscription>,
+   batch: Batch,
+   round: u64,
 }
 
 thread_local! {
-   static HOOK: RefCell<Option<Subscription>> = const { RefCell::new(None) };
-   static RECENT: RefCell<Recent> = RefCell::new(Recent::default());
+   static STATE: RefCell<State> = RefCell::default();
 }
 
 fn id(json: &Value, key: &str) -> Option<u64> {
    json.get(key).and_then(|value| value.unsigned())
 }
 
-/// The reacting member's shown name, when the event carries one.
-fn name(json: &Value) -> Option<String> {
-   let member = json.get("member")?;
-   let user = member.get("user");
-   member
-      .get("nick")
-      .and_then(|nick| nick.text())
-      .or_else(|| user.as_ref()?.get("global_name")?.text())
-      .or_else(|| user.as_ref()?.get("username")?.text())
+/// The reacting member's name and avatar, when the event carries a member.
+fn who(json: &Value) -> Who {
+   let member = json.get("member");
+   let user = member.as_ref().and_then(|member| member.get("user"));
+   let name = user
+      .as_ref()
+      .and_then(|user| user.get("username")?.text())
+      .unwrap_or_else(|| "Someone".to_owned());
+   let avatar = user.as_ref().and_then(|user| {
+      let id = user.get("id")?.text()?;
+      let hash = user.get("avatar")?.text()?;
+      Some(format!("https://cdn.discordapp.com/avatars/{id}/{hash}.png?size=128"))
+   });
+   Who { name, avatar }
 }
 
 struct ReactionLogger;
@@ -105,8 +81,8 @@ struct ReactionLogger;
    platform: "desktop",
    settings: Options,
    grants: [gateway],
-   description: "Tells you when someone reacts to one of your messages",
-   version: "0.1.0",
+   description: "Get notified when a user reacts to your messages",
+   version: "0.1.1",
    author: "DavidHiFi",
 )]
 impl Plugin for ReactionLogger {
@@ -117,52 +93,37 @@ impl Plugin for ReactionLogger {
          author:  None,
       })
       .map_err(|err: GatewayError| format!("MESSAGE_REACTION_ADD: {}", err.name()))?;
-      HOOK.set(Some(hook));
+      STATE.with_borrow_mut(|state| state.hook = Some(hook));
       Ok(())
    }
 
    async fn gateway_event(_tag: u32, payload: &Payload) {
       let Some(me) = current_user() else { return };
       let json = payload.json();
-      let (Some(user), Some(message)) = (id(&json, "user_id"), id(&json, "message_id")) else {
-         return;
-      };
+      let Some(user) = id(&json, "user_id") else { return };
       let options = Options::load();
-      let bot = json
-         .get("member")
-         .and_then(|member| member.get("user")?.get("bot")?.boolean())
-         .unwrap_or(false);
-      let reaction = Reaction {
-         me,
-         user,
-         author: id(&json, "message_author_id"),
-         guild: id(&json, "guild_id"),
-         message,
-         bot,
-         at: now(),
-      };
-      #[expect(clippy::cast_possible_truncation, clippy::cast_sign_loss, reason = "clamped")]
-      let rules = Rules {
-         in_dms:      options.dms,
-         in_servers:  options.servers,
-         ignore_bots: options.ignore_bots,
-         ignore_self: options.ignore_self,
-         quiet:       (options.quiet.clamp(0.0, 86_400.0) * 1000.0) as u64,
-      };
-      if !RECENT.with_borrow_mut(|recent| recent.admit(&reaction, &rules)) {
+      if !logic::wanted(me, user, id(&json, "message_author_id"), options.ignore_self) {
          return;
       }
-      let emoji = json.get("emoji");
-      let emoji = logic::emoji(
-         emoji.as_ref().and_then(|emoji| emoji.get("name")?.text()).as_deref(),
-         emoji.as_ref().and_then(|emoji| emoji.get("id")?.unsigned()).is_some(),
-      );
-      let who = name(&json).unwrap_or_else(|| "Someone".to_owned());
-      let line = format!("{who} reacted {emoji} to your message");
-      if options.banner {
-         notify("New reaction", Some(&line), options.sticky);
-      } else {
-         toast(&line);
+      let emoji = json
+         .get("emoji")
+         .and_then(|emoji| emoji.get("name")?.text())
+         .unwrap_or_default();
+      let round = STATE.with_borrow_mut(|state| {
+         state.batch.add(&emoji, who(&json));
+         state.round += 1;
+         state.round
+      });
+      #[expect(clippy::cast_possible_truncation, clippy::cast_sign_loss, reason = "clamped")]
+      sleep((options.delay.clamp(0.0, 3600.0) * 1000.0) as u32).await;
+      let banners = STATE.with_borrow_mut(|state| {
+         if state.round == round { state.batch.drain() } else { Vec::new() }
+      });
+      for (body, avatar) in banners {
+         match avatar {
+            Some(url) => notify_picture("Reaction Logger", Some(&body), false, &url, PictureShape::Circle),
+            None => notify("Reaction Logger", Some(&body), false),
+         }
       }
    }
 }
