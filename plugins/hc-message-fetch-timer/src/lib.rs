@@ -32,55 +32,12 @@ use sunbird_sdk::Decoration;
 
 #[derive(sunbird_sdk::Settings)]
 struct Options {
-   #[setting(
-      key = "showMs",
-      title = "Show the time",
-      description = "Write how long the messages took to load",
-      default = true
-   )]
-   show_time: bool,
-   #[setting(
-      key = "inMs",
-      title = "In milliseconds",
-      description = "Write 850ms rather than 0.85s",
-      default = true
-   )]
-   in_ms:     bool,
-   #[setting(
-      key = "showIcon",
-      title = "Show icon",
-      description = "Draw a small clock before the time",
-      default = true
-   )]
-   icon:      bool,
-   #[setting(
-      key = "iconColor",
-      title = "Icon colour",
-      description = "Hex colour of the clock, like #00d166",
-      default = "#00d166"
-   )]
-   color:     String,
-   #[setting(
-      key = "colorText",
-      title = "Colour the time too",
-      description = "Draw the time in the icon's colour rather than Discord's",
-      default = false
-   )]
-   color_text: bool,
-   #[setting(
-      key = "firstPageOnly",
-      title = "Only when opening a channel",
-      description = "Time the first load of a channel, not older messages loaded while scrolling up",
-      default = true
-   )]
-   first_only: bool,
-   #[setting(
-      key = "hideAfter",
-      title = "Hide after (seconds)",
-      description = "Take the time away this many seconds after the load. 0 keeps it until the next load",
-      default = 0.0
-   )]
-   hide_after: f64,
+   #[setting(key = "showIcon", title = "Show fetch time icon", description = "Show the fetch time beside the channel name", default = true)]
+   show_icon:  bool,
+   #[setting(key = "showMs", title = "Show milliseconds", description = "Show milliseconds in timing", default = true)]
+   show_ms:    bool,
+   #[setting(key = "iconColor", title = "Icon color", description = "Hex colour of the time, like #00d166", default = "#00d166")]
+   icon_color: String,
 }
 
 const GREEN: u32 = 0xFF00_D166;
@@ -93,19 +50,12 @@ enum Hook {
    Back,
 }
 
-/// One timed load: how long it took and when it finished, both in ms.
-#[derive(Clone, Copy)]
-struct Timed {
-   took: u64,
-   at:   u64,
-}
-
 #[derive(Default)]
 struct State {
    /// When each channel's messages request went out.
    started: HashMap<u64, u64>,
-   /// The last timed load per channel.
-   timed:   HashMap<u64, Timed>,
+   /// How long each channel's first load took, in ms.
+   timed:   HashMap<u64, u64>,
 }
 
 thread_local! {
@@ -136,7 +86,7 @@ struct MessageFetchTimer;
    tags: Hook,
    grants: [discord_write],
    description: "Shows how long a channel's messages took to load, beside the channel's name. Only watches; it never changes or sends a request",
-   version: "0.1.0",
+   version: "0.1.1",
    author: "DavidHiFi",
 )]
 impl Plugin for MessageFetchTimer {
@@ -156,10 +106,12 @@ impl Plugin for MessageFetchTimer {
    }
 
    fn discord_request(_tag: Hook, request: Request, _body: &Body) -> RequestVerdict {
-      if let Some(channel) = request.channel
-         && (!Options::load().first_only || logic::first_page(&request.query))
-      {
-         STATE.with_borrow_mut(|state| state.started.insert(channel, now()));
+      if let Some(channel) = request.channel {
+         STATE.with_borrow_mut(|state| {
+            if !state.timed.contains_key(&channel) {
+               state.started.entry(channel).or_insert_with(now);
+            }
+         });
       }
       RequestVerdict::Keep
    }
@@ -175,10 +127,7 @@ impl Plugin for MessageFetchTimer {
       STATE.with_borrow_mut(|state| {
          let started = state.started.remove(&channel)?;
          if (200..300).contains(&status) {
-            state.timed.entry(channel).or_insert(Timed {
-               took: at.saturating_sub(started),
-               at,
-            });
+            state.timed.entry(channel).or_insert(at.saturating_sub(started));
          }
          Some(())
       })?;
@@ -187,30 +136,20 @@ impl Plugin for MessageFetchTimer {
    }
 
    fn render(_tag: Hook, id: u64) -> Option<Rendered> {
-      let timed = STATE.with_borrow(|state| state.timed.get(&id).copied())?;
       let options = Options::load();
-      if options.hide_after > 0.0 && now().saturating_sub(timed.at) as f64 > options.hide_after * 1000.0 {
+      if !options.show_icon {
          return None;
       }
-      let color = logic::color(&options.color).unwrap_or(GREEN);
-      let text = if options.show_time { logic::took(timed.took, options.in_ms)? } else { String::new() };
-      let icons = if options.icon {
-         vec![Glyph {
-            art:   GlyphArt::Svg(CLOCK.to_owned()),
-            color: Some(color),
-            uri:   None,
-         }]
-      } else {
-         Vec::new()
-      };
-      if text.is_empty() && icons.is_empty() {
-         return None;
-      }
+      let took = STATE.with_borrow(|state| state.timed.get(&id).copied())?;
       Some(Rendered {
          pieces: vec![Piece {
-            text,
-            color: options.color_text.then_some(color),
-            icons,
+            text:  logic::took(took, options.show_ms)?,
+            color: Some(logic::color(&options.icon_color).unwrap_or(GREEN)),
+            icons: vec![Glyph {
+               art:   GlyphArt::Svg(CLOCK.to_owned()),
+               color: None,
+               uri:   None,
+            }],
          }],
          tint:   None,
       })
