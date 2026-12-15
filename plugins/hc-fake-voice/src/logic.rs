@@ -76,15 +76,14 @@ pub fn presence_rewrite(d: &str, fake: Fake) -> Option<String> {
    }
    if d.contains("\"activities\"") {
       let rest = value_at(d, "activities")?;
-      if rest.starts_with('[') {
+      if let Some(after) = rest.strip_prefix('[') {
          let open = d.len() - rest.len();
-         let inner = rest[1..].trim_start();
-         let comma = if inner.starts_with(']') { "" } else { "," };
-         return Some(format!("{}[{FAKE_ACTIVITY}{comma}{}", &d[..open], &rest[1..]));
+         let comma = if after.trim_start().starts_with(']') { "" } else { "," };
+         return Some(format!("{}[{FAKE_ACTIVITY}{comma}{after}", &d[..open]));
       }
-      if rest.starts_with("null") {
+      if let Some(after) = rest.strip_prefix("null") {
          let at = d.len() - rest.len();
-         return Some(format!("{}[{FAKE_ACTIVITY}]{}", &d[..at], &rest[4..]));
+         return Some(format!("{}[{FAKE_ACTIVITY}]{after}", &d[..at]));
       }
       return None;
    }
