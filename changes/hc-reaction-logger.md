@@ -1,0 +1,1 @@
+- **Reaction Logger:** works like the original: reactions are gathered for the Delay (15 seconds) and then sent as one banner per emoji, with the reactor's picture; the made-up DM, server, banner and bot settings are gone.
