@@ -19,8 +19,6 @@ use sunbird::plugin::{
    },
    ui::{
       Decorator,
-      Glyph,
-      GlyphArt,
       Piece,
       Rendered,
       decorate,
@@ -34,45 +32,23 @@ use sunbird_sdk::{
 #[derive(sunbird_sdk::Settings)]
 struct Options {
    #[setting(
-      key = "icon",
-      title = "Show icon",
-      description = "Draw a small person before the number",
+      key = "showUserLimit",
+      title = "Show user limit",
+      description = "Show the user limit as well, for channels that have one",
       default = true
    )]
-   icon:   bool,
-   #[setting(
-      key = "limits",
-      title = "Show user limits",
-      description = "Show 3/10 on channels that have a user limit",
-      default = true
-   )]
-   limits: bool,
-   #[setting(
-      key = "color",
-      title = "Color",
-      description = "Hex color of the count. Empty follows Discord's muted text color",
-      default = ""
-   )]
-   color:  String,
-   #[setting(
-      key = "hideFull",
-      title = "Mark full channels",
-      description = "Draw the count in red when a channel is at its user limit",
-      default = true
-   )]
-   full:   bool,
+   show_user_limit: bool,
    #[setting(
       key = "hideEmpty",
-      title = "Hide empty channels",
-      description = "Show no count on voice channels with nobody in them",
+      title = "Hide empty",
+      description = "Hide the number on empty channels",
       default = true
    )]
-   empty:  bool,
+   hide_empty:      bool,
 }
 
 const MUTED: u32 = 0xFF94_9BA4;
 const RED: u32 = 0xFFF2_3F43;
-const PERSON: &str = r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8a4 4 0 0 0 0 8zm0 2c-4 0-8 2-8 5v1h16v-1c0-3-4-5-8-5z"/></svg>"#;
 /// Voice and stage channel types.
 const VOICE_TYPES: [u64; 2] = [2, 13];
 
@@ -215,7 +191,7 @@ struct VoiceCount;
    settings: Options,
    grants: [gateway],
    description: "Shows how many people sit in each voice channel, at the end of its row in the channel list",
-   version: "0.1.0",
+   version: "0.1.1",
    author: "DavidHiFi",
    tags: Hook,
 )]
@@ -302,39 +278,23 @@ impl Plugin for VoiceCount {
             state.rooms.contains(&channel),
          )
       });
-      if count == 0 && (options.empty || !room) {
+      if !room || (count == 0 && options.hide_empty) {
          return None;
       }
-      let full = options.full && limit.is_some_and(|limit| count >= limit);
-      let color = if full {
+      let limit = limit.filter(|_| options.show_user_limit);
+      let color = if limit.is_some_and(|limit| count >= limit) {
          RED
       } else {
-         hex(&options.color).unwrap_or(MUTED)
-      };
-      let icons = if options.icon {
-         vec![Glyph {
-            art:   GlyphArt::Svg(PERSON.to_owned()),
-            color: Some(color),
-            uri:   None,
-         }]
-      } else {
-         Vec::new()
+         MUTED
       };
       Some(Rendered {
          pieces: vec![Piece {
-            text: logic::label(count, limit, options.limits),
+            text: logic::label(count, limit),
             color: Some(color),
-            icons,
+            icons: Vec::new(),
          }],
          tint:   None,
       })
    }
 }
 
-fn hex(text: &str) -> Option<u32> {
-   let hex = text.trim().trim_start_matches('#');
-   (hex.len() == 6)
-      .then(|| u32::from_str_radix(hex, 16).ok())
-      .flatten()
-      .map(|rgb| 0xFF00_0000 | rgb)
-}
