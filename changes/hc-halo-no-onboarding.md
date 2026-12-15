@@ -1,0 +1,1 @@
+- Matches the original: answers onboarding when you join a server, with randomAnswers as the only setting; the server menu row, its label and the toasts are gone
