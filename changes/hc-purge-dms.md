@@ -1,0 +1,1 @@
+- Settings now match the original (deleteDelayMs, confirmBeforeRun) plus keepRunningWhenClosed, which is kept because it is switched on in the live setup; the feed keeps 250 lines and the menu row is always Purge DMs

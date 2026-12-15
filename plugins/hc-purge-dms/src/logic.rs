@@ -210,27 +210,6 @@ pub fn stats(deleted: usize, scanned: usize, failed: usize) -> String {
    }
 }
 
-/// What the toast says when a purge ends.
-#[must_use]
-pub fn summary(name: &str, deleted: usize, failed: usize, status: &Status) -> String {
-   let how = match status {
-      Status::Stopped => "stopped".to_owned(),
-      Status::Error(why) => format!("stopped on an error ({why})"),
-      _ => "done".to_owned(),
-   };
-   if failed == 0 {
-      format!("Purge of DMs with {name} {how}: {deleted} deleted")
-   } else {
-      format!("Purge of DMs with {name} {how}: {deleted} deleted, {failed} failed")
-   }
-}
-
-/// A count cap: 0 means no cap.
-#[must_use]
-pub fn reached(deleted: usize, cap: u32) -> bool {
-   cap != 0 && deleted >= usize::try_from(cap).unwrap_or(usize::MAX)
-}
-
 /// A number setting as a whole count or milliseconds, kept between `min` and `max`.
 #[must_use]
 pub fn whole(value: f64, min: u32, max: u32) -> u32 {
@@ -321,21 +300,9 @@ mod tests {
    fn words_and_counts() {
       assert_eq!(stats(3, 120, 0), "Deleted 3   Scanned 120");
       assert_eq!(stats(3, 120, 1), "Deleted 3   Scanned 120   Failed 1");
-      assert_eq!(summary("Sam", 4, 0, &Status::Done), "Purge of DMs with Sam done: 4 deleted");
-      assert_eq!(
-         summary("Sam", 4, 2, &Status::Stopped),
-         "Purge of DMs with Sam stopped: 4 deleted, 2 failed"
-      );
-      assert_eq!(
-         summary("Sam", 0, 0, &Status::Error("403".to_owned())),
-         "Purge of DMs with Sam stopped on an error (403): 0 deleted"
-      );
       assert!(Status::Error("x".to_owned()).finished());
       assert!(!Status::Stopping.finished());
       assert_eq!(Status::Error("403".to_owned()).words(), "Stopped on an error: 403");
-      assert!(reached(5, 5));
-      assert!(!reached(5, 0));
-      assert!(!reached(4, 5));
       assert_eq!(whole(199.6, 50, 10_000), 200);
       assert_eq!(whole(f64::NAN, 50, 10_000), 50);
       assert_eq!(whole(1.0, 50, 10_000), 50);
