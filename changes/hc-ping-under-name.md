@@ -1,0 +1,1 @@
+- **Ping Under Name:** the call ping now sits underneath your name in the bottom left corner instead of under the call timer, with a switch to turn the move off.
