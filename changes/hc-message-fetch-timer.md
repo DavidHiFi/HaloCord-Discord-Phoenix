@@ -1,1 +1,0 @@
-- **Message Load Timer:** Settings now match the original: showIcon, showMs (whole seconds when off) and iconColor for the time; each channel is timed once, on its first load

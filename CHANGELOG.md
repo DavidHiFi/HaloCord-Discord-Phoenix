@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **Dead Members:** draws only the original's red cross after the name of someone who left; the made-up label, colour and skip-bots settings are gone. The original's strikethrough style needs a Sunbird hook and is not offered.
+- **Forward Details:** Settings now match the original (showGuild, showChannel, showTime): the server name, the channel and the sent time, with no label, jump link or colour options
+- **No Onboarding:** Matches the original: answers onboarding when you join a server, with randomAnswers as the only setting; the server menu row, its label and the toasts are gone
+- **Last Online:** Settings now match the original (showInServers, persistAcrossRestarts): the time reads like 3h ago in muted text and is kept for 7 days
+- **Message Load Timer:** Settings now match the original: showIcon, showMs (whole seconds when off) and iconColor for the time; each channel is timed once, on its first load
+- **Purge DMs:** Settings now match the original (deleteDelayMs, confirmBeforeRun) plus keepRunningWhenClosed, which is kept because it is switched on in the live setup; the feed keeps 250 lines and the menu row is always Purge DMs
 - **Follow Majority:** counts like the original: Threshold (75%) of the people still in voice who shared your channel, at least two of them, moves within two minutes, a 10-second pause after following and a "Followed group to" note; the made-up Fewest people setting is gone.
 - **Invite Defaults:** adds the original's Temporary membership setting (off) and its option names (Forever, Infinite).
 - **Voice Count:** matches the original: its two settings (Show user limit, Hide empty) under their original names, red when full; the made-up icon, colour and full-marking settings are gone.
