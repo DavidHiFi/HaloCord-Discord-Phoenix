@@ -1,69 +1,47 @@
-//! When a reaction on your message is worth a banner, and how it reads, with
-//! no Sunbird calls, so it tests on the host.
+//! Which reactions count and how a batch of them reads, with no Sunbird calls,
+//! so it tests on the host.
 
-use std::collections::HashMap;
-
-/// What one `MESSAGE_REACTION_ADD` says, already read from the payload.
-pub struct Reaction {
-   pub me:      u64,
-   pub user:    u64,
-   pub author:  Option<u64>,
-   pub guild:   Option<u64>,
-   pub message: u64,
-   pub bot:     bool,
-   pub at:      u64,
-}
-
-pub struct Rules {
-   pub in_dms:      bool,
-   pub in_servers:  bool,
-   pub ignore_bots: bool,
-   pub ignore_self: bool,
-   /// Milliseconds to stay quiet about the same message after a banner.
-   pub quiet:       u64,
-}
-
-/// Last banner time per message, so a pile of reactions makes one banner.
-#[derive(Default)]
-pub struct Recent(HashMap<u64, u64>);
-
-impl Recent {
-   /// Whether `reaction` gets a banner, and notes it when it does.
-   pub fn admit(&mut self, reaction: &Reaction, rules: &Rules) -> bool {
-      if reaction.author != Some(reaction.me) {
-         return false;
-      }
-      if rules.ignore_self && reaction.user == reaction.me {
-         return false;
-      }
-      if reaction.bot && rules.ignore_bots {
-         return false;
-      }
-      let allowed = if reaction.guild.is_some() { rules.in_servers } else { rules.in_dms };
-      if !allowed {
-         return false;
-      }
-      if let Some(last) = self.0.get(&reaction.message)
-         && reaction.at.saturating_sub(*last) < rules.quiet
-      {
-         return false;
-      }
-      if self.0.len() > 512 {
-         let cutoff = reaction.at.saturating_sub(rules.quiet);
-         self.0.retain(|_, at| *at >= cutoff);
-      }
-      self.0.insert(reaction.message, reaction.at);
-      true
-   }
-}
-
-/// The emoji as text: the character itself, or `:name:` for a custom one.
+/// Whether a reaction by `user` on a message by `author` is reported.
 #[must_use]
-pub fn emoji(name: Option<&str>, custom: bool) -> String {
-   match (name, custom) {
-      (Some(name), true) => format!(":{name}:"),
-      (Some(name), false) => name.to_owned(),
-      (None, _) => "a reaction".to_owned(),
+pub fn wanted(me: u64, user: u64, author: Option<u64>, ignore_self: bool) -> bool {
+   author == Some(me) && !(ignore_self && user == me)
+}
+
+/// One reacting person: shown name and avatar picture, when the event had them.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Who {
+   pub name:   String,
+   pub avatar: Option<String>,
+}
+
+/// Reactions gathered until the delay runs out, grouped by lower-case emoji name
+/// in the order they first came.
+#[derive(Default)]
+pub struct Batch(Vec<(String, Vec<Who>)>);
+
+impl Batch {
+   pub fn add(&mut self, emoji: &str, who: Who) {
+      let emoji = emoji.to_lowercase();
+      match self.0.iter_mut().find(|(name, _)| *name == emoji) {
+         Some((_, users)) => users.push(who),
+         None => self.0.push((emoji, vec![who])),
+      }
+   }
+
+   /// One banner per emoji: its body and the first reactor's avatar.
+   pub fn drain(&mut self) -> Vec<(String, Option<String>)> {
+      self
+         .0
+         .drain(..)
+         .map(|(emoji, users)| {
+            let body = if users.len() > 1 {
+               format!("You received {} reactions of {emoji}", users.len())
+            } else {
+               format!("{} reacted with {emoji} to your message", users[0].name)
+            };
+            (body, users[0].avatar.clone())
+         })
+         .collect()
    }
 }
 
@@ -71,56 +49,32 @@ pub fn emoji(name: Option<&str>, custom: bool) -> String {
 mod tests {
    use super::*;
 
-   const RULES: Rules = Rules {
-      in_dms:      true,
-      in_servers:  true,
-      ignore_bots: true,
-      ignore_self: true,
-      quiet:       10_000,
-   };
-
-   fn on(user: u64, guild: Option<u64>, message: u64, at: u64) -> Reaction {
-      Reaction {
-         me: 1,
-         user,
-         author: Some(1),
-         guild,
-         message,
-         bot: false,
-         at,
+   fn who(name: &str) -> Who {
+      Who {
+         name:   name.to_owned(),
+         avatar: None,
       }
    }
 
    #[test]
-   fn only_others_on_mine() {
-      let mut recent = Recent::default();
-      assert!(!recent.admit(&on(1, None, 5, 0), &RULES));
-      let mut theirs = on(2, None, 6, 0);
-      theirs.author = Some(3);
-      assert!(!recent.admit(&theirs, &RULES));
-      assert!(recent.admit(&on(2, None, 7, 0), &RULES));
-      let log_self = Rules { ignore_self: false, ..RULES };
-      assert!(recent.admit(&on(1, None, 9, 0), &log_self));
-      let mut bot = on(2, None, 8, 0);
-      bot.bot = true;
-      assert!(!recent.admit(&bot, &RULES));
+   fn only_my_messages() {
+      assert!(wanted(1, 2, Some(1), true));
+      assert!(!wanted(1, 2, Some(3), true));
+      assert!(!wanted(1, 2, None, true));
+      assert!(!wanted(1, 1, Some(1), true));
+      assert!(wanted(1, 1, Some(1), false));
    }
 
    #[test]
-   fn quiet_window_and_places() {
-      let mut recent = Recent::default();
-      assert!(recent.admit(&on(2, Some(9), 5, 0), &RULES));
-      assert!(!recent.admit(&on(3, Some(9), 5, 9_999), &RULES));
-      assert!(recent.admit(&on(3, Some(9), 5, 10_000), &RULES));
-      let no_servers = Rules { in_servers: false, ..RULES };
-      assert!(!recent.admit(&on(2, Some(9), 6, 0), &no_servers));
-      assert!(recent.admit(&on(2, None, 6, 0), &no_servers));
-   }
-
-   #[test]
-   fn emoji_text() {
-      assert_eq!(emoji(Some("👍"), false), "👍");
-      assert_eq!(emoji(Some("pog"), true), ":pog:");
-      assert_eq!(emoji(None, false), "a reaction");
+   fn groups_by_emoji() {
+      let mut batch = Batch::default();
+      batch.add("Fire", who("ann"));
+      batch.add("👍", who("bob"));
+      batch.add("fire", who("cat"));
+      assert_eq!(batch.drain(), vec![
+         ("You received 2 reactions of fire".to_owned(), None),
+         ("bob reacted with 👍 to your message".to_owned(), None),
+      ]);
+      assert!(batch.drain().is_empty());
    }
 }
