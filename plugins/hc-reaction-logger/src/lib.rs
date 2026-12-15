@@ -115,7 +115,7 @@ impl Plugin for ReactionLogger {
          state.round
       });
       #[expect(clippy::cast_possible_truncation, clippy::cast_sign_loss, reason = "clamped")]
-      sleep((options.delay.clamp(0.0, 3600.0) * 1000.0) as u64).await;
+      sleep((options.delay.clamp(0.0, 3600.0) * 1000.0) as u32).await;
       let banners = STATE.with_borrow_mut(|state| {
          if state.round == round { state.batch.drain() } else { Vec::new() }
       });
