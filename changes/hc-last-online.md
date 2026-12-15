@@ -1,0 +1,1 @@
+- **Last Online:** Settings now match the original (showInServers, persistAcrossRestarts): the time reads like 3h ago in muted text and is kept for 7 days
