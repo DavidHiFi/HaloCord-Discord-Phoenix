@@ -1,9 +1,9 @@
-//! Stereo Loader: true stereo microphone audio at up to 510 kbit/s, from 99f9's PhoenixStereo,
+//! Stereo Loader: true stereo microphone audio at up to 384 kbit/s, from 99f9's PhoenixStereo,
 //! through the native library in `native/`.
 //!
 //! Phoenix's voice engine hands the microphone to Opus as mono. The PhoenixStereo hook the
 //! library carries finds the encoder setup in `discord_media_core.dll` by pattern on every start
-//! (never a fixed address) and keeps the left and right channels apart at a fixed 510 kbit/s,
+//! (never a fixed address) and keeps the left and right channels apart at a fixed 384 kbit/s,
 //! with optional gain and encoder tuning. Because the hook locates its targets at runtime, it
 //! survives Discord updates while it is enabled, which is why it lives in a plugin rather than
 //! in the loader's startup.
@@ -41,7 +41,7 @@ struct Options {
    #[setting(
       key = "enabled",
       title = "Stereo Loader",
-      description = "Sends your microphone in true stereo (2 channels) at a fixed 510 kbit/s, the highest Opus allows. Your microphone device must be set to 2 channels at 48,000 Hz in Windows sound settings, or it stays dual-mono. Join a call after changing it.",
+      description = "Sends your microphone in true stereo (2 channels) at a fixed 384 kbit/s. Your microphone device must be set to 2 channels at 48,000 Hz in Windows sound settings, or it stays dual-mono. Join a call after changing it.",
       default = false
    )]
    enabled:          bool,
@@ -193,8 +193,8 @@ struct StereoLoader;
    platform: "windows",
    settings: Options,
    grants: [native],
-   description: "Stereo Loader: true stereo microphone audio at up to 510 kbit/s, from 99f9's PhoenixStereo",
-   version: "0.2.0",
+   description: "Stereo Loader: true stereo microphone audio at up to 384 kbit/s, from 99f9's PhoenixStereo",
+   version: "0.2.1",
    author: "DavidHiFi",
    enabled: false,
 )]
