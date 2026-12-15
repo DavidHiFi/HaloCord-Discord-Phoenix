@@ -1,0 +1,1 @@
+- **MochaCord theme:** the muted and deafened voice buttons keep a readable icon, and the notification icon shows on its accent fill.

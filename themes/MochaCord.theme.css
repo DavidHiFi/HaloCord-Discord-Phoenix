@@ -269,7 +269,7 @@
   --icon-transparent: #00000000;
   --icon-feedback-critical: #f38ba8;
   --icon-feedback-info: #89b4fa;
-  --icon-feedback-notification: #89b4fa;
+  --icon-feedback-notification: #1e1e2e;
   --icon-feedback-positive: #a6e3a1;
   --icon-feedback-warning: #f9e2af;
   --icon-status-dnd: #f38ba8;
@@ -278,7 +278,7 @@
   --icon-status-online: #a6e3a1;
   --icon-voice-connected: #a6e3a1;
   --icon-voice-disconnected: #7f849c;
-  --icon-voice-muted: #f38ba8;
+  --icon-voice-muted: #cdd6f4;
   --icon-voice-speaking: #a6e3a1;
   --interactive-text-default: #cdd6f4;
   --interactive-text-active: #cdd6f4;
@@ -445,9 +445,9 @@
   --togglebutton-critical-border-active: #f38ba8;
   --togglebutton-critical-icon-default: #cdd6f4;
   --togglebutton-critical-icon-hover: #cdd6f4;
-  --togglebutton-critical-icon-active: #f38ba8;
-  --togglebutton-critical-icon-selected: #f38ba8;
-  --togglebutton-critical-icon-selected-hover: #f38ba8;
+  --togglebutton-critical-icon-active: #cdd6f4;
+  --togglebutton-critical-icon-selected: #cdd6f4;
+  --togglebutton-critical-icon-selected-hover: #cdd6f4;
   --togglebutton-icon-default: #cdd6f4;
   --togglebutton-icon-hover: #cdd6f4;
   --togglebutton-icon-active: #cdd6f4;
@@ -563,7 +563,7 @@
   --steam-review-text-positive: #a6e3a1;
   --steam-review-text-negative: #f38ba8;
   --steam-review-text-mixed: #f9e2af;
-  --background-voice-muted: #f38ba8;
+  --background-voice-muted: #f38ba833;
   --voice-video-video-tile-background: #11111b;
   --voice-video-video-tile-blur-fallback: #181825;
   --mention-background: #89b4fa33;
