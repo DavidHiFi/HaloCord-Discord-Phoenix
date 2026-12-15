@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **MochaCord theme:** the muted and deafened voice buttons keep a readable icon, and the notification icon shows on its accent fill.
 - **Profile Badges:** Keep voice indicators accurate when voice events arrive from another server or Discord reconnects.
 - **Quest Completer:** pressing the server-list quest button opens the Quests page, like the original. A new "Quest button click" setting picks Open Quests, Queue All Quests (the old behaviour), Plugin Settings or Nothing.
 - **Fake Voice:** your own avatar now shows the fake signs too, and fake screen sharing and a fake Watch Together activity join the switches. All five stay looks only: your mic, sound, camera, screen and real activity carry on as they were.
