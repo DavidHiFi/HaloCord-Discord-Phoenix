@@ -1,0 +1,1 @@
+- **Forward Details:** Settings now match the original (showGuild, showChannel, showTime): the server name, the channel and the sent time, with no label, jump link or colour options

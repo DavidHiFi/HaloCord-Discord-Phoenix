@@ -36,80 +36,19 @@ use sunbird_sdk::{
    Event,
 };
 
-#[derive(Clone, Copy, sunbird_sdk::Choice)]
-enum TimeStyle {
-   #[choice(value = "f", label = "Date and time")]
-   Short,
-   #[choice(value = "F", label = "Day, date and time")]
-   Long,
-   #[choice(value = "d", label = "Date only")]
-   Date,
-   #[choice(value = "R", label = "How long ago")]
-   Relative,
-}
-
-impl TimeStyle {
-   const fn letter(self) -> char {
-      match self {
-         Self::Short => 'f',
-         Self::Long => 'F',
-         Self::Date => 'd',
-         Self::Relative => 'R',
-      }
-   }
-}
-
 #[derive(sunbird_sdk::Settings)]
 struct Options {
-   #[setting(
-      key = "showChannel",
-      title = "Show channel",
-      description = "Name the channel the message was first sent in",
-      default = true
-   )]
-   channel: bool,
-   #[setting(
-      key = "showGuild",
-      title = "Show server",
-      description = "Name the server it came from, or say it came from a DM",
-      default = true
-   )]
+   #[setting(key = "showGuild", title = "Show server", description = "Show the server the message came from", default = true)]
    guild:   bool,
+   #[setting(key = "showChannel", title = "Show channel", description = "Show the channel the message came from", default = true)]
+   channel: bool,
    #[setting(
       key = "showTime",
       title = "Show time",
-      description = "Show when the original message was sent",
+      description = "Always show when the message was sent, even if Discord hides it",
       default = true
    )]
    time:    bool,
-   #[setting(
-      key = "timeStyle",
-      title = "Time style",
-      description = "How the original time is written",
-      default = TimeStyle::Short
-   )]
-   style:   TimeStyle,
-   #[setting(
-      key = "showLink",
-      title = "Show jump link",
-      description = "Add a link that opens the original message",
-      default = true
-   )]
-   link:    bool,
-   #[setting(
-      key = "prefix",
-      title = "Label",
-      description = "Text at the start of the line. Leave empty for none",
-      default = "Forwarded from"
-   )]
-   prefix:  String,
-   #[setting(
-      key = "color",
-      title = "Text colour",
-      description = "Hex colour of the line, like #949BA4. Leave empty for Discord's own",
-      default = ""
-   )]
-   color:   String,
 }
 
 #[derive(Clone, Copy, sunbird_sdk::Tag)]
@@ -226,8 +165,8 @@ struct ForwardMeta;
    settings: Options,
    tags: Hook,
    grants: [gateway],
-   description: "Shows where a forwarded message came from: the channel, the server and when it was first sent",
-   version: "0.1.0",
+   description: "Add the origin server, channel and time to forwarded messages",
+   version: "0.1.1",
    author: "DavidHiFi",
 )]
 impl Plugin for ForwardMeta {
@@ -286,18 +225,15 @@ impl Plugin for ForwardMeta {
       let forward = forward?;
       let options = Options::load();
       let shown = Shown {
-         prefix:  &options.prefix,
          guild:   options.guild,
          channel: options.channel,
          time:    options.time,
-         style:   options.style.letter(),
-         link:    options.link,
       };
       let text = logic::line(forward, name.as_deref(), &shown)?;
       Some(Rendered {
          pieces: vec![Piece {
             text,
-            color: logic::color(&options.color),
+            color: None,
             icons: Vec::new(),
          }],
          tint:   None,
