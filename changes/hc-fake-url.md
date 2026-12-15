@@ -1,1 +1,0 @@
-- **Fake URL:** a chat bar button opens an Insert Fake URL box with a preview, and `/fakeurl` keeps its original wording. The extra settings and the http permission the original never had are gone.

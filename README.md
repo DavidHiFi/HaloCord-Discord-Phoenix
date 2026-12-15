@@ -130,7 +130,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Export Message:** Saves one message as a text file from its menu, and your contacts lists to the clipboard on request.
 - **Fake DMs:** `/fakedm` adds a message only you can see, as if someone sent it, and nothing about it is ever sent. *(off)*
 - **Fake DMs:** Puts a message in any chat that only you can see, from yourself or anyone you name.
-- **Fake Perm:** Hides a message or a person on your screen only, and keeps it hidden after a restart.
+- **Fake Perm:** Fake moderator rows on a person's and a message's menu in servers: nickname, mute, deafen, disconnect, timeout, kick, ban and delete. Only your screen changes. *(off)*
 - **Femboy Command:** `/femboy` posts a random safe femboy picture. *(off)*
 - **File Preview:** Opens PDF, Office and 3D files from a message in a viewer page.
 - **Find Reply:** A Find reply row on messages that jumps to the first reply to it, so you can follow old conversations.
@@ -432,7 +432,7 @@ These act as you on your account.
 - **Close All DMs:** Closes every one-to-one DM at once from a button, keeping people you pick. *(off)*
 - **Custom RPC:** Shows an activity you write yourself on your profile. Needs a Discord app ID. *(off)*
 - **Do Not Disturb While Gaming:** Your status goes to the one you pick while you play, and back after. *(off)*
-- **Fake URL:** `/fakeurl` sends a link that shows one text but opens another page. *(off)*
+- **Fake URL:** A chat bar button and `/fakeurl` send a link that shows one text but opens another page. *(off)*
 - **Gensokyo Radio RPC:** Shows the song Gensokyo Radio is playing now as your Listening to status. *(off)*
 - **Ghost Typing:** Keeps "is typing" showing under your name until you turn it off. *(off)*
 - **GIF Transfer:** Saves your favourite GIFs to a file and adds them back from one. *(off)*

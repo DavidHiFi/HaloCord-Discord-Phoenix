@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Fake Perm:** fake moderator rows (Change Nickname, Server Mute, Server Deafen, Disconnect, Timeout, Kick, Ban and Delete message) behind an off-at-first switch, on your screen only. The old hide-this-person behaviour and its saved list are gone, as in the original.
+- **Fake URL:** a chat bar button opens an Insert Fake URL box with a preview, and `/fakeurl` keeps its original wording. The extra settings and the http permission the original never had are gone.
 - **In Role:** clicking a role's heading in the member list now shows who has that role. Windows only.
 - **Sunbird pin:** the plugins now build against fork `92057072`, which fixes the folder picture crash and tells a plugin when you click a role heading in the member list.
 - **Fake Voice:** new "Cut mic" setting really mutes your mic while others see it unmuted, and fake switch changes reach others in the call at once instead of at your next voice change.
