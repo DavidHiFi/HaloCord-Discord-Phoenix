@@ -1,1 +1,0 @@
-- **Fake Voice:** your own avatar now shows the fake signs too, and fake screen sharing and a fake Watch Together activity join the switches. All five stay looks only: your mic, sound, camera, screen and real activity carry on as they were.

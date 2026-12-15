@@ -270,7 +270,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Decibel Limiter:** Mutes anyone suddenly shouting in voice for a moment, then puts their sound back. *(off)*
 - **Disable Cameras:** Your camera starts off every time you join a voice channel. *(off)*
 - **Disconnect User:** Disconnects a chosen person from voice every time they join one, where you can move people. *(off)*
-- **Fake Voice:** Others see you as muted, deafened or on camera while your mic, sound and camera keep working. *(off)*
+- **Fake Voice:** Others see you as muted, deafened, on camera, sharing or in an activity while you are not. *(off)*
 - **Follow Majority:** When most of the people in your voice channel move to another channel, it moves you with them. *(off)*
 - **Follow Me:** Right-click someone and pick Follow Me, and they come with you when you change voice channel. *(off)*
 - **Follow User:** Right-click someone and pick Follow to join every voice channel they go to. *(off)*

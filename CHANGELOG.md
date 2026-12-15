@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Fake Voice:** your own avatar now shows the fake signs too, and fake screen sharing and a fake Watch Together activity join the switches. All five stay looks only: your mic, sound, camera, screen and real activity carry on as they were.
+- **Reaction Logger:** works like the original: reactions are gathered for the Delay (15 seconds) and then sent as one banner per emoji, with the reactor's picture; the made-up DM, server, banner and bot settings are gone.
 - **Dead Members:** draws only the original's red cross after the name of someone who left; the made-up label, colour and skip-bots settings are gone. The original's strikethrough style needs a Sunbird hook and is not offered.
 - **Forward Details:** Settings now match the original (showGuild, showChannel, showTime): the server name, the channel and the sent time, with no label, jump link or colour options
 - **No Onboarding:** Matches the original: answers onboarding when you join a server, with randomAnswers as the only setting; the server menu row, its label and the toasts are gone
