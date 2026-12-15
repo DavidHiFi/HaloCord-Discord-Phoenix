@@ -77,40 +77,12 @@ struct Options {
    )]
    confirm:          bool,
    #[setting(
-      key = "maxMessages",
-      title = "Most messages per purge",
-      description = "Stop after this many deletes. 0 deletes every one you sent",
-      default = 0.0
-   )]
-   max_messages:     f64,
-   #[setting(
       key = "keepRunningWhenClosed",
       title = "Keep going when the dialog closes",
       description = "Off stops the purge when you close its dialog, like the original",
       default = false
    )]
    keep_running:     bool,
-   #[setting(
-      key = "toastWhenDone",
-      title = "Say when a purge ends",
-      description = "A short note with the count when a purge finishes or stops",
-      default = true
-   )]
-   toast_when_done:  bool,
-   #[setting(
-      key = "feedLength",
-      title = "Lines in the feed",
-      description = "How many deleted messages the dialog lists, newest first. From 10 to 1000",
-      default = 250.0
-   )]
-   feed_length:      f64,
-   #[setting(
-      key = "label",
-      title = "Menu row label",
-      description = "The text of the row on a person's right-click menu",
-      default = "Purge DMs"
-   )]
-   label:            String,
 }
 
 const ROW_TAG: u32 = 1;
@@ -150,14 +122,13 @@ thread_local! {
    static STOP: Flag<bool> = const { Flag::new(false) };
 }
 
-fn feed_cap() -> usize {
-   logic::whole(Options::load().feed_length, 10, 1000) as usize
-}
+/// Feed lines the dialog keeps, newest first, as the original does.
+const FEED_LINES: usize = 250;
 
-fn add_row(label: String) -> Result<(), String> {
+fn add_row() -> Result<(), String> {
    ROW.set(None);
    let row = MenuAction {
-      row:         Choice { label, icon: None, danger: true },
+      row:         Choice { label: "Purge DMs".to_owned(), icon: None, danger: true },
       priority:    0,
       conditional: true,
       children:    Vec::new(),
@@ -357,7 +328,6 @@ fn parse_page(list: &Value) -> Vec<Message> {
 }
 
 fn record(kill: Kill, message: &Message) {
-   let cap = feed_cap();
    let line = logic::feed_line(kill, message, LINE_WIDTH);
    JOB.with_borrow_mut(|job| {
       if let Some(job) = job {
@@ -366,23 +336,18 @@ fn record(kill: Kill, message: &Message) {
             Kill::Failed => job.failed += 1,
             Kill::Gone => {},
          }
-         job.feed.push(line.clone(), cap);
+         job.feed.push(line.clone(), FEED_LINES);
       }
    });
-   show_line(&line, cap);
+   show_line(&line, FEED_LINES);
    refresh();
 }
 
-fn deleted() -> usize {
-   JOB.with_borrow(|job| job.as_ref().map_or(0, |job| job.deleted))
-}
-
-/// Walks the DM newest to oldest, deleting your messages until done, stopped or capped.
+/// Walks the DM newest to oldest, deleting your messages until done or stopped.
 async fn run(me: u64, channel: u64) -> Status {
    set_status(Status::Running);
    let options = Options::load();
    let gap = logic::whole(options.delete_delay_ms, 50, 10_000);
-   let cap = logic::whole(options.max_messages, 0, 1_000_000);
    let mut before = None;
    loop {
       if STOP.get() {
@@ -401,9 +366,6 @@ async fn run(me: u64, channel: u64) -> Status {
       for message in page.iter().filter(|message| logic::deletable(message, me)) {
          if STOP.get() {
             return Status::Stopped;
-         }
-         if logic::reached(deleted(), cap) {
-            return Status::Done;
          }
          let kill = match change(WriteMethod::Delete, &logic::message_path(channel, message.id), None).await {
             Ok((Answer::Done, _)) => Kill::Deleted,
@@ -483,12 +445,6 @@ async fn start(user: u64) {
       write(Level::Warn, &format!("purge-dms: {why}"));
    }
    set_status(end.clone());
-   if Options::load().toast_when_done || matches!(end, Status::Error(_)) {
-      let (name, deleted, failed) = JOB.with_borrow(|job| {
-         job.as_ref().map_or((String::new(), 0, 0), |job| (job.name.clone(), job.deleted, job.failed))
-      });
-      toast(&logic::summary(&name, deleted, failed, &end));
-   }
 }
 
 struct PurgeDms;
@@ -500,18 +456,12 @@ struct PurgeDms;
    enabled: false,
    warning: "Deletes every message you sent in a DM when you use it",
    description: "Adds Purge DMs to a person's right-click menu, deleting your messages in your DM with them, newest first, with a live count and a Stop button",
-   version: "0.1.0",
+   version: "0.1.1",
    author: "DavidHiFi",
 )]
 impl Plugin for PurgeDms {
    async fn init() -> Result<(), String> {
-      add_row(Options::load().label)
-   }
-
-   async fn setting_changed(key: OptionsKey, settings: Options) {
-      if matches!(key, OptionsKey::Label) {
-         let _ = add_row(settings.label);
-      }
+      add_row()
    }
 
    fn menu_action_visible(_tag: u32, target: MenuTarget, id: u64) -> bool {
@@ -527,7 +477,7 @@ impl Plugin for PurgeDms {
    async fn ui_event(tag: u32, event: UiEvent, _place: Place) {
       match (tag, event) {
          (FOOTER, UiEvent::Press) => {
-            if running() {
+            if running() && !Options::load().keep_running {
                STOP.set(true);
                set_status(Status::Stopping);
             } else {
@@ -536,7 +486,7 @@ impl Plugin for PurgeDms {
          },
          (DIALOG, UiEvent::Dismissed) => {
             VIEW.set(None);
-            if running() && !Options::load().keep_running {
+            if running() {
                STOP.set(true);
                set_status(Status::Stopping);
             }
