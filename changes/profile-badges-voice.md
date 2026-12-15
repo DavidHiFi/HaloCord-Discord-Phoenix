@@ -1,1 +1,0 @@
-- **Profile Badges:** Keep voice indicators accurate when voice events arrive from another server or Discord reconnects.
