@@ -1,22 +1,13 @@
 //! Timing text and colours for the fetch timer. No host calls, so it tests on the host.
 
-/// How a fetch time is written: `850ms` or `0.85s`, and nothing over a minute (a stuck request).
+/// `850ms`, or whole seconds (`2s`) when milliseconds are off; nothing when that rounds to `0s`.
 #[must_use]
-pub fn took(ms: u64, in_ms: bool) -> Option<String> {
-   if ms > 60_000 {
-      return None;
+pub fn took(ms: u64, show_ms: bool) -> Option<String> {
+   if show_ms {
+      return Some(format!("{ms}ms"));
    }
-   Some(if in_ms {
-      format!("{ms}ms")
-   } else {
-      format!("{}.{:02}s", ms / 1000, ms % 1000 / 10)
-   })
-}
-
-/// Whether a messages request is a first page (a channel being opened), not scrolling back.
-#[must_use]
-pub fn first_page(query: &[(String, String)]) -> bool {
-   !query.iter().any(|(key, _)| matches!(key.as_str(), "before" | "after" | "around"))
+   let seconds = (ms + 500) / 1000;
+   (seconds > 0).then(|| format!("{seconds}s"))
 }
 
 /// `#rgb`, `#rrggbb` or `#aarrggbb` as ARGB.
@@ -42,15 +33,8 @@ mod tests {
    #[test]
    fn times() {
       assert_eq!(took(850, true).unwrap(), "850ms");
-      assert_eq!(took(850, false).unwrap(), "0.85s");
-      assert_eq!(took(12_345, false).unwrap(), "12.34s");
-      assert_eq!(took(60_001, true), None);
-   }
-
-   #[test]
-   fn pages() {
-      assert!(first_page(&[("limit".into(), "50".into())]));
-      assert!(!first_page(&[("before".into(), "1".into()), ("limit".into(), "50".into())]));
+      assert_eq!(took(1_600, false).unwrap(), "2s");
+      assert_eq!(took(400, false), None);
    }
 
    #[test]
