@@ -4,7 +4,8 @@ use std::cell::RefCell;
 
 use exports::sunbird::plugin::{
    commands_handler::Outcome,
-   gateway_send_handler::Verdict,
+   gateway_send_handler::Verdict as SendVerdict,
+   rewrite_handler::Verdict as RewriteVerdict,
    ui_handler,
 };
 use logic::Fake;
@@ -13,15 +14,25 @@ use sunbird::plugin::{
       Command,
       register,
    },
+   gateway::{
+      Filter,
+      Payload,
+      Subscription,
+   },
    gateway_send::{
       SendHook,
       intercept,
    },
-   host::defer,
+   host::{
+      current_user,
+      defer,
+   },
+   json::Value,
    log::{
       Level,
       write,
    },
+   rewrite::intercept as intercept_incoming,
    settings,
    types::{
       Icon,
@@ -69,20 +80,34 @@ struct Options {
    deaf_keys:    String,
    #[setting(key = "cameraKeys", title = "Fake camera keys", description = "Like ctrl+k. Needs Ctrl or Alt. Empty turns the keys off", default = "")]
    video_keys:   String,
-   #[setting(key = "commands", title = "Add the commands", description = "Add /fakemute, /fakedeafen, /fakedeafen_mute and /fakecamera", default = false)]
+   #[setting(key = "fakeStream", title = "Fake screen sharing", description = "Others see you as sharing your screen while you are not", default = false)]
+   stream:        bool,
+   #[setting(key = "fakeGame", title = "Fake activity", description = "Show you in a Watch Together activity while you are not in one", default = false)]
+   game:          bool,
+   #[setting(key = "streamButton", title = "Screen sharing button", description = "A fake screen sharing switch by your name at the bottom left", default = false)]
+   stream_button: bool,
+   #[setting(key = "gameButton", title = "Activity button", description = "A fake activity switch by your name at the bottom left", default = false)]
+   game_button:   bool,
+   #[setting(key = "streamKeys", title = "Fake screen sharing keys", description = "Like ctrl+o. Needs Ctrl or Alt. Empty turns the keys off", default = "")]
+   stream_keys:   String,
+   #[setting(key = "gameKeys", title = "Fake activity keys", description = "Like ctrl+p. Needs Ctrl or Alt. Empty turns the keys off", default = "")]
+   game_keys:     String,
+   #[setting(key = "commands", title = "Add the commands", description = "Add /fakemute, /fakedeafen, /fakedeafen_mute, /fakecamera, /fakestream and /fakegame", default = false)]
    commands:     bool,
    #[setting(key = "announce", title = "Say when it switches", description = "Show a short note when a button, key or command flips a switch", default = true)]
    announce:     bool,
 }
 
-/// The three switches, in the order every per-switch array uses.
-const PARTS: [Part; 3] = [Part::Mute, Part::Deaf, Part::Video];
+/// The five switches, in the order every per-switch array uses.
+const PARTS: [Part; 5] = [Part::Mute, Part::Deaf, Part::Video, Part::Stream, Part::Game];
 
 #[derive(Clone, Copy)]
 enum Part {
    Mute,
    Deaf,
    Video,
+   Stream,
+   Game,
 }
 
 impl Part {
@@ -95,6 +120,8 @@ impl Part {
          Self::Mute => "fakeMute",
          Self::Deaf => "fakeDeafen",
          Self::Video => "fakeCamera",
+         Self::Stream => "fakeStream",
+         Self::Game => "fakeGame",
       }
    }
 
@@ -103,6 +130,8 @@ impl Part {
          Self::Mute => "mute",
          Self::Deaf => "deafen",
          Self::Video => "camera",
+         Self::Stream => "screen sharing",
+         Self::Game => "activity",
       }
    }
 
@@ -111,6 +140,8 @@ impl Part {
          Self::Mute => "fakemute",
          Self::Deaf => "fakedeafen",
          Self::Video => "fakecamera",
+         Self::Stream => "fakestream",
+         Self::Game => "fakegame",
       }
    }
 
@@ -119,10 +150,12 @@ impl Part {
          Self::Mute => MIC,
          Self::Deaf => HEADPHONES,
          Self::Video => CAMERA,
+         Self::Stream => SCREEN,
+         Self::Game => GAMEPAD,
       }
    }
 
-   /// Tags: buttons 1 to 3, keys 11 to 13, commands 21 to 23, both mute and deafen 24.
+   /// Tags: buttons 1 to 5, keys 11 to 15, commands 21 to 25, both mute and deafen 26.
    const fn tag(self, base: u32) -> u32 {
       base + self as u32 + 1
    }
@@ -135,8 +168,11 @@ impl Part {
 const BUTTONS: u32 = 0;
 const KEYS: u32 = 10;
 const COMMANDS: u32 = 20;
-const BOTH: u32 = 24;
+const BOTH: u32 = 26;
 const SEND: u32 = 30;
+const SEND_PRESENCE: u32 = 31;
+/// Incoming voice and presence updates, repainted for your own screen only.
+const LIVE: u32 = 32;
 /// Deferred: mute the real mic for a cut mic on joining a call.
 const CUT: u32 = 40;
 
@@ -153,15 +189,25 @@ const CAMERA: &str = concat!(
    r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">"#,
    r#"<rect x="2" y="6" width="13" height="12" rx="2"/><path d="M15 10l6-3v10l-6-3"/></svg>"#
 );
+const SCREEN: &str = concat!(
+   r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">"#,
+   r#"<rect x="2" y="4" width="20" height="13" rx="2"/><path d="M12 8v5M9.5 10.5L12 8l2.5 2.5M8 21h8M12 17v4"/></svg>"#
+);
+const GAMEPAD: &str = concat!(
+   r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">"#,
+   r#"<path d="M6 9h12a4 4 0 0 1 4 4v2a3 3 0 0 1-5.6 1.6L15 15H9l-1.4 1.6A3 3 0 0 1 2 15v-2a4 4 0 0 1 4-4Z"/><path d="M7 12v3M5.5 13.5h3"/><circle cx="16" cy="11.5" r="0.6"/><circle cx="18.5" cy="14" r="0.6"/></svg>"#
+);
 
 #[derive(Default)]
 struct State {
-   fake:     Fake,
-   buttons:  [Option<(Node, Mounted)>; 3],
-   _keys:    [Option<Mounted>; 3],
-   _command: [Option<Command>; 3],
-   _both:    Option<Command>,
-   _hook:    Option<SendHook>,
+   fake:          Fake,
+   buttons:       [Option<(Node, Mounted)>; 5],
+   _keys:         [Option<Mounted>; 5],
+   _command:      [Option<Command>; 5],
+   _both:         Option<Command>,
+   _hook:         Option<SendHook>,
+   _presence:     Option<SendHook>,
+   _watch:        Vec<Subscription>,
 }
 
 thread_local! {
@@ -174,6 +220,8 @@ impl State {
          Part::Mute => self.fake.mute,
          Part::Deaf => self.fake.deaf,
          Part::Video => self.fake.video,
+         Part::Stream => self.fake.stream,
+         Part::Game => self.fake.game,
       }
    }
 
@@ -182,6 +230,8 @@ impl State {
          Part::Mute => self.fake.mute = on,
          Part::Deaf => self.fake.deaf = on,
          Part::Video => self.fake.video = on,
+         Part::Stream => self.fake.stream = on,
+         Part::Game => self.fake.game = on,
       }
    }
 
@@ -278,7 +328,11 @@ async fn flip(part: Part) -> String {
    if mute_too {
       settings::set(Part::Mute.key(), &settings::Value::Switch(true));
    }
-   logic::note(part.word(), on, resend().await)
+   if matches!(part, Part::Game) {
+      logic::game_note(on)
+   } else {
+      logic::note(part.word(), on, resend().await)
+   }
 }
 
 /// Flips fake mute and fake deafen together, as `/fakedeafen_mute` did in the old clients.
@@ -297,7 +351,15 @@ async fn flip_both() -> String {
 }
 
 const fn fake_of(options: &Options) -> Fake {
-   Fake { mute: options.mute, deaf: options.deaf, video: options.video, auto_mute: options.auto_mute, cut_mic: options.cut_mic }
+   Fake {
+      mute:      options.mute,
+      deaf:      options.deaf,
+      video:     options.video,
+      stream:    options.stream,
+      game:      options.game,
+      auto_mute: options.auto_mute,
+      cut_mic:   options.cut_mic,
+   }
 }
 
 /// Makes the client send its voice state again, so the call sees the switches now rather than at the next change. Flips the real mute, or the real deafen while deafened, and puts it straight back; the rewrite covers both frames. `false` when not in a call.
@@ -335,6 +397,8 @@ fn keys_text(options: &Options, part: Part) -> &str {
       Part::Mute => &options.mute_keys,
       Part::Deaf => &options.deaf_keys,
       Part::Video => &options.video_keys,
+      Part::Stream => &options.stream_keys,
+      Part::Game => &options.game_keys,
    }
 }
 
@@ -343,27 +407,103 @@ const fn button_wanted(options: &Options, part: Part) -> bool {
       Part::Mute => options.mute_button,
       Part::Deaf => options.deaf_button,
       Part::Video => options.video_button,
+      Part::Stream => options.stream_button,
+      Part::Game => options.game_button,
    }
+}
+
+/// Repaints your own voice state on your own screen: the signs over your avatar follow the switches, while the real state carries on underneath.
+fn paint_voice(json: &Value, me: &str, fake: Fake) {
+   if json.get("user_id").and_then(|id| id.text()).as_deref() != Some(me) {
+      return;
+   }
+   if fake.shows_mute() {
+      json.set("self_mute", "true");
+   }
+   if fake.deaf {
+      json.set("self_deaf", "true");
+   }
+   if fake.video {
+      json.set("self_video", "true");
+   }
+   if fake.stream {
+      json.set("self_stream", "true");
+   }
+}
+
+/// Repaints every voice state in a batch update that is yours.
+fn paint_batch(json: &Value, me: &str, fake: Fake) {
+   match json.get("voice_states") {
+      Some(states) => {
+         for state in states.items() {
+            paint_voice(&state, me, fake);
+         }
+      },
+      None => {
+         for state in json.items() {
+            paint_voice(&state, me, fake);
+         }
+      },
+   }
+}
+
+/// Repaints your own voice state inside a passive update, which carries other servers' voice changes as deltas.
+fn paint_passive(json: &Value, me: &str, fake: Fake) {
+   if let Some(states) = json.get("updated_voice_states") {
+      for state in states.items() {
+         paint_voice(&state, me, fake);
+      }
+   }
+}
+
+/// Puts the fake activity first in your own presence, on your own screen only.
+fn paint_presence(json: &Value, me: &str, fake: Fake) {
+   if !fake.game {
+      return;
+   }
+   let mine = json.get("user").and_then(|user| user.get("id")).and_then(|id| id.text());
+   if mine.as_deref() != Some(me) {
+      return;
+   }
+   let current = json.get("activities").map_or_else(|| String::from("null"), |activities| activities.to_text());
+   json.set("activities", &logic::prepend_activity(&current));
 }
 
 struct FakeVoice;
 
 #[sunbird_sdk::plugin(
    settings: Options,
-   grants: [gateway_send, voice],
+   grants: [gateway_send, voice, rewrite],
    enabled: false,
-   warning: "Changes what others in voice see about your mic, sound and camera",
-   description: "Look muted, deafened or on camera in voice while you are not",
-   version: "0.2.1",
+   warning: "Changes what others see about your mic, sound, camera, screen and activity",
+   description: "Look muted, deafened, on camera, sharing or in an activity while you are not",
+   version: "0.3.0",
    author: "HaloCord (from TestCord's FakeMuteDeafen and FakeVoice)",
 )]
 impl Plugin for FakeVoice {
    async fn init() -> Result<(), String> {
       let options = Options::load();
       let hook = intercept(SEND, SendOp::VoiceStateUpdate.op()).map_err(|err| format!("{err:?}"))?;
+      let presence_hook = match intercept(SEND_PRESENCE, SendOp::PresenceUpdate.op()) {
+         Ok(hook) => Some(hook),
+         Err(err) => {
+            write(Level::Info, &format!("hc-fake-voice: no presence send hook: {err:?}"));
+            None
+         },
+      };
+      let mut watch = Vec::new();
+      let all = Filter { channel: None, guild: None, author: None };
+      for event in ["VOICE_STATE_UPDATE", "VOICE_STATE_UPDATE_BATCH", "PRESENCE_UPDATE", "PASSIVE_UPDATE_V2"] {
+         match intercept_incoming(LIVE, event, all) {
+            Ok(hook) => watch.push(hook),
+            Err(err) => write(Level::Info, &format!("hc-fake-voice: cannot watch {event}: {}", err.name())),
+         }
+      }
       STATE.with_borrow_mut(|state| {
          state.fake = fake_of(&options);
          state._hook = Some(hook);
+         state._presence = presence_hook;
+         state._watch = watch;
          for part in PARTS {
             state.show_button(part, button_wanted(&options, part));
             state.bind(part, keys_text(&options, part));
@@ -380,7 +520,13 @@ impl Plugin for FakeVoice {
       let was = STATE.with_borrow(|state| state.fake);
       let now = fake_of(&options);
       STATE.with_borrow_mut(|state| match key {
-         OptionsKey::Mute | OptionsKey::Deaf | OptionsKey::Video | OptionsKey::AutoMute | OptionsKey::CutMic => {
+         OptionsKey::Mute
+         | OptionsKey::Deaf
+         | OptionsKey::Video
+         | OptionsKey::Stream
+         | OptionsKey::Game
+         | OptionsKey::AutoMute
+         | OptionsKey::CutMic => {
             state.fake = now;
             for part in PARTS {
                state.refresh(part);
@@ -389,16 +535,20 @@ impl Plugin for FakeVoice {
          OptionsKey::MuteButton => state.show_button(Part::Mute, options.mute_button),
          OptionsKey::DeafButton => state.show_button(Part::Deaf, options.deaf_button),
          OptionsKey::VideoButton => state.show_button(Part::Video, options.video_button),
+         OptionsKey::StreamButton => state.show_button(Part::Stream, options.stream_button),
+         OptionsKey::GameButton => state.show_button(Part::Game, options.game_button),
          OptionsKey::MuteKeys => state.bind(Part::Mute, &options.mute_keys),
          OptionsKey::DeafKeys => state.bind(Part::Deaf, &options.deaf_keys),
          OptionsKey::VideoKeys => state.bind(Part::Video, &options.video_keys),
+         OptionsKey::StreamKeys => state.bind(Part::Stream, &options.stream_keys),
+         OptionsKey::GameKeys => state.bind(Part::Game, &options.game_keys),
          OptionsKey::Commands => state.place_commands(options.commands),
          OptionsKey::Announce => {},
       });
       if was.cut_mic != now.cut_mic {
          cut_mic(now.cut_mic).await;
       }
-      if was != now {
+      if (Fake { game: false, ..was }) != (Fake { game: false, ..now }) {
          resend().await;
       }
    }
@@ -432,17 +582,43 @@ impl Plugin for FakeVoice {
       }
    }
 
-   fn gateway_send(_tag: u32, op: u32, d: String) -> Verdict {
-      if op != SendOp::VoiceStateUpdate.op() {
-         return Verdict::Keep;
-      }
+   fn gateway_send(_tag: u32, op: u32, d: String) -> SendVerdict {
       let fake = STATE.with_borrow(|state| state.fake);
+      if op == SendOp::PresenceUpdate.op() {
+         return if fake.game {
+            logic::presence_rewrite(&d, fake).map_or(SendVerdict::Keep, SendVerdict::Replace)
+         } else {
+            SendVerdict::Keep
+         };
+      }
+      if op != SendOp::VoiceStateUpdate.op() {
+         return SendVerdict::Keep;
+      }
       if fake.cut_mic && logic::joins_unmuted(&d) {
          defer(CUT, 0);
       }
       if !fake.any() {
-         return Verdict::Keep;
+         return SendVerdict::Keep;
       }
-      logic::rewrite(&d, fake).map_or(Verdict::Keep, Verdict::Replace)
+      logic::rewrite(&d, fake).map_or(SendVerdict::Keep, SendVerdict::Replace)
+   }
+
+   fn rewrite(_tag: u32, payload: &Payload) -> RewriteVerdict {
+      let fake = STATE.with_borrow(|state| state.fake);
+      if !fake.any() {
+         return RewriteVerdict::Keep;
+      }
+      let Some(me) = current_user().map(|id| id.to_string()) else {
+         return RewriteVerdict::Keep;
+      };
+      let json = payload.json();
+      match payload.event().as_str() {
+         "VOICE_STATE_UPDATE" => paint_voice(&json, &me, fake),
+         "VOICE_STATE_UPDATE_BATCH" => paint_batch(&json, &me, fake),
+         "PASSIVE_UPDATE_V2" => paint_passive(&json, &me, fake),
+         "PRESENCE_UPDATE" => paint_presence(&json, &me, fake),
+         _ => {},
+      }
+      RewriteVerdict::Keep
    }
 }
