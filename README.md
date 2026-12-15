@@ -360,7 +360,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Edit Channels:** Rename a channel or thread so only you see the new name.
 - **Event Pinner:** Brings back a server event if someone deletes or changes it. *(off)*
 - **Fake Connections:** Adds made-up connections like GitHub or Steam to your own profile, only on your screen. *(off)*
-- **Fake Friends:** Shows anyone as your friend or as a friend request, on your screen only. Nothing is sent. *(off)*
+- **Fake Friends:** Shows anyone as your friend or as a friend request, on your screen only, from `/fakefriend` or a person's menu. Nothing is sent. *(off)*
 - **Fast Delete Channels:** Delete a channel without the "are you sure" box. *(off)*
 - **Fast PFP:** Right-click a picture in chat to make it your profile picture or banner. *(off)*
 - **Freeze Presence:** Freezes everyone's status so the member list stops jumping while you read it.

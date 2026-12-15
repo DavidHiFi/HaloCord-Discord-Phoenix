@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Fake Voice:** fake deafen also fakes mute by default now, as in the original ("Fake deafen mutes too" starts switched on).
+- **Fake Friends:** Fake Friend, Fake Friend Request, Cancel fake request and Remove from fake friends rows on a person's menu, like the original. `/fakefriend` stays as it was.
 - **Fake Perm:** fake moderator rows (Change Nickname, Server Mute, Server Deafen, Disconnect, Timeout, Kick, Ban and Delete message) behind an off-at-first switch, on your screen only. The old hide-this-person behaviour and its saved list are gone, as in the original.
 - **Fake URL:** a chat bar button opens an Insert Fake URL box with a preview, and `/fakeurl` keeps its original wording. The extra settings and the http permission the original never had are gone.
 - **In Role:** clicking a role's heading in the member list now shows who has that role. Windows only.
