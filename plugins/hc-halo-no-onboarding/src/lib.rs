@@ -32,14 +32,6 @@ use sunbird::plugin::{
       Level,
       write,
    },
-   ui::{
-      Action,
-      Choice,
-      MenuAction,
-      MenuTarget,
-      add_menu_action,
-      toast,
-   },
 };
 use sunbird_sdk::Event;
 
@@ -52,34 +44,16 @@ struct Options {
       default = true
    )]
    random:  bool,
-   #[setting(
-      key = "answerOnJoin",
-      title = "Answer when you join",
-      description = "Answer a server's onboarding questions as soon as you join it",
-      default = true
-   )]
-   on_join: bool,
-   #[setting(
-      key = "label",
-      title = "Row label",
-      description = "The row on a server's right-click menu",
-      default = "Skip Onboarding"
-   )]
-   label:   String,
-   #[setting(key = "toastDone", title = "Say when done", description = "Show a short note once the questions are answered", default = true)]
-   done:    bool,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, sunbird_sdk::Tag)]
 enum Hook {
    Guild,
-   Row,
 }
 
 #[derive(Default)]
 struct State {
    hook:     Option<Subscription>,
-   row:      Option<Action>,
    /// Servers answered from a join this run, so a second GUILD_CREATE for one (Discord resends
    /// them after an outage) doesn't answer again.
    answered: BTreeSet<u64>,
@@ -102,23 +76,6 @@ fn items(json: &Value, key: &str) -> Vec<Value> {
    json.get(key).filter(|list| list.kind() == Kind::Array).map(|list| list.items()).unwrap_or_default()
 }
 
-fn place_row(options: &Options) {
-   let row = MenuAction {
-      row:         Choice { label: options.label.clone(), icon: None, danger: false },
-      priority:    0,
-      conditional: false,
-      children:    Vec::new(),
-   };
-   let placed = match add_menu_action(Hook::Row.into(), MenuTarget::Guild, &row) {
-      Ok(placed) => Some(placed),
-      Err(err) => {
-         toast(&format!("No Onboarding: no server menu row here ({})", err.name()));
-         None
-      },
-   };
-   STATE.with_borrow_mut(|state| state.row = placed);
-}
-
 /// What a GUILD_CREATE says about the signed-in user's membership.
 fn joined(json: &Value) -> Joined {
    let me = current_user();
@@ -137,8 +94,8 @@ fn joined(json: &Value) -> Joined {
    }
 }
 
-/// Answers `guild`'s onboarding questions. `Ok(false)` when it has none.
-async fn answer(guild: u64, random: bool) -> Result<bool, String> {
+/// Answers `guild`'s onboarding questions, if it has any.
+async fn answer(guild: u64, random: bool) -> Result<(), String> {
    let response = get(format!("/guilds/{guild}/onboarding")).await.map_err(|err| err.name().to_owned())?;
    if response.status != 200 {
       return Err(logic::refusal(response.status));
@@ -155,7 +112,7 @@ async fn answer(guild: u64, random: bool) -> Result<bool, String> {
       })
       .collect();
    if prompts.iter().all(|prompt| prompt.options.is_empty()) {
-      return Ok(false);
+      return Ok(());
    }
    let at = now();
    let chosen = logic::choose(&prompts, random, at);
@@ -170,29 +127,12 @@ async fn answer(guild: u64, random: bool) -> Result<bool, String> {
          break;
       }
    }
-   if (200..300).contains(&status) { Ok(true) } else { Err(logic::refusal(status)) }
+   if (200..300).contains(&status) { Ok(()) } else { Err(logic::refusal(status)) }
 }
 
-async fn run(guild: u64, from_menu: bool) {
-   let options = Options::load();
-   match answer(guild, options.random).await {
-      Ok(true) => {
-         if options.done {
-            toast("Onboarding answered.");
-         }
-      },
-      Ok(false) => {
-         if from_menu {
-            toast("This server has no onboarding questions.");
-         }
-      },
-      Err(why) => {
-         if from_menu {
-            toast(&format!("No Onboarding: {why}"));
-         } else {
-            log(&format!("couldn't answer a server's onboarding: {why}"));
-         }
-      },
+async fn run(guild: u64) {
+   if let Err(why) = answer(guild, Options::load().random).await {
+      log(&format!("couldn't answer a server's onboarding: {why}"));
    }
 }
 
@@ -202,8 +142,8 @@ struct NoOnboarding;
    platform: "desktop",
    settings: Options,
    grants: [gateway, discord_read, discord_write],
-   description: "Answers a server's onboarding questions for you, when you join or from the server's menu",
-   version: "0.1.0",
+   description: "Bypasses Discord's onboarding process for quicker server entry",
+   version: "0.1.1",
    author: "Halo",
    enabled: false,
    warning: "Sends onboarding answers to a server, which can give you its roles and channels",
@@ -214,21 +154,10 @@ impl Plugin for NoOnboarding {
       let all = Filter { channel: None, guild: None, author: None };
       let hook = subscribe(Hook::Guild.into(), Event::GuildCreate.name(), all).map_err(|err| err.name().to_owned())?;
       STATE.with_borrow_mut(|state| state.hook = Some(hook));
-      place_row(&Options::load());
       Ok(())
    }
 
-   async fn setting_changed(key: OptionsKey, settings: Options) {
-      if key == OptionsKey::Label {
-         STATE.with_borrow_mut(|state| state.row = None);
-         place_row(&settings);
-      }
-   }
-
    async fn gateway_event(_tag: Hook, payload: &Payload) {
-      if !Options::load().on_join {
-         return;
-      }
       let json = payload.json();
       let Some(guild) = payload.guild().or_else(|| id(&json, "id")) else {
          return;
@@ -236,20 +165,6 @@ impl Plugin for NoOnboarding {
       if !logic::fresh_join(&joined(&json), now()) || !STATE.with_borrow_mut(|state| state.answered.insert(guild)) {
          return;
       }
-      run(guild, false).await;
-   }
-
-   fn menu_action_visible(_tag: Hook, target: MenuTarget, _id: u64) -> bool {
-      target == MenuTarget::Guild
-   }
-
-   fn menu_children(_tag: Hook, _target: MenuTarget, _id: u64) -> Vec<Choice> {
-      Vec::new()
-   }
-
-   async fn menu_action(_tag: Hook, _child: Option<u32>, target: MenuTarget, guild: u64) {
-      if target == MenuTarget::Guild {
-         run(guild, true).await;
-      }
+      run(guild).await;
    }
 }
