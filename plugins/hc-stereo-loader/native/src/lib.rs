@@ -5,7 +5,7 @@
 //! <https://github.com/99f9/PhoenixStereo>) inside itself, writes the hook and its INI beside
 //! this library, and loads the hook into Phoenix's process. The hook finds Phoenix's Opus
 //! encoder by pattern in `discord_media_core.dll` on every start (never a fixed address) and
-//! keeps the microphone's left and right channels apart at 510 kbit/s. It re-reads the INI
+//! keeps the microphone's left and right channels apart at 384 kbit/s. It re-reads the INI
 //! whenever its modification time changes, so a settings change needs no reload. Its overlay
 //! window starts from `ui_enabled` in that INI, which defaults to true in the hook when the
 //! file or the line is missing, so this library always writes the INI (with `ui_enabled=false`)
