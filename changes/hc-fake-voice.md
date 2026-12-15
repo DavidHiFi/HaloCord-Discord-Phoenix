@@ -1,0 +1,1 @@
+- **Fake Voice:** fake deafen also fakes mute by default now, as in the original ("Fake deafen mutes too" starts switched on).
