@@ -33,46 +33,6 @@ use sunbird_sdk::{
    Event,
 };
 
-#[derive(Clone, Copy, sunbird_sdk::Choice)]
-enum Style {
-   #[choice(value = "badge", label = "Cross only")]
-   Badge,
-   #[choice(value = "label", label = "Cross and label")]
-   Label,
-}
-
-#[derive(sunbird_sdk::Settings)]
-struct Options {
-   #[setting(
-      key = "indicatorStyle",
-      title = "Style",
-      description = "Draw a red cross beside the name, or the cross with a label",
-      default = Style::Badge
-   )]
-   style: Style,
-   #[setting(
-      key = "label",
-      title = "Label",
-      description = "Text after the cross when the style is cross and label",
-      default = "Left"
-   )]
-   label: String,
-   #[setting(
-      key = "color",
-      title = "Colour",
-      description = "Hex colour of the mark, like #ED4245",
-      default = "#ED4245"
-   )]
-   color: String,
-   #[setting(
-      key = "skipBots",
-      title = "Skip bots",
-      description = "Never mark bots, even when they are gone",
-      default = false
-   )]
-   bots:  bool,
-}
-
 const RED: u32 = 0xFFED_4245;
 
 #[derive(Clone, Copy, sunbird_sdk::Tag)]
@@ -85,8 +45,7 @@ enum Hook {
 
 #[derive(sunbird_sdk::FromJson)]
 struct User {
-   id:  Option<u64>,
-   bot: Option<bool>,
+   id: Option<u64>,
 }
 
 #[derive(sunbird_sdk::FromJson)]
@@ -107,9 +66,8 @@ struct MemberEvent {
 #[derive(Clone, Copy)]
 struct Author {
    user:  u64,
-   /// `None` for DMs, webhooks and, with skip bots on, bots: nothing to mark.
+   /// `None` for DMs and webhooks: nothing to mark.
    guild: Option<u64>,
-   bot:   bool,
 }
 
 #[derive(Default)]
@@ -135,7 +93,6 @@ fn author_of(message: &Message, guild: Option<u64>) -> Option<Author> {
    Some(Author {
       user:  author.id?,
       guild: if message.webhook_id.is_some() { None } else { guild.or(message.guild_id) },
-      bot:   author.bot.unwrap_or(false),
    })
 }
 
@@ -207,13 +164,10 @@ async fn read_cache(id: u64) {
    STATE.with_borrow_mut(|state| state.members.insert((guild, user), member));
 }
 
-fn standing(state: &State, author: Author, skip_bots: bool) -> Standing {
+fn standing(state: &State, author: Author) -> Standing {
    let Some(guild) = author.guild else {
       return Standing::Stays;
    };
-   if skip_bots && author.bot {
-      return Standing::Stays;
-   }
    match state.members.get(&(guild, author.user)) {
       Some(true) => Standing::Stays,
       Some(false) => Standing::Left,
@@ -232,11 +186,10 @@ fn redraw(id: Option<u64>) {
 struct DeadMembers;
 
 #[sunbird_sdk::plugin(
-   settings: Options,
    tags: Hook,
    grants: [gateway],
-   description: "Marks messages from people who have since left the server",
-   version: "0.1.0",
+   description: "Shows when the sender of a message has left the guild",
+   version: "0.1.1",
    author: "DavidHiFi",
 )]
 impl Plugin for DeadMembers {
@@ -255,10 +208,6 @@ impl Plugin for DeadMembers {
          .map_err(|err| err.name().to_owned())?;
       HEADER.set(Some(header));
       Ok(())
-   }
-
-   async fn setting_changed(_key: OptionsKey, _settings: Options) {
-      redraw(None);
    }
 
    async fn gateway_event(tag: Hook, payload: &Payload) {
@@ -292,24 +241,22 @@ impl Plugin for DeadMembers {
    }
 
    fn render(_tag: Hook, id: u64) -> Option<Rendered> {
-      let options = Options::load();
       let now = STATE.with_borrow_mut(|state| {
          let now = state
             .authors
             .get(&id)
             .copied()
-            .map_or(Standing::Unknown, |author| standing(state, author, options.bots));
+            .map_or(Standing::Unknown, |author| standing(state, author));
          if now == Standing::Unknown && state.read.insert(id) {
             defer(Hook::Header.into(), id);
          }
          now
       });
-      let text = logic::mark(now, matches!(options.style, Style::Label), &options.label)?;
-      let color = logic::color(&options.color).unwrap_or(RED);
+      let text = logic::mark(now)?;
       Some(Rendered {
          pieces: vec![Piece {
             text,
-            color: Some(color),
+            color: Some(RED),
             icons: Vec::new(),
          }],
          tint:   None,
