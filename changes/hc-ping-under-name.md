@@ -1,0 +1,1 @@
+- **Ping Under Name:** the ping now sits under your name as plain text drawn by Sunbird itself; the plugin only hides Discord's own ping chip, so the readout no longer lands at the top-left of the sidebar.

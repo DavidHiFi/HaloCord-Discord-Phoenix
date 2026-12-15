@@ -6,25 +6,23 @@ readout in the voice panel.
 
 ## Why a script plugin
 
-Drawing around a named Discord view exists only on the JavaScript side
-(`phoenix.ui.patchView`). The Rust plugin interface can read the ping
-(`voice.state`) and draw panels above the account row, but it cannot hide
-Discord's own ping view or draw underneath the account row. So the part
-that moves the readout has to be JavaScript, while the reading itself comes
-from the client's own `voice_state` command.
+Hiding a named Discord view exists only on the JavaScript side
+(`phoenix.ui.patchView`). The Rust plugin interface cannot hide Discord's
+own ping view. Drawing the reading underneath the account row is done by
+Sunbird's own user panel instead: rows drawn around
+`discord_desktop::ui::user_panel_view::PanelView` land at that view's root
+(top-left of the sidebar), not under the name, so this plugin only hides
+the chip and the client draws the text.
 
 ## How it works
 
 - Hides Discord's ping chip (`PingChip`) with a view patch.
-- Draws `Ping <n> ms` after
-  `discord_desktop::ui::user_panel_view::PanelView`, which renders the
-  account row, so the reading lands underneath your name.
-- Reads `voice_state` on a timer (setting, default every 5 seconds) and
-  only redraws when the text changes. Outside a call the row stays empty.
+- Sunbird's user panel polls the client's own `voice_state` command and
+  draws `Ping <n> ms` as plain text under the account row while you are in
+  a call. Outside a call there is no row.
 
 ## Settings
 
-- **Move the ping under your name** (on): turns the move on or off. Turning
-  it off brings the original ping back.
-- **How often to read the ping (ms)**: refresh interval, clamped between
-  2 and 30 seconds.
+- **Move the ping under your name** (on): hides the original ping chip.
+  Turning it off brings the original chip back (the row under your name
+  stays, as it is drawn by Sunbird itself).
