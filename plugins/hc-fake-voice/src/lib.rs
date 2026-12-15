@@ -53,7 +53,7 @@ struct Options {
    deaf:         bool,
    #[setting(key = "fakeCamera", title = "Fake camera", description = "Others see your camera as on while it is off", default = false)]
    video:        bool,
-   #[setting(key = "autoMute", title = "Fake deafen mutes too", description = "Show you muted as well while fake deafen is on, as a real deafen does", default = false)]
+   #[setting(key = "autoMute", title = "Fake deafen mutes too", description = "Show you muted as well while fake deafen is on, as a real deafen does", default = true)]
    auto_mute:    bool,
    #[setting(key = "cutMicTransmission", title = "Cut mic", description = "Really mutes your mic while others still see it unmuted", default = false)]
    cut_mic:      bool,
@@ -354,7 +354,7 @@ struct FakeVoice;
    enabled: false,
    warning: "Changes what others in voice see about your mic, sound and camera",
    description: "Look muted, deafened or on camera in voice while you are not",
-   version: "0.2.0",
+   version: "0.2.1",
    author: "HaloCord (from TestCord's FakeMuteDeafen and FakeVoice)",
 )]
 impl Plugin for FakeVoice {

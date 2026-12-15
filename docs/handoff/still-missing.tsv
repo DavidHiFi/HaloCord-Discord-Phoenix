@@ -1,6 +1,5 @@
 plugin	what it needs	what it does
 BetterAudioPlayer	needs-fork:new:attachment-canvas-slot	Adds a spectrograph and oscilloscope visualizer to audio attachment players.
-ClickableRoles	needs-fork:new:member-list-role-headers	Click on roles in user profiles and the member list to see which members have them. hc-in-role covers clicking a role in a profile (Windows) and picking one from a person's right-click menu; clicking a role header in the member list is missing
 FullSearchContext	needs-fork:new:message-reply-and-forward	Makes the message context menu in message search results have all options you'd expect. hc-full-search-context adds the message rows of other plugins, Copy Text, Jump to Message and Open Image in Browser; Reply, Forward, reactions and Edit are missing
 ImageZoom	needs-fork:new:image-viewer-hook	Lets you zoom in to images and gifs. Use scroll wheel to zoom in and shift + scroll wheel. hc-image-zoom covers zooming an opened picture with the wheel (Windows). The round lens is missing
 SortFriends	needs-fork:new:friends-list-order	Sorts friend requests by date of receipt. hc-sort-friends covers a page with the requests newest first, opened with /friendrequests; the order of Discord's own Pending list is missing

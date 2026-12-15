@@ -59,7 +59,14 @@ use sunbird::plugin::{
    rewrite::enqueue,
    storage,
    types::Place,
-   ui::toast,
+   ui::{
+      Action,
+      Choice,
+      MenuAction,
+      MenuTarget,
+      add_menu_action,
+      toast,
+   },
 };
 use sunbird_sdk::{
    Api,
@@ -84,7 +91,19 @@ enum Hook {
    Real,
    Requests,
    List,
+   MenuFriend,
+   MenuRequest,
+   MenuCancel,
+   MenuRemove,
 }
+
+/// The original's rows on a person's menu: add as a friend or request, or take the fake away.
+const MENU_ROWS: [(Hook, &str, bool); 4] = [
+   (Hook::MenuFriend, "Fake Friend", false),
+   (Hook::MenuRequest, "Fake Friend Request", false),
+   (Hook::MenuCancel, "Cancel fake request", true),
+   (Hook::MenuRemove, "Remove from fake friends", true),
+];
 
 const STORE_KEY: &str = "fakes";
 
@@ -116,6 +135,7 @@ struct State {
    command:  Option<Command>,
    gateway:  Vec<Subscription>,
    requests: Vec<Interceptor>,
+   rows:     Vec<Action>,
 }
 
 thread_local! {
@@ -267,6 +287,27 @@ async fn add(invocation: &Invocation) -> Result<String, String> {
       .arguments
       .iter()
       .any(|argument| argument.name == "request" && matches!(argument.value, OptionValue::Boolean(true)));
+   add_user(who, request).await
+}
+
+fn place_rows() -> Vec<Action> {
+   MENU_ROWS
+      .iter()
+      .filter_map(|(tag, label, danger)| {
+         let row = MenuAction {
+            row:         Choice { label: (*label).to_owned(), icon: None, danger: *danger },
+            priority:    0,
+            conditional: true,
+            children:    Vec::new(),
+         };
+         add_menu_action((*tag).into(), MenuTarget::User, &row)
+            .inspect_err(|err| write(Level::Info, &format!("hc-halo-fake-friends: no {label} row: {}", err.name())))
+            .ok()
+      })
+      .collect()
+}
+
+async fn add_user(who: u64, request: bool) -> Result<String, String> {
    if Some(who) == current_user() {
       return Err("you can't be your own friend".to_owned());
    }
@@ -447,7 +488,7 @@ struct FakeFriends;
    grants: [gateway, rewrite, discord_read, discord_write],
    enabled: false,
    description: "/fakefriend shows people as your friends or friend requests on your screen only. Nothing is ever sent",
-   version: "0.1.0",
+   version: "0.2.0",
    author: "Halo",
 )]
 impl Plugin for FakeFriends {
@@ -455,7 +496,9 @@ impl Plugin for FakeFriends {
       load();
       let command = declare()?;
       let (gateway, requests) = hooks()?;
+      let rows = place_rows();
       STATE.with_borrow_mut(|state| {
+         state.rows = rows;
          state.command = Some(command);
          state.gateway = gateway;
          state.requests = requests;
@@ -465,6 +508,29 @@ impl Plugin for FakeFriends {
          show_all();
       }
       Ok(())
+   }
+
+   fn menu_action_visible(tag: Hook, _target: MenuTarget, id: u64) -> bool {
+      if Some(id) == current_user() {
+         return false;
+      }
+      match tag {
+         Hook::MenuFriend | Hook::MenuRequest => kind_of(id).is_none(),
+         Hook::MenuCancel => kind_of(id) == Some(INCOMING),
+         Hook::MenuRemove => kind_of(id) == Some(FRIEND),
+         _ => false,
+      }
+   }
+
+   async fn menu_action(tag: Hook, _child: Option<u32>, _target: MenuTarget, id: u64) {
+      let note = match tag {
+         Hook::MenuFriend | Hook::MenuRequest => {
+            add_user(id, tag == Hook::MenuRequest).await.unwrap_or_else(|why| format!("No fake added: {why}"))
+         },
+         Hook::MenuCancel | Hook::MenuRemove if forget(id, true) => "Removed the fake.".to_owned(),
+         _ => return,
+      };
+      toast(&note);
    }
 
    async fn invoked(_tag: Hook, invocation: Invocation, _place: Place) -> Outcome {

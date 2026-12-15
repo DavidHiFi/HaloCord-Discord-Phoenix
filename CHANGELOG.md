@@ -2,7 +2,12 @@
 
 ## Unreleased
 
-- **Voice VU Meters:** now matches the TestCord original: left and right bars with a divider, a -80 to -20 dB floor and peak markers that always hold. The made-up switches (master switch, frame rate, peak numbers, deafened and stream sound) are gone, and the meters are on whenever the plugin is.
+- **Fake Voice:** fake deafen also fakes mute by default now, as in the original ("Fake deafen mutes too" starts switched on).
+- **Fake Friends:** Fake Friend, Fake Friend Request, Cancel fake request and Remove from fake friends rows on a person's menu, like the original. `/fakefriend` stays as it was.
+- **Fake Perm:** fake moderator rows (Change Nickname, Server Mute, Server Deafen, Disconnect, Timeout, Kick, Ban and Delete message) behind an off-at-first switch, on your screen only. The old hide-this-person behaviour and its saved list are gone, as in the original.
+- **Fake URL:** a chat bar button opens an Insert Fake URL box with a preview, and `/fakeurl` keeps its original wording. The extra settings and the http permission the original never had are gone.
+- **In Role:** clicking a role's heading in the member list now shows who has that role. Windows only.
+- **Sunbird pin:** the plugins now build against fork `92057072`, which fixes the folder picture crash and tells a plugin when you click a role heading in the member list.
 - **Fake Voice:** new "Cut mic" setting really mutes your mic while others see it unmuted, and fake switch changes reach others in the call at once instead of at your next voice change.
 - **NSFW Gate Bypass:** new plugin, off at first. Your account reads as a verified adult and channels, servers and invites lose their age gate, on this device only, as TestCord's NSFWGateBypass did. The original's stage speaker check has no Phoenix counterpart yet.
 - Quest Completer: the server list button's quest glyph is the exact TestCord Questify path again (a copied arc was wrong and broke the shape).

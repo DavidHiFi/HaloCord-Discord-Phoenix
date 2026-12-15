@@ -1,5 +1,5 @@
 //! In Role: who has a role, from `/inrole`, a message that mentions the role, the Roles row on a
-//! person's menu or a click on a role in a profile (Equicord's ClickableRoles).
+//! person's menu or a click on a role in a profile or the member list (Equicord's ClickableRoles).
 //!
 //! The list is the members the client has cached plus the ones Discord names when asked, which is at
 //! most 100 a role. For @everyone, or when Discord refuses, it is the cached members alone.
@@ -88,8 +88,9 @@ struct Options {
    person:  bool,
    #[setting(
       key = "roleClick",
-      title = "Click a role in a profile",
-      description = "Left-click a role in someone's profile to see who else has it",
+      title = "Click a role",
+      description = "Left-click a role in someone's profile, or its heading in the member list, to \
+                     see who has it",
       default = true
    )]
    click:   bool,
@@ -437,8 +438,8 @@ struct InRole;
    platform: "desktop",
    settings: Options,
    grants: [gateway, discord_read],
-   description: "See who has a role, with /inrole, from a message that mentions it, a person's menu or a role in a profile",
-   version: "0.2.0",
+   description: "See who has a role, with /inrole, from a message that mentions it, a person's menu or a click on a role",
+   version: "0.3.0",
    author: "DavidHiFi",
 )]
 impl Plugin for InRole {

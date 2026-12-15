@@ -2,11 +2,11 @@
 
 /// Zero-width and variation characters slipped between the shown text's letters, so Discord
 /// draws the text as a link label rather than as a second URL.
-const INVISIBLES: [char; 32] = [
+const INVISIBLES: [char; 31] = [
    '\u{200B}', '\u{200C}', '\u{200D}', '\u{FEFF}', '\u{2060}', '\u{2061}', '\u{2062}', '\u{2063}',
    '\u{2064}', '\u{206A}', '\u{206B}', '\u{206C}', '\u{206D}', '\u{206E}', '\u{206F}', '\u{FE00}',
    '\u{FE01}', '\u{FE02}', '\u{FE03}', '\u{FE04}', '\u{FE05}', '\u{FE06}', '\u{FE07}', '\u{FE08}',
-   '\u{FE09}', '\u{FE0A}', '\u{FE0B}', '\u{FE0C}', '\u{FE0D}', '\u{FE0E}', '\u{FE0F}', '\u{2060}',
+   '\u{FE09}', '\u{FE0A}', '\u{FE0B}', '\u{FE0C}', '\u{FE0D}', '\u{FE0E}', '\u{FE0F}',
 ];
 
 /// A small xorshift, since the plugin has no random source but the clock.
@@ -40,13 +40,13 @@ pub fn bare(link: &str) -> &str {
 
 /// The markdown for a link showing `shown` that opens `real`, or `None` when either is empty.
 #[must_use]
-pub fn masked(shown: &str, real: &str, hide_embed: bool, invisible: bool, seed: u64) -> Option<String> {
+pub fn masked(shown: &str, real: &str, hide_embed: bool, seed: u64) -> Option<String> {
    let shown = shown.trim();
    let real = bare(real);
    if shown.is_empty() || real.is_empty() {
       return None;
    }
-   let label = if invisible { spoof(shown, seed) } else { shown.replace(['[', ']'], "") };
+   let label = spoof(shown, seed);
    let target = if hide_embed { format!("<{real}>") } else { real.to_owned() };
    Some(format!("[{label}]({target})"))
 }
@@ -74,26 +74,22 @@ mod tests {
 
    #[test]
    fn builds_the_link() {
-      assert_eq!(
-         masked("Click", "https://a.example", false, false, 1).as_deref(),
-         Some("[Click](https://a.example)")
-      );
-      assert_eq!(
-         masked(" Click ", "<https://a.example>", true, false, 1).as_deref(),
-         Some("[Click](<https://a.example>)")
-      );
+      let shown = masked("Click", "https://a.example", false, 1).unwrap_or_default();
+      assert_eq!(visible(&shown), "[Click](https://a.example)");
+      let hidden = masked(" Click ", "<https://a.example>", true, 1).unwrap_or_default();
+      assert_eq!(visible(&hidden), "[Click](<https://a.example>)");
    }
 
    #[test]
    fn spoofed_link_reads_the_same() {
-      let link = masked("x.com", "https://a.example", false, true, 3).unwrap_or_default();
+      let link = masked("x.com", "https://a.example", false, 3).unwrap_or_default();
       assert_eq!(visible(&link), "[x.com](https://a.example)");
    }
 
    #[test]
    fn empty_parts_give_nothing() {
-      assert_eq!(masked("", "https://a.example", false, true, 1), None);
-      assert_eq!(masked("x", "  ", false, true, 1), None);
-      assert_eq!(masked("x", "<>", false, true, 1), None);
+      assert_eq!(masked("", "https://a.example", false, 1), None);
+      assert_eq!(masked("x", "  ", false, 1), None);
+      assert_eq!(masked("x", "<>", false, 1), None);
    }
 }
