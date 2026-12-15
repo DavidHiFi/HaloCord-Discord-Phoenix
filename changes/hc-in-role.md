@@ -1,0 +1,1 @@
+- **In Role:** clicking a role's heading in the member list now shows who has that role. Windows only.
