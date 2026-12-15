@@ -151,7 +151,9 @@ fn seat(state: &mut State, user: u64, guild: Option<u64>, channel: Option<u64>) 
          state.voice.insert(user, (guild, channel));
       },
       None => {
-         state.voice.remove(&user);
+         if logic::remove_voice(state.voice.get(&user).map(|(server, _)| *server), guild) {
+            state.voice.remove(&user);
+         }
       },
    }
 }
@@ -176,6 +178,7 @@ fn read(tag: u32, json: &Value) {
    STATE.with_borrow_mut(|state| {
       match tag {
          READY => {
+            state.voice.clear();
             if let Some(guilds) = json.get("guilds").filter(|list| list.kind() == Kind::Array) {
                for guild in guilds.items() {
                   guild_states(state, &guild);
@@ -288,7 +291,7 @@ struct ProfileBadges;
    settings: Options,
    grants: [gateway, discord_write, http],
    description: "Profile Badges: badges on profiles for the voice channel someone is in, a new account, when the account was made, and each linked account",
-   version: "0.1.0",
+   version: "0.1.1",
    author: "Halo",
 )]
 impl Plugin for ProfileBadges {

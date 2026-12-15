@@ -100,6 +100,12 @@ pub fn new_text(id: u64, now: u64) -> String {
    if days == 0 { "New account: made today".to_owned() } else { format!("New account: made {}", ago(days)) }
 }
 
+/// Whether a leave event belongs to the server or call currently recorded for the user.
+#[must_use]
+pub fn remove_voice(current: Option<Option<u64>>, event_guild: Option<u64>) -> bool {
+   current == Some(event_guild)
+}
+
 /// The In voice badge's tooltip, from the channel's name when it is known.
 #[must_use]
 pub fn voice_text(channel: Option<&str>) -> String {
@@ -286,6 +292,15 @@ pub fn channel_key(guild: u64, channel: u64) -> String {
 #[cfg(test)]
 mod tests {
    use super::*;
+
+   #[test]
+   fn voice_leave_only_removes_the_matching_server_or_call() {
+      assert!(remove_voice(Some(Some(1)), Some(1)));
+      assert!(!remove_voice(Some(Some(2)), Some(1)));
+      assert!(remove_voice(Some(None), None));
+      assert!(!remove_voice(Some(Some(1)), None));
+      assert!(!remove_voice(None, None));
+   }
 
    // Made-up ids: 175928847299117063 is the id Discord's own docs use as an example.
    const DOCS_ID: u64 = 175_928_847_299_117_063;
