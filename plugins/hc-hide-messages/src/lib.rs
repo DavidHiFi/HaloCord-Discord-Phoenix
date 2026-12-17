@@ -69,7 +69,7 @@ impl Plugin for HideMessages {
       match hide_message(channel, id).await {
          Ok(kept) => HIDDEN.with_borrow_mut(|hidden| hidden.push(kept)),
          Err(err) => {
-            write(Level::Info, &format!("hide-messages: {}", err.name()));
+            write(Level::Info, &format!("hide-messages: {err}"));
             toast("Could not hide this message");
          },
       }
