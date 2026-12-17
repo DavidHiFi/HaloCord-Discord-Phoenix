@@ -272,8 +272,7 @@ impl Plugin for MessageReminders {
       let next = load().iter().map(|reminder| reminder.remind_at).min();
       let Some(next) = next else { return };
       let wait = next.saturating_sub(now()).clamp(1_000, CHECK_MS);
-      #[expect(clippy::cast_possible_truncation, reason = "clamped to 30 seconds")]
-      sleep(wait as u32).await;
+      sleep(u32::try_from(wait).unwrap_or(u32::MAX)).await;
       if GENERATION.get() == generation {
          check();
       }
