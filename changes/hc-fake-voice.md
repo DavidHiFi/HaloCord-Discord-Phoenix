@@ -1,1 +1,0 @@
-- **Fake Voice:** turning fake deafen off also turns off the fake mute it switched on, as in the original, so you no longer stay looking muted. Flipping a fake switch while really muted never opens your mic, even for a moment.

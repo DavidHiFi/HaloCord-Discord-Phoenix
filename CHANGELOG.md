@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Fake Voice:** turning fake deafen off also turns off the fake mute it switched on, as in the original, so you no longer stay looking muted. Flipping a fake switch while really muted never opens your mic, even for a moment.
 - **MochaCord theme:** the muted and deafened voice buttons keep a readable icon, and the notification icon shows on its accent fill.
 - **Profile Badges:** Keep voice indicators accurate when voice events arrive from another server or Discord reconnects.
 - **Quest Completer:** pressing the server-list quest button opens the Quests page, like the original. A new "Quest button click" setting picks Open Quests, Queue All Quests (the old behaviour), Plugin Settings or Nothing.
