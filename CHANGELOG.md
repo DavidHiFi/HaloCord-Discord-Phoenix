@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Fake Voice:** draws the muted, deafened, camera and sharing signs others see on your own row and tile in a call (needs the next Sunbird).
+- **Fake Voice:** fake screen sharing now really shows you as live, with nothing captured (needs the next Sunbird).
+- **Fake Voice:** fake activity now launches Watch Together in your call, and leaves it when you switch it off.
+- **Fake Voice:** a Fakes button by your name lists every fake, so each can be switched during a call.
 - **Relationship Notifier:** new plugin, replacing the one Sunbird ships, with the notice that stays until you close it. Turn off the old one or each notice comes twice.
 - **Reveal All Spoilers:** a second message menu row uncovers the whole chat, and the automatic switch now covers older messages too.
 - **Show Badges In Chat:** Vencord and Equicord donor and contributor badges with their real pictures, and a switch and position for each kind as in the original.

@@ -8,12 +8,20 @@ use exports::sunbird::plugin::{
    rewrite_handler::Verdict as RewriteVerdict,
    ui_handler,
 };
-use logic::Fake;
+use logic::{
+   Asked,
+   Call,
+   Fake,
+   Real,
+   Signs,
+   Step,
+};
 use sunbird::plugin::{
    commands::{
       Command,
       register,
    },
+   discord_write::command as client_command,
    gateway::{
       Filter,
       Payload,
@@ -26,6 +34,7 @@ use sunbird::plugin::{
    host::{
       current_user,
       defer,
+      sleep,
    },
    json::Value,
    log::{
@@ -41,11 +50,19 @@ use sunbird::plugin::{
    ui::{
       Button,
       ButtonStyle,
+      Choice,
       Component,
+      Decorator,
+      Glyph,
+      GlyphArt,
       Mounted,
       Node,
+      Piece,
+      Rendered,
       Shortcut,
       add_shortcut,
+      choose,
+      decorate,
       mount,
       toast,
    },
@@ -72,6 +89,10 @@ struct Options {
    mute_button:  bool,
    #[setting(key = "deafenButton", title = "Deafen button", description = "A fake deafen switch by your name at the bottom left", default = true)]
    deaf_button:  bool,
+   #[setting(key = "fakesButton", title = "Fakes button", description = "One button by your name that lists every fake, for switching them during a call", default = true)]
+   fakes_button: bool,
+   #[setting(key = "callSigns", title = "Signs in calls", description = "Draw the muted, deafened, camera and sharing signs others see on your own row and tile", default = true)]
+   signs:        bool,
    #[setting(key = "cameraButton", title = "Camera button", description = "A fake camera switch by your name at the bottom left", default = false)]
    video_button: bool,
    #[setting(key = "muteKeys", title = "Fake mute keys", description = "Like ctrl+j. Needs Ctrl or Alt. Empty turns the keys off", default = "ctrl+j")]
@@ -80,9 +101,9 @@ struct Options {
    deaf_keys:    String,
    #[setting(key = "cameraKeys", title = "Fake camera keys", description = "Like ctrl+k. Needs Ctrl or Alt. Empty turns the keys off", default = "")]
    video_keys:   String,
-   #[setting(key = "fakeStream", title = "Fake screen sharing", description = "Others see you as sharing your screen while you are not", default = false)]
+   #[setting(key = "fakeStream", title = "Fake screen sharing", description = "Others see you as live in your call while nothing is shared", default = false)]
    stream:        bool,
-   #[setting(key = "fakeGame", title = "Fake activity", description = "Show you in a Watch Together activity while you are not in one", default = false)]
+   #[setting(key = "fakeGame", title = "Fake activity", description = "Puts you in a Watch Together activity in your call, and shows it over your name outside one", default = false)]
    game:          bool,
    #[setting(key = "streamButton", title = "Screen sharing button", description = "A fake screen sharing switch by your name at the bottom left", default = false)]
    stream_button: bool,
@@ -171,13 +192,37 @@ const COMMANDS: u32 = 20;
 const BOTH: u32 = 26;
 const SEND: u32 = 30;
 const SEND_PRESENCE: u32 = 31;
-/// Incoming voice and presence updates, repainted for your own screen only.
+/// A real stream of yours starting (opcode 18) and ending (opcode 19).
+const SEND_STREAM: u32 = 33;
+const STREAM_START: u32 = 18;
+const STREAM_END: u32 = 19;
+/// Incoming presence updates, repainted for your own screen only.
 const LIVE: u32 = 32;
 /// Deferred: mute the real mic for a cut mic on joining a call.
 const CUT: u32 = 40;
+/// Deferred: the voice state changed, so match the stream, the activity and the signs to it.
+const SETTLE: u32 = 41;
+/// How long the old clients waited after a channel change before sending again.
+const SETTLE_MS: u32 = 500;
+/// The button that lists every fake.
+const FAKES: u32 = 6;
+/// Your row in a voice channel and your tile in a call, by name: the SDK this builds against has no names for them yet.
+const ROW: u32 = 50;
+const TILE: u32 = 51;
+/// Discord's grey for the signs beside a name, and white on a tile's dark badge.
+const ROW_COLOR: u32 = 0xFF94_9BA4;
+const TILE_COLOR: u32 = 0xFFFF_FFFF;
 
 /// The headset of the old Fake Voice plugin.
 const HEADSET: &str = r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path fill="currentColor" d="M256 48C141.1 48 48 141.1 48 256v40c0 13.3-10.7 24-24 24s-24-10.7-24-24V256C0 114.6 114.6 0 256 0S512 114.6 512 256V400.1c0 48.6-39.4 88-88.1 88L313.6 488c-8.3 14.3-23.8 24-41.6 24H240c-26.5 0-48-21.5-48-48s21.5-48 48-48h32c17.8 0 33.3 9.7 41.6 24l110.4.1c22.1 0 40-17.9 40-40V256c0-114.9-93.1-208-208-208zM144 208h16c17.7 0 32 14.3 32 32V352c0 17.7-14.3 32-32 32H144c-35.3 0-64-28.7-64-64V272c0-35.3 28.7-64 64-64zm224 0c35.3 0 64 28.7 64 64v48c0 35.3-28.7 64-64 64H352c-17.7 0-32-14.3-32-32V240c0-17.7 14.3-32 32-32h16z"/></svg>"#;
+
+/// The signs drawn over your own avatar, in Discord's shapes: a slash over what is off.
+const MIC_OFF: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><mask id="m"><rect width="512" height="512" fill="#fff"/><path d="M40 472 472 40" stroke="#000" stroke-width="112" stroke-linecap="round"/></mask></defs><path mask="url(#m)" fill="currentColor" d="M256 24a88 88 0 0 0-88 88v128a88 88 0 0 0 176 0V112a88 88 0 0 0-88-88zM96 216a24 24 0 0 1 48 0v24a112 112 0 0 0 224 0v-24a24 24 0 0 1 48 0v24a160 160 0 0 1-136 158.2V440h56a24 24 0 0 1 0 48H176a24 24 0 0 1 0-48h56v-41.8A160 160 0 0 1 96 240z"/><path d="M40 472 472 40" fill="none" stroke="currentColor" stroke-width="48" stroke-linecap="round"/></svg>"##;
+const HEADSET_OFF: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><mask id="m"><rect width="512" height="512" fill="#fff"/><path d="M40 472 472 40" stroke="#000" stroke-width="112" stroke-linecap="round"/></mask></defs><path mask="url(#m)" fill="currentColor" d="M256 48C141.1 48 48 141.1 48 256v40c0 13.3-10.7 24-24 24s-24-10.7-24-24V256C0 114.6 114.6 0 256 0S512 114.6 512 256V400.1c0 48.6-39.4 88-88.1 88L313.6 488c-8.3 14.3-23.8 24-41.6 24H240c-26.5 0-48-21.5-48-48s21.5-48 48-48h32c17.8 0 33.3 9.7 41.6 24l110.4.1c22.1 0 40-17.9 40-40V256c0-114.9-93.1-208-208-208zM144 208h16c17.7 0 32 14.3 32 32V352c0 17.7-14.3 32-32 32H144c-35.3 0-64-28.7-64-64V272c0-35.3 28.7-64 64-64zm224 0c35.3 0 64 28.7 64 64v48c0 35.3-28.7 64-64 64H352c-17.7 0-32-14.3-32-32V240c0-17.7 14.3-32 32-32h16z"/><path d="M40 472 472 40" fill="none" stroke="currentColor" stroke-width="48" stroke-linecap="round"/></svg>"##;
+const CAMERA: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path fill="currentColor" d="M96 112h208a64 64 0 0 1 64 64v160a64 64 0 0 1-64 64H96a64 64 0 0 1-64-64V176a64 64 0 0 1 64-64zM400 216l62-40a12 12 0 0 1 18 10v140a12 12 0 0 1-18 10l-62-40z"/></svg>"##;
+const SCREEN: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path fill="currentColor" fill-rule="evenodd" d="M80 64h352a56 56 0 0 1 56 56v216a56 56 0 0 1-56 56H80a56 56 0 0 1-56-56V120a56 56 0 0 1 56-56zM256 128 160 224h64v96h64v-96h64zM160 424h192a24 24 0 0 1 0 48H160a24 24 0 0 1 0-48z"/></svg>"##;
+/// A mask, for the button that lists every fake.
+const MASK: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path fill="currentColor" fill-rule="evenodd" d="M48 96c64 0 128-32 208-32s144 32 208 32v128c0 128-88 224-208 224S48 352 48 224zM112 208c16 40 88 40 104 0-32-24-72-24-104 0zM296 208c16 40 88 40 104 0-32-24-72-24-104 0zM160 320c48 64 144 64 192 0-56 24-136 24-192 0z"/></svg>"##;
 
 #[derive(Default)]
 struct State {
@@ -189,6 +234,17 @@ struct State {
    _hook:         Option<SendHook>,
    _presence:     Option<SendHook>,
    _watch:        Vec<Subscription>,
+   _streams:      Vec<SendHook>,
+   fakes_button:  Option<(Node, Mounted)>,
+   places:        Vec<Decorator>,
+   show_signs:    bool,
+   signs:         Signs,
+   stream:        Option<Asked>,
+   game:          Option<Asked>,
+   /// One settle at a time: each waits for the client to answer.
+   settling:      bool,
+   /// A settle is already on its way.
+   queued:        bool,
 }
 
 thread_local! {
@@ -231,6 +287,9 @@ impl State {
       if let Some((node, _)) = &self.buttons[part.index()] {
          let _ = node.update(&self.look(part));
       }
+      if let Some((node, _)) = &self.fakes_button {
+         let _ = node.update(&self.fakes_look());
+      }
    }
 
    fn show_button(&mut self, part: Part, wanted: bool) {
@@ -249,6 +308,45 @@ impl State {
       {
          Ok(held) => self.buttons[part.index()] = Some(held),
          Err(err) => write(Level::Info, &format!("hc-fake-voice: no {} button: {err}", part.word())),
+      }
+   }
+
+   fn show_fakes_button(&mut self, wanted: bool) {
+      if !wanted {
+         self.fakes_button = None;
+         return;
+      }
+      if self.fakes_button.is_some() {
+         return;
+      }
+      match Node::create(FAKES, &self.fakes_look())
+         .map_err(|err| err.name().to_owned())
+         .and_then(|node| mount(Slot::AccountActions.name(), &node).map(|mounted| (node, mounted)).map_err(|err| err.name().to_owned()))
+      {
+         Ok(held) => self.fakes_button = Some(held),
+         Err(err) => write(Level::Info, &format!("hc-fake-voice: no fakes button: {err}")),
+      }
+   }
+
+   /// Lit while any fake is on.
+   fn fakes_look(&self) -> Component {
+      Component::Button(Button {
+         label:    "Fakes".to_owned(),
+         icon:     Some(Icon::Svg(MASK.to_owned())),
+         style:    ButtonStyle::Icon,
+         active:   self.fake.any(),
+         disabled: false,
+      })
+   }
+
+   /// Draws `signs` if they changed.
+   fn draw(&mut self, signs: Signs) {
+      if self.signs == signs {
+         return;
+      }
+      self.signs = signs;
+      for place in &self.places {
+         place.invalidate(current_user());
       }
    }
 
@@ -309,11 +407,164 @@ async fn flip(part: Part) -> String {
    if mute_follows {
       settings::set(Part::Mute.key(), &settings::Value::Switch(on));
    }
-   if matches!(part, Part::Game) {
-      logic::game_note(on)
+   let live = if matches!(part, Part::Stream | Part::Game) {
+      false
    } else {
-      logic::note(part.word(), on, resend().await)
+      resend().await
+   };
+   let call = settle().await;
+   match part {
+      Part::Stream | Part::Game => {
+         let asked = STATE.with_borrow(|state| if matches!(part, Part::Stream) { state.stream } else { state.game });
+         logic::asked_note(part.word(), on, call.map(|_| asked.is_some_and(|asked| asked.live)))
+      },
+      Part::Mute | Part::Deaf | Part::Video => logic::note(part.word(), on, live),
    }
+}
+
+/// Flips the cut mic, from the list of fakes.
+async fn flip_cut_mic() -> String {
+   let on = STATE.with_borrow_mut(|state| {
+      state.fake.cut_mic = !state.fake.cut_mic;
+      state.refresh(Part::Mute);
+      state.fake.cut_mic
+   });
+   settings::set("cutMicTransmission", &settings::Value::Switch(on));
+   cut_mic(on).await;
+   String::from(if on { "Your mic is cut. Others still see it unmuted." } else { "Your mic is back." })
+}
+
+/// The list the fakes button opens, as a right click on the old clients' button did. The pick, flipped, as the note to show.
+async fn pick() -> Option<String> {
+   let rows = STATE.with_borrow(|state| {
+      let word = |on| if on { "on" } else { "off" };
+      let mut rows: Vec<Choice> = PARTS
+         .into_iter()
+         .map(|part| Choice {
+            label:  format!("Fake {}: {}", part.word(), word(state.on(part))),
+            icon:   Some(part.icon()),
+            danger: false,
+         })
+         .collect();
+      rows.push(Choice {
+         label:  format!("Cut mic: {}", word(state.fake.cut_mic)),
+         icon:   Some(Icon::Svg(MIC_OFF.to_owned())),
+         danger: false,
+      });
+      rows
+   });
+   let picked = choose(Some("Fakes".to_owned()), None, rows).await? as usize;
+   Some(match PARTS.get(picked) {
+      Some(part) => flip(*part).await,
+      None => flip_cut_mic().await,
+   })
+}
+
+/// Runs one of the client's commands and says whether it took it.
+async fn ask(name: &str, args: String) -> bool {
+   match client_command(name.to_owned(), args).await {
+      Ok(_) => true,
+      Err(err) => {
+         write(Level::Info, &format!("hc-fake-voice: {name} was refused: {err:?}"));
+         false
+      },
+   }
+}
+
+/// Matches the fake stream, the fake activity and the signs to the switches and the call you are in, which it returns. Each is asked for once a call, so a refusal is not asked again over and over.
+async fn settle() -> Option<Call> {
+   // A settle that never finished must not hold up the rest for good.
+   for _ in 0..100 {
+      if !STATE.with_borrow(|state| state.settling) {
+         break;
+      }
+      sleep(50).await;
+   }
+   STATE.with_borrow_mut(|state| state.settling = true);
+   let call = settle_now().await;
+   STATE.with_borrow_mut(|state| state.settling = false);
+   call
+}
+
+async fn settle_now() -> Option<Call> {
+   let voice = voice::state().await.ok().filter(|voice| voice.connected);
+   let call = voice
+      .as_ref()
+      .and_then(|voice| voice.channel.map(|channel| Call { guild: voice.guild, channel }));
+   let streaming = voice.as_ref().is_some_and(|voice| voice.streaming);
+   settle_stream(call, streaming).await;
+   settle_game(call).await;
+   STATE.with_borrow_mut(|state| {
+      let signs = match &voice {
+         Some(voice) if state.show_signs => {
+            let real = Real {
+               mute:  voice.self_mute || voice.muted,
+               deaf:  voice.self_deaf,
+               video: voice.self_video,
+            };
+            logic::signs(state.fake, real, state.stream.is_some_and(|asked| asked.live))
+         },
+         _ => Signs::default(),
+      };
+      state.draw(signs);
+   });
+   call
+}
+
+/// Tells the call a stream started with nothing captured, or that it ended. The loader sends it in place of the next voice state, so each ask is followed by a resend.
+async fn settle_stream(call: Option<Call>, real: bool) {
+   loop {
+      let (on, asked) = STATE.with_borrow(|state| (state.fake.stream, state.stream));
+      let next = match logic::step(on, call, asked, real) {
+         Step::Nothing => return,
+         Step::Forget => None,
+         Step::End(call) => {
+            if let Some(me) = current_user()
+               && ask("end_announced_stream", call.end_stream_args(me)).await
+            {
+               resend().await;
+            }
+            None
+         },
+         Step::Start(call) => {
+            let live = ask("announce_stream", call.stream_args()).await && resend().await;
+            Some(Asked { call, live })
+         },
+      };
+      STATE.with_borrow_mut(|state| state.stream = next);
+   }
+}
+
+/// Puts you in Watch Together in the call, or takes you out of the one this plugin started.
+async fn settle_game(call: Option<Call>) {
+   loop {
+      let (on, asked) = STATE.with_borrow(|state| (state.fake.game, state.game));
+      let next = match logic::step(on, call, asked, false) {
+         Step::Nothing => return,
+         Step::Forget => None,
+         Step::End(call) => {
+            ask("leave_activity", call.activity_args()).await;
+            None
+         },
+         Step::Start(call) => {
+            let live = ask("launch_activity", call.activity_args()).await;
+            Some(Asked { call, live })
+         },
+      };
+      STATE.with_borrow_mut(|state| state.game = next);
+   }
+}
+
+/// Settles once the client has caught up with a voice state it just sent.
+fn settle_soon() {
+   let first = STATE.with_borrow_mut(|state| !std::mem::replace(&mut state.queued, true));
+   if first {
+      defer(SETTLE, 0);
+   }
+}
+
+fn sign(art: &str, color: u32) -> Glyph {
+   Glyph { art: GlyphArt::Svg(art.to_owned()), color: Some(color), uri: None }
 }
 
 /// Flips fake mute and fake deafen together, as `/fakedeafen_mute` did in the old clients.
@@ -328,7 +579,9 @@ async fn flip_both() -> String {
    });
    settings::set(Part::Mute.key(), &settings::Value::Switch(on));
    settings::set(Part::Deaf.key(), &settings::Value::Switch(on));
-   logic::note("mute and deafen", on, resend().await)
+   let live = resend().await;
+   settle().await;
+   logic::note("mute and deafen", on, live)
 }
 
 const fn fake_of(options: &Options) -> Fake {
@@ -392,55 +645,13 @@ const fn button_wanted(options: &Options, part: Part) -> bool {
    }
 }
 
-/// Repaints your own voice state on your own screen: the signs over your avatar follow the switches, while the real state carries on underneath.
-fn paint_voice(json: &Value, me: &str, fake: Fake) {
-   if json.get("user_id").and_then(|id| id.text()).as_deref() != Some(me) {
-      return;
-   }
-   if fake.shows_mute() {
-      json.set("self_mute", "true");
-   }
-   if fake.deaf {
-      json.set("self_deaf", "true");
-   }
-   if fake.video {
-      json.set("self_video", "true");
-   }
-   if fake.stream {
-      json.set("self_stream", "true");
-   }
-}
-
-/// Repaints every voice state in a batch update that is yours.
-fn paint_batch(json: &Value, me: &str, fake: Fake) {
-   match json.get("voice_states") {
-      Some(states) => {
-         for state in states.items() {
-            paint_voice(&state, me, fake);
-         }
-      },
-      None => {
-         for state in json.items() {
-            paint_voice(&state, me, fake);
-         }
-      },
-   }
-}
-
-/// Repaints your own voice state inside a passive update, which carries other servers' voice changes as deltas.
-fn paint_passive(json: &Value, me: &str, fake: Fake) {
-   if let Some(states) = json.get("updated_voice_states") {
-      for state in states.items() {
-         paint_voice(&state, me, fake);
-      }
-   }
+/// Whether the presence has to carry the fake activity. In a call Watch Together is launched for real, and Discord shows it itself.
+fn game_in_presence() -> bool {
+   STATE.with_borrow(|state| state.fake.game && !state.game.is_some_and(|asked| asked.live))
 }
 
 /// Puts the fake activity first in your own presence, on your own screen only.
-fn paint_presence(json: &Value, me: &str, fake: Fake) {
-   if !fake.game {
-      return;
-   }
+fn paint_presence(json: &Value, me: &str) {
    let mine = json.get("user").and_then(|user| user.get("id")).and_then(|id| id.text());
    if mine.as_deref() != Some(me) {
       return;
@@ -453,11 +664,11 @@ struct FakeVoice;
 
 #[sunbird_sdk::plugin(
    settings: Options,
-   grants: [gateway_send, voice, rewrite],
+   grants: [gateway_send, discord_write, voice, rewrite],
    enabled: false,
    warning: "Changes what others see about your mic, sound, camera, screen and activity",
    description: "Look muted, deafened, on camera, sharing or in an activity while you are not",
-   version: "0.3.2",
+   version: "0.4.0",
    author: "HaloCord (from TestCord's FakeMuteDeafen and FakeVoice)",
 )]
 impl Plugin for FakeVoice {
@@ -473,10 +684,22 @@ impl Plugin for FakeVoice {
       };
       let mut watch = Vec::new();
       let all = Filter { channel: None, guild: None, author: None };
-      for event in ["VOICE_STATE_UPDATE", "VOICE_STATE_UPDATE_BATCH", "PRESENCE_UPDATE", "PASSIVE_UPDATE_V2"] {
-         match intercept_incoming(LIVE, event, all) {
-            Ok(hook) => watch.push(hook),
-            Err(err) => write(Level::Info, &format!("hc-fake-voice: cannot watch {event}: {}", err.name())),
+      match intercept_incoming(LIVE, "PRESENCE_UPDATE", all) {
+         Ok(hook) => watch.push(hook),
+         Err(err) => write(Level::Info, &format!("hc-fake-voice: cannot watch your status: {}", err.name())),
+      }
+      let mut streams = Vec::new();
+      for op in [STREAM_START, STREAM_END] {
+         match intercept(SEND_STREAM, op) {
+            Ok(hook) => streams.push(hook),
+            Err(err) => write(Level::Info, &format!("hc-fake-voice: cannot watch real streams: {err:?}")),
+         }
+      }
+      let mut places = Vec::new();
+      for (tag, place) in [(ROW, "voice-user"), (TILE, "call-tile")] {
+         match decorate(tag, place, 0) {
+            Ok(held) => places.push(held),
+            Err(err) => write(Level::Info, &format!("hc-fake-voice: no signs at {place}, which needs a newer Sunbird: {}", err.name())),
          }
       }
       STATE.with_borrow_mut(|state| {
@@ -484,6 +707,10 @@ impl Plugin for FakeVoice {
          state._hook = Some(hook);
          state._presence = presence_hook;
          state._watch = watch;
+         state._streams = streams;
+         state.places = places;
+         state.show_signs = options.signs;
+         state.show_fakes_button(options.fakes_button);
          for part in PARTS {
             state.show_button(part, button_wanted(&options, part));
             state.bind(part, keys_text(&options, part));
@@ -493,12 +720,16 @@ impl Plugin for FakeVoice {
       if options.cut_mic {
          cut_mic(true).await;
       }
+      if fake_of(&options).any() {
+         settle_soon();
+      }
       Ok(())
    }
 
    async fn setting_changed(key: OptionsKey, options: Options) {
       let was = STATE.with_borrow(|state| state.fake);
       let now = fake_of(&options);
+      let signs_switched = matches!(key, OptionsKey::Signs);
       STATE.with_borrow_mut(|state| match key {
          OptionsKey::Mute
          | OptionsKey::Deaf
@@ -514,6 +745,8 @@ impl Plugin for FakeVoice {
          },
          OptionsKey::MuteButton => state.show_button(Part::Mute, options.mute_button),
          OptionsKey::DeafButton => state.show_button(Part::Deaf, options.deaf_button),
+         OptionsKey::FakesButton => state.show_fakes_button(options.fakes_button),
+         OptionsKey::Signs => state.show_signs = options.signs,
          OptionsKey::VideoButton => state.show_button(Part::Video, options.video_button),
          OptionsKey::StreamButton => state.show_button(Part::Stream, options.stream_button),
          OptionsKey::GameButton => state.show_button(Part::Game, options.game_button),
@@ -528,14 +761,23 @@ impl Plugin for FakeVoice {
       if was.cut_mic != now.cut_mic {
          cut_mic(now.cut_mic).await;
       }
-      if (Fake { game: false, ..was }) != (Fake { game: false, ..now }) {
+      if was.in_frame() != now.in_frame() {
          resend().await;
+      }
+      if was != now || signs_switched {
+         settle().await;
       }
    }
 
    async fn deferred(tag: u32, _id: u64) {
-      if tag == CUT {
-         cut_mic(true).await;
+      match tag {
+         CUT => cut_mic(true).await,
+         SETTLE => {
+            sleep(SETTLE_MS).await;
+            STATE.with_borrow_mut(|state| state.queued = false);
+            settle().await;
+         },
+         _ => {},
       }
    }
 
@@ -543,11 +785,16 @@ impl Plugin for FakeVoice {
       if !matches!(event, ui_handler::Event::Press) {
          return;
       }
-      let Some(part) = Part::from_tag(tag) else {
-         return;
+      let note = if tag == FAKES {
+         pick().await
+      } else if let Some(part) = Part::from_tag(tag) {
+         Some(flip(part).await)
+      } else {
+         None
       };
-      let note = flip(part).await;
-      if Options::load().announce {
+      if let Some(note) = note
+         && Options::load().announce
+      {
          toast(&note);
       }
    }
@@ -565,14 +812,25 @@ impl Plugin for FakeVoice {
    fn gateway_send(_tag: u32, op: u32, d: String) -> SendVerdict {
       let fake = STATE.with_borrow(|state| state.fake);
       if op == SendOp::PresenceUpdate.op() {
-         return if fake.game {
+         return if game_in_presence() {
             logic::presence_rewrite(&d, fake).map_or(SendVerdict::Keep, SendVerdict::Replace)
          } else {
             SendVerdict::Keep
          };
       }
+      if op == STREAM_START || op == STREAM_END {
+         // Only a real stream is seen here: the loader sends a fake one past the plugins.
+         STATE.with_borrow_mut(|state| {
+            state.stream = if op == STREAM_START { state.stream.map(|asked| Asked { live: false, ..asked }) } else { None };
+         });
+         settle_soon();
+         return SendVerdict::Keep;
+      }
       if op != SendOp::VoiceStateUpdate.op() {
          return SendVerdict::Keep;
+      }
+      if fake.any() || STATE.with_borrow(|state| state.stream.is_some() || state.game.is_some()) {
+         settle_soon();
       }
       if fake.cut_mic && logic::joins_unmuted(&d) {
          defer(CUT, 0);
@@ -587,21 +845,28 @@ impl Plugin for FakeVoice {
    }
 
    fn rewrite(_tag: u32, payload: &Payload) -> RewriteVerdict {
-      let fake = STATE.with_borrow(|state| state.fake);
-      if !fake.any() {
-         return RewriteVerdict::Keep;
-      }
-      let Some(me) = current_user().map(|id| id.to_string()) else {
-         return RewriteVerdict::Keep;
-      };
-      let json = payload.json();
-      match payload.event().as_str() {
-         "VOICE_STATE_UPDATE" => paint_voice(&json, &me, fake),
-         "VOICE_STATE_UPDATE_BATCH" => paint_batch(&json, &me, fake),
-         "PASSIVE_UPDATE_V2" => paint_passive(&json, &me, fake),
-         "PRESENCE_UPDATE" => paint_presence(&json, &me, fake),
-         _ => {},
+      if game_in_presence()
+         && let Some(me) = current_user()
+      {
+         paint_presence(&payload.json(), &me.to_string());
       }
       RewriteVerdict::Keep
+   }
+
+   fn render(tag: u32, id: u64) -> Option<Rendered> {
+      let signs = STATE.with_borrow(|state| state.signs);
+      if signs == Signs::default() || current_user() != Some(id) {
+         return None;
+      }
+      let color = if tag == TILE { TILE_COLOR } else { ROW_COLOR };
+      let icons = [(signs.mute, MIC_OFF), (signs.deaf, HEADSET_OFF), (signs.video, CAMERA), (signs.stream, SCREEN)]
+         .into_iter()
+         .filter(|(shown, _)| *shown)
+         .map(|(_, art)| sign(art, color))
+         .collect();
+      Some(Rendered {
+         pieces: vec![Piece { text: String::new(), color: None, icons }],
+         tint:   None,
+      })
    }
 }
