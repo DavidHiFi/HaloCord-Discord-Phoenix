@@ -303,7 +303,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Universal Volume:** Sets everyone in your voice channel to the same volume, new people too. *(off)*
 - **VC Narrator:** Says who joins, leaves and moves in your voice channel. *(off)*
 - **Voice Blacklist:** Server mutes, deafens and disconnects people you blacklist from a voice channel. *(off)*
-- **Voice Buttons:** `/voicebuttons` lists your call, with buttons to DM or mute each person. *(off)*
+- **Voice Buttons:** Chat, mute and deafen icons on each person under a voice channel. `/voicebuttons` lists your call. *(off)*
 - **Voice Channel Log:** Keeps a list of who joined, left and moved in voice channels.
 - **Voice Channel Search:** `/vcsearch` finds voice channels across all your servers.
 - **Voice Chat Utilities:** Mute, move or disconnect everyone in a voice channel at once. *(off)*
@@ -342,7 +342,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Reply Ping Control:** Choose whether replies to your messages ping you. *(off)*
 - **Silence Users:** Stops chosen people's mentions from pinging you. *(off)*
 - **Status Bypass:** Lets chosen people, channels and servers still reach you while you're on Do Not Disturb.
-- **Toast Notifications:** Pops up a small alert for new messages and friend requests.
+- **Toast Notifications:** Pops up a banner for new messages and friend requests in the corner you pick; click it to open the message.
 - **Unread Count Badge:** Shows how many unread messages each channel has.
 - **Voice Join Messages:** Tells you in a friend's DM when they join a voice channel.
 - **Wellbeing:** Keeps track of your time on Discord and nudges you to take breaks. *(off)*

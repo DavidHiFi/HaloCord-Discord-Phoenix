@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Toast Notifications:** works as the original: pick the corner, time, opacity and how many show, follow each server's notification settings and mutes, skip the open channel, and click a banner to open its message. Has an example button. Friends in servers is now on at first.
+- **Voice Buttons:** chat, mute and deafen icons on every person's row under a voice channel, red while on, like the original. The server setting flips the server mute straight away and works on this device where you lack the permission, and the setting for yourself only changes your own row.
+- **Voice Fake Detector:** the mark also sits on the person's row under the voice channel, like the original.
 - **Halo Calls:** new plugin that fills voice call tiles with the person's full-size picture over their profile banner, rounded, with the speaking glow on the tile or the picture. Needs a Sunbird with call tile looks.
 - **Force Mono:** new plugin that plays everyone in a call in centred mono, so nobody can pan around your ears. Its button by your name turns it on and off. Ported from TestCord. Windows only and off at first.
 - **Stereo Guard:** new plugin that silences anyone in your call whose audio is not centred mono, and brings their volume back once it is. Its button opens live scores with Ignore and Unmute for each person. Screen share sound is never touched. Ported from TestCord. Windows only and off at first.
