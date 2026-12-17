@@ -232,7 +232,7 @@ fn button(slot: Option<Slot>) -> Option<Mounted> {
       // The header bar shows the label on hover and draws only Discord's own
       // icons; the message box row shows the label itself.
       label:    if slot == Slot::HeaderActions { "Better formatting" } else { "Aa" }.to_owned(),
-      icon:     (slot == Slot::HeaderActions).then(|| Icon::Mana("TextIcon".to_owned())),
+      icon:     (slot == Slot::HeaderActions).then(|| Icon::Mana("Text".to_owned())),
       style:    ButtonStyle::Ghost,
       active:   false,
       disabled: false,
@@ -346,7 +346,7 @@ struct BetterFormatting;
    settings: Options,
    grants: [messages],
    description: "Write ^^small^^, %%caps%%, ##wide##, &&flip&& and more, or pick a format from the button for the selected text",
-   version: "0.2.0",
+   version: "0.2.1",
    author: "DavidHiFi",
 )]
 impl Plugin for BetterFormatting {

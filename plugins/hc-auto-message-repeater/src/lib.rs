@@ -201,9 +201,12 @@ fn look(running: bool) -> Component {
       } else {
          "Start Auto Repeating".to_owned()
       },
-      icon: Some(sunbird::plugin::types::Icon::Svg(
-         if running { ICON_STOP } else { ICON_PLAY }.to_owned(),
-      )),
+      icon: Some(if matches!(text_of(LOCATION, "chatbar").as_str(), "headerbar" | "channeltoolbar") {
+         // The header bar draws only Discord's own icons.
+         sunbird::plugin::types::Icon::Mana(if running { "Stop" } else { "Play" }.to_owned())
+      } else {
+         sunbird::plugin::types::Icon::Svg(if running { ICON_STOP } else { ICON_PLAY }.to_owned())
+      }),
       style: ButtonStyle::Icon,
       active: running,
       disabled: false,
@@ -529,7 +532,7 @@ struct AutoMessageRepeater;
    platform: "desktop",
    grants: [discord_write],
    description: "Repeats your messages in the open channel on a timer, with filler sentences",
-   version: "0.1.0",
+   version: "0.1.1",
    author: "HaloCord (from TestCord's AutoMessageRepeater)",
    enabled: false,
 )]

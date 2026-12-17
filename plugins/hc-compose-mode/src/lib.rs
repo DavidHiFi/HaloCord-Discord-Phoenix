@@ -117,7 +117,12 @@ thread_local! {
 fn look(on: bool) -> Component {
    Component::Button(Button {
       label:    if on { "Compose Mode (on)".to_owned() } else { "Compose Mode (off)".to_owned() },
-      icon:     Some(Icon::Svg(if on { ICON } else { ICON_OFF }.to_owned())),
+      icon:     Some(if matches!(Options::load().location, Location::HeaderBar | Location::ChannelToolbar) {
+         // The header bar draws only Discord's own icons.
+         Icon::Mana("Pencil".to_owned())
+      } else {
+         Icon::Svg(if on { ICON } else { ICON_OFF }.to_owned())
+      }),
       style:    ButtonStyle::Icon,
       active:   on,
       disabled: false,
@@ -177,7 +182,7 @@ struct ComposeMode;
    settings: Options,
    grants: [],
    description: "Enter starts a new line instead of sending; Ctrl+Enter sends",
-   version: "0.1.0",
+   version: "0.1.1",
    author: "HaloCord (from TestCord's ComposeMode)",
 )]
 impl Plugin for ComposeMode {

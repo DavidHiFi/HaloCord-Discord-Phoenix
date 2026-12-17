@@ -158,8 +158,6 @@ const DAY: u32 = 100;
 const NOTE: u32 = 1000;
 const CHECK_MS: u32 = 30_000;
 
-const ICON: &str = r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="currentColor" d="M7 1a1 1 0 0 1 1 1v1h8V2a1 1 0 1 1 2 0v1h1a3 3 0 0 1 3 3v13a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3h1V2a1 1 0 0 1 1-1ZM4 9v10a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V9H4Zm3 3h2v2H7v-2Zm4 0h2v2h-2v-2Zm4 0h2v2h-2v-2Z"/></svg>"#;
-
 #[derive(Default)]
 struct State {
    button:  Option<Mounted>,
@@ -456,7 +454,7 @@ fn sync(options: &Options) {
       .then(|| {
          Node::create(OPEN, &Component::Button(Button {
             label:    "Calendar".to_owned(),
-            icon:     Some(Icon::Svg(ICON.to_owned())),
+            icon:     Some(Icon::Mana("Calendar".to_owned())),
             style:    ButtonStyle::Icon,
             active:   false,
             disabled: false,
@@ -475,7 +473,7 @@ struct Calendar;
    settings: Options,
    grants: [],
    description: "A month calendar with notes per day, reminders and Discord timestamps, from a header button or /calendar",
-   version: "0.1.0",
+   version: "0.1.1",
    author: "DavidHiFi",
 )]
 impl Plugin for Calendar {

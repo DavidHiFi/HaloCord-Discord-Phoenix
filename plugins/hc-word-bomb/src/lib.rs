@@ -116,14 +116,6 @@ const FRENCH_LISTS: [&str; 2] = [
    "https://raw.githubusercontent.com/words/an-array-of-french-words/master/index.json",
    "https://raw.githubusercontent.com/nightcordoff/dicofr/refs/heads/main/dico.txt",
 ];
-const TROPHY: &str = concat!(
-   "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" width=\"20\" ",
-   "height=\"20\" fill=\"currentColor\"><path d=\"M19 4h-1V2.5a.5.5 0 0 0-.5-.5h-11",
-   "a.5.5 0 0 0-.5.5V4H5a2 2 0 0 0-2 2v2.3a3.6 3.6 0 0 0 3.1 3.6A5 5 0 0 0 11 16h.5v2.5H9",
-   "a1 1 0 0 0-1 1V21a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-1.5a1 1 0 0 0-1-1h-2.5V16h.5a5 5 0 0 0 ",
-   "4.9-4.1A3.6 3.6 0 0 0 21 8.3V6a2 2 0 0 0-2-2zM5 8.3V6h1v4.1a2 2 0 0 1-1-1.8zm14 0a2 2 0 ",
-   "0 1-1 1.8V6h1z\"/></svg>",
-);
 
 struct Page {
    _mounted: Mounted,
@@ -183,7 +175,7 @@ fn sync_button(options: &Options) {
    }
    let look = Component::Button(Button {
       label:    "Word Bomb".to_owned(),
-      icon:     Some(Icon::Svg(TROPHY.to_owned())),
+      icon:     Some(Icon::Mana("Trophy".to_owned())),
       style:    ButtonStyle::Icon,
       active:   false,
       disabled: false,
@@ -361,7 +353,7 @@ struct WordBomb;
    settings: Options,
    grants: [http],
    description: "Finds words for word-bomb games from a syllable and tracks the letters left",
-   version: "0.1.0",
+   version: "0.1.1",
    author: "DavidHiFi",
    enabled: false,
 )]

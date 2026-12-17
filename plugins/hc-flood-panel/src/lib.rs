@@ -399,7 +399,12 @@ fn sync_button(location: Location) {
       };
       let look = Component::Button(Button {
          label: "Flood Panel".to_owned(),
-         icon: Some(Icon::Svg(ICON.to_owned())),
+         icon: Some(if matches!(slot, Slot::HeaderActions) {
+            // The header bar draws only Discord's own icons.
+            Icon::Mana("Chat".to_owned())
+         } else {
+            Icon::Svg(ICON.to_owned())
+         }),
          style: ButtonStyle::Icon,
          active: false,
          disabled: false,
@@ -421,7 +426,7 @@ struct FloodPanel;
    settings: Options,
    grants: [discord_write],
    description: "Sends a flood of messages from built-in phrases or a text file, at your pace",
-   version: "0.1.0",
+   version: "0.1.1",
    author: "HaloCord (from TestCord's FloodPanel)",
    enabled: false,
 )]

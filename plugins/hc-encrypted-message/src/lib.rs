@@ -148,7 +148,12 @@ thread_local! {
 fn look(on: bool) -> Component {
    Component::Button(Button {
       label:    if on { "Scramble messages (on)" } else { "Scramble messages (off)" }.to_owned(),
-      icon:     Some(Icon::Svg(if on { LOCKED } else { OPEN }.to_owned())),
+      icon:     Some(if matches!(Options::load().location, ButtonPlace::HeaderBar) {
+         // The header bar draws only Discord's own icons.
+         Icon::Mana(if on { "Lock" } else { "LockUnlocked" }.to_owned())
+      } else {
+         Icon::Svg(if on { LOCKED } else { OPEN }.to_owned())
+      }),
       style:    ButtonStyle::Icon,
       active:   on,
       disabled: false,
@@ -256,7 +261,7 @@ struct EncryptedMessage;
    settings: Options,
    grants: [messages, rewrite, discord_write],
    description: "Scramble your messages so only people with this plugin can read them, and unscramble theirs",
-   version: "0.1.0",
+   version: "0.1.1",
    author: "HaloCord (from TestCord's EncryptedMessage by Nightcord and x2b)",
    enabled: false,
 )]

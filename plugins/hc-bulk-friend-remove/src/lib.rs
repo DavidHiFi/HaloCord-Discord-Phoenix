@@ -132,7 +132,12 @@ thread_local! {
 fn place(slot: Slot) -> Option<Mounted> {
    Node::create(OPEN, &Component::Button(Button {
       label:    "Remove friends".to_owned(),
-      icon:     Some(Icon::Svg(ICON.to_owned())),
+      icon:     Some(if matches!(slot, Slot::HeaderActions) {
+         // The header bar draws only Discord's own icons.
+         Icon::Mana("UserMinus".to_owned())
+      } else {
+         Icon::Svg(ICON.to_owned())
+      }),
       style:    ButtonStyle::Icon,
       active:   false,
       disabled: false,
@@ -482,7 +487,7 @@ struct BulkFriendRemove;
    grants: [discord_read, discord_write],
    description: "A button that lists your friends with tick boxes and removes the ticked ones",
    warning: "Removing friends can't be undone. You would have to send them new friend requests.",
-   version: "0.1.0",
+   version: "0.1.1",
    author: "DavidHiFi",
    enabled: false,
 )]

@@ -104,13 +104,6 @@ const QUIET_MS: u64 = 5000;
 const SAVE_DELAY_MS: u32 = 500;
 const NAMES_MAX: usize = 5000;
 const APPS_MAX: usize = 200;
-/// The original header button's icon.
-const LOG_ICON: &str = concat!(
-   r#"<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" "#,
-   r#"fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" "#,
-   r#"stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 "#,
-   r#"2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8M8 9h2"/></svg>"#,
-);
 
 /// Where soundboard sounds come from.
 const SOUNDS: &str = "https://cdn.discordapp.com/soundboard-sounds/";
@@ -557,7 +550,7 @@ impl State {
       }
       let icon = Button {
          label:    "Voice Channel Logs".to_owned(),
-         icon:     Some(Icon::Svg(LOG_ICON.to_owned())),
+         icon:     Some(Icon::Mana("ListView".to_owned())),
          style:    ButtonStyle::Icon,
          active:   false,
          disabled: false,
@@ -1086,7 +1079,7 @@ async fn download(sound: u64) {
    grants: [gateway, discord_read, http],
    description: "Logs voice channel activity including joins, leaves, soundboard, mute, camera, \
                  screenshare, and more.",
-   version: "0.1.0",
+   version: "0.1.1",
    author: "DavidHiFi",
 )]
 impl Plugin for VoiceChannelLog {

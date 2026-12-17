@@ -111,7 +111,12 @@ thread_local! {
 fn look(on: bool) -> Component {
    Component::Button(Button {
       label:    if on { "Writing tidy-up (on)".to_owned() } else { "Writing tidy-up (off)".to_owned() },
-      icon:     Some(Icon::Svg(ICON.to_owned())),
+      icon:     Some(if matches!(Options::load().location, Location::HeaderBar | Location::ChannelToolbar) {
+         // The header bar draws only Discord's own icons.
+         Icon::Mana("MagicWand".to_owned())
+      } else {
+         Icon::Svg(ICON.to_owned())
+      }),
       style:    ButtonStyle::Icon,
       active:   on,
       disabled: false,
@@ -151,7 +156,7 @@ struct ChatGptWriting;
    settings: Options,
    grants: [messages],
    description: "Tidy outgoing messages: typos, capitals, and a face or emoji to match the mood",
-   version: "0.1.0",
+   version: "0.1.1",
    author: "HaloCord (from TestCord's ChatGPTWriting)",
 )]
 impl Plugin for ChatGptWriting {

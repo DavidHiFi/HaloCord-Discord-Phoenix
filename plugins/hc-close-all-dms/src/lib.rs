@@ -182,7 +182,12 @@ fn sync_button(spot: Spot) {
    };
    let placed = Node::create(OPEN, &Component::Button(Button {
       label:    "Close all DMs".to_owned(),
-      icon:     Some(Icon::Svg(ICON.to_owned())),
+      icon:     Some(if matches!(slot, Slot::HeaderActions) {
+         // The header bar draws only Discord's own icons.
+         Icon::Mana("ChatX".to_owned())
+      } else {
+         Icon::Svg(ICON.to_owned())
+      }),
       style:    ButtonStyle::Icon,
       active:   false,
       disabled: false,
@@ -346,7 +351,7 @@ struct CloseAllDms;
    settings: Options,
    grants: [discord_read, discord_write],
    description: "Closes every one-to-one DM at once, from a button or the menu on a person or a server, keeping the people you list. Group DMs stay",
-   version: "0.2.0",
+   version: "0.2.1",
    author: "DavidHiFi",
    enabled: false,
 )]

@@ -96,13 +96,6 @@ const CHECK: u32 = 31;
 const FORGET: u32 = 32;
 const SAVED: u32 = 100;
 const KEY: &str = "webhooks";
-const HOOK_ICON: &str = concat!(
-   "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" ",
-   "fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" ",
-   "stroke-linejoin=\"round\"><path d=\"M18 16.98h-5.99c-1.1 0-1.95.94-2.48 1.9A4 4 0 0 1 2 17",
-   "c.01-.7.2-1.4.57-2\"/><path d=\"m6 17 3.13-5.78c.53-.97.1-2.18-.5-3.1a4 4 0 1 1 6.89-4.06",
-   "\"/><path d=\"m12 6 3.13 5.73C15.66 12.7 16.9 13 18 13a4 4 0 0 1 0 8\"/></svg>",
-);
 
 struct Page {
    _mounted: Mounted,
@@ -196,7 +189,7 @@ fn sync_button(options: &Options) {
    }
    let look = Component::Button(Button {
       label:    "Webhook Send".to_owned(),
-      icon:     Some(Icon::Svg(HOOK_ICON.to_owned())),
+      icon:     Some(Icon::Mana("Webhook".to_owned())),
       style:    ButtonStyle::Icon,
       active:   false,
       disabled: false,
@@ -499,7 +492,7 @@ struct WebhookSend;
    settings: Options,
    grants: [http],
    description: "Send messages and embeds through a Discord webhook link, with saved webhooks",
-   version: "0.1.0",
+   version: "0.1.1",
    author: "DavidHiFi",
    enabled: false,
 )]

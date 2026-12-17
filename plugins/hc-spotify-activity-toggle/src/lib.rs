@@ -82,7 +82,12 @@ fn look(show: bool, options: &Options) -> Component {
    let off = logic::colour(&options.off, "#ed4245");
    Component::Button(Button {
       label:    logic::label(show).to_owned(),
-      icon:     Some(Icon::Svg(logic::icon(show, on, off))),
+      icon:     Some(if matches!(options.location, Location::Header) {
+         // The header bar draws only Discord's own icons.
+         Icon::Mana("SpotifyNeutral".to_owned())
+      } else {
+         Icon::Svg(logic::icon(show, on, off))
+      }),
       style:    ButtonStyle::Icon,
       active:   !show,
       disabled: false,
@@ -164,7 +169,7 @@ struct SpotifyActivityToggle;
    settings: Options,
    grants: [discord_read, discord_write],
    description: "Adds a button that shows or hides your Spotify activity on your profile",
-   version: "0.1.0",
+   version: "0.1.1",
    author: "DavidHiFi",
    enabled: false,
 )]
