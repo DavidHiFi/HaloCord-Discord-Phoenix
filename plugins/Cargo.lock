@@ -2091,6 +2091,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "hc-questify"
+version = "0.1.0"
+dependencies = [
+ "hcs-logic",
+ "sunbird-sdk",
+]
+
+[[package]]
 name = "hc-quick-mention"
 version = "0.1.0"
 dependencies = [
