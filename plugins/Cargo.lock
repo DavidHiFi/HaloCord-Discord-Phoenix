@@ -366,6 +366,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "hc-better-gif-alt-text"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
 name = "hc-better-gif-load"
 version = "0.1.0"
 dependencies = [
@@ -494,6 +501,13 @@ dependencies = [
 [[package]]
 name = "hc-calendar"
 version = "0.1.2"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
+name = "hc-camera-sounds"
+version = "0.1.0"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -881,6 +895,14 @@ dependencies = [
 name = "hc-event-pinner"
 version = "0.1.0"
 dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
+name = "hc-exit-sounds"
+version = "0.1.0"
+dependencies = [
+ "hcs-logic",
  "sunbird-sdk",
 ]
 
