@@ -1,0 +1,1 @@
+- **Force Mono:** new plugin that plays everyone in a call in centred mono, so nobody can pan around your ears. Its button by your name turns it on and off. Ported from TestCord. Windows only and off at first.
