@@ -1,184 +1,131 @@
-//! Words for what solo changed, and the Solo group's plain rules.
+//! Solo groups, and how loud each person in the call is while someone is soloed.
 
-/// The toast after soloing someone, from how many others it muted.
-#[must_use]
-pub fn solo_note(muted: usize) -> String {
-   match muted {
-      0 => "Solo on. Nobody else needed muting".to_owned(),
-      1 => "Solo on. Muted 1 other person for you".to_owned(),
-      count => format!("Solo on. Muted {count} other people for you"),
-   }
+/// A named group of people soloed together.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Group {
+   pub id:     String,
+   pub name:   String,
+   pub users:  Vec<u64>,
+   /// How loud its people are while it is soloed, in percent.
+   pub volume: u32,
 }
 
-/// The toast after ending solo, from how many people it unmuted.
-#[must_use]
-pub fn stop_note(unmuted: usize) -> String {
-   match unmuted {
-      0 => "Solo off".to_owned(),
-      1 => "Solo off. Unmuted 1 person".to_owned(),
-      count => format!("Solo off. Unmuted {count} people"),
-   }
+/// Who is soloed.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Target {
+   User(u64),
+   Group(String),
 }
 
-/// The toast after soloing the group, from how many others it muted and how many of the group
-/// are in the call.
+/// How someone should sound. `volume` is in percent, and `None` leaves it as it is.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Sound {
+   pub muted:  bool,
+   pub volume: Option<u32>,
+}
+
+/// The three empty groups a new setup starts with.
 #[must_use]
-pub fn group_note(muted: usize, heard: usize) -> String {
-   let heard = match heard {
-      0 => "nobody from your Solo group is here yet".to_owned(),
-      1 => "hearing 1 person from your Solo group".to_owned(),
-      count => format!("hearing {count} people from your Solo group"),
+pub fn defaults(now: u64) -> Vec<Group> {
+   (1..=3)
+      .map(|number| Group {
+         id:     format!("default-{now}-{number}"),
+         name:   format!("Group {number}"),
+         users:  Vec::new(),
+         volume: 100,
+      })
+      .collect()
+}
+
+/// Puts `user` into the group `id`, or takes them out of it.
+pub fn place(groups: &mut [Group], id: &str, user: u64, inside: bool) {
+   let Some(group) = groups.iter_mut().find(|group| group.id == id) else {
+      return;
    };
-   match muted {
-      0 => format!("Solo group on, {heard}. Nobody else needed muting"),
-      1 => format!("Solo group on, {heard}. Muted 1 other person for you"),
-      count => format!("Solo group on, {heard}. Muted {count} other people for you"),
+   group.users.retain(|&other| other != user);
+   if inside {
+      group.users.push(user);
    }
 }
 
-/// The people in the Solo group setting: ids separated by commas, spaces or new lines, each once,
-/// in order. Anything that isn't an id is skipped.
+/// How `user` should sound while `target` is soloed. `background` is the volume of everyone who
+/// is not, and 0 mutes them.
 #[must_use]
-pub fn group(text: &str) -> Vec<u64> {
-   let mut ids = Vec::new();
-   for word in text.split(|c: char| c == ',' || c.is_whitespace()) {
-      if let Ok(id) = word.trim().parse::<u64>()
-         && id != 0
-         && !ids.contains(&id)
-      {
-         ids.push(id);
-      }
+pub fn sound(user: u64, target: &Target, groups: &[Group], friend: bool, background: u32) -> Sound {
+   let kept = match target {
+      Target::User(soloed) => (*soloed == user).then_some(100),
+      Target::Group(id) => groups
+         .iter()
+         .find(|group| group.id == *id && group.users.contains(&user))
+         .map(|group| group.volume),
+   };
+   match kept.or_else(|| friend.then_some(100)) {
+      Some(volume) => Sound { muted: false, volume: Some(volume) },
+      None if background == 0 => Sound { muted: true, volume: None },
+      None => Sound { muted: false, volume: Some(background) },
    }
-   ids
 }
 
-/// The Solo group setting's text for `ids`.
+/// A whole percent from a slider, no higher than `most`.
 #[must_use]
-pub fn render(ids: &[u64]) -> String {
-   ids.iter().map(u64::to_string).collect::<Vec<_>>().join(", ")
-}
-
-/// The setting's text with `id` added at the end, unless it is there already.
-#[must_use]
-pub fn with(text: &str, id: u64) -> String {
-   let mut ids = group(text);
-   if !ids.contains(&id) {
-      ids.push(id);
-   }
-   render(&ids)
-}
-
-/// The setting's text without `id`.
-#[must_use]
-pub fn without(text: &str, id: u64) -> String {
-   let ids = group(text).into_iter().filter(|&other| other != id).collect::<Vec<_>>();
-   render(&ids)
-}
-
-/// Whether a group solo mutes `user` (unless they are muted by hand already): everyone in the
-/// call but the account itself and the group.
-#[must_use]
-pub fn outsider(user: u64, me: Option<u64>, group: &[u64]) -> bool {
-   Some(user) != me && !group.contains(&user)
-}
-
-/// Whether someone who just came into `channel` gets muted by the group solo running in `mine`.
-#[must_use]
-pub fn mutes_newcomer(user: u64, channel: Option<u64>, mine: Option<u64>, me: Option<u64>, group: &[u64], muted: &[u64]) -> bool {
-   channel.is_some() && channel == mine && Some(user) != me && !group.contains(&user) && !muted.contains(&user)
-}
-
-/// Whether the account row button shows: switched on, and soloing, or in a call with a group.
-#[must_use]
-pub const fn button_shown(on: bool, soloing: bool, in_call: bool, group_size: usize) -> bool {
-   on && (soloing || (in_call && group_size > 0))
-}
-
-/// A group solo kept between starts, as stored: a JSON list of id strings (storage takes only
-/// JSON), its voice channel first, then the people it muted.
-#[must_use]
-pub fn encode(channel: u64, muted: &[u64]) -> String {
-   let ids = std::iter::once(channel).chain(muted.iter().copied());
-   format!("[{}]", ids.map(|id| format!("\"{id}\"")).collect::<Vec<_>>().join(","))
-}
-
-/// A group solo kept between starts, from storage: its voice channel and the people it muted.
-#[must_use]
-pub fn decode(text: &str) -> Option<(u64, Vec<u64>)> {
-   let mut ids = group(&text.replace(['[', ']', '"'], " ")).into_iter();
-   let channel = ids.next()?;
-   Some((channel, ids.collect()))
+pub fn percent(value: &str, most: u32) -> Option<u32> {
+   let value = value.trim().parse::<f64>().ok().filter(|value| value.is_finite())?;
+   let value = value.round().clamp(0.0, f64::from(most));
+   (0..=most).find(|&whole| f64::from(whole) >= value)
 }
 
 #[cfg(test)]
 mod tests {
    use super::*;
 
-   #[test]
-   fn counts_read_well() {
-      assert_eq!(solo_note(0), "Solo on. Nobody else needed muting");
-      assert_eq!(solo_note(1), "Solo on. Muted 1 other person for you");
-      assert_eq!(solo_note(4), "Solo on. Muted 4 other people for you");
-      assert_eq!(stop_note(0), "Solo off");
-      assert_eq!(stop_note(2), "Solo off. Unmuted 2 people");
-      assert_eq!(group_note(3, 2), "Solo group on, hearing 2 people from your Solo group. Muted 3 other people for you");
-      assert_eq!(group_note(0, 1), "Solo group on, hearing 1 person from your Solo group. Nobody else needed muting");
-      assert_eq!(group_note(1, 0), "Solo group on, nobody from your Solo group is here yet. Muted 1 other person for you");
+   fn groups() -> Vec<Group> {
+      let mut groups = defaults(5);
+      place(&mut groups, "default-5-1", 11, true);
+      groups[0].volume = 140;
+      groups
    }
 
    #[test]
-   fn the_group_reads_ids_once() {
-      assert_eq!(group(""), Vec::<u64>::new());
-      assert_eq!(group("11, 22,33\n44 22"), vec![11, 22, 33, 44]);
-      assert_eq!(group("11, someone, 0, -5, 22"), vec![11, 22]);
-      assert_eq!(render(&[11, 22]), "11, 22");
+   fn three_groups_to_start_with() {
+      let groups = defaults(5);
+      let names: Vec<_> = groups.iter().map(|group| group.name.as_str()).collect();
+      assert_eq!(names, ["Group 1", "Group 2", "Group 3"]);
+      assert!(groups.iter().all(|group| group.users.is_empty() && group.volume == 100));
    }
 
    #[test]
-   fn people_join_and_leave_the_group() {
-      assert_eq!(with("", 11), "11");
-      assert_eq!(with("11, 22", 33), "11, 22, 33");
-      assert_eq!(with("11, 22", 22), "11, 22");
-      assert_eq!(without("11, 22, 33", 22), "11, 33");
-      assert_eq!(without("11", 11), "");
-      assert_eq!(without("11", 99), "11");
+   fn people_are_in_a_group_once() {
+      let mut groups = groups();
+      place(&mut groups, "default-5-1", 11, true);
+      assert_eq!(groups[0].users, [11]);
+      place(&mut groups, "default-5-1", 11, false);
+      assert!(groups[0].users.is_empty());
+      place(&mut groups, "gone", 11, true);
+      assert!(groups.iter().all(|group| group.users.is_empty()));
    }
 
    #[test]
-   fn a_group_solo_mutes_only_outsiders() {
-      assert!(outsider(4, Some(1), &[2, 9]));
-      assert!(!outsider(1, Some(1), &[2, 9]));
-      assert!(!outsider(2, Some(1), &[2, 9]));
-      assert!(outsider(1, None, &[]));
+   fn only_the_soloed_person_is_heard() {
+      let target = Target::User(11);
+      assert_eq!(sound(11, &target, &[], false, 0), Sound { muted: false, volume: Some(100) });
+      assert_eq!(sound(12, &target, &[], false, 0), Sound { muted: true, volume: None });
+      assert_eq!(sound(12, &target, &[], false, 30), Sound { muted: false, volume: Some(30) });
    }
 
    #[test]
-   fn newcomers_to_the_call_are_muted_once() {
-      let group = [2];
-      assert!(mutes_newcomer(7, Some(100), Some(100), Some(1), &group, &[]));
-      assert!(!mutes_newcomer(7, Some(100), Some(100), Some(1), &group, &[7]));
-      assert!(!mutes_newcomer(2, Some(100), Some(100), Some(1), &group, &[]));
-      assert!(!mutes_newcomer(1, Some(100), Some(100), Some(1), &group, &[]));
-      assert!(!mutes_newcomer(7, Some(200), Some(100), Some(1), &group, &[]));
-      assert!(!mutes_newcomer(7, None, None, Some(1), &group, &[]));
+   fn groups_use_their_own_volume_and_friends_stay_normal() {
+      let target = Target::Group("default-5-1".to_owned());
+      assert_eq!(sound(11, &target, &groups(), true, 0).volume, Some(140));
+      assert_eq!(sound(12, &target, &groups(), true, 0), Sound { muted: false, volume: Some(100) });
+      assert!(sound(12, &target, &groups(), false, 0).muted);
    }
 
    #[test]
-   fn the_button_shows_in_calls_with_a_group_or_while_soloing() {
-      assert!(button_shown(true, true, false, 0));
-      assert!(button_shown(true, false, true, 3));
-      assert!(!button_shown(true, false, true, 0));
-      assert!(!button_shown(true, false, false, 3));
-      assert!(!button_shown(false, true, true, 3));
-   }
-
-   #[test]
-   fn the_muted_list_survives_storage() {
-      assert_eq!(encode(100, &[5, 6, 7]), "[\"100\",\"5\",\"6\",\"7\"]");
-      assert_eq!(encode(100, &[]), "[\"100\"]");
-      assert_eq!(decode(&encode(100, &[5, 6, 7])), Some((100, vec![5, 6, 7])));
-      assert_eq!(decode("[\"100\"]"), Some((100, vec![])));
-      assert_eq!(decode("[]"), None);
-      assert_eq!(decode(""), None);
+   fn sliders_read_as_whole_percents() {
+      assert_eq!(percent("85.0", 200), Some(85));
+      assert_eq!(percent("84.6", 200), Some(85));
+      assert_eq!(percent("999", 200), Some(200));
+      assert_eq!(percent("-3", 200), Some(0));
+      assert_eq!(percent("x", 200), None);
    }
 }

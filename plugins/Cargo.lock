@@ -2262,8 +2262,9 @@ dependencies = [
 
 [[package]]
 name = "hc-solo-audio"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
+ "hcs-logic",
  "sunbird-sdk",
 ]
 
@@ -2665,6 +2666,13 @@ dependencies = [
 
 [[package]]
 name = "hc-vibe-check"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
+name = "hc-view-icons"
 version = "0.1.0"
 dependencies = [
  "sunbird-sdk",
