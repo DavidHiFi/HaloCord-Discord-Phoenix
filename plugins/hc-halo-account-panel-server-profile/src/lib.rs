@@ -60,8 +60,9 @@ enum Hook {
    MemberUpdate,
 }
 
-/// How often the open server is looked at; the client has no event for switching channels.
-const LOOK_MS: u32 = 700;
+/// How often the open server is looked at. `place_changed` tells of another chat at once; this
+/// sees the chat close, and a changed profile.
+const LOOK_MS: u32 = 2000;
 
 #[derive(Default)]
 struct State {
@@ -164,10 +165,28 @@ async fn draw(guild: Option<u64>) {
    };
    write(Level::Info, &format!("account-panel-server-profile: panel {what}"));
    STATE.with_borrow(|state| {
-      if let Some(user_panel) = &state.panel {
+      // Another server may have opened while the cache answered; its own draw shows it.
+      if state.drawn == guild
+         && let Some(user_panel) = &state.panel
+      {
          user_panel.update(panel.as_ref());
       }
    });
+}
+
+/// Draws the panel when the open server or the profile changed. Before the host holds the panel
+/// there is nothing to draw on, and `watch` looks again.
+async fn look() {
+   let guild = place_with_guild().await.guild;
+   let due = STATE.with_borrow_mut(|state| {
+      let due = state.stale || state.drawn != guild;
+      state.drawn = guild;
+      state.stale = false;
+      due
+   });
+   if due {
+      draw(guild).await;
+   }
 }
 
 async fn watch() {
@@ -193,16 +212,7 @@ async fn watch() {
          told = true;
          log("the user area is not ready, retrying");
       }
-      let guild = place_with_guild().await.guild;
-      let due = STATE.with_borrow_mut(|state| {
-         let due = state.stale || state.drawn != guild;
-         state.drawn = guild;
-         state.stale = false;
-         due
-      });
-      if due {
-         draw(guild).await;
-      }
+      look().await;
       sleep(LOOK_MS).await;
    }
 }
@@ -247,7 +257,7 @@ struct AccountPanelServerProfile;
    tags: Hook,
    grants: [gateway],
    description: "In a server where you set a nickname or server picture, shows them above your account row",
-   version: "0.1.0",
+   version: "0.1.1",
    author: "Halo",
 )]
 impl Plugin for AccountPanelServerProfile {
@@ -273,6 +283,10 @@ impl Plugin for AccountPanelServerProfile {
 
    async fn deferred(_tag: Hook, _id: u64) {
       watch().await;
+   }
+
+   async fn place_changed(_place: sunbird::plugin::types::Place) {
+      look().await;
    }
 
    async fn gateway_event(_tag: Hook, payload: &Payload) {

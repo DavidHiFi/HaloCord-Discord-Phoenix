@@ -46,8 +46,8 @@ use sunbird_sdk::Slot;
 struct Options {
    #[setting(
       key = "showButton",
-      title = "Button in the header",
-      description = "Show a Webhook Send button at the top right of the channel header",
+      title = "Button in the title bar",
+      description = "Show a Webhook Send button at the top right, beside the window buttons",
       default = true
    )]
    icon:  bool,
@@ -194,7 +194,7 @@ fn sync_button(options: &Options) {
       active:   false,
       disabled: false,
    });
-   match Node::create(BUTTON, &look).and_then(|node| mount(Slot::HeaderActions.name(), &node)) {
+   match Node::create(BUTTON, &look).and_then(|node| mount("title-bar", &node).or_else(|_| mount(Slot::HeaderActions.name(), &node))) {
       Ok(mounted) => STATE.with_borrow_mut(|state| state.button = Some(mounted)),
       Err(err) => toast(&format!("Webhook Send has no button: {}", err.name())),
    }
@@ -492,7 +492,7 @@ struct WebhookSend;
    settings: Options,
    grants: [http],
    description: "Send messages and embeds through a Discord webhook link, with saved webhooks",
-   version: "0.1.1",
+   version: "0.1.2",
    author: "DavidHiFi",
    enabled: false,
 )]

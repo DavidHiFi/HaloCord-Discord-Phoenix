@@ -87,8 +87,14 @@ struct Options {
 const MIC: u32 = 1;
 const RADAR: u32 = 2;
 const SAVED: &str = "offTheRadar";
-const MIC_SVG: &str = r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5.3-3a5.3 5.3 0 0 1-10.6 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11z"/></svg>"#;
-const RADAR_SVG: &str = r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5c0 .6-.1 1.3-.4 1.8l2.9 2.9A11.8 11.8 0 0 0 23 12 11.8 11.8 0 0 0 8.2 6.4l2.2 2.2c.5-.3 1.1-.4 1.6-.4zM2 4.3l2.7 2.7A11.8 11.8 0 0 0 1 12a11.8 11.8 0 0 0 15.4 6.7l.4.4 2.9 2.9 1.3-1.3L3.3 3zm5.5 5.5 1.6 1.6-.1.6a3 3 0 0 0 3 3l.6-.1 1.6 1.6A5 5 0 0 1 7 12c0-.8.2-1.5.5-2.2zm4.3-.8L15 12.2V12a3 3 0 0 0-3-3z"/></svg>"#;
+/// The original's MicLoopbackIcon.
+const MIC_SVG: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"><rect x="9" y="4" width="6" height="10" rx="3" stroke="currentColor" stroke-width="1.6"/><path d="M7 10a5 5 0 0 0 10 0" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M12 15v4m-3 1h6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M6 7c-1.333 1.333-1.333 4.667 0 6m12-6c1.333 1.333 1.333 4.667 0 6" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="2 2"/></svg>"##;
+/// [`MIC_SVG`] struck through, as the original draws it while off.
+const MIC_SVG_OFF: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"><mask id="line"><rect width="24" height="24" fill="#ffffff"/><line x1="22" y1="2" x2="2" y2="22" stroke="#000000" stroke-width="6" stroke-linecap="round"/></mask><g mask="url(#line)"><rect x="9" y="4" width="6" height="10" rx="3" stroke="currentColor" stroke-width="1.6"/><path d="M7 10a5 5 0 0 0 10 0" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M12 15v4m-3 1h6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M6 7c-1.333 1.333-1.333 4.667 0 6m12-6c1.333 1.333 1.333 4.667 0 6" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="2 2"/></g><line x1="22" y1="2" x2="2" y2="22" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>"##;
+/// The original's RadarIcon.
+const RADAR_SVG: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"><g stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11.291 11.295a1 1 0 0 0 .709 1.705v8c2.488 0 4.74 -1.01 6.37 -2.642m1.675 -2.319a8.962 8.962 0 0 0 .955 -4.039h-5"/><path d="M16 9a5 5 0 0 0 -5.063 -1.88m-2.466 1.347a5 5 0 0 0 .53 7.535"/><path d="M20.486 9a9 9 0 0 0 -12.525 -5.032m-2.317 1.675a9 9 0 0 0 3.36 14.852"/></g></svg>"##;
+/// [`RADAR_SVG`] struck through, as the original draws it while off.
+const RADAR_SVG_OFF: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"><mask id="line"><rect width="24" height="24" fill="#ffffff"/><line x1="22" y1="2" x2="2" y2="22" stroke="#000000" stroke-width="6" stroke-linecap="round"/></mask><g mask="url(#line)"><g stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11.291 11.295a1 1 0 0 0 .709 1.705v8c2.488 0 4.74 -1.01 6.37 -2.642m1.675 -2.319a8.962 8.962 0 0 0 .955 -4.039h-5"/><path d="M16 9a5 5 0 0 0 -5.063 -1.88m-2.466 1.347a5 5 0 0 0 .53 7.535"/><path d="M20.486 9a9 9 0 0 0 -12.525 -5.032m-2.317 1.675a9 9 0 0 0 3.36 14.852"/></g></g><line x1="22" y1="2" x2="2" y2="22" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>"##;
 
 #[derive(Default)]
 struct State {
@@ -119,7 +125,7 @@ fn button(label: &str, svg: &str, active: bool) -> Component {
    Component::Button(Button {
       label: label.to_owned(),
       icon: Some(Icon::Svg(svg.to_owned())),
-      style: ButtonStyle::Icon,
+      style: if active { ButtonStyle::Icon } else { ButtonStyle::Danger },
       active,
       disabled: false,
    })
@@ -127,18 +133,18 @@ fn button(label: &str, svg: &str, active: bool) -> Component {
 
 fn mic_button() -> Component {
    let on = STATE.with_borrow(|state| state.testing);
-   button(if on { "Stop mic test" } else { "Mic test" }, MIC_SVG, on)
+   button("Mic Test Loopback", if on { MIC_SVG } else { MIC_SVG_OFF }, on)
 }
 
 fn radar_button() -> Component {
    let on = STATE.with_borrow(|state| state.radar_saved.is_some());
    button(
       if on {
-         "Off the radar (on)"
+         "Off The Radar (on)"
       } else {
-         "Off the radar (off)"
+         "Off The Radar (off)"
       },
-      RADAR_SVG,
+      if on { RADAR_SVG } else { RADAR_SVG_OFF },
       on,
    )
 }
@@ -246,10 +252,10 @@ async fn mic_toggle() {
          state.testing = false;
          state.deafened = false;
       });
-      note("Mic test off");
+      note("Mic test loopback disabled");
    } else {
       if !set_mic_test(true).await {
-         toast("Couldn't start the mic test");
+         toast("Failed to start mic test loopback");
          return;
       }
       let (in_call, deaf) = voice().await;
@@ -259,7 +265,7 @@ async fn mic_toggle() {
          state.testing = true;
          state.deafened = deafen;
       });
-      note("Mic test on: you hear your own mic");
+      note("Mic test loopback enabled");
    }
    redraw();
 }
@@ -360,7 +366,7 @@ struct BetterUserTools;
    settings: Options,
    grants: [discord_read, discord_write],
    description: "Adds a mic test button and an Off the radar button to the account row. Off the radar changes the status others see",
-   version: "0.1.0",
+   version: "0.1.1",
    author: "SickoHours",
    enabled: false,
 )]

@@ -40,6 +40,88 @@ pub fn emojis(content: &str) -> Vec<Emoji> {
    found
 }
 
+/// Custom emojis written as picture links, like `https://cdn.discordapp.com/emojis/1.gif?name=x`.
+#[must_use]
+pub fn linked(content: &str) -> Vec<Emoji> {
+   content
+      .split("https://cdn.discordapp.com/emojis/")
+      .skip(1)
+      .filter_map(|rest| {
+         let link = rest.split(|c: char| c.is_whitespace() || matches!(c, ')' | '>')).next()?;
+         let (id, ending) = link.split_once('.')?;
+         let (kind, query) = ending.split_once('?').unwrap_or((ending, ""));
+         let field = |key: &str| query.split('&').find_map(|part| part.strip_prefix(key)?.strip_prefix('='));
+         Some(Emoji {
+            name:     field("name").unwrap_or("FakeNitroEmoji").to_owned(),
+            id:       id.parse().ok()?,
+            animated: kind == "gif" || field("animated") == Some("true"),
+         })
+      })
+      .collect()
+}
+
+/// `more` added to `found`, leaving out the ones already there.
+pub fn add_new(found: &mut Vec<Emoji>, more: Vec<Emoji>) {
+   for emoji in more {
+      if !found.iter().any(|seen| seen.id == emoji.id) {
+         found.push(emoji);
+      }
+   }
+}
+
+/// A sticker's picture.
+#[must_use]
+pub fn sticker_url(id: u64, gif: bool) -> String {
+   let ending = if gif { "gif" } else { "png" };
+   format!("https://media.discordapp.net/stickers/{id}.{ending}?size=512&lossless=true&animated=true")
+}
+
+/// An attached picture's address, shrunk to fit an emoji.
+#[must_use]
+pub fn shrunk(url: &str, size: u32) -> String {
+   let joint = if !url.contains('?') {
+      "?"
+   } else if url.ends_with(['?', '&']) {
+      ""
+   } else {
+      "&"
+   };
+   format!("{url}{joint}width={size}&height={size}")
+}
+
+/// A file name without its ending.
+#[must_use]
+pub fn stem(filename: &str) -> &str {
+   filename.rsplit_once('.').map_or(filename, |(stem, _)| stem)
+}
+
+/// Whether Discord takes `name` for an emoji or, with `sticker`, for a sticker.
+#[must_use]
+pub fn name_fits(name: &str, sticker: bool) -> bool {
+   let length = name.chars().count();
+   if sticker {
+      (2..=30).contains(&length)
+   } else {
+      (2..=32).contains(&length) && name.chars().all(|c| c.is_ascii_alphanumeric() || c == '_')
+   }
+}
+
+/// The body for a new name, and for a sticker its description and related emoji.
+#[must_use]
+pub fn edit_body(name: &str, sticker: Option<(&str, &str)>) -> String {
+   sticker.map_or_else(
+      || format!("{{\"name\":{}}}", quote(name)),
+      |(description, tags)| {
+         format!(
+            "{{\"name\":{},\"description\":{},\"tags\":{}}}",
+            quote(name),
+            quote(description),
+            quote(tags)
+         )
+      },
+   )
+}
+
 fn one(inner: &str) -> Option<Emoji> {
    let (animated, inner) = match inner.strip_prefix("a:") {
       Some(rest) => (true, rest),
@@ -80,10 +162,9 @@ pub fn upload_name(prefix: &str, name: &str) -> String {
 
 /// The body for `POST /guilds/{id}/emojis`.
 #[must_use]
-pub fn create_body(name: &str, animated: bool, bytes: &[u8]) -> String {
-   let kind = if animated { "gif" } else { "png" };
+pub fn create_body(name: &str, kind: &str, bytes: &[u8]) -> String {
    format!(
-      "{{\"name\":{},\"image\":\"data:image/{kind};base64,{}\"}}",
+      "{{\"name\":{},\"image\":\"data:{kind};base64,{}\"}}",
       quote(name),
       base64(bytes)
    )
@@ -206,7 +287,7 @@ mod tests {
       assert_eq!(upload_name("", "a"), "a_");
       assert_eq!(upload_name("", &"z".repeat(40)).len(), 32);
       let body = r#"{"name":"hi","image":"data:image/png;base64,Zm9v"}"#;
-      assert_eq!(create_body("hi", false, b"foo"), body);
+      assert_eq!(create_body("hi", "image/png", b"foo"), body);
       assert_eq!(base64(b"fo"), "Zm8=");
    }
 
@@ -225,5 +306,36 @@ mod tests {
       assert_eq!(image_size(99_999.0), 4096);
       assert_eq!(plural(1, "emoji"), "1 emoji");
       assert_eq!(plural(3, "emoji"), "3 emojis");
+   }
+
+   #[test]
+   fn reads_links() {
+      let found = linked("a https://cdn.discordapp.com/emojis/12.webp?size=48&name=cat&animated=true b");
+      assert_eq!(found, vec![Emoji { name: "cat".to_owned(), id: 12, animated: true }]);
+      assert_eq!(linked("[x](https://cdn.discordapp.com/emojis/7.gif)")[0].name, "FakeNitroEmoji");
+      assert!(linked("https://cdn.discordapp.com/emojis/no.gif").is_empty());
+      let mut all = found.clone();
+      add_new(&mut all, found);
+      assert_eq!(all.len(), 1);
+   }
+
+   #[test]
+   fn shrinks_pictures() {
+      assert_eq!(shrunk("https://x/a.png", 128), "https://x/a.png?width=128&height=128");
+      assert_eq!(shrunk("https://x/a.png?ex=1&", 64), "https://x/a.png?ex=1&width=64&height=64");
+      assert_eq!(shrunk("https://x/a.png?ex=1", 64), "https://x/a.png?ex=1&width=64&height=64");
+      assert_eq!(stem("my.cat.png"), "my.cat");
+      assert_eq!(stem("cat"), "cat");
+      assert!(sticker_url(5, true).contains("/stickers/5.gif?"));
+   }
+
+   #[test]
+   fn edits() {
+      assert!(name_fits("cat_1", false));
+      assert!(!name_fits("cat 1", false));
+      assert!(name_fits("cat 1", true));
+      assert!(!name_fits("c", true));
+      assert_eq!(edit_body("cat", None), r#"{"name":"cat"}"#);
+      assert_eq!(edit_body("cat", Some(("a \"b\"", "x"))), r#"{"name":"cat","description":"a \"b\"","tags":"x"}"#);
    }
 }

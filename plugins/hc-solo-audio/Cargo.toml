@@ -1,6 +1,6 @@
 [package]
 name              = "hc-solo-audio"
-version           = "0.2.0"
+version           = "0.3.0"
 edition.workspace = true
 license.workspace = true
 publish.workspace = true
@@ -9,10 +9,11 @@ publish.workspace = true
 crate-type = [ "cdylib" ]
 
 [dependencies]
+hcs-logic   = { workspace = true }
 sunbird-sdk = { workspace = true }
 
 [package.metadata.hcs]
 section = "Voice"
-blurb   = '''**Solo Audio:** Right-click someone in voice and pick Solo to hear only them. Only you hear the change.'''
+blurb   = '''**Solo Audio:** A button near mute and deafen that opens a panel to solo one person or a saved group in your call.'''
 source    = "TestCord"
 developer = "you"

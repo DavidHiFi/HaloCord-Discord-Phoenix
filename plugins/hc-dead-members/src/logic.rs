@@ -17,9 +17,21 @@ pub fn mark(standing: Standing) -> Option<String> {
    (standing == Standing::Left).then(|| "✕".to_owned())
 }
 
+/// `name` with a line through every letter.
+#[must_use]
+pub fn struck(name: &str) -> String {
+   name.chars().flat_map(|letter| [letter, '\u{0336}']).collect()
+}
+
 #[cfg(test)]
 mod tests {
    use super::*;
+
+   #[test]
+   fn strikes_every_letter() {
+      assert_eq!(struck("Al"), "A\u{0336}l\u{0336}");
+      assert_eq!(struck(""), "");
+   }
 
    #[test]
    fn marks() {

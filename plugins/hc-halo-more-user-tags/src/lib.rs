@@ -1,8 +1,10 @@
 //! More user tags: Halo's MoreUserTags. In the open server, a tag after a member's name on
 //! messages and in the member list for what they may do there: Owner, Admin, Staff (runs the
 //! server, its channels or roles), Mod (deletes messages, kicks or bans), VC Mod (moves or mutes
-//! people in calls) or Chat Mod (times people out), the first that fits. Roles come from what
-//! Discord already keeps. Use it in place of Staff Tag, not beside it.
+//! people in calls) or Chat Mod (times people out), the first that fits, counting the open channel's
+//! own permissions. Webhook messages get a Webhook tag once one arrives while the server is open,
+//! since only the message itself says it came from a webhook. Roles come from what Discord already
+//! keeps. Use it in place of Staff Tag, not beside it.
 mod logic;
 
 use std::{
@@ -13,17 +15,16 @@ use std::{
    },
 };
 
-use logic::Tag as Kind;
+use logic::{
+   Overwrite,
+   Tag as Kind,
+};
 use sunbird::plugin::{
    gateway::{
       Filter,
       Payload,
       Subscription,
       subscribe,
-   },
-   host::{
-      defer,
-      sleep,
    },
    json::Value,
    log::{
@@ -46,6 +47,16 @@ use sunbird_sdk::{
    Decoration,
    Event,
 };
+
+#[derive(Clone, Copy, PartialEq, Eq, sunbird_sdk::Choice)]
+enum Place {
+   #[choice(value = "both", label = "Messages and lists")]
+   Both,
+   #[choice(value = "messages", label = "Messages only")]
+   Messages,
+   #[choice(value = "lists", label = "Lists only")]
+   Lists,
+}
 
 #[derive(sunbird_sdk::Settings)]
 struct Options {
@@ -77,33 +88,96 @@ struct Options {
    member_list: bool,
    #[setting(key = "skipBots", title = "Skip bots", description = "No tag on bots", default = false)]
    skip_bots:   bool,
+   #[setting(key = "webhook", title = "Webhook", description = "Messages sent by webhooks", default = true)]
+   webhook:     bool,
+   #[setting(
+      key = "showWebhookTagFully",
+      title = "Webhook tag on followed channels",
+      description = "Show the Webhook tag on messages that come from followed announcement channels too",
+      default = false
+   )]
+   followed:    bool,
+   #[setting(key = "ownerText", title = "Owner tag text", description = "Text on the tag. Empty uses Owner", default = "Owner")]
+   owner_text: String,
+   #[setting(key = "ownerWhere", title = "Owner tag in", description = "Where this tag shows", default = Place::Both)]
+   owner_where: Place,
+   #[setting(key = "adminText", title = "Admin tag text", description = "Text on the tag. Empty uses Admin", default = "Admin")]
+   admin_text: String,
+   #[setting(key = "adminWhere", title = "Admin tag in", description = "Where this tag shows", default = Place::Both)]
+   admin_where: Place,
+   #[setting(key = "staffText", title = "Staff tag text", description = "Text on the tag. Empty uses Staff", default = "Staff")]
+   staff_text: String,
+   #[setting(key = "staffWhere", title = "Staff tag in", description = "Where this tag shows", default = Place::Both)]
+   staff_where: Place,
+   #[setting(key = "modText", title = "Mod tag text", description = "Text on the tag. Empty uses Mod", default = "Mod")]
+   mod_text: String,
+   #[setting(key = "modWhere", title = "Mod tag in", description = "Where this tag shows", default = Place::Both)]
+   mod_where: Place,
+   #[setting(key = "vcModText", title = "VC Mod tag text", description = "Text on the tag. Empty uses VC Mod", default = "VC Mod")]
+   vc_mod_text: String,
+   #[setting(key = "vcModWhere", title = "VC Mod tag in", description = "Where this tag shows", default = Place::Both)]
+   vc_mod_where: Place,
+   #[setting(key = "chatModText", title = "Chat Mod tag text", description = "Text on the tag. Empty uses Chat Mod", default = "Chat Mod")]
+   chat_mod_text: String,
+   #[setting(key = "chatModWhere", title = "Chat Mod tag in", description = "Where this tag shows", default = Place::Both)]
+   chat_mod_where: Place,
+   #[setting(key = "webhookText", title = "Webhook tag text", description = "Text on the tag. Empty uses Webhook", default = "Webhook")]
+   webhook_text: String,
+   #[setting(key = "webhookWhere", title = "Webhook tag in", description = "Where this tag shows", default = Place::Both)]
+   webhook_where: Place,
 }
 
 impl Options {
-   const fn wants(&self, tag: Kind) -> bool {
-      match tag {
-         Kind::Owner => self.owner,
-         Kind::Admin => self.admin,
-         Kind::Staff => self.staff,
-         Kind::Mod => self.moderator,
-         Kind::VcMod => self.vc_mod,
-         Kind::ChatMod => self.chat_mod,
+   const fn wants(&self, tag: Kind, on_message: bool) -> bool {
+      let (on, place) = match tag {
+         Kind::Webhook => (self.webhook, self.webhook_where),
+         Kind::Owner => (self.owner, self.owner_where),
+         Kind::Admin => (self.admin, self.admin_where),
+         Kind::Staff => (self.staff, self.staff_where),
+         Kind::Mod => (self.moderator, self.mod_where),
+         Kind::VcMod => (self.vc_mod, self.vc_mod_where),
+         Kind::ChatMod => (self.chat_mod, self.chat_mod_where),
+      };
+      on && match place {
+         Place::Both => true,
+         Place::Messages => on_message,
+         Place::Lists => !on_message,
       }
+   }
+
+   fn text(&self, tag: Kind) -> &str {
+      let text = match tag {
+         Kind::Webhook => &self.webhook_text,
+         Kind::Owner => &self.owner_text,
+         Kind::Admin => &self.admin_text,
+         Kind::Staff => &self.staff_text,
+         Kind::Mod => &self.mod_text,
+         Kind::VcMod => &self.vc_mod_text,
+         Kind::ChatMod => &self.chat_mod_text,
+      };
+      let text = text.trim();
+      if text.is_empty() { tag.label() } else { text }
    }
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, sunbird_sdk::Tag)]
 enum Hook {
    Created,
+   Roles,
    Author,
    Member,
-   Tick,
 }
 
 #[derive(Default)]
 struct State {
+   options: Option<Options>,
    guild:   Option<u64>,
+   channel: Option<u64>,
+   /// The open channel's permission overwrites.
+   rules:   Vec<Overwrite>,
    owner:   Option<u64>,
+   /// Webhooks seen posting, and whether the last post came from a followed channel.
+   hooked:  HashMap<u64, bool>,
    roles:   HashMap<u64, u64>,
    members: HashMap<u64, Vec<u64>>,
    bots:    HashSet<u64>,
@@ -169,11 +243,50 @@ async fn load(guild: u64) -> Loaded {
    (owner, roles, members, bots)
 }
 
-/// Follows the open server, loading its roles when it changes.
-async fn follow() {
+/// The permission overwrites on `channel`, from what Discord keeps.
+async fn rules(channel: u64) -> Vec<Overwrite> {
+   let query = "SELECT CAST(v AS TEXT) FROM channels WHERE k LIKE ? LIMIT 1";
+   let rows = sql(query.to_owned(), vec![logic::channel_pattern(channel)]).await.map(|rows| rows.rows).unwrap_or_default();
+   let Some(Cell::Text(text)) = rows.first().and_then(|row| row.first()) else {
+      return Vec::new();
+   };
+   Value::parse(text)
+      .and_then(|json| json.get("permission_overwrites"))
+      .map(|list| list.items())
+      .unwrap_or_default()
+      .iter()
+      .filter_map(|rule| {
+         Some(Overwrite {
+            id:     rule.get("id").as_ref().and_then(snowflake)?,
+            member: rule.get("type").and_then(|kind| kind.unsigned()) == Some(1),
+            allow:  rule.get("allow").as_ref().and_then(snowflake).unwrap_or(0),
+            deny:   rule.get("deny").as_ref().and_then(snowflake).unwrap_or(0),
+         })
+      })
+      .collect()
+}
+
+/// Follows the open channel and its server, loading the server's roles when it changes or when
+/// `again` says they may have.
+async fn follow(again: bool) {
    let place = place_with_guild().await;
    let guild = place.guild;
-   if STATE.with_borrow(|state| state.guild) == guild {
+   if !again && STATE.with_borrow(|state| state.channel == place.channel) {
+      return;
+   }
+   let found = match place.channel {
+      Some(channel) if guild.is_some() => rules(channel).await,
+      _ => Vec::new(),
+   };
+   if current_place().channel != place.channel {
+      return;
+   }
+   STATE.with_borrow_mut(|state| {
+      state.channel = place.channel;
+      state.rules = found;
+   });
+   if !again && STATE.with_borrow(|state| state.guild) == guild {
+      STATE.with_borrow(|state| redraw(state, None));
       return;
    }
    let loaded = match guild {
@@ -191,11 +304,11 @@ async fn follow() {
    }
    STATE.with_borrow_mut(|state| {
       state.guild = guild;
+      state.hooked.clear();
       (state.owner, state.roles, state.members, state.bots) = loaded;
       redraw(state, None);
    });
 }
-
 
 thread_local! {
    /// The last channel whose server was looked up, and that server.
@@ -236,47 +349,82 @@ struct MoreUserTags;
    settings: Options,
    grants: [gateway],
    enabled: false,
-   description: "More user tags: Owner, Admin, Staff, Mod, VC Mod or Chat Mod after names, by what each member may do in the server",
-   version: "0.1.0",
+   description: "More user tags: Webhook, Owner, Admin, Staff, Mod, VC Mod or Chat Mod after names, by what each member may do in the server",
+   version: "0.2.0",
    author: "Halo",
 )]
 impl Plugin for MoreUserTags {
    async fn init() -> Result<(), String> {
       let none = Filter { channel: None, guild: None, author: None };
-      let created =
-         subscribe(Hook::Created.into(), Event::MessageCreate.name(), none).map_err(|err| format!("messages: {}", err.name()))?;
+      let mut hooks =
+         vec![subscribe(Hook::Created.into(), Event::MessageCreate.name(), none).map_err(|err| format!("messages: {}", err.name()))?];
+      // A build that lacks one of these only misses role changes until the channel changes.
+      for event in ["GUILD_ROLE_CREATE", "GUILD_ROLE_UPDATE", "GUILD_ROLE_DELETE", "GUILD_MEMBER_UPDATE"] {
+         hooks.extend(subscribe(Hook::Roles.into(), event, none).ok());
+      }
       let author = decorate(Hook::Author.into(), Decoration::AuthorName.name(), 0)
          .map_err(|err| format!("author-name: {}", err.name()))?;
       let member = decorate(Hook::Member.into(), Decoration::MemberName.name(), 0)
          .map_err(|err| format!("member-name: {}", err.name()))?;
       STATE.with_borrow_mut(|state| {
-         state.hooks = vec![created];
+         state.options = Some(Options::load());
+         state.hooks = hooks;
          state.author = Some(author);
          state.member = Some(member);
       });
-      follow().await;
-      defer(Hook::Tick.into(), 0);
+      follow(false).await;
       Ok(())
    }
 
-   async fn setting_changed(_key: OptionsKey, _settings: Options) {
-      STATE.with_borrow(|state| redraw(state, None));
+   async fn setting_changed(_key: OptionsKey, settings: Options) {
+      STATE.with_borrow_mut(|state| {
+         state.options = Some(settings);
+         redraw(state, None);
+      });
    }
 
-   async fn deferred(tag: Hook, _id: u64) {
-      if tag != Hook::Tick {
+   async fn place_changed(_place: sunbird::plugin::types::Place) {
+      follow(false).await;
+   }
+
+   async fn gateway_event(tag: Hook, payload: &Payload) {
+      let json = payload.json();
+      if tag == Hook::Roles {
+         let guild = json.get("guild_id").as_ref().and_then(snowflake);
+         if guild.is_none() || STATE.with_borrow(|state| state.guild) != guild {
+            return;
+         }
+         let user = json.get("user").and_then(|user| user.get("id")).as_ref().and_then(snowflake);
+         if let Some(user) = user {
+            let member_roles = ids(json.get("roles"));
+            STATE.with_borrow_mut(|state| {
+               if state.members.get(&user) != Some(&member_roles) {
+                  state.members.insert(user, member_roles);
+                  redraw(state, Some(user));
+               }
+            });
+         } else {
+            follow(true).await;
+         }
          return;
       }
-      sleep(1000).await;
-      follow().await;
-      defer(Hook::Tick.into(), 0);
-   }
-
-   async fn gateway_event(_tag: Hook, payload: &Payload) {
-      let json = payload.json();
       let (Some(guild), Some(author)) = (json.get("guild_id").as_ref().and_then(snowflake), payload.author()) else {
          return;
       };
+      if json.get("webhook_id").as_ref().and_then(snowflake).is_some() {
+         // An interaction answer carries a webhook id too, but comes from an application.
+         if json.get("application_id").as_ref().and_then(snowflake).is_some() {
+            return;
+         }
+         let followed = json.get("type").and_then(|kind| kind.unsigned()) == Some(0)
+            && json.get("message_reference").is_some_and(|reference| reference.get("message_id").is_some());
+         STATE.with_borrow_mut(|state| {
+            if state.guild == Some(guild) && state.hooked.insert(author, followed) != Some(followed) {
+               redraw(state, Some(author));
+            }
+         });
+         return;
+      }
       let Some(member) = json.get("member") else { return };
       let member_roles = ids(member.get("roles"));
       let bot = json.get("author").and_then(|author| author.get("bot")).and_then(|bot| bot.boolean()).unwrap_or(false);
@@ -293,29 +441,34 @@ impl Plugin for MoreUserTags {
    }
 
    fn render(tag: Hook, user: u64) -> Option<Rendered> {
-      let options = Options::load();
-      if (tag == Hook::Author && !options.messages) || (tag == Hook::Member && !options.member_list) {
-         return None;
-      }
-      let found = STATE.with_borrow(|state| {
+      STATE.with_borrow(|state| {
+         let options = state.options.as_ref()?;
+         let on_message = tag == Hook::Author;
+         if if on_message { !options.messages } else { !options.member_list } {
+            return None;
+         }
          let guild = state.guild?;
-         if options.skip_bots && state.bots.contains(&user) {
+         let wanted = |tag| options.wants(tag, on_message);
+         let found = if let Some(followed) = state.hooked.get(&user) {
+            (wanted(Kind::Webhook) && (!followed || options.followed)).then_some(Kind::Webhook)
+         } else if options.skip_bots && state.bots.contains(&user) {
+            None
+         } else {
+            let known = state.members.get(&user);
+            if known.is_none() && state.owner != Some(user) {
+               return None;
+            }
+            let member_roles = known.map(Vec::as_slice).unwrap_or_default();
+            logic::tag(user, guild, state.owner, member_roles, &state.roles, &state.rules, wanted)
+         }?;
+         // Discord's member list crowns the owner itself.
+         if found == Kind::Owner && !on_message {
             return None;
          }
-         let known = state.members.get(&user);
-         if known.is_none() && state.owner != Some(user) {
-            return None;
-         }
-         let member_roles = known.map(Vec::as_slice).unwrap_or_default();
-         logic::tag(user, guild, state.owner, member_roles, &state.roles, |tag| options.wants(tag))
-      })?;
-      // Discord's member list crowns the owner itself.
-      if found == Kind::Owner && tag == Hook::Member {
-         return None;
-      }
-      Some(Rendered {
-         pieces: vec![Piece { text: found.label().to_owned(), color: Some(found.color()), icons: Vec::new() }],
-         tint:   None,
+         Some(Rendered {
+            pieces: vec![Piece { text: options.text(found).to_owned(), color: Some(found.color()), icons: Vec::new() }],
+            tint:   None,
+         })
       })
    }
 }

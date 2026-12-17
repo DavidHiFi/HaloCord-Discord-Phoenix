@@ -96,6 +96,53 @@ pub fn profile_patch(from: &Profile, pick: Pick, images: &Images) -> Option<Stri
    ])
 }
 
+/// One game on a profile widget.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Game {
+   pub id:      String,
+   pub comment: Option<String>,
+   pub tags:    Vec<String>,
+}
+
+/// One list of games on a profile, like the favourite game or the ones being played.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Widget {
+   pub id:    String,
+   pub kind:  String,
+   pub games: Vec<Game>,
+}
+
+/// The body for `PUT /users/@me/widgets`, which replaces every widget at once. Discord wants the
+/// games inside `data`, unlike the shape a profile reads back.
+#[must_use]
+pub fn widgets_body(widgets: &[Widget]) -> String {
+   let widgets: Vec<String> = widgets
+      .iter()
+      .map(|widget| {
+         let games: Vec<String> = widget
+            .games
+            .iter()
+            .map(|game| {
+               let tags: Vec<String> = game.tags.iter().map(|tag| quote(tag)).collect();
+               let comment = game
+                  .comment
+                  .as_deref()
+                  .map(|comment| format!(r#""comment":{},"#, quote(comment)))
+                  .unwrap_or_default();
+               format!(r#"{{"game_id":{},{comment}"tags":[{}]}}"#, quote(&game.id), tags.join(","))
+            })
+            .collect();
+         let kind = quote(&widget.kind);
+         format!(
+            r#"{{"id":{},"type":{kind},"data":{{"type":{kind},"games":[{}]}}}}"#,
+            quote(&widget.id),
+            games.join(",")
+         )
+      })
+      .collect();
+   format!(r#"{{"widgets":[{}]}}"#, widgets.join(","))
+}
+
 /// The stored backup: both bodies that put the profile back, under `user` and `profile`.
 #[must_use]
 pub fn backup(user: Option<&str>, profile: Option<&str>, saved_at: u64) -> String {
@@ -224,6 +271,18 @@ mod tests {
    #[test]
    fn backup_holds_both_bodies() {
       assert_eq!(backup(Some("{\"a\":1}"), None, 5), r#"{"user":{"a":1},"profile":null,"savedAt":5}"#);
+   }
+
+   #[test]
+   fn widgets_nest_their_games() {
+      assert_eq!(widgets_body(&[]), r#"{"widgets":[]}"#);
+      let game = Game { id: "7".to_owned(), comment: None, tags: vec!["a".to_owned()] };
+      let loved = Game { comment: Some("so \"good\"".to_owned()), tags: Vec::new(), ..game.clone() };
+      let widget = Widget { id: "1".to_owned(), kind: "played_games".to_owned(), games: vec![game, loved] };
+      assert_eq!(
+         widgets_body(&[widget]),
+         r#"{"widgets":[{"id":"1","type":"played_games","data":{"type":"played_games","games":[{"game_id":"7","tags":["a"]},{"game_id":"7","comment":"so \"good\"","tags":[]}]}}]}"#
+      );
    }
 
    #[test]

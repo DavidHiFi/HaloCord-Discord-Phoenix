@@ -71,7 +71,7 @@ pub fn set_args(profile: &str) -> Option<String> {
 /// The button's label for each state.
 #[must_use]
 pub const fn label(on: bool) -> &'static str {
-   if on { "Stereo mode: on (no voice processing)" } else { "Stereo mode: off (your normal voice settings)" }
+   if on { "Disable Stereo Mode" } else { "Enable Stereo Mode" }
 }
 
 /// Text after `"key":`, skipping spaces, or `None` when the key is missing.
@@ -163,7 +163,7 @@ mod tests {
 
    #[test]
    fn labels_say_the_state() {
-      assert!(label(true).contains("on"));
-      assert!(label(false).contains("off"));
+      assert_eq!(label(true), "Disable Stereo Mode");
+      assert_eq!(label(false), "Enable Stereo Mode");
    }
 }

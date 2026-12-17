@@ -1,5 +1,5 @@
 //! StreamProof: keeps Halo's stream preview, the still people see before they watch, from being
-//! uploaded, and puts HaloCord's shield in the chat header.
+//! uploaded, and puts HaloCord's shield in the title bar.
 //!
 //! - Phoenix sends the preview with `POST /streams/{key}/preview`; while "Hide your stream's
 //!   preview" is on, that request is dropped before it leaves.
@@ -70,8 +70,8 @@ struct Options {
    hide_preview:  bool,
    #[setting(
       key = "headerShield",
-      title = "Shield in the chat header",
-      description = "A shield button in the chat header that turns Discord's Streamer Mode on, and \
+      title = "Shield in the title bar",
+      description = "A shield button in the title bar that turns Discord's Streamer Mode on, and \
                      back off on a second press. Needs a Sunbird with the Streamer Mode switch for \
                      plugins",
       default = true
@@ -126,13 +126,13 @@ fn show(on: bool) {
       return;
    }
    let placed = Node::create(SHIELD, &look(holding()))
-      .and_then(|node| Ok((mount(Slot::HeaderActions.name(), &node)?, node)));
+      .and_then(|node| Ok((mount("title-bar", &node).or_else(|_| mount(Slot::HeaderActions.name(), &node))?, node)));
    match placed {
       Ok((mounted, node)) => {
-         write(Level::Info, "stream-proof: shield in the chat header");
+         write(Level::Info, "stream-proof: shield in the title bar");
          SHOWN.set(Some(Shown { node, _mounted: mounted }));
       },
-      Err(err) => write(Level::Warn, &format!("stream-proof: no header shield: {}", err.name())),
+      Err(err) => write(Level::Warn, &format!("stream-proof: no title bar shield: {}", err.name())),
    }
 }
 
@@ -165,8 +165,8 @@ struct StreamProof;
    platform: "desktop",
    settings: Options,
    grants: [discord_write],
-   description: "StreamProof: hides your Go Live preview from others, and a shield in the chat header turns Streamer Mode on and off",
-   version: "0.2.1",
+   description: "StreamProof: hides your Go Live preview from others, and a shield in the title bar turns Streamer Mode on and off",
+   version: "0.2.2",
    author: "Halo",
 )]
 impl Plugin for StreamProof {

@@ -29,8 +29,8 @@ use sunbird_sdk::Slot;
 struct Options {
    #[setting(
       key = "button",
-      title = "Button in the header",
-      description = "Show the restart button at the top right of the channel header",
+      title = "Button in the title bar",
+      description = "Show the restart button at the top right, beside the window buttons",
       default = true
    )]
    button:   bool,
@@ -78,7 +78,7 @@ fn sync_button(options: &Options) {
       return;
    }
    let mounted = Node::create(0, &look(&options.icon))
-      .and_then(|node| mount(Slot::HeaderActions.name(), &node));
+      .and_then(|node| mount("title-bar", &node).or_else(|_| mount(Slot::HeaderActions.name(), &node)));
    match mounted {
       Ok(mounted) => BUTTON.set(Some(mounted)),
       Err(err) => toast(&format!("Restart Button could not add its button: {}", err.name())),
@@ -122,7 +122,7 @@ struct RestartButton;
    settings: Options,
    grants: [],
    description: "Adds a button at the top right that restarts Discord",
-   version: "0.1.0",
+   version: "0.1.1",
    author: "DavidHiFi",
    enabled: true,
 )]

@@ -56,11 +56,8 @@ struct Options {
 }
 
 const BUTTON: u32 = 1;
-const STEREO: &str = concat!(
-   r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">"#,
-   r#"<path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3Z"/><path d="M7 11a5 5 0 0 0 10 0M12 16v4"/>"#,
-   r#"<path d="M4 7a8 8 0 0 0 0 8M20 7a8 8 0 0 1 0 8"/></svg>"#
-);
+/// The original's HeadphonesIcon.
+const STEREO: &str = r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"><path fill="currentColor" d="M12 3a9 9 0 0 0-8.95 10h1.87a5 5 0 0 1 4.1 2.13l1.37 1.97a3.1 3.1 0 0 1-.17 3.78 2.85 2.85 0 0 1-3.55.74 11 11 0 1 1 10.66 0c-1.27.71-2.73.23-3.55-.74a3.1 3.1 0 0 1-.17-3.78l1.38-1.97a5 5 0 0 1 4.1-2.13h1.86A9 9 0 0 0 12 3Z"/></svg>"#;
 
 struct Shown {
    node:     Node,
@@ -76,7 +73,7 @@ fn look(on: bool) -> Component {
    Component::Button(Button {
       label:    logic::label(on).to_owned(),
       icon:     Some(Icon::Svg(STEREO.to_owned())),
-      style:    ButtonStyle::Icon,
+      style:    if on { ButtonStyle::Icon } else { ButtonStyle::Danger },
       active:   on,
       disabled: false,
    })
@@ -145,7 +142,7 @@ async fn go(want_on: bool) {
             Ok(()) => {
                mark(true);
                write(Level::Info, &format!("hc-stereo-mode: studio (was {save})"));
-               Some("Stereo mode on: no voice processing")
+               Some("Stereo Mode ON - suppression off, stereo mic live")
             },
             Err(err) => {
                mark(false);
@@ -160,7 +157,7 @@ async fn go(want_on: bool) {
             mark(false);
             forget();
             write(Level::Info, &format!("hc-stereo-mode: {profile} again"));
-            Some("Stereo mode off: your normal voice settings are back")
+            Some("Stereo Mode OFF - your normal voice settings are restored")
          },
          Err(err) => {
             mark(true);
@@ -209,7 +206,7 @@ struct StereoMode;
    grants: [discord_write],
    enabled: false,
    description: "A button by your name that switches your mic between stereo with no voice processing and your normal voice settings",
-   version: "0.1.0",
+   version: "0.1.1",
    author: "HaloCord (from HaloCord's StereoMode)",
 )]
 impl Plugin for StereoMode {

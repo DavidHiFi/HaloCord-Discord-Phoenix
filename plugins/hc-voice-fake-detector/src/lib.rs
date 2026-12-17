@@ -9,7 +9,6 @@ use std::{
 };
 
 use logic::{
-   Fake,
    Sample,
    Tracker,
 };
@@ -20,6 +19,13 @@ use sunbird::plugin::{
       register,
    },
    discord::get,
+   discord_write::command,
+   gateway::{
+      Filter,
+      Payload,
+      Subscription,
+      subscribe,
+   },
    host::{
       current_user,
       defer,
@@ -30,10 +36,14 @@ use sunbird::plugin::{
    types::Place,
    ui::{
       Decorator,
+      Glyph,
+      GlyphArt,
+      PictureShape,
       Piece,
       Rendered,
       decorate,
-      toast,
+      notify,
+      notify_picture,
    },
    voice,
 };
@@ -42,26 +52,38 @@ use sunbird_sdk::Decoration;
 const LOOP: u32 = 1;
 const NAMES: u32 = 2;
 const COMMAND: u32 = 3;
+const VOICE: u32 = 4;
 /// How often the channel is checked while in voice. Discord's speaking flag flips every 50 ms, so
 /// four looks a second still sees each pause between words of real talk.
 const IN_VOICE_MS: u32 = 250;
-/// How often the plugin looks whether the account joined voice.
-const IDLE_MS: u32 = 2000;
-const RED: u32 = 0xFFED_4245;
+/// The original's ghost.
+const GHOST: &str = concat!(
+   r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="#ff5fa6" d="M12 2C7.58 2 4 5.58 4 "##,
+   "10v10.4c0 .53.64.8 1.02.42l1.6-1.6a.6.6 0 0 1 .85 0l1.45 1.45c.23.24.62.24.85 0l1.45-1.45a.6.6 0 0 1 .85 ",
+   "0l1.45 1.45c.24.24.62.24.86 0l1.44-1.45a.6.6 0 0 1 .86 0l1.6 1.6c.37.38 1.01.11 1.01-.42V10c0-4.42-3.58-8-8-8Z",
+   r##""/><circle cx="9" cy="10.5" r="1.4" fill="#1a0e14"/><circle cx="15" cy="10.5" r="1.4" fill="#1a0e14"/></svg>"##
+);
 
 #[derive(sunbird_sdk::Settings)]
 struct Options {
    #[setting(
       key = "memberList",
-      title = "Mark in the member list",
-      description = "Shows a red label after the name of anyone caught faking, in the member list",
+      title = "Show in the member list",
+      description = "Show the indicator next to names in the member list",
       default = true
    )]
    member_list: bool,
    #[setting(
+      key = "fakeCamera",
+      title = "Flag fake cameras",
+      description = "Also flag people who show a camera icon but never send video. Can misfire if you have incoming video turned off or a very slow connection.",
+      default = false
+   )]
+   fake_camera: bool,
+   #[setting(
       key = "notify",
-      title = "Pop-up when someone is caught",
-      description = "Shows a short pop-up the moment someone is caught talking while shown as muted or deafened",
+      title = "Notify",
+      description = "Send a notification the first time someone is caught faking",
       default = true
    )]
    notify:      bool,
@@ -72,20 +94,6 @@ struct Options {
       default = 8.0
    )]
    checks:      f64,
-   #[setting(
-      key = "muteLabel",
-      title = "Label for a fake mute",
-      description = "The text shown after the name of someone talking while shown as muted",
-      default = "Fake mute"
-   )]
-   mute_label:  String,
-   #[setting(
-      key = "deafLabel",
-      title = "Label for a fake deafen",
-      description = "The text shown after the name of someone talking while shown as deafened",
-      default = "Fake deafen"
-   )]
-   deaf_label:  String,
 }
 
 #[derive(Default)]
@@ -93,13 +101,16 @@ struct State {
    tracker: Tracker,
    names:   Option<Decorator>,
    command: Option<Command>,
-   /// Display names already looked up, by user id.
-   known:   HashMap<u64, String>,
+   hook:    Option<Subscription>,
+   /// Display names and picture links already looked up, by user id.
+   known:   HashMap<u64, (String, Option<String>)>,
 }
 
 thread_local! {
    static STATE: RefCell<State> = RefCell::new(State::default());
    static RUN: Cell<u64> = const { Cell::new(0) };
+   /// Whether the looks are running.
+   static ON: Cell<bool> = const { Cell::new(false) };
 }
 
 fn redraw(users: &[u64]) {
@@ -112,21 +123,51 @@ fn redraw(users: &[u64]) {
    });
 }
 
-async fn name_of(user: u64) -> String {
-   if let Some(name) = STATE.with_borrow(|state| state.known.get(&user).cloned()) {
-      return name;
+/// `user`'s display name and picture link.
+async fn look_up(user: u64) -> (String, Option<String>) {
+   if let Some(known) = STATE.with_borrow(|state| state.known.get(&user).cloned()) {
+      return known;
    }
-   let found = match get(format!("/users/{user}")).await {
-      Ok(reply) if reply.status == 200 => Value::parse(&reply.body).and_then(|json| {
-         json.get("global_name")
-            .and_then(|name| name.text())
-            .or_else(|| json.get("username")?.text())
-      }),
-      _ => None,
+   let reply = get(format!("/users/{user}")).await.ok().filter(|reply| reply.status == 200);
+   let Some(json) = reply.and_then(|reply| Value::parse(&reply.body)) else {
+      return ("Someone".to_owned(), None);
    };
-   let name = found.unwrap_or_else(|| format!("User {user}"));
-   STATE.with_borrow_mut(|state| state.known.insert(user, name.clone()));
-   name
+   let text = |key: &str| json.get(key).and_then(|value| value.text());
+   let name = text("global_name").or_else(|| text("username")).unwrap_or_else(|| "Someone".to_owned());
+   let picture =
+      text("avatar").map(|hash| format!("https://cdn.discordapp.com/avatars/{user}/{hash}.png?size=128"));
+   STATE.with_borrow_mut(|state| state.known.insert(user, (name.clone(), picture.clone())));
+   (name, picture)
+}
+
+async fn announce(user: u64, text: impl Fn(&str) -> String) {
+   let (name, picture) = look_up(user).await;
+   let body = text(&name);
+   match picture {
+      Some(url) => notify_picture("FakeVoice caught", Some(&body), false, &url, PictureShape::Circle),
+      None => notify("FakeVoice caught", Some(&body), false),
+   }
+}
+
+/// Who the voice connection receives video from now.
+async fn real_cameras() -> Option<Vec<u64>> {
+   let reply = command("voice_media_stats".to_owned(), "{}".to_owned()).await.ok()?;
+   let json = Value::parse(&reply)?;
+   let mut real = Vec::new();
+   for connection in json.get("connections")?.items() {
+      // Streams have connections of their own. Cameras come over the channel's.
+      if connection.get("context").and_then(|context| context.text()).as_deref() != Some("voice") {
+         continue;
+      }
+      for section in connection.get("sections").map(|list| list.items()).unwrap_or_default() {
+         if section.get("id").and_then(|id| id.text()).as_deref() != Some("video_recv") {
+            continue;
+         }
+         let groups = section.get("groups").map(|list| list.items()).unwrap_or_default();
+         real.extend(groups.iter().filter_map(|group| logic::subtitle_user(&group.get("subtitle")?.text()?)));
+      }
+   }
+   Some(real)
 }
 
 /// One look at the channel. Gives back whether the account is in voice.
@@ -147,23 +188,31 @@ async fn look() -> bool {
             speaking: person.speaking,
             muted:    person.muted,
             deafened: person.deafened,
+            video:    person.video,
          }
       })
       .collect();
-   let needed = logic::samples(Options::load().checks);
-   let changes =
-      STATE.with_borrow_mut(|state| state.tracker.step(&seen, current_user(), now(), needed));
+   let options = Options::load();
+   let needed = logic::samples(options.checks);
+   let mut changes = STATE.with_borrow_mut(|state| state.tracker.step(&seen, current_user(), now(), needed));
+   if options.fake_camera
+      && STATE.with_borrow_mut(|state| state.tracker.cameras_due(now()))
+      && let Some(real) = real_cameras().await
+   {
+      let cameras = STATE.with_borrow_mut(|state| state.tracker.cameras(&real, now()));
+      changes.marked.extend(cameras.marked);
+      changes.cleared.extend(cameras.cleared);
+   }
    redraw(&changes.cleared);
    for (user, fake) in changes.marked {
       // Someone muted on this device may still show a speaking flag; leave them alone.
-      if voice::local_mute(user).await != Ok(false) {
+      if (fake.mute || fake.deaf) && voice::local_mute(user).await != Ok(false) {
          STATE.with_borrow_mut(|state| state.tracker.excuse(user));
          continue;
       }
       redraw(&[user]);
-      if Options::load().notify {
-         let name = name_of(user).await;
-         toast(&logic::notice(&name, fake));
+      if options.notify {
+         announce(user, |name| logic::notice(name, fake)).await;
       }
    }
    true
@@ -180,9 +229,9 @@ struct VoiceFakeDetector;
 #[sunbird_sdk::plugin(
    platform: "desktop",
    settings: Options,
-   grants: [voice, discord_read],
-   description: "Marks people in your voice channel who show as muted or deafened but are still talking",
-   version: "0.1.0",
+   grants: [voice, gateway, discord_read, discord_write],
+   description: "Flags people in your voice channel who fake their voice state: shown as muted or deafened but still talking, or showing a camera icon without sending video. The mark clears when they leave or genuinely unmute.",
+   version: "0.2.0",
    author: "HaloCord (from TestCord's VoiceFakeDetector)",
    enabled: false,
 )]
@@ -190,9 +239,12 @@ impl Plugin for VoiceFakeDetector {
    async fn init() -> Result<(), String> {
       let names = decorate(NAMES, Decoration::MemberName.name(), 0)
          .map_err(|err| format!("member-name: {}", err.name()))?;
-      let command = register(COMMAND, "fakevoice", "List who in your voice channel is faking their mute", None)
+      let command = register(COMMAND, "fakevoice", "List who in your voice channel is faking their voice state", None)
          .map_err(|err| format!("/fakevoice: {}", err.name()))?;
+      let hook = subscribe(VOICE, "VOICE_STATE_UPDATE", Filter { channel: None, guild: None, author: None })
+         .map_err(|err| err.name().to_owned())?;
       STATE.with_borrow_mut(|state| {
+         state.hook = Some(hook);
          state.names = Some(names);
          state.command = Some(command);
       });
@@ -208,10 +260,28 @@ impl Plugin for VoiceFakeDetector {
       });
    }
 
+   /// Joining voice starts the looks; they stop by themselves once out of voice.
+   async fn gateway_event(_tag: u32, payload: &Payload) {
+      if ON.get() {
+         return;
+      }
+      let json = payload.json();
+      let mine = json.get("user_id").and_then(|user| user.unsigned()) == current_user();
+      if mine && json.get("channel_id").and_then(|channel| channel.unsigned()).is_some() {
+         restart();
+      }
+   }
+
    async fn deferred(_tag: u32, run: u64) {
-      while RUN.get() == run {
-         let in_voice = look().await;
-         sleep(if in_voice { IN_VOICE_MS } else { IDLE_MS }).await;
+      ON.set(true);
+      // The voice engine connects a few seconds after the account shows up in the channel.
+      let mut misses = 0;
+      while RUN.get() == run && misses < 40 {
+         misses = if look().await { 0 } else { misses + 1 };
+         sleep(IN_VOICE_MS).await;
+      }
+      if RUN.get() == run {
+         ON.set(false);
       }
    }
 
@@ -219,7 +289,7 @@ impl Plugin for VoiceFakeDetector {
       let marked = STATE.with_borrow(|state| state.tracker.marked());
       let mut named = Vec::with_capacity(marked.len());
       for (user, fake) in marked {
-         named.push((name_of(user).await, fake));
+         named.push((look_up(user).await.0, fake));
       }
       Outcome::Reply(logic::listing(&named))
    }
@@ -228,25 +298,11 @@ impl Plugin for VoiceFakeDetector {
       if tag != NAMES {
          return None;
       }
-      let options = Options::load();
-      if !options.member_list {
+      if !Options::load().member_list {
          return None;
       }
-      let fake = STATE.with_borrow(|state| state.tracker.mark(id))?;
-      let label = match fake {
-         Fake::Muted => options.mute_label,
-         Fake::Deafened => options.deaf_label,
-      };
-      let label = label.trim();
-      (!label.is_empty()).then(|| {
-         Rendered {
-            pieces: vec![Piece {
-               text:  format!(" {label}"),
-               color: Some(RED),
-               icons: Vec::new(),
-            }],
-            tint:   None,
-         }
-      })
+      STATE.with_borrow(|state| state.tracker.mark(id))?;
+      let icon = Glyph { art: GlyphArt::Svg(GHOST.to_owned()), color: None, uri: None };
+      Some(Rendered { pieces: vec![Piece { text: String::new(), color: None, icons: vec![icon] }], tint: None })
    }
 }

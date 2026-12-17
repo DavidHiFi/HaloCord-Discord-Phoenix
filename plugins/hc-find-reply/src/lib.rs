@@ -1,26 +1,59 @@
 mod logic;
 
-use std::cell::RefCell;
+use std::{
+   cell::RefCell,
+   collections::HashSet,
+};
 
+use exports::sunbird::plugin::ui_handler::Event as UiEvent;
 use logic::{
    Later,
    Rules,
 };
 use sunbird::plugin::{
-   discord::get,
-   entities::Message,
+   discord::{
+      Interceptor,
+      Method,
+      Request,
+      Route,
+      get,
+      observe,
+   },
+   entities::{
+      Body,
+      Message,
+   },
+   gateway::{
+      Filter,
+      Payload,
+      Subscription,
+      subscribe,
+   },
    host::sleep,
    json::Value,
    log::{
       Level,
       write,
    },
+   types::Place,
    ui::{
       Action,
+      Align,
+      Button,
+      ButtonStyle,
       Choice,
+      Component,
+      Dialog,
+      DialogSize,
       MessageAction,
+      Mounted,
+      Node,
+      Space,
+      Stack,
+      UiError,
       add_message_action,
       navigate,
+      open_dialog,
       toast,
    },
 };
@@ -33,12 +66,91 @@ struct Options {
    include_author: bool,
    #[setting(key = "pages", title = "How far to look", description = "Pages of 100 later messages to search before giving up", default = 10.0)]
    pages:          f64,
+   #[setting(key = "hideButtonIfNoReply", title = "Hide with no replies", description = "Hides the button if there are no replies to the message", default = true)]
+   hide:           bool,
 }
 
 const ROW: u32 = 1;
+const LOADED: u32 = 2;
+const CREATED: u32 = 3;
+const CLOSE: u32 = 4;
+/// One button per reply, from here up.
+const REPLIES: u32 = 100;
+
+/// Enough for a long session; past it the oldest half goes by starting over.
+const MAX_REPLIED: usize = 20_000;
+
+/// The panel that steps between several replies.
+struct Panel {
+   _dialog: Mounted,
+   guild:   Option<u64>,
+   channel: u64,
+   replies: Vec<u64>,
+}
+
+#[derive(Default)]
+struct State {
+   row:     Option<Action>,
+   loaded:  Option<Interceptor>,
+   created: Option<Subscription>,
+   /// Messages something seen so far replies to, or whose author a later one answers.
+   replied: HashSet<u64>,
+   panel:   Option<Panel>,
+}
 
 thread_local! {
-   static ROWS: RefCell<Option<Action>> = const { RefCell::new(None) };
+   static STATE: RefCell<State> = RefCell::new(State::default());
+}
+
+fn replied(ids: impl IntoIterator<Item = u64>) {
+   STATE.with_borrow_mut(|state| {
+      if state.replied.len() > MAX_REPLIED {
+         state.replied.clear();
+      }
+      state.replied.extend(ids);
+   });
+}
+
+fn jump(guild: Option<u64>, channel: u64, reply: u64) {
+   if let Err(err) = navigate(guild, channel, Some(reply)) {
+      toast(&format!("Find Reply: could not jump there ({}).", err.name()));
+   }
+}
+
+fn open_panel(guild: Option<u64>, channel: u64, replies: Vec<u64>) -> Result<(), UiError> {
+   let root = Node::create(CLOSE, &Component::Row(Stack {
+      gap:   Space::Sm,
+      align: Align::Center,
+      wrap:  true,
+   }))?;
+   for at in 0..u32::try_from(replies.len()).unwrap_or(0) {
+      let button = Button {
+         label:    format!("{}", at + 1),
+         icon:     None,
+         style:    ButtonStyle::Secondary,
+         active:   false,
+         disabled: false,
+      };
+      root.insert(&Node::create(REPLIES + at, &Component::Button(button))?, None);
+   }
+   let dialog = open_dialog(
+      &Dialog {
+         title:    "Replies".to_owned(),
+         subtitle: Some(format!("{} replies, oldest first", replies.len())),
+         size:     DialogSize::Small,
+      },
+      &root,
+      None,
+   )?;
+   STATE.with_borrow_mut(|state| {
+      state.panel = Some(Panel {
+         _dialog: dialog,
+         guild,
+         channel,
+         replies,
+      });
+   });
+   Ok(())
 }
 
 fn snowflake(value: &Value) -> Option<u64> {
@@ -88,7 +200,7 @@ async fn page(path: &str) -> Result<Vec<Later>, String> {
    Err("Discord kept saying slow down".to_owned())
 }
 
-async fn find(channel: u64, target: u64, author: u64) -> Result<Option<u64>, String> {
+async fn find(channel: u64, target: u64, author: u64) -> Result<Vec<u64>, String> {
    let options = Options::load();
    let rules = Rules {
       pings:  options.include_pings,
@@ -104,15 +216,16 @@ async fn find(channel: u64, target: u64, author: u64) -> Result<Option<u64>, Str
       for each in &seen {
          known.insert(each.id, each.author);
       }
-      if let Some(reply) = logic::first_reply(&seen, target, author, rules, &known) {
-         return Ok(Some(reply));
+      let found = logic::replies(&seen, target, author, rules, &known);
+      if !found.is_empty() {
+         return Ok(found);
       }
       match logic::next_after(&seen) {
          Some(next) if seen.len() >= 100 => after = next,
-         _ => return Ok(None),
+         _ => break,
       }
    }
-   Ok(None)
+   Ok(Vec::new())
 }
 
 struct FindReply;
@@ -120,27 +233,77 @@ struct FindReply;
 #[sunbird_sdk::plugin(
    platform: "desktop",
    settings: Options,
-   grants: [discord_read],
-   description: "Adds a Find reply row on messages that jumps to the first reply to it",
-   version: "0.1.0",
+   grants: [discord_read, gateway],
+   description: "Adds a Jump to Reply row on messages that jumps to the first reply to it",
+   version: "0.1.1",
    author: "DavidHiFi",
 )]
 impl Plugin for FindReply {
    async fn init() -> Result<(), String> {
       let row = add_message_action(ROW, &MessageAction {
          row:         Choice {
-            label:  "Find reply".to_owned(),
+            label:  "Jump to Reply".to_owned(),
             icon:   None,
             danger: false,
          },
          priority:    0,
-         conditional: false,
+         conditional: true,
          children:    Vec::new(),
       })
       .inspect_err(|err| write(Level::Info, &format!("hc-find-reply: no message row: {}", err.name())))
       .ok();
-      ROWS.set(row);
+      let loaded = observe(LOADED, &Route {
+         method:   Some(Method::Get),
+         endpoint: sunbird_sdk::Api::Messages.into(),
+      });
+      let created = subscribe(CREATED, "MESSAGE_CREATE", Filter {
+         channel: None,
+         guild:   None,
+         author:  None,
+      })
+      .map_err(|err| err.name().to_owned())?;
+      STATE.with_borrow_mut(|state| {
+         state.row = row;
+         state.loaded = Some(loaded);
+         state.created = Some(created);
+      });
       Ok(())
+   }
+
+   async fn discord_response(_tag: u32, _request: Request, status: u16, body: &Body) {
+      if (200..300).contains(&status) {
+         replied(body.messages().iter().filter_map(Message::reply_to));
+      }
+   }
+
+   async fn gateway_event(_tag: u32, payload: &Payload) {
+      replied(payload.message().and_then(|message| message.reply_to()));
+   }
+
+   fn action_visible(_tag: u32, message: &Message) -> bool {
+      let options = Options::load();
+      // Pings and replies to the author elsewhere aren't tracked, so those two keep the row.
+      !options.hide
+         || options.include_pings
+         || options.include_author
+         || message.id().is_some_and(|id| STATE.with_borrow(|state| state.replied.contains(&id)))
+   }
+
+   async fn ui_event(tag: u32, event: UiEvent, _place: Place) {
+      match event {
+         UiEvent::Dismissed => STATE.with_borrow_mut(|state| state.panel = None),
+         UiEvent::Press if tag >= REPLIES => {
+            let at = STATE.with_borrow(|state| {
+               let panel = state.panel.as_ref()?;
+               let reply = *panel.replies.get((tag - REPLIES) as usize)?;
+               Some((panel.guild, panel.channel, reply))
+            });
+            if let Some((guild, channel, reply)) = at {
+               jump(guild, channel, reply);
+            }
+         },
+         _ => {},
+      }
    }
 
    async fn message_action(_tag: u32, _child: Option<u32>, message: &Message) {
@@ -149,12 +312,20 @@ impl Plugin for FindReply {
       };
       let author = message.author().and_then(|author| author.id()).unwrap_or(0);
       match find(channel, target, author).await {
-         Ok(Some(reply)) => {
-            if let Err(err) = navigate(message.guild(), channel, Some(reply)) {
-               toast(&format!("Find Reply: could not jump there ({}).", err.name()));
+         Ok(replies) => {
+            let Some(first) = replies.first() else {
+               toast("Couldn't find a reply.");
+               return;
+            };
+            let guild = message.guild();
+            jump(guild, channel, *first);
+            if replies.len() > 1 {
+               match open_panel(guild, channel, replies) {
+                  Ok(()) => toast("Use the panel to navigate between replies."),
+                  Err(err) => write(Level::Info, &format!("hc-find-reply: panel: {}", err.name())),
+               }
             }
          },
-         Ok(None) => toast("Find Reply: no reply found."),
          Err(err) => toast(&format!("Find Reply: {err}.")),
       }
    }

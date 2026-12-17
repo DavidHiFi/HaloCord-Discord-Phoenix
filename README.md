@@ -60,7 +60,7 @@ Adding the repository once is all it takes. New plugins and updates come from th
 <!-- plugins:start (made by `cargo hcs readme` from each plugin's [package.metadata.hcs]; edit those, not this list) -->
 
 <details>
-<summary><b>Every plugin (404)</b></summary>
+<summary><b>Every plugin (413)</b></summary>
 
 <br>
 
@@ -104,6 +104,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Auto Zipper:** `/zip` packs files you pick into one zip and sends it to the chat. *(off)*
 - **AutoResponder:** Answers DMs for you in your style, using an AI service. *(off)*
 - **Better Formatting:** Wrap text in marks like `^^small^^`, or style selected text from a button menu.
+- **Better Forwards:** Sends a failed forward again as text, and lets you stay put, forward here or forward only some parts.
 - **Better GIF Load:** The GIF picker loads smaller GIFs, so it uses less data and memory. Pick how small in its settings. Off at first. Windows only.
 - **Better Invites:** Shows who sent an invite and when it runs out, and lets you peek at the server first. *(off)*
 - **Better Upload Button:** Opens the file picker when you click "+", and the menu when you right click it. Off at first. Windows only.
@@ -126,6 +127,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **DM Read Receipt:** Shows Seen under your last DM once the other person writes back.
 - **Embed Builder:** `/embedbuild` builds a fancy embed message and copies it for sites like Discohook.
 - **Encrypted Message:** Scrambles your messages so only people with this plugin can read them. It is not real security. *(off)*
+- **EquiTweaks:** Small switches: no bullet points, skip server onboarding, and an account standing button. All off at first.
 - **Export DM:** Saves the open DM or channel as a web page, text, markdown, JSON or spreadsheet file.
 - **Export Message:** Saves one message as a text file from its menu, and your contacts lists to the clipboard on request.
 - **Fake DMs:** `/fakedm` adds a message only you can see, as if someone sent it, and nothing about it is ever sent. *(off)*
@@ -135,8 +137,9 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **File Preview:** Opens PDF, Office and 3D files from a message in a viewer page.
 - **Find Reply:** A Find reply row on messages that jumps to the first reply to it, so you can follow old conversations.
 - **First Message Guard:** Asks you to press Enter twice for your first message in a new channel. *(off)*
+- **Fix Codeblock Gap:** Removes the gap between code blocks and the text below them. *(off)*
 - **Fix File Extensions:** Renames files with odd endings like .mkv or .bmp before they upload, so Discord can preview them. *(off)*
-- **Fix Images Quality:** Loads chat images at the size they were uploaded at, so they look sharp instead of scaled down. Off at first. Windows only.
+- **Fix Images Quality:** Loads chat images sharp instead of scaled down, or as the original file if you pick that. Off at first. Windows only.
 - **Flood Panel:** Sends a flood of messages in a channel at a pace you pick. *(off)*
 - **Forward Details:** Shows where a forwarded message came from and when it was first sent.
 - **Freaky:** `/freakytransform` sends your text in curly letters. *(off)*
@@ -212,6 +215,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Roblox Filter:** Blocks or censors words in your messages that break Discord's rules. *(off)*
 - **Role Colour Everywhere:** Colours whole messages by the author's top role colour, if you turn that setting on. *(off)*
 - **Search Utility:** Search the web for a message, or reverse search its picture. *(off)*
+- **Send Timestamps:** Turns a time in backticks into a Discord timestamp as you send it, and adds a date picker button to the message box.
 - **Sent From My Uname:** Signs your messages with "Sent from my" and your computer's name. *(off)*
 - **Ship Calc:** `/ship` gives two names a love score. *(off)*
 - **Show Badges In Chat:** Shows people's Discord badges next to their name in chat. [How to add it](plugins/hc-show-badges-in-chat/README.md).
@@ -279,11 +283,12 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **HaloCord Engine:** Higher microphone quality, an equalizer and loudness guards inside Discord's voice. Linux only.
 - **Hook:** Brings a hooked person back to your voice channel when they leave it, and returns you to an anchored person's channel when you are moved. *(off)*
 - **Leash:** Keeps one person with you, moving them to your voice channel when you change. *(off)*
+- **MicSpamGuard:** Turns very loud people off for a moment and can even out everyone's volume in a call. *(off)*
 - **Pin to Voice Channel:** Stay in one voice channel. It puts you back if you are moved or dropped.
 - **Ping Under Name:** Moves the call ping from under the call timer to underneath your name.
 - **Random Voice:** A dice button that joins a random voice channel with people in it. *(off)*
 - **Share VC Ban:** Lets people you trust post a voice ban command with one short message. *(off)*
-- **Solo Audio:** Right-click someone in voice and pick Solo to hear only them. Only you hear the change.
+- **Solo Audio:** A button near mute and deafen that opens a panel to solo one person or a saved group in your call.
 - **Sound Triggers:** Plays a sound when a watched word appears in the chat you are reading.
 - **SoundCloud RPC:** Shows the track SoundCloud says you played last as a listening activity. *(off)*
 - **Status While Active:** Changes your status while you're in voice and puts it back after. *(off)*
@@ -306,7 +311,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Voice Server Info:** Shows where the voice server you're on is. *(off)*
 - **Voice Spam Ban:** Bans people who keep rejoining a voice channel by posting your ban command. *(off)*
 - **Voice Stats:** Shows how long you've spent in voice with each person.
-- **Voice VU Meters:** Draws left and right voice meters with a divider beside everyone in your voice call.
+- **Voice VU Meters:** Adds live left and right voice meters to everyone in your voice channel and to call tiles.
 - **Volume Booster:** Lets the User Volume slider in a person's menu go to 400%. Off at first, because loud voices clip.
 - **Wait for Slot:** Join the queue for a full voice channel, and get in when a spot opens. *(off)*
 - **Webcam Start Notifier:** Tells you when someone in your call turns their camera on or off. *(off)*
@@ -409,6 +414,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Typing Friends:** Shows which friends are typing right now, and where. *(off)*
 - **User Flags:** `/flag` puts a coloured warning label under someone's messages. *(off)*
 - **User Notes:** Notes on people with no limit, searchable with `/notes`. *(off)*
+- **View Icons:** Right-click a person or a server to see their avatar, decoration, icon or banner in a big view, in the size and format you pick.
 
 **Privacy**
 
@@ -422,17 +428,17 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 These act as you on your account.
 
 - **Abbreviation:** Writes out short forms like brb and idk in full when you send. You can add your own. *(off)*
-- **Animated Status:** Cycles your custom status through a list of lines you write, one every so many seconds. *(off)*
+- **Animated Status:** Cycles your custom status through statuses and presets you write. *(off)*
 - **AntiLog Premium:** Swaps a message for harmless text before deleting it, so loggers keep nothing. *(off)*
 - **AudioBookShelf RPC:** Shows the book you are listening to on your AudioBookShelf server as your Listening to status. *(off)*
 - **Auto Vaporwave:** Sends every message in wide letters. *(off)*
 - **Bring Them Along:** When you join a voice channel, moves the friends you pick in with you. *(off)*
 - **Bulk Friend Remove:** Tick friends from a list and remove them all at once. *(off)*
 - **Clear My Server Mute:** Undoes a server mute or deafen on you straight away, if you have the right to. *(off)*
-- **Clone Emoji:** Copies a custom emoji from a message into your own server. *(off)*
 - **Close All DMs:** Closes every one-to-one DM at once from a button, keeping people you pick. *(off)*
 - **Custom RPC:** Shows an activity you write yourself on your profile. Needs a Discord app ID. *(off)*
 - **Do Not Disturb While Gaming:** Your status goes to the one you pick while you play, and back after. *(off)*
+- **Expression Manager:** Clone, edit and delete emojis and stickers from a message's menu. *(off)*
 - **Fake URL:** A chat bar button and `/fakeurl` send a link that shows one text but opens another page. *(off)*
 - **Gensokyo Radio RPC:** Shows the song Gensokyo Radio is playing now as your Listening to status. *(off)*
 - **Ghost Typing:** Keeps "is typing" showing under your name until you turn it off. *(off)*
@@ -484,10 +490,13 @@ These act as you on your account.
 - **Custom App Icons:** Changes Discord's taskbar icon on Windows to a PNG of your own, with up to 10 kept to switch between.
 - **Custom Profile:** Your own name, about me, colours and badges on your profile, on your screen only. *(off)*
 - **Custom User Colors:** Marks anyone with a colour you pick from their menu, after their name in lists and chat.
+- **GPU Binder:** Tells Windows which graphics card Discord should use, and sets it again if an update forgets. Windows only. *(off)*
+- **HaloCord Toolbox:** A wrench in the title bar that opens the plugin list, the theme picker or the themes folder.
 - **IRC Colors:** Gives everyone their own name colour, like an old IRC chat. [How to add it](plugins/hc-irc-colors/README.md).
 - **Media Status:** Shows what your Jellyfin or Plex server is playing as your status. *(off)*
 - **Mocha Look:** MochaCord's Catppuccin Mocha colours on every part of Discord, so nothing flashes white.
 - **No Typing Animation:** The three dots that show someone is typing stay still instead of bouncing.
+- **Panel Clock:** A clock and the date above the account row. *(off)*
 - **Plain Folder Icon:** Shows a plain folder picture on server folders instead of four tiny icons.
 - **Plugins Shortcut:** A button above your name that opens the Sunbird plugin list in one click.
 - **Quick Theme Switcher:** Flick between your themes with a shortcut or `/theme`. *(off)*

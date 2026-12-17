@@ -50,9 +50,9 @@ use sunbird_sdk::Slot;
 enum Location {
    #[choice(value = "chatbar", label = "Beside the message box")]
    ChatBar,
-   #[choice(value = "headerbar", label = "In the channel header bar")]
+   #[choice(value = "headerbar", label = "In the title bar")]
    HeaderBar,
-   #[choice(value = "channeltoolbar", label = "In the channel toolbar (the header bar here)")]
+   #[choice(value = "channeltoolbar", label = "In the channel header")]
    ChannelToolbar,
    #[choice(value = "disabled", label = "Nowhere")]
    Disabled,
@@ -147,7 +147,7 @@ struct Options {
    #[setting(
       key = "location",
       title = "Where the button goes",
-      description = "Beside the message box, in the channel header, or nowhere",
+      description = "Beside the message box, in the title bar, in the channel header, or nowhere",
       default = Location::ChatBar
    )]
    location:   Location,
@@ -214,6 +214,15 @@ fn look(on: bool, style: Style) -> Component {
    })
 }
 
+/// The title bar is where HaloCord put header buttons. A Sunbird without that row has the channel
+/// header.
+fn attach(slot: Slot, title_bar: bool, node: &Node) -> Result<Mounted, sunbird::plugin::ui::UiError> {
+   if title_bar && let Ok(mounted) = mount("title-bar", node) {
+      return Ok(mounted);
+   }
+   mount(slot.name(), node)
+}
+
 fn sync_button(location: Location, on: bool, style: Style) {
    STATE.with_borrow_mut(|state| {
       state.button = None;
@@ -224,7 +233,7 @@ fn sync_button(location: Location, on: bool, style: Style) {
       };
       let made = Node::create(Hook::Button.into(), &look(on, style))
          .map_err(|err| err.name().to_owned())
-         .and_then(|node| mount(slot.name(), &node).map(|mounted| (node, mounted)).map_err(|err| err.name().to_owned()));
+         .and_then(|node| attach(slot, matches!(location, Location::HeaderBar), &node).map(|mounted| (node, mounted)).map_err(|err| err.name().to_owned()));
       match made {
          Ok(button) => state.button = Some(button),
          Err(err) => write(Level::Info, &format!("hc-anti-filter: no button: {err}")),
@@ -247,7 +256,7 @@ struct AntiFilter;
    settings: Options,
    grants: [messages],
    description: "Sends your words in lookalike letters or with hidden invisible marks",
-   version: "0.1.2",
+   version: "0.1.3",
    author: "HaloCord (from TestCord's AntiFilter)",
 )]
 impl Plugin for AntiFilter {

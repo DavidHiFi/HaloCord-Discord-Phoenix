@@ -84,9 +84,21 @@ pub fn refresh_ms(choice: &str) -> u32 {
    }
 }
 
+/// How long between reads of the helper: `every`, or at least ten seconds while it is silent.
+pub fn helper_wait(every: u64, silent: bool) -> u64 {
+   if silent { every.max(10_000) } else { every }
+}
+
 #[cfg(test)]
 mod tests {
    use super::*;
+
+   #[test]
+   fn a_silent_helper_is_asked_less() {
+      assert_eq!(helper_wait(2000, false), 2000);
+      assert_eq!(helper_wait(2000, true), 10_000);
+      assert_eq!(helper_wait(20_000, true), 20_000);
+   }
 
    #[test]
    fn times() {

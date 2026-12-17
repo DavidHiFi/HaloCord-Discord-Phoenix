@@ -356,9 +356,10 @@ fn text(json: &Value, key: &str) -> String {
 /// Reads the call and whether the helper records, then draws.
 async fn refresh(force: bool) {
    let in_call = voice::state().await.is_ok_and(|state| state.connected);
-   let (recording, asked) = STATE.with_borrow(|state| (state.recording, state.asked));
+   // A helper that is not running is asked at the quiet pace, in a call too.
+   let (recording, asked, silent) = STATE.with_borrow(|state| (state.recording, state.asked, state.answered == Some(false)));
    let time = now();
-   if force || in_call || recording || time.saturating_sub(asked) >= QUIET_MS {
+   if force || ((in_call || recording) && !silent) || time.saturating_sub(asked) >= QUIET_MS {
       let json = ask_helper(Method::Get, "").await;
       let recording = json.and_then(|json| json.get("recording")).and_then(|on| on.boolean()).unwrap_or(false);
       STATE.with_borrow_mut(|state| {
@@ -493,7 +494,7 @@ struct Clips;
    platform: "desktop",
    grants: [http, voice],
    description: "Clips: Clip and Record buttons in the account row and /clip, through HaloBridge's desktop helper",
-   version: "0.1.0",
+   version: "0.1.1",
    author: "SickoHours",
 )]
 impl Plugin for Clips {

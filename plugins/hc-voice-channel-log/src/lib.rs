@@ -181,8 +181,8 @@ struct Options {
    ignore_blocked: bool,
    #[setting(
       key = "headerButton",
-      title = "Header button",
-      description = "Shows a button in the channel header that opens the log of the call you are \
+      title = "Title bar button",
+      description = "Shows a button in the title bar that opens the log of the call you are \
                      in",
       default = true
    )]
@@ -556,7 +556,8 @@ impl State {
          disabled: false,
       };
       let made = Node::create(Hook::Header.into(), &Component::Button(icon)).and_then(|node| {
-         let mounted = mount(Slot::HeaderActions.name(), &node)?;
+         let mounted = mount("title-bar", &node)
+            .or_else(|_| mount(Slot::HeaderActions.name(), &node))?;
          Ok((node, mounted))
       });
       match made {
@@ -1079,7 +1080,7 @@ async fn download(sound: u64) {
    grants: [gateway, discord_read, http],
    description: "Logs voice channel activity including joins, leaves, soundboard, mute, camera, \
                  screenshare, and more.",
-   version: "0.1.1",
+   version: "0.1.2",
    author: "DavidHiFi",
 )]
 impl Plugin for VoiceChannelLog {
