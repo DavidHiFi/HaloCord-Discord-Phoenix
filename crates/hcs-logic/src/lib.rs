@@ -4,6 +4,7 @@
 pub mod json;
 pub mod local;
 pub mod mana;
+pub mod permissions;
 pub mod time;
 pub mod voice;
 

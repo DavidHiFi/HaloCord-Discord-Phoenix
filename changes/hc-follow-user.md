@@ -1,0 +1,1 @@
+- **Follow User:** has its window back behind a button by your name, with who you follow, people you pinned and friends in voice, plus Join, Follow and Unpin. A header button triggers it by hand, and it can take freed seats, wait for a full channel, and move you back.

@@ -1,27 +1,21 @@
 //! Auto Jump to Message: opens the chat a desktop notification came from.
 //!
-//! Discord's RPC notifications name a channel. This plugin jumps to it,
-//! unless that channel is muted for you or, while the unfocused-only setting
-//! is on, you are already looking at it. Sunbird cannot yet tell whether its
-//! window has focus, so that setting uses the open chat as its stand-in
-//! until a focus query lands in the fork.
+//! Plugins can't ask whether Discord's window is focused. Discord shows no notification for the
+//! chat you are reading, so the unfocused-only setting goes by the chat that is open.
 
 mod logic;
 
 use std::cell::RefCell;
 
 use sunbird::plugin::{
-   discord::get,
-   gateway::{
-      Filter,
-      Payload,
-      Subscription,
-      subscribe,
-   },
    json::Value,
    log::{
       Level,
       write,
+   },
+   messages::{
+      NotificationHook,
+      hook_notifications,
    },
    stores::{
       Cell,
@@ -33,63 +27,65 @@ use sunbird::plugin::{
    },
 };
 
-const NOTIFICATION: &str = "RPC_NOTIFICATION_CREATE";
-
 #[derive(sunbird_sdk::Settings)]
 struct Options {
    #[setting(
       key = "onlyWhenUnfocused",
       title = "Only when Discord is not focused",
-      description = "Sunbird cannot tell if its window is focused yet, so while this is on it jumps unless that chat is already open. Turn it off to always jump",
+      description = "Leaves the chat alone when it is the one already open. Turn it off to always jump",
       default = true
    )]
    only_unfocused: bool,
 }
 
 thread_local! {
-   static HOOK: RefCell<Option<Subscription>> = const { RefCell::new(None) };
+   static HOOK: RefCell<Option<NotificationHook>> = const { RefCell::new(None) };
 }
 
-fn id(json: &Value, key: &str) -> Option<u64> {
-   let value = json.get(key)?;
-   value.text().and_then(|text| text.parse().ok()).or_else(|| value.unsigned())
-}
-
-/// The server a channel belongs to, from the client's own store. None for DMs.
-async fn guild_of(channel: u64) -> Option<u64> {
-   let text = sql(
-      "SELECT CAST(v AS TEXT) FROM channels WHERE k = ? LIMIT 1".to_owned(),
-      vec![format!("{channel:020}")],
+async fn row(query: &str, key: String) -> Option<Vec<String>> {
+   let row = sql(query.to_owned(), vec![key]).await.ok()?.rows.into_iter().next()?;
+   Some(
+      row.into_iter()
+         .map(|cell| match cell {
+            Cell::Text(text) => text,
+            _ => String::new(),
+         })
+         .collect(),
    )
-   .await
-   .ok()?
-   .rows
-   .into_iter()
-   .next()?
-   .into_iter()
-   .next();
-   let text = match text {
-      Some(Cell::Text(text)) => text,
-      Some(Cell::Blob(bytes)) => String::from_utf8(bytes).ok()?,
-      _ => return None,
-   };
-   let json = Value::parse(&text)?;
-   id(&json, "guild_id")
 }
 
-/// Whether you muted this channel in its server. Unknown reads as not muted,
-/// so a failed check never swallows a jump.
-async fn muted(guild: u64, channel: u64) -> bool {
-   let Ok(response) = get(format!("/users/@me/guilds/{guild}/settings/channels/{channel}")).await else {
+/// The first of `ids` that is a channel, with its server and its category.
+async fn channel(ids: Vec<u64>) -> Option<(Option<u64>, u64, Option<u64>)> {
+   for id in ids {
+      let found = row(
+         "SELECT k, json_extract(CAST(v AS TEXT), '$.parent_id') FROM channels WHERE k LIKE ? LIMIT 1",
+         format!("%:{id:020}"),
+      )
+      .await;
+      if let Some([key, parent]) = found.as_deref() {
+         let guild = key.split(':').next().and_then(|guild| guild.parse().ok());
+         return Some((guild.filter(|guild| *guild != 0), id, parent.parse().ok()));
+      }
+   }
+   None
+}
+
+/// Whether you muted the server, the category or the channel.
+async fn muted(guild: Option<u64>, channel: u64, parent: Option<u64>) -> bool {
+   let key = format!("{:020}", guild.unwrap_or(0));
+   let found = row("SELECT CAST(v AS TEXT) FROM user_guild_settings WHERE k = ?", key).await;
+   let Some(settings) = found.and_then(|row| Value::parse(row.first()?)) else {
       return false;
    };
-   if response.status != 200 {
-      return false;
-   }
-   Value::parse(&response.body)
-      .and_then(|json| json.get("muted"))
-      .and_then(|muted| muted.boolean())
-      .unwrap_or(false)
+   let on = |value: &Value| value.get("muted").and_then(|muted| muted.boolean()).unwrap_or(false);
+   let overrides = settings.get("channel_overrides").map(|list| list.items()).unwrap_or_default();
+   on(&settings)
+      || overrides.iter().any(|each| {
+         let id = each.get("channel_id").and_then(|id| {
+            id.text().and_then(|id| id.parse().ok()).or_else(|| id.unsigned())
+         });
+         id.is_some() && (id == Some(channel) || id == parent) && on(each)
+      })
 }
 
 struct AutoJumpToMessage;
@@ -97,56 +93,25 @@ struct AutoJumpToMessage;
 #[sunbird_sdk::plugin(
    platform: "desktop",
    settings: Options,
-   grants: [gateway, discord_read],
+   grants: [gateway, messages],
    description: "Automatically opens the channel from a desktop notification",
-   version: "0.1.0",
+   version: "0.1.1",
    author: "DavidHiFi",
 )]
 impl Plugin for AutoJumpToMessage {
    async fn init() -> Result<(), String> {
-      match subscribe(
-         0,
-         NOTIFICATION,
-         Filter {
-            channel: None,
-            guild:   None,
-            author:  None,
-         },
-      ) {
-         Ok(hook) => HOOK.set(Some(hook)),
-         Err(err) => {
-            // A build without this event in its registry loses only the jump.
-            write(Level::Warn, &format!("Auto Jump to Message: no notification event in this build ({})", err.name()));
-         },
-      }
+      HOOK.set(Some(hook_notifications(0)));
       Ok(())
    }
 
-   async fn setting_changed(_key: OptionsKey, _settings: Options) {}
-
-   async fn gateway_event(_tag: u32, payload: &Payload) {
-      let channel = payload
-         .channel()
-         .or_else(|| id(&payload.json(), "channel_id"))
-         .or_else(|| payload.json().get("channel").and_then(|chan| id(&chan, "id")));
-      let Some(channel) = channel else {
-         return;
-      };
-      let options = Options::load();
-      let open = current_place().channel;
-      if !logic::should_jump(options.only_unfocused, open, channel, false) {
-         return;
+   async fn notification(_tag: u32, _title: String, _body: String, ids: Vec<u64>) -> Option<(String, String)> {
+      let (guild, channel, parent) = channel(ids).await?;
+      let muted = muted(guild, channel, parent).await;
+      if logic::should_jump(Options::load().only_unfocused, current_place().channel, channel, muted)
+         && let Err(err) = navigate(guild, channel, None)
+      {
+         write(Level::Warn, &format!("hc-auto-jump-to-message: could not jump: {}", err.name()));
       }
-      let guild = guild_of(channel).await;
-      let is_muted = match guild {
-         Some(guild) => muted(guild, channel).await,
-         None => false,
-      };
-      if !logic::should_jump(options.only_unfocused, open, channel, is_muted) {
-         return;
-      }
-      if let Err(err) = navigate(guild, channel, None) {
-         write(Level::Warn, &format!("Auto Jump to Message: could not jump ({})", err.name()));
-      }
+      None
    }
 }

@@ -41,6 +41,8 @@ pub struct Room {
    pub guild:    u64,
    pub name:     String,
    pub position: i64,
+   /// How many fit, 0 for no limit.
+   pub limit:    u64,
 }
 
 /// One person's seat changing: who, in which server, from what to what.
@@ -172,6 +174,10 @@ impl Tracker {
          position: channel
             .get("position")
             .and_then(|at| at.integer())
+            .unwrap_or(0),
+         limit:    channel
+            .get("user_limit")
+            .and_then(|limit| limit.unsigned())
             .unwrap_or(0),
       });
    }

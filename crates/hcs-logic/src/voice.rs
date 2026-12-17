@@ -113,6 +113,14 @@ impl Seats {
          .map(|(&(guild, _), &seat)| (guild, seat))
    }
 
+   /// Every seat, as server, person and seat, in no order.
+   pub fn all(&self) -> impl Iterator<Item = (Guild, u64, Seat)> + '_ {
+      self
+         .seats
+         .iter()
+         .map(|(&(guild, user), &seat)| (guild, user, seat))
+   }
+
    /// Everyone in `channel`, lowest id first so the order holds between calls.
    #[must_use]
    pub fn users(&self, channel: u64) -> Vec<u64> {
