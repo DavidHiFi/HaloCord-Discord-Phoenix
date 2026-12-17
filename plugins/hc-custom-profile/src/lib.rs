@@ -16,11 +16,17 @@ use std::cell::{
    RefCell,
 };
 
-use hcs_logic::json::{
-   array,
-   string,
+use hcs_logic::{
+   json::{
+      array,
+      string,
+   },
+   time::from_days,
 };
-use logic::Flag;
+use logic::{
+   Date,
+   Flag,
+};
 use sunbird::plugin::{
    discord::{
       Endpoint,
@@ -208,16 +214,25 @@ async fn rename(options: &Options) {
    }
 }
 
+fn today() -> Date {
+   from_days(i64::try_from(now() / 86_400_000).unwrap_or(0))
+}
+
+/// One badge's JSON.
+fn badge(id: &str, words: &str, icon: &str) -> String {
+   format!("{{\"id\":{},\"description\":{},\"icon\":{}}}", string(&format!("hc-custom-profile-{id}")), string(words), string(icon))
+}
+
 /// The badges to add, in the original's order.
 fn badges(options: &Options, me: u64) -> Vec<String> {
-   let time = now();
+   let today = today();
    let mut out = Vec::new();
-   let flag = |shown: bool, id: &str, flag: Flag| shown.then(|| logic::badge(id, flag.name, flag.icon));
+   let flag = |shown: bool, id: &str, flag: Flag| shown.then(|| badge(id, flag.name, flag.icon));
    out.extend(flag(options.staff, "staff", logic::STAFF));
    out.extend(flag(options.partner, "partner", logic::PARTNER));
    if let Some((months, name, icon)) = nitro(options.nitro) {
-      let since = logic::short(logic::since(me, 7, months, time));
-      out.push(logic::badge("nitro", &format!("{name}\nSubscriber since {since}"), icon));
+      let since = logic::short(logic::since(me, 7, months, today));
+      out.push(badge("nitro", &format!("{name}\nSubscriber since {since}"), icon));
    }
    out.extend(flag(options.events, "events", logic::EVENTS));
    out.extend(flag(options.hunter_gold, "hunter-gold", logic::HUNTER_GOLD));
@@ -229,17 +244,17 @@ fn badges(options: &Options, me: u64) -> Vec<String> {
    out.extend(flag(options.moderator, "moderator", logic::MODERATOR));
    out.extend(flag(options.early, "early", logic::EARLY));
    if let Some((months, icon)) = boost(options.boost) {
-      let since = logic::short(logic::since(me, 0, months, time));
-      out.push(logic::badge("boost", &format!("Server Booster\nServer boosting since {since}"), icon));
+      let since = logic::short(logic::since(me, 0, months, today));
+      out.push(badge("boost", &format!("Server Booster\nServer boosting since {since}"), icon));
    }
    out.extend(flag(options.developer, "developer", logic::DEVELOPER));
    if let Some(old) = typed(&options.old_name) {
-      out.push(logic::badge("old-name", &format!("Old username: {old}"), logic::OLD_NAME));
+      out.push(badge("old-name", &format!("Old username: {old}"), logic::OLD_NAME));
    }
    out.extend(flag(options.quest, "quest", logic::QUEST));
    out.extend(flag(options.orbs, "orbs", logic::ORBS));
    if let Some(icon) = logic::picture(&options.own_badge) {
-      out.push(logic::badge("own", typed(&options.own_words).unwrap_or("My badge"), &icon));
+      out.push(badge("own", typed(&options.own_words).unwrap_or("My badge"), &icon));
    }
    out
 }
@@ -330,13 +345,13 @@ fn change(profile: &Value, options: &Options, me: u64) {
       chosen => {
          let months = nitro(chosen).map_or(0, |(months, ..)| months);
          profile.set("premium_type", "2");
-         profile.set("premium_since", &string(&logic::iso(logic::since(me, 7, months, now()))));
+         profile.set("premium_since", &string(&logic::iso(logic::since(me, 7, months, today()))));
       },
    }
    if options.boost != Boost::Real {
       let since = boost(options.boost).map_or_else(
          || "null".to_owned(),
-         |(months, _)| string(&logic::iso(logic::since(me, 0, months, now()))),
+         |(months, _)| string(&logic::iso(logic::since(me, 0, months, today()))),
       );
       profile.set("premium_guild_since", &since);
    }
@@ -362,7 +377,7 @@ struct CustomProfile;
    settings: Options,
    grants: [gateway, rewrite, discord_write],
    enabled: false,
-   description: "Change how your own profile looks, on your screen only. Open your profile again to see a change",
+   description: "Change how your own profile looks, on your screen only. Turn it off before you edit your real profile",
    version: "0.1.0",
    author: "HaloCord (from TestCord's CustomProfile)",
 )]

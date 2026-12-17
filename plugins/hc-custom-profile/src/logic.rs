@@ -1,15 +1,8 @@
 //! Custom Profile's plain logic: the original's badge list, the Nitro and boost dates it makes up,
 //! colours, and the order badges go in.
 
-use hcs_logic::{
-   json::string,
-   time::{
-      from_days,
-      to_days,
-   },
-};
-
-const DAY_MS: u64 = 86_400_000;
+/// A year, month and day.
+pub type Date = (i64, u32, u32);
 
 /// The original's flag badges, in the order it shows them, as (name, picture). Discord's own
 /// picture names, so no address is needed.
@@ -61,31 +54,37 @@ pub const BOOST: [(u32, &str); 9] = [
    (24, "ec92202290b48d0879b7413d2dde3bab"),
 ];
 
+const fn days_in(year: i64, month: u32) -> u32 {
+   match month {
+      2 if year % 4 == 0 && (year % 100 != 0 || year % 400 == 0) => 29,
+      2 => 28,
+      4 | 6 | 9 | 11 => 30,
+      _ => 31,
+   }
+}
+
 /// The made-up start date of a badge `months` old, as the original picks it: that many months back,
 /// on a day that is always the same for one account.
 #[must_use]
-pub fn since(user: u64, salt: u32, months: u32, now_ms: u64) -> (i64, u32, u32) {
+pub fn since(user: u64, salt: u32, months: u32, (year, month, day): Date) -> Date {
    let hash = user.to_string().bytes().fold(0_i32, |hash, byte| hash.wrapping_mul(31).wrapping_add(i32::from(byte)));
    let seed = hash.unsigned_abs().wrapping_add(salt);
-   let (year, month, day) = from_days(i64::try_from(now_ms / DAY_MS).unwrap_or(0));
    let index = year * 12 + i64::from(month) - 1 - i64::from(months);
    let (year, month) = (index.div_euclid(12), u32::try_from(index.rem_euclid(12)).unwrap_or(0) + 1);
-   let (next_year, next_month) = if month == 12 { (year + 1, 1) } else { (year, month + 1) };
-   let length = u32::try_from(to_days(next_year, next_month, 1) - to_days(year, month, 1)).unwrap_or(28);
-   let picked = seed % length + 1;
+   let picked = seed % days_in(year, month) + 1;
    // A badge from this month can't start later than today.
    (year, month, if months == 0 { picked.min(day) } else { picked })
 }
 
 /// A date as the original's badges write it, like 6/24/25.
 #[must_use]
-pub fn short((year, month, day): (i64, u32, u32)) -> String {
+pub fn short((year, month, day): Date) -> String {
    format!("{month}/{day}/{:02}", year.rem_euclid(100))
 }
 
 /// A date as Discord's profile carries it.
 #[must_use]
-pub fn iso((year, month, day): (i64, u32, u32)) -> String {
+pub fn iso((year, month, day): Date) -> String {
    format!("{year:04}-{month:02}-{day:02}T12:00:00+00:00")
 }
 
@@ -126,12 +125,6 @@ pub fn picture(url: &str) -> Option<String> {
    })
 }
 
-/// One badge's JSON.
-#[must_use]
-pub fn badge(id: &str, words: &str, icon: &str) -> String {
-   format!("{{\"id\":{},\"description\":{},\"icon\":{}}}", string(&format!("hc-custom-profile-{id}")), string(words), string(icon))
-}
-
 /// Whether one of the account's own badges gives way: its Nitro or boost badge when that kind is
 /// changed here, or one with the same picture as a badge being added.
 #[must_use]
@@ -155,8 +148,7 @@ pub fn is_mine(path: &str, me: u64) -> bool {
 mod tests {
    use super::*;
 
-   /// 18 December 2026, noon UTC.
-   const NOW: u64 = 1_797_595_200_000;
+   const TODAY: Date = (2026, 12, 18);
 
    #[test]
    fn only_the_own_profile_is_touched() {
@@ -170,15 +162,15 @@ mod tests {
 
    #[test]
    fn dates_go_back_the_right_months_and_stay_put() {
-      let (year, month, day) = since(42, 0, 12, NOW);
+      let (year, month, day) = since(42, 0, 12, TODAY);
       assert_eq!((year, month), (2025, 12));
       assert!((1..=31).contains(&day));
-      assert_eq!(since(42, 0, 12, NOW), since(42, 0, 12, NOW + 1000));
-      let (year, month, _) = since(42, 7, 13, NOW);
+      assert_eq!(since(42, 0, 12, TODAY), since(42, 0, 12, (2026, 12, 19)));
+      let (year, month, _) = since(42, 7, 13, TODAY);
       assert_eq!((year, month), (2025, 11));
       for user in 0..200 {
-         assert!(since(user, 7, 0, NOW).2 <= 18, "never later than today");
-         assert!(since(user, 7, 10, NOW).2 <= 28, "February stays in February");
+         assert!(since(user, 7, 0, TODAY).2 <= 18, "never later than today");
+         assert!(since(user, 7, 10, TODAY).2 <= 28, "February stays in February");
       }
    }
 
@@ -212,7 +204,7 @@ mod tests {
 
    #[test]
    fn real_badges_give_way_only_when_changed() {
-      let added = [badge("staff", "Discord Staff", STAFF.icon)];
+      let added = [format!("{{\"icon\":\"{}\"}}", STAFF.icon)];
       assert!(replaced("premium_tenure_12_month_v2", "x", true, false, &[]));
       assert!(!replaced("premium_tenure_12_month_v2", "x", false, true, &[]));
       assert!(replaced("guild_booster_lvl3", "x", false, true, &[]));
@@ -222,10 +214,8 @@ mod tests {
    }
 
    #[test]
-   fn badge_words_are_escaped() {
-      assert_eq!(
-         badge("own", "a \"b\"", "c"),
-         "{\"id\":\"hc-custom-profile-own\",\"description\":\"a \\\"b\\\"\",\"icon\":\"c\"}"
-      );
+   fn months_have_their_days() {
+      assert_eq!((days_in(2028, 2), days_in(2026, 2), days_in(2100, 2)), (29, 28, 28));
+      assert_eq!((days_in(2026, 4), days_in(2026, 12)), (30, 31));
    }
 }
