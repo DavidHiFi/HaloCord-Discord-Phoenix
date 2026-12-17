@@ -1,34 +1,19 @@
 //! What the clock panel says, and how long until it has to say something else.
 
-use hcs_logic::time::{
-   Civil,
-   MONTHS,
-   WEEKDAYS,
-   clock,
-};
-
-/// "3:45:10 PM", "3:45 PM", "15:45:10" or "15:45".
+/// The seconds put into a short clock: "3:45 PM" and 10 is "3:45:10 PM", "15:45" is "15:45:10".
 #[must_use]
-pub fn time_line(time: &Civil, h24: bool, seconds: bool) -> String {
-   let short = clock(time, h24);
-   if !seconds {
-      return short;
-   }
+pub fn with_seconds(short: &str, second: u32) -> String {
    match short.split_once(' ') {
-      Some((digits, half)) => format!("{digits}:{:02} {half}", time.second),
-      None => format!("{short}:{:02}", time.second),
+      Some((digits, half)) => format!("{digits}:{second:02} {half}"),
+      None => format!("{short}:{second:02}"),
    }
 }
 
-/// "Fri, Dec 18".
+/// "Fri, Dec 18" from the full names.
 #[must_use]
-pub fn date_line(time: &Civil) -> String {
-   format!(
-      "{}, {} {}",
-      &WEEKDAYS[time.weekday][..3],
-      &MONTHS[time.month as usize - 1][..3],
-      time.day
-   )
+pub fn date_line(weekday: &str, month: &str, day: u32) -> String {
+   let short = |name: &str| name.chars().take(3).collect::<String>();
+   format!("{}, {} {day}", short(weekday), short(month))
 }
 
 /// Milliseconds until the shown text changes: the next second, or the next minute.
@@ -40,24 +25,18 @@ pub fn wait_ms(now_ms: u64, seconds: bool) -> u32 {
 
 #[cfg(test)]
 mod tests {
-   use hcs_logic::time::civil;
-
    use super::*;
 
-   const DEC_11_10AM: i64 = 1_796_983_200_000;
-
    #[test]
-   fn the_four_clock_faces() {
-      let afternoon = civil(DEC_11_10AM + (5 * 3600 + 45 * 60 + 7) * 1000, 0);
-      assert_eq!(time_line(&afternoon, false, true), "3:45:07 PM");
-      assert_eq!(time_line(&afternoon, false, false), "3:45 PM");
-      assert_eq!(time_line(&afternoon, true, true), "15:45:07");
-      assert_eq!(time_line(&afternoon, true, false), "15:45");
+   fn both_clock_faces_take_seconds() {
+      assert_eq!(with_seconds("3:45 PM", 7), "3:45:07 PM");
+      assert_eq!(with_seconds("15:45", 10), "15:45:10");
    }
 
    #[test]
    fn the_date_is_short() {
-      assert_eq!(date_line(&civil(DEC_11_10AM, 0)), "Fri, Dec 11");
+      assert_eq!(date_line("Friday", "December", 11), "Fri, Dec 11");
+      assert_eq!(date_line("Saturday", "May", 2), "Sat, May 2");
    }
 
    #[test]

@@ -8,7 +8,12 @@ use std::cell::{
    RefCell,
 };
 
-use hcs_logic::time::civil;
+use hcs_logic::time::{
+   MONTHS,
+   WEEKDAYS,
+   civil,
+   clock,
+};
 use sunbird::plugin::{
    host::{
       defer,
@@ -56,10 +61,15 @@ thread_local! {
 fn face(options: &Options) -> Panel {
    let at = now();
    let time = civil(at.cast_signed(), local_offset(at).unwrap_or(0));
+   let short = clock(&time, options.format == Format::TwentyFour);
    Panel {
       image:    None,
-      title:    logic::time_line(&time, options.format == Format::TwentyFour, options.seconds),
-      subtitle: if options.date { logic::date_line(&time) } else { String::new() },
+      title:    if options.seconds { logic::with_seconds(&short, time.second) } else { short },
+      subtitle: if options.date {
+         logic::date_line(WEEKDAYS[time.weekday], MONTHS[time.month as usize - 1], time.day)
+      } else {
+         String::new()
+      },
       progress: None,
       buttons:  Vec::new(),
    }
