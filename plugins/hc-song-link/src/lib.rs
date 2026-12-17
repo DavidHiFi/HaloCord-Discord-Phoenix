@@ -52,6 +52,7 @@ use sunbird::plugin::{
       Value as SettingValue,
    },
    stores::drawn_message,
+   types::Place,
    ui::{
       Action,
       Choice,
@@ -66,7 +67,6 @@ use sunbird::plugin::{
       open_url,
       toast,
    },
-   worlds::Place,
 };
 use sunbird_sdk::Decoration;
 
