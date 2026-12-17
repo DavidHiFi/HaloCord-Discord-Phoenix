@@ -79,7 +79,9 @@ struct Options {
 
 #[derive(Default)]
 struct State {
+   #[expect(dead_code, reason = "held so the send hook stays registered")]
    send:       Option<SendHook>,
+   #[expect(dead_code, reason = "held so the answers keep being changed")]
    onboarding: Option<Interceptor>,
    button:     Option<(Node, Mounted)>,
 }
