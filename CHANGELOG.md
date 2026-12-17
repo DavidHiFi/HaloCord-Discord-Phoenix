@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Voice VU Meters:** the meter is drawn like the original again: two upright bars with a divider and a peak line, the original green to yellow to red, and the original's speed. It also no longer uses up the space Sunbird keeps for plugin icons, which could hide the meter and other plugins' new icons after a few minutes of talking. The microphone box above your account is gone.
 - **Voice Quality Readout:** the box no longer says "In a call" when you are not in one.
 - **Header buttons:** 24 plugins show a fitting Discord icon in the header bar instead of the same puzzle piece.
 - **Navidrome Rich Presence:** when your server can't be reached, the message and the log no longer include the sign-in token from the address.
