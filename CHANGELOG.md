@@ -2,6 +2,50 @@
 
 ## Unreleased
 
+- **Animated Status:** has its window back behind a clock button at the top of Discord, with a live preview, emojis, Online to Invisible per status, presets you can run, and a switch to start by itself. It no longer starts on its own unless you ask, and your other status settings stay as they are.
+- **AntiLog Premium:** a message you delete with it now also leaves your own chat, so your message logger does not keep it in red. Turn off Hide it from your own logger to keep the old way.
+- **Auto Jump to Message:** opens the chat again when a notification comes in. It listened for an event today's Discord never sends, and its mute check asked an address that does not exist.
+- **Custom RPC:** new Show Custom RPC switch that hides the activity without losing what you wrote.
+- **Dead Members:** crosses out the name of someone who left, as the original does, with the red cross as a second style.
+- **DM Read Receipt:** waits for sign-in before it reads your DM list, so Seen works straight after a restart.
+- - **Expression Manager:** edit and delete emojis and stickers of servers you manage, upload a picture as an emoji, copy and open sticker links, and find emojis in reactions, links and forwards. Update from 0.1.0.
+- **Find Reply:** the row is now called Jump to Reply, shows only on messages that have a reply (turn off Hide with no replies to always show it), and opens a panel to step between several replies.
+- **Follow User:** has its window back behind a button by your name, with who you follow, people you pinned and friends in voice, plus Join, Follow and Unpin. A header button triggers it by hand, and it can take freed seats, wait for a full channel, and move you back.
+- **GIF Transfer:** an import now checks that every GIF stuck, adds back any Discord dropped, and looks again for late removals. Each step has its own setting.
+- **More User Tags:** each tag has its own text and its own choice of messages, lists or both; webhook messages get a Webhook tag; a channel's own permissions count; an owner whose tag is off no longer turns into Admin; it follows the open channel as it changes instead of checking every second.
+- **Image Zoom:** settings for the zoom speed and the wheel direction. They need the Sunbird build with the zoom speed switch; without it the wheel zooms at Discord's own speed.
+- **Leave All Groups:** the wait between groups starts at 200 ms, as in the original.
+- **Message Fetch Timer:** pick where the time shows: chat bar, header, beside the channel's name, or nowhere. Press it to see how long ago the messages loaded.
+- **MicSpamGuard:** new plugin that mutes people who stay extremely loud until they are quiet again, and can even out everyone's volume in a call. Its button in the account row opens the live levels window.
+- **Navidrome RPC:** the activity name is a setting again, with the song, artist and album filled in.
+- **New User Indicator:** leaves bots alone, as in the original.
+- **Notify User Changes:** voice and message alerts start switched off, as in the original; only status alerts start on.
+- **OpSec:** curly quotes start on, as in the original.
+- **Panel Clock:** new plugin that shows the time and the date above the account row, with 12 or 24 hour time, seconds and the date as settings.
+- **Profile Copy:** can also copy the game lists (favourite, playing now, want to play, played). Off at first, and Undo puts yours back.
+- **Random Voice:** rebuilt to match the original: all its filters (people, spaces left, channel limit, muted, deafened, camera, stream), the shortcut, auto mute, deafen, camera, stream and navigate, friends first, and finding a new call when yours empties. It also skips channels you cannot join. The old fewest and most people settings are gone.
+- **Send Timestamps:** new plugin. Turns a time in backticks into a Discord timestamp as you send it, and adds a date picker button to the message box.
+- **Silent Typing:** the button uses the original's words, and the header button always flips the global switch.
+- **Solo Audio:** works like the old one again: a Solo Audio Control panel with Solo Status, Manage Groups and Audio Settings, named groups with their own volume, a background volume, keep friends audible, and Audio Groups in people's menus. Named groups replace the single Solo group.
+- **Song Link:** shows the song and links to each service under the message, adds /musiclink, a switch for each service, and opening Spotify and Apple Music in their desktop apps.
+- **View Icons:** new plugin. Right-click a person or a server to see their avatar, decoration, icon or banner in a big view, in the size and format you pick.
+- **Voice Fake Detector:** looks and reads like the original: the pink ghost mark after the name, the original labels, and a FakeVoice caught notification with their picture. New setting to also flag a camera icon that never sends video. It only checks while you are in voice.
+- **Voice Rejoin:** matches the original: the timeout is in seconds (30 by default), the delay is 2 seconds, and it won't rejoin a call that has ended or a channel nobody is in (a setting). It now saves your channel the moment you join and leave. If you changed the timeout before, set it again in seconds.
+- **Halo Bridge:** while its desktop helper is not running it no longer reads Discord's cache and writes a file on every try, and tries again more slowly (up to 15 seconds apart).
+- **Clips:** asks a helper that is not running every 10 seconds instead of every 2 during a call.
+- **Music Panel:** asks a helper that is not running every 10 seconds; the ping keeps its own pace.
+- **Last Online:** a status change redraws a name only where that name shows a time, not for everyone in every server.
+- **More User Tags:** follows the open chat from Sunbird's event and looks for a closed one half as often.
+- **Staff Tag:** follows the open chat from Sunbird's event and looks for a closed one half as often.
+- **Account Panel Server Profile:** follows the open chat from Sunbird's event instead of looking every 0.7 seconds.
+- **HaloCord Toolbox:** new plugin with a wrench in the title bar that opens the plugin list, the theme picker or the themes folder.
+- **Title bar buttons:** Restart Button, Bulk Friend Remove, Direct Message Opener, Halo Stream Proof, Calendar, Export DM, Voice Channel Log, Voice Server Info, Webhook Send and Word Bomb put their button in the title bar beside the window buttons, where HaloCord had them. An older Sunbird without that row keeps them in the channel header.
+- **Button places:** plugins that let you choose where the button goes now tell the title bar and the channel header apart.
+- **Animated Status:** the clock button sits in the title bar.
+- **Stereo Mode:** the button by your name has its original headphones icon, red when off, and its original wording.
+- **Better User Tools:** the mic loopback and off-the-radar buttons have their original icons and wording.
+- **Lyrics Status:** the on/off button is back beside your name. A new setting controls the song panel on its own.
+- **Fake Voice:** the buttons use Discord's own icons and the original headset.
 - **Keep Current Channel:** 0.1.1 no longer makes Discord say "You don't have access to this link" at start: it only reopens a channel Discord still knows, in the right server, and saves the channel when you move instead of every five seconds.
 - **Custom Profile** (new, off at first): change how your own profile looks on your screen only: name, username, pronouns, about me, colours, pictures, Discord badges, Nitro and boost badges, an old username badge and one badge of your own. Nothing is sent to Discord.
 - **Voice VU Meters:** the meter is drawn like the original again: two upright bars with a divider and a peak line, the original green to yellow to red, and the original's speed. It also no longer uses up the space Sunbird keeps for plugin icons, which could hide the meter and other plugins' new icons after a few minutes of talking. The microphone box above your account is gone.

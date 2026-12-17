@@ -1,1 +1,0 @@
-- **More User Tags:** each tag has its own text and its own choice of messages, lists or both; webhook messages get a Webhook tag; a channel's own permissions count; an owner whose tag is off no longer turns into Admin; it follows the open channel as it changes instead of checking every second.

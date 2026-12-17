@@ -1,1 +1,0 @@
-- **AntiLog Premium:** a message you delete with it now also leaves your own chat, so your message logger does not keep it in red. Turn off Hide it from your own logger to keep the old way.

@@ -1,1 +1,0 @@
-- **Profile Copy:** can also copy the game lists (favourite, playing now, want to play, played). Off at first, and Undo puts yours back.

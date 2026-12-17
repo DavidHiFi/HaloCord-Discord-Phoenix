@@ -60,7 +60,7 @@ Adding the repository once is all it takes. New plugins and updates come from th
 <!-- plugins:start (made by `cargo hcs readme` from each plugin's [package.metadata.hcs]; edit those, not this list) -->
 
 <details>
-<summary><b>Every plugin (404)</b></summary>
+<summary><b>Every plugin (409)</b></summary>
 
 <br>
 
@@ -212,6 +212,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Roblox Filter:** Blocks or censors words in your messages that break Discord's rules. *(off)*
 - **Role Colour Everywhere:** Colours whole messages by the author's top role colour, if you turn that setting on. *(off)*
 - **Search Utility:** Search the web for a message, or reverse search its picture. *(off)*
+- **Send Timestamps:** Turns a time in backticks into a Discord timestamp as you send it, and adds a date picker button to the message box.
 - **Sent From My Uname:** Signs your messages with "Sent from my" and your computer's name. *(off)*
 - **Ship Calc:** `/ship` gives two names a love score. *(off)*
 - **Show Badges In Chat:** Shows people's Discord badges next to their name in chat. [How to add it](plugins/hc-show-badges-in-chat/README.md).
@@ -279,11 +280,12 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **HaloCord Engine:** Higher microphone quality, an equalizer and loudness guards inside Discord's voice. Linux only.
 - **Hook:** Brings a hooked person back to your voice channel when they leave it, and returns you to an anchored person's channel when you are moved. *(off)*
 - **Leash:** Keeps one person with you, moving them to your voice channel when you change. *(off)*
+- **MicSpamGuard:** Turns very loud people off for a moment and can even out everyone's volume in a call. *(off)*
 - **Pin to Voice Channel:** Stay in one voice channel. It puts you back if you are moved or dropped.
 - **Ping Under Name:** Moves the call ping from under the call timer to underneath your name.
 - **Random Voice:** A dice button that joins a random voice channel with people in it. *(off)*
 - **Share VC Ban:** Lets people you trust post a voice ban command with one short message. *(off)*
-- **Solo Audio:** Right-click someone in voice and pick Solo to hear only them. Only you hear the change.
+- **Solo Audio:** A button near mute and deafen that opens a panel to solo one person or a saved group in your call.
 - **Sound Triggers:** Plays a sound when a watched word appears in the chat you are reading.
 - **SoundCloud RPC:** Shows the track SoundCloud says you played last as a listening activity. *(off)*
 - **Status While Active:** Changes your status while you're in voice and puts it back after. *(off)*
@@ -409,6 +411,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Typing Friends:** Shows which friends are typing right now, and where. *(off)*
 - **User Flags:** `/flag` puts a coloured warning label under someone's messages. *(off)*
 - **User Notes:** Notes on people with no limit, searchable with `/notes`. *(off)*
+- **View Icons:** Right-click a person or a server to see their avatar, decoration, icon or banner in a big view, in the size and format you pick.
 
 **Privacy**
 
@@ -422,17 +425,17 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 These act as you on your account.
 
 - **Abbreviation:** Writes out short forms like brb and idk in full when you send. You can add your own. *(off)*
-- **Animated Status:** Cycles your custom status through a list of lines you write, one every so many seconds. *(off)*
+- **Animated Status:** Cycles your custom status through statuses and presets you write. *(off)*
 - **AntiLog Premium:** Swaps a message for harmless text before deleting it, so loggers keep nothing. *(off)*
 - **AudioBookShelf RPC:** Shows the book you are listening to on your AudioBookShelf server as your Listening to status. *(off)*
 - **Auto Vaporwave:** Sends every message in wide letters. *(off)*
 - **Bring Them Along:** When you join a voice channel, moves the friends you pick in with you. *(off)*
 - **Bulk Friend Remove:** Tick friends from a list and remove them all at once. *(off)*
 - **Clear My Server Mute:** Undoes a server mute or deafen on you straight away, if you have the right to. *(off)*
-- **Clone Emoji:** Copies a custom emoji from a message into your own server. *(off)*
 - **Close All DMs:** Closes every one-to-one DM at once from a button, keeping people you pick. *(off)*
 - **Custom RPC:** Shows an activity you write yourself on your profile. Needs a Discord app ID. *(off)*
 - **Do Not Disturb While Gaming:** Your status goes to the one you pick while you play, and back after. *(off)*
+- **Expression Manager:** Clone, edit and delete emojis and stickers from a message's menu. *(off)*
 - **Fake URL:** A chat bar button and `/fakeurl` send a link that shows one text but opens another page. *(off)*
 - **Gensokyo Radio RPC:** Shows the song Gensokyo Radio is playing now as your Listening to status. *(off)*
 - **Ghost Typing:** Keeps "is typing" showing under your name until you turn it off. *(off)*
@@ -484,10 +487,12 @@ These act as you on your account.
 - **Custom App Icons:** Changes Discord's taskbar icon on Windows to a PNG of your own, with up to 10 kept to switch between.
 - **Custom Profile:** Your own name, about me, colours and badges on your profile, on your screen only. *(off)*
 - **Custom User Colors:** Marks anyone with a colour you pick from their menu, after their name in lists and chat.
+- **HaloCord Toolbox:** A wrench in the title bar that opens the plugin list, the theme picker or the themes folder.
 - **IRC Colors:** Gives everyone their own name colour, like an old IRC chat. [How to add it](plugins/hc-irc-colors/README.md).
 - **Media Status:** Shows what your Jellyfin or Plex server is playing as your status. *(off)*
 - **Mocha Look:** MochaCord's Catppuccin Mocha colours on every part of Discord, so nothing flashes white.
 - **No Typing Animation:** The three dots that show someone is typing stay still instead of bouncing.
+- **Panel Clock:** A clock and the date above the account row. *(off)*
 - **Plain Folder Icon:** Shows a plain folder picture on server folders instead of four tiny icons.
 - **Plugins Shortcut:** A button above your name that opens the Sunbird plugin list in one click.
 - **Quick Theme Switcher:** Flick between your themes with a shortcut or `/theme`. *(off)*

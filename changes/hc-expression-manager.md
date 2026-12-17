@@ -1,1 +1,0 @@
-- - **Expression Manager:** edit and delete emojis and stickers of servers you manage, upload a picture as an emoji, copy and open sticker links, and find emojis in reactions, links and forwards. Update from 0.1.0.

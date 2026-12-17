@@ -1,1 +1,0 @@
-- **MicSpamGuard:** new plugin that mutes people who stay extremely loud until they are quiet again, and can even out everyone's volume in a call. Its button in the account row opens the live levels window.

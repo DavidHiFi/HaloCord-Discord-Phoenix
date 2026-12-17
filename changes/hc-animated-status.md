@@ -1,1 +1,0 @@
-- **Animated Status:** has its window back behind a clock button at the top of Discord, with a live preview, emojis, Online to Invisible per status, presets you can run, and a switch to start by itself. It no longer starts on its own unless you ask, and your other status settings stay as they are.

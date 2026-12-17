@@ -1,1 +1,0 @@
-- **Voice Rejoin:** matches the original: the timeout is in seconds (30 by default), the delay is 2 seconds, and it won't rejoin a call that has ended or a channel nobody is in (a setting). It now saves your channel the moment you join and leave. If you changed the timeout before, set it again in seconds.

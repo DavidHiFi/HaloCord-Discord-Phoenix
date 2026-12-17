@@ -1,1 +1,0 @@
-- **View Icons:** new plugin. Right-click a person or a server to see their avatar, decoration, icon or banner in a big view, in the size and format you pick.

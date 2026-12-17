@@ -1,1 +1,0 @@
-- **GIF Transfer:** an import now checks that every GIF stuck, adds back any Discord dropped, and looks again for late removals. Each step has its own setting.

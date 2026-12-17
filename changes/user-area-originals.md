@@ -1,4 +1,0 @@
-- **Stereo Mode:** the button by your name has its original headphones icon, red when off, and its original wording.
-- **Better User Tools:** the mic loopback and off-the-radar buttons have their original icons and wording.
-- **Lyrics Status:** the on/off button is back beside your name. A new setting controls the song panel on its own.
-- **Fake Voice:** the buttons use Discord's own icons and the original headset.

@@ -1,1 +1,0 @@
-- **Dead Members:** crosses out the name of someone who left, as the original does, with the red cross as a second style.
