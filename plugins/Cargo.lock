@@ -836,6 +836,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "hc-event-logs"
+version = "0.1.0"
+dependencies = [
+ "hcs-logic",
+ "sunbird-sdk",
+]
+
+[[package]]
 name = "hc-event-pinner"
 version = "0.1.0"
 dependencies = [
