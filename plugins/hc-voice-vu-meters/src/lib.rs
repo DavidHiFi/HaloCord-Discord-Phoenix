@@ -83,7 +83,7 @@ thread_local! {
 
 fn meter_glyph(pair: &Pair, peak: bool) -> Glyph {
    Glyph {
-      art:   GlyphArt::Svg(logic::svg(pair, peak)),
+      art:   GlyphArt::Svg(logic::svg(pair.look(), peak)),
       color: Some(logic::color(pair.level())),
       uri:   None,
    }
@@ -166,7 +166,7 @@ fn take(levels: &[Level], options: &Options) {
       }
       let mut changed = gone;
       for (user, pair) in &state.meters {
-         let look = pair.bucket();
+         let look = pair.look();
          if state.drawn.insert(*user, look) != Some(look) {
             changed.push(*user);
          }
@@ -176,7 +176,7 @@ fn take(levels: &[Level], options: &Options) {
             names.invalidate(Some(user));
          }
       }
-      let loudest = state.meters.values().max_by(|a, b| a.level().total_cmp(&b.level())).map_or([0; 4], Pair::bucket);
+      let loudest = state.meters.values().max_by(|a, b| a.level().total_cmp(&b.level())).map_or([0; 4], Pair::look);
       if loudest != state.loudest {
          state.loudest = loudest;
          if let (Some(end), Some(channel)) = (&state.end, state.channel) {
@@ -193,7 +193,7 @@ struct VoiceVuMeters;
    settings: Options,
    grants: [voice],
    description: "Draws left and right voice meters with a divider next to everyone in your voice channel",
-   version: "0.3.0",
+   version: "0.3.1",
    author: "Kurtzon",
 )]
 impl Plugin for VoiceVuMeters {

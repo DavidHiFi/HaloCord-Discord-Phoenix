@@ -15,8 +15,11 @@ pub const PEAK_FALL_DB_PER_S: f32 = 12.0;
 pub const FLOOR_RANGE: (f64, f64) = (-80.0, -20.0);
 /// How tall the meter is in its own drawing units.
 const HEIGHT: f32 = 18.0;
-/// Steps a bar is cut into when deciding whether it needs drawing again.
-const BUCKETS: f32 = 24.0;
+/// Steps a bar is cut into. Sunbird keeps every different picture until Discord closes and stops at
+/// 1024 for all plugins together, so the steps keep this plugin to a few hundred at most.
+const STEPS: u8 = 12;
+/// Steps a bar moves by when left and right differ, which multiplies the pictures.
+const STEREO_STEP: u8 = 3;
 
 /// Where a sound sits on a bar that starts at `floor` dB and ends at 0 dB, from 0 to 1.
 #[must_use]
@@ -71,9 +74,9 @@ impl Meter {
       }
    }
 
-   #[expect(clippy::cast_possible_truncation, clippy::cast_sign_loss, reason = "0 to 24")]
-   fn bucket(&self) -> (u8, u8) {
-      ((self.level * BUCKETS) as u8, (self.peak * BUCKETS) as u8)
+   #[expect(clippy::cast_possible_truncation, clippy::cast_sign_loss, reason = "0 to 12")]
+   fn steps(&self) -> [u8; 2] {
+      [self.level, self.peak].map(|part| (part.clamp(0.0, 1.0) * f32::from(STEPS)).round() as u8)
    }
 }
 
@@ -96,13 +99,13 @@ impl Pair {
       self.left.level.max(self.right.level)
    }
 
-   /// A coarse step for both bars and peaks, so a name is drawn again only when it would look
-   /// different.
+   /// Both bars and peaks in steps: left, left peak, right, right peak. A name is drawn again only
+   /// when these change.
    #[must_use]
-   pub fn bucket(&self) -> [u8; 4] {
-      let (left, left_peak) = self.left.bucket();
-      let (right, right_peak) = self.right.bucket();
-      [left, left_peak, right, right_peak]
+   pub fn look(&self) -> [u8; 4] {
+      let ([left, left_peak], [right, right_peak]) = (self.left.steps(), self.right.steps());
+      let look = [left, left_peak, right, right_peak];
+      if look[..2] == look[2..] { look } else { look.map(|step| step.next_multiple_of(STEREO_STEP)) }
    }
 }
 
@@ -132,20 +135,20 @@ pub fn color(level: f32) -> u32 {
 /// The original meter on an 18 by 18 square: two bars 4 wide, 2 apart, with a thin divider in the
 /// gap, a faint track behind each bar and a line 2 high at each peak.
 #[must_use]
-pub fn svg(pair: &Pair, peak: bool) -> String {
+pub fn svg([left, left_peak, right, right_peak]: [u8; 4], peak: bool) -> String {
    let mut art = String::from(
       r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 18 18"><rect x="8.5" width="1" height="18" fill="black" fill-opacity="0.6"/>"#,
    );
-   for (meter, x) in [(&pair.left, 4), (&pair.right, 10)] {
-      let filled = meter.level.clamp(0.0, 1.0) * HEIGHT;
+   for (level, held, x) in [(left, left_peak, 4), (right, right_peak, 10)] {
+      let [filled, top] = [level, held].map(|step| f32::from(step.min(STEPS)) * HEIGHT / f32::from(STEPS));
       let _ = write!(
          art,
-         r#"<rect x="{x}" width="4" height="18" fill="black" fill-opacity="0.25"/><rect x="{x}" y="{top:.1}" width="4" height="{filled:.1}" fill="black"/>"#,
-         top = HEIGHT - filled,
+         r#"<rect x="{x}" width="4" height="18" fill="black" fill-opacity="0.25"/><rect x="{x}" y="{y}" width="4" height="{filled}" fill="black"/>"#,
+         y = HEIGHT - filled,
       );
-      if peak && meter.peak > 0.0 {
-         let top = meter.peak.clamp(0.0, 1.0).mul_add(-HEIGHT, HEIGHT).min(HEIGHT - 2.0);
-         let _ = write!(art, r#"<rect x="{x}" y="{top:.1}" width="4" height="2" fill="black"/>"#);
+      if peak && held > 0 {
+         let y = (HEIGHT - top).min(HEIGHT - 2.0);
+         let _ = write!(art, r#"<rect x="{x}" y="{y}" width="4" height="2" fill="black"/>"#);
       }
    }
    art.push_str("</svg>");
@@ -219,12 +222,31 @@ mod tests {
    }
 
    #[test]
-   fn buckets_only_change_on_visible_steps() {
+   fn looks_only_change_on_visible_steps() {
       let mut a = Pair::default();
       a.step(-31.0, None, -60.0, 1000);
       let mut b = Pair::default();
       b.step(-31.1, None, -60.0, 1000);
-      assert_eq!(a.bucket(), b.bucket());
+      assert_eq!(a.look(), b.look());
+   }
+
+   #[test]
+   fn an_hour_of_talking_leaves_room_for_other_plugins_pictures() {
+      let mut pictures = std::collections::HashSet::new();
+      let (mut mono, mut stereo) = (Pair::default(), Pair::default());
+      let mut seed = 7_u64;
+      for tick in 0..108_000_u64 {
+         if tick % 10 == 0 {
+            seed = seed.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1_442_695_040_888_963_407);
+         }
+         let (left, right) = (-f32::from((seed >> 40) as u8) / 3.0, -f32::from((seed >> 50) as u8) / 3.0);
+         mono.step(left, None, -60.0, 1000 + tick * 33);
+         stereo.step(left, Some(right), -60.0, 1000 + tick * 33);
+         pictures.insert(svg(mono.look(), true));
+         pictures.insert(svg(stereo.look(), true));
+      }
+      assert!(pictures.len() > 60, "the bars still move");
+      assert!(pictures.len() <= 316, "{} of Sunbird's 1024", pictures.len());
    }
 
    #[test]
@@ -240,11 +262,11 @@ mod tests {
    fn svg_draws_two_upright_bars_a_divider_and_peaks() {
       let mut pair = Pair::default();
       pair.step(-30.0, Some(-6.0), -60.0, 1000);
-      let art = svg(&pair, true);
+      let art = svg(pair.look(), true);
       assert!(art.contains(r#"viewBox="0 0 18 18""#), "square, as Sunbird draws marks");
       assert!(art.contains(r#"x="8.5" width="1""#), "divider");
-      assert!(art.contains(r#"x="4" y="9.0" width="4" height="9.0""#), "left bar half full");
+      assert!(art.contains(r#"x="4" y="9" width="4" height="9""#), "left bar half full");
       assert_eq!(art.matches(r#"height="2""#).count(), 2, "one peak line per bar");
-      assert_eq!(svg(&pair, false).matches(r#"height="2""#).count(), 0);
+      assert_eq!(svg(pair.look(), false).matches(r#"height="2""#).count(), 0);
    }
 }
