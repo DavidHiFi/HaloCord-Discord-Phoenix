@@ -687,6 +687,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "hc-custom-profile"
+version = "0.1.0"
+dependencies = [
+ "hcs-logic",
+ "sunbird-sdk",
+]
+
+[[package]]
 name = "hc-custom-reaction-buttons"
 version = "0.1.0"
 dependencies = [
@@ -697,14 +705,6 @@ dependencies = [
 name = "hc-custom-rpc"
 version = "0.1.3"
 dependencies = [
- "sunbird-sdk",
-]
-
-[[package]]
-name = "hc-custom-profile"
-version = "0.1.0"
-dependencies = [
- "hcs-logic",
  "sunbird-sdk",
 ]
 
@@ -880,14 +880,14 @@ dependencies = [
 
 [[package]]
 name = "hc-fake-perm"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "sunbird-sdk",
 ]
 
 [[package]]
 name = "hc-fake-url"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -971,7 +971,7 @@ dependencies = [
 
 [[package]]
 name = "hc-follow-majority"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "hcs-logic",
  "sunbird-sdk",
@@ -1009,7 +1009,7 @@ dependencies = [
 
 [[package]]
 name = "hc-forward-meta"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -1227,7 +1227,7 @@ dependencies = [
 
 [[package]]
 name = "hc-halo-fake-friends"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -1263,7 +1263,7 @@ dependencies = [
 
 [[package]]
 name = "hc-halo-invite-defaults"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -1298,7 +1298,7 @@ dependencies = [
 
 [[package]]
 name = "hc-halo-no-onboarding"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -1326,7 +1326,7 @@ dependencies = [
 
 [[package]]
 name = "hc-halo-profile-badges"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -1395,6 +1395,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "hc-hide-sidebar-tabs"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
 name = "hc-hide-soap"
 version = "0.1.0"
 dependencies = [
@@ -1451,6 +1458,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "hc-idle-auto-restart"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
+name = "hc-idle-page"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
 name = "hc-image-filename"
 version = "0.1.0"
 dependencies = [
@@ -1473,7 +1494,7 @@ dependencies = [
 
 [[package]]
 name = "hc-in-role"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -1507,6 +1528,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "hc-js-text-replace"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
 name = "hc-jump-to"
 version = "0.1.0"
 dependencies = [
@@ -1516,6 +1544,13 @@ dependencies = [
 [[package]]
 name = "hc-jump-to-start"
 version = "0.1.1"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
+name = "hc-jumpscare"
+version = "0.1.0"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -1572,6 +1607,20 @@ dependencies = [
 [[package]]
 name = "hc-leave-all-groups"
 version = "0.2.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
+name = "hc-leave-all-servers"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
+name = "hc-leave-when-they-join"
+version = "0.1.0"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -1746,6 +1795,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "hc-mute-alert"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
 name = "hc-mute-all-servers"
 version = "0.1.0"
 dependencies = [
@@ -1754,6 +1810,13 @@ dependencies = [
 
 [[package]]
 name = "hc-mute-unmute-servers"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
+name = "hc-mute-when-server-muted"
 version = "0.1.0"
 dependencies = [
  "sunbird-sdk",
@@ -1816,6 +1879,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "hc-no-mosaic"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
 name = "hc-no-typing-animation"
 version = "0.1.0"
 dependencies = [
@@ -1851,7 +1921,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "hc-nsfw-gate-bypass"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
 name = "hc-nyaaa"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
+name = "hc-one-ping-per-dm"
 version = "0.1.0"
 dependencies = [
  "sunbird-sdk",
@@ -1860,6 +1944,13 @@ dependencies = [
 [[package]]
 name = "hc-op-sec"
 version = "0.2.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
+name = "hc-open-in-mpv"
+version = "0.1.0"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -1917,7 +2008,7 @@ dependencies = [
 
 [[package]]
 name = "hc-plain-folder-icon"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -1980,7 +2071,7 @@ dependencies = [
 
 [[package]]
 name = "hc-purge-dms"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -1994,7 +2085,7 @@ dependencies = [
 
 [[package]]
 name = "hc-quest-completer"
-version = "0.2.0"
+version = "0.3.2"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -2038,7 +2129,7 @@ dependencies = [
 
 [[package]]
 name = "hc-reaction-logger"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -2493,7 +2584,7 @@ dependencies = [
 
 [[package]]
 name = "hc-stereo-loader"
-version = "0.1.1"
+version = "0.2.1"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -2588,7 +2679,7 @@ dependencies = [
 
 [[package]]
 name = "hc-toast-notifications"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -2795,7 +2886,7 @@ dependencies = [
 
 [[package]]
 name = "hc-voice-buttons"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -2825,7 +2916,7 @@ dependencies = [
 
 [[package]]
 name = "hc-voice-count"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -2839,7 +2930,7 @@ dependencies = [
 
 [[package]]
 name = "hc-voice-fake-detector"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -3336,7 +3427,7 @@ checksum = "3a219298ac11a56ea9a6d2120044824d6f01aeb034955e7af7bc16858527deea"
 [[package]]
 name = "sunbird-sdk"
 version = "0.8.1"
-source = "git+https://github.com/DavidHiFi/sunbird?rev=dc7c5ba3758043c87333cdda7a1634b043c08206#dc7c5ba3758043c87333cdda7a1634b043c08206"
+source = "git+https://github.com/DavidHiFi/sunbird?rev=5969573dece87ee797db18cfd57a8df22c2052ad#5969573dece87ee797db18cfd57a8df22c2052ad"
 dependencies = [
  "sunbird-sdk-macros",
  "talc",
@@ -3346,7 +3437,7 @@ dependencies = [
 [[package]]
 name = "sunbird-sdk-macros"
 version = "0.8.1"
-source = "git+https://github.com/DavidHiFi/sunbird?rev=dc7c5ba3758043c87333cdda7a1634b043c08206#dc7c5ba3758043c87333cdda7a1634b043c08206"
+source = "git+https://github.com/DavidHiFi/sunbird?rev=5969573dece87ee797db18cfd57a8df22c2052ad#5969573dece87ee797db18cfd57a8df22c2052ad"
 dependencies = [
  "proc-macro2",
  "quote",

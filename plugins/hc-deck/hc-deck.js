@@ -1,5 +1,5 @@
 // @description Lets the HaloCord Stream Deck keys drive Discord: mute, deafen, camera, screen share, push to talk, leave, and the fake voice switches.
-// @version 1.0.5
+// @version 1.0.6
 // @author DavidHiFi
 // @platform windows
 // @permissions gateway discord http hooks
@@ -14,7 +14,7 @@
 // command runner takes the store lock a hook already holds.
 
 (() => {
-  const VERSION = "1.0.5";
+  const VERSION = "1.0.6";
 
   const settings = phoenix.settings.define({
     port: { type: "number", title: "Bridge port", description: "Where the Stream Deck plugin listens on this computer.", default: 47830 },
@@ -295,6 +295,9 @@
       return true;
     } catch (error) {
       const message = String(error && error.message ? error.message : error);
+      // Loaders up to 23157e6a store the source but answer {}, which the
+      // runtime reports this way. The source is set.
+      if (/neither ok nor error/i.test(message)) { streamSourceWorks = true; return true; }
       if (/unknown variant|unknown command|no such command/i.test(message)) streamSourceWorks = false;
       return false;
     }
