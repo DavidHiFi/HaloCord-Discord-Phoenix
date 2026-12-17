@@ -1,4 +1,4 @@
-//! Rewrites the `d` of a voice state frame (opcode 4) so the switches that are on read true, and so a cut mic reads unmuted.
+//! What Fake Voice sends, asks for and draws: the voice state frame (opcode 4) with the switches that are on, the fake stream and activity of the call you are in, and the signs on your own row.
 
 /// Which parts of the voice state to show as on, whatever the real state is.
 #[derive(Clone, Copy, Default, PartialEq, Eq, Debug)]
@@ -20,6 +20,12 @@ impl Fake {
    #[must_use]
    pub const fn any(self) -> bool {
       self.mute || self.deaf || self.video || self.stream || self.game || self.cut_mic
+   }
+
+   /// The switches a voice state frame carries. A stream and an activity are asked for on their own.
+   #[must_use]
+   pub const fn in_frame(self) -> Self {
+      Self { stream: false, game: false, ..self }
    }
 
    /// Whether others are shown muted.
@@ -52,6 +58,97 @@ pub const fn nudge(self_mute: bool, self_deaf: bool) -> Nudge {
    if self_mute && !self_deaf { Nudge::Deafen } else { Nudge::Mute }
 }
 
+/// The voice channel you are in. No server means a call in a DM or group.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub struct Call {
+   pub guild:   Option<u64>,
+   pub channel: u64,
+}
+
+impl Call {
+   fn guild_field(self) -> String {
+      self.guild.map_or_else(String::new, |guild| format!(r#""guild_id":"{guild}","#))
+   }
+
+   /// What `announce_stream` takes.
+   #[must_use]
+   pub fn stream_args(self) -> String {
+      format!(r#"{{{}"channel_id":"{}"}}"#, self.guild_field(), self.channel)
+   }
+
+   /// What `end_announced_stream` takes.
+   #[must_use]
+   pub fn end_stream_args(self, me: u64) -> String {
+      format!(r#"{{{}"channel_id":"{}","user_id":"{me}"}}"#, self.guild_field(), self.channel)
+   }
+
+   /// What `launch_activity` and `leave_activity` take, for Watch Together.
+   #[must_use]
+   pub fn activity_args(self) -> String {
+      format!(r#"{{"channel_id":"{}","application_id":"{WATCH_TOGETHER}"}}"#, self.channel)
+   }
+}
+
+/// A fake stream or activity asked for in `call`. `live` is false when it was refused, or when a real one took its place; either way it is not asked for again in that call until it is switched off.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub struct Asked {
+   pub call: Call,
+   pub live: bool,
+}
+
+/// What has to happen for a fake stream or activity to match its switch.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Step {
+   Nothing,
+   /// The call it was in is over, and it went with it.
+   Forget,
+   End(Call),
+   Start(Call),
+}
+
+/// The next step for a switch that is `on`, in `call`, with `asked` outstanding. `real` is a real stream of yours, which is never replaced or ended.
+#[must_use]
+pub fn step(on: bool, call: Option<Call>, asked: Option<Asked>, real: bool) -> Step {
+   match (asked, call) {
+      (Some(asked), Some(call)) if asked.call == call => match (on, asked.live) {
+         (true, _) => Step::Nothing,
+         (false, true) => Step::End(call),
+         (false, false) => Step::Forget,
+      },
+      (Some(_), _) => Step::Forget,
+      (None, Some(call)) if on && !real => Step::Start(call),
+      (None, _) => Step::Nothing,
+   }
+}
+
+/// Your real voice state.
+#[derive(Clone, Copy, Default, PartialEq, Eq, Debug)]
+pub struct Real {
+   pub mute:  bool,
+   pub deaf:  bool,
+   pub video: bool,
+}
+
+/// The signs drawn on your own row and tile.
+#[derive(Clone, Copy, Default, PartialEq, Eq, Debug)]
+pub struct Signs {
+   pub mute:   bool,
+   pub deaf:   bool,
+   pub video:  bool,
+   pub stream: bool,
+}
+
+/// The signs others see and Discord does not draw for you, since it draws your real state. Nothing is drawn twice.
+#[must_use]
+pub const fn signs(fake: Fake, real: Real, stream_live: bool) -> Signs {
+   Signs {
+      mute:   fake.shows_mute() && !real.mute && !real.deaf,
+      deaf:   fake.deaf && !real.deaf,
+      video:  fake.video && !real.video,
+      stream: stream_live,
+   }
+}
+
 /// The voice state a frame carries, for the log.
 #[must_use]
 pub fn sent(d: &str) -> String {
@@ -75,7 +172,6 @@ pub fn rewrite(d: &str, fake: Fake) -> Option<String> {
       ("self_mute", fake.shows_mute()),
       ("self_deaf", fake.deaf),
       ("self_video", fake.video),
-      ("self_stream", fake.stream),
    ] {
       if on && let Some(next) = force(&out, key, true) {
          out = next;
@@ -89,7 +185,10 @@ pub fn rewrite(d: &str, fake: Fake) -> Option<String> {
    changed.then_some(out)
 }
 
-/// The activity a fake game shows: Watch Together, as the old clients launched it.
+/// Watch Together's application.
+const WATCH_TOGETHER: &str = "880218394199220334";
+
+/// The activity a fake game shows outside a call: Watch Together, which is launched for real in one.
 pub const FAKE_ACTIVITY: &str = r#"{"name":"Watch Together","type":0,"application_id":"880218394199220334"}"#;
 
 /// The `d` of a presence frame (opcode 3) with the fake activity first in `activities`, or `None` when fake game is off or it is already there.
@@ -133,13 +232,12 @@ pub fn prepend_activity(activities: &str) -> String {
    format!("[{FAKE_ACTIVITY}]")
 }
 
-/// The note shown when fake activity flips. Unlike the voice switches it cannot be resent at once, since no presence frame is sent for it.
+/// The note shown when fake activity or fake screen sharing flips. `asked` is how it went in the call you are in, or `None` outside one.
 #[must_use]
-pub fn game_note(on: bool) -> String {
-   if on {
-      String::from("Fake activity is on. You see it over your name now; others see it when your status next changes.")
-   } else {
-      String::from("Fake activity is off. Others see your real activity when your status next changes.")
+pub fn asked_note(what: &str, on: bool, asked: Option<bool>) -> String {
+   match (on, asked) {
+      (true, Some(false)) => format!("Fake {what} is on, but Discord did not take it in this call."),
+      (_, asked) => note(what, on, asked.is_some()),
    }
 }
 
@@ -367,16 +465,63 @@ mod tests {
       assert!(!joins_unmuted(r#"{"channel_id":"2","self_mute":true}"#));
    }
 
+   const CALL: Call = Call { guild: Some(1), channel: 2 };
+
    #[test]
-   fn fake_stream_forces_self_stream() {
-      let fake = Fake { stream: true, ..Fake::default() };
+   fn a_fake_stream_leaves_the_frame_alone() {
+      let fake = Fake { stream: true, game: true, ..Fake::default() };
       assert!(fake.any());
-      assert_eq!(
-         rewrite(FRAME, fake).unwrap(),
-         r#"{"self_stream":true,"guild_id":"1","channel_id":"2","self_mute":false,"self_deaf":false,"self_video":false,"flags":2}"#
-      );
-      let on = r#"{"self_stream":true}"#;
-      assert_eq!(rewrite(on, fake), None);
+      assert!(!fake.in_frame().any());
+      assert_eq!(rewrite(FRAME, fake), None);
+   }
+
+   #[test]
+   fn what_the_commands_take() {
+      let dm = Call { guild: None, channel: 2 };
+      assert_eq!(CALL.stream_args(), r#"{"guild_id":"1","channel_id":"2"}"#);
+      assert_eq!(dm.stream_args(), r#"{"channel_id":"2"}"#);
+      assert_eq!(CALL.end_stream_args(3), r#"{"guild_id":"1","channel_id":"2","user_id":"3"}"#);
+      assert_eq!(dm.activity_args(), r#"{"channel_id":"2","application_id":"880218394199220334"}"#);
+   }
+
+   #[test]
+   fn a_switch_starts_once_and_ends_its_own() {
+      let live = Some(Asked { call: CALL, live: true });
+      let refused = Some(Asked { call: CALL, live: false });
+      assert_eq!(step(true, Some(CALL), None, false), Step::Start(CALL));
+      assert_eq!(step(true, Some(CALL), live, false), Step::Nothing);
+      assert_eq!(step(true, Some(CALL), refused, false), Step::Nothing);
+      assert_eq!(step(false, Some(CALL), live, false), Step::End(CALL));
+      assert_eq!(step(false, Some(CALL), refused, false), Step::Forget);
+      assert_eq!(step(true, None, None, false), Step::Nothing);
+   }
+
+   #[test]
+   fn a_real_stream_is_left_alone() {
+      assert_eq!(step(true, Some(CALL), None, true), Step::Nothing);
+      assert_eq!(step(false, Some(CALL), None, true), Step::Nothing);
+   }
+
+   #[test]
+   fn another_call_starts_over() {
+      let live = Some(Asked { call: CALL, live: true });
+      let other = Call { guild: Some(1), channel: 9 };
+      assert_eq!(step(true, Some(other), live, false), Step::Forget);
+      assert_eq!(step(true, None, live, false), Step::Forget);
+   }
+
+   #[test]
+   fn signs_show_only_what_is_faked() {
+      let deaf = Fake { deaf: true, auto_mute: true, ..Fake::default() };
+      let open = Real::default();
+      assert_eq!(signs(deaf, open, false), Signs { mute: true, deaf: true, ..Signs::default() });
+      let muted = Real { mute: true, ..open };
+      assert_eq!(signs(deaf, muted, false), Signs { deaf: true, ..Signs::default() });
+      let deafened = Real { mute: true, deaf: true, ..open };
+      assert_eq!(signs(deaf, deafened, false), Signs::default());
+      let all = Fake { mute: true, video: true, ..Fake::default() };
+      assert_eq!(signs(all, open, true), Signs { mute: true, video: true, stream: true, ..Signs::default() });
+      assert_eq!(signs(Fake::default(), open, false), Signs::default());
    }
 
    #[test]
@@ -404,8 +549,10 @@ mod tests {
    }
 
    #[test]
-   fn game_notes() {
-      assert!(game_note(true).contains("You see it"));
-      assert!(game_note(false).contains("real activity"));
+   fn asked_notes() {
+      assert!(asked_note("activity", true, Some(true)).contains("see it now"));
+      assert!(asked_note("activity", true, Some(false)).contains("did not take it"));
+      assert!(asked_note("activity", true, None).contains("next join"));
+      assert!(asked_note("activity", false, Some(false)).contains("is off"));
    }
 }

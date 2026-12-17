@@ -5,13 +5,11 @@ Each line names the hook a port would need. Everything else in these plugins is 
 
 ## FakeVoiceStates and FakeMuteDeafen → hc-fake-voice
 
-- **Fake stream.** The original sends a stream start with no source, so others see a live
-  badge. Sunbird needs `voice.start-stream(source: option<…>)` that can start a stream with no
-  capture, or a raw `gateway-send.send(op, d)` so a plugin can send op 18 itself.
-  `gateway-send` today only rewrites frames Discord sends (`intercept`).
-- **Fake game.** The original launches the Watch Together activity and hides its window. Sunbird
-  needs an embedded-activity launch (`voice.launch-activity(app-id, hidden: bool)`) or the same raw
-  gateway send.
+- **Fake stream.** Ported in 0.4.0 through the loader's `announce_stream` and `end_announced_stream`
+  commands, which send op 18 and 19 in place of the next voice state. Switching the plugin off
+  mid-call leaves the stream up until the call ends: there is no hook for a plugin going away.
+- **Fake game.** Ported in 0.4.0 through Discord's own `launch_activity` and `leave_activity`.
+  The original also keeps the activity's window closed, which needs a hook on that window.
 - **Master switch in the voice panel and the audio device menu.** The originals put a switch in
   the user area and rows in the mic and headset right-click menus. hc-fake-voice has the user-area
   buttons. The mic and headset menus need a `menu-target` for the audio device buttons.

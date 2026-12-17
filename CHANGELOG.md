@@ -2,6 +2,36 @@
 
 ## Unreleased
 
+- **Hide Messages:** new plugin. A Hide row on a message's menu removes it from your screen until Discord restarts. Nothing is sent to Discord. The hover bar button and Hide DM are not ported: Phoenix has no hover bar slot or DM list filter for plugins.
+- **Purge Messages:** new plugin. `/purge amount [channel] [delay]` deletes your own last messages in a channel, newest first, with a 1500 ms pause between deletes like the original. It reads history from Discord, so it also finds messages that were not loaded.
+- **USRBG:** 0.2.1 stops failing at start: the banner list stays one value looked up per person instead of tens of thousands of copies, which ran out of host handles.
+- **Quiet Hours:** new plugin. Silences Discord's sounds during a time window you set (23:00 to 08:00 by default). Pop-up notifications still show.
+- **Server Pinner:** new plugin. Pin or unpin a server from its right-click menu. The list is kept for the server category the original planned.
+- **Silent Call:** new plugin. Starts DM and group DM calls without ringing anyone. A phone button in the chat bar, a person menu row and /silentcall switch it.
+- **Time Delete:** new plugin. Deletes the messages you send after a delay you set (5 seconds by default). A clock button in the header turns it on or off.
+- **VCOwnerDetector:** new plugin. Finds who owns the voice channel from the permissions a voice bot gives its owner. Right-click a voice channel and pick Check VC Owner, or join one. Alt+V opens the list of servers and the permissions to look for.
+- **Hide Sidebar Tabs:** new plugin. Hides the Friends, Nitro, Shop and Quests rows above your DMs. A title bar button shows them again. Friends comes back while you have friend requests.
+- **Idle Auto Restart:** new plugin. Restarts Discord after a stretch with no mouse or keyboard use, but never while you are in voice.
+- **Idle Page:** new plugin. Shows a blank page with your own text when you go idle, or when you type /idlepage.
+- **JS Text Replace:** new plugin. Rewrites what you send with your own find and replace rules, plain or regex.
+- **Jumpscare:** new plugin. Gives a small chance of a jumpscare picture and sound whenever you open a channel, one in a thousand at first.
+- **Leave All Servers:** new plugin. Lists your servers, all ticked, and leaves the ones you keep ticked after asking you first.
+- **Leave When They Join:** new plugin. Leaves the voice call when one of the people you list joins it. Someone already there when you arrive does not count.
+- **Mute Alert:** new plugin. Beeps when you talk while muted in a voice call, at most once every two minutes. A button beside your mic pauses it.
+- **Mute When Server Muted:** new plugin. When a moderator server mutes you, mutes your own mic too, so you are not suddenly live when they lift it.
+- **No Mosaic:** new plugin. Shows each picture in a message at its own size, one under the other, in place of the packed grid.
+- **One Ping Per DM:** new plugin. Several unread messages in a row in one DM make one sound. Reading the DM starts it over.
+- **Open In Mpv:** new plugin. Right-click a message with a video and play it in mpv.
+- **Toast Notifications:** works as the original: pick the corner, time, opacity and how many show, follow each server's notification settings and mutes, skip the open channel, and click a banner to open its message. Has an example button. Friends in servers is now on at first.
+- **Voice Buttons:** chat, mute and deafen icons on every person's row under a voice channel, red while on, like the original. The server setting flips the server mute straight away and works on this device where you lack the permission, and the setting for yourself only changes your own row.
+- **Voice Fake Detector:** the mark also sits on the person's row under the voice channel, like the original.
+- **Halo Calls:** new plugin that fills voice call tiles with the person's full-size picture over their profile banner, rounded, with the speaking glow on the tile or the picture. Needs a Sunbird with call tile looks.
+- **Force Mono:** new plugin that plays everyone in a call in centred mono, so nobody can pan around your ears. Its button by your name turns it on and off. Ported from TestCord. Windows only and off at first.
+- **Stereo Guard:** new plugin that silences anyone in your call whose audio is not centred mono, and brings their volume back once it is. Its button opens live scores with Ignore and Unmute for each person. Screen share sound is never touched. Ported from TestCord. Windows only and off at first.
+- **Fake Voice:** draws the muted, deafened, camera and sharing signs others see on your own row and tile in a call (needs the next Sunbird).
+- **Fake Voice:** fake screen sharing now really shows you as live, with nothing captured (needs the next Sunbird).
+- **Fake Voice:** fake activity now launches Watch Together in your call, and leaves it when you switch it off.
+- **Fake Voice:** a Fakes button by your name lists every fake, so each can be switched during a call.
 - **Relationship Notifier:** new plugin, replacing the one Sunbird ships, with the notice that stays until you close it. Turn off the old one or each notice comes twice.
 - **Reveal All Spoilers:** a second message menu row uncovers the whole chat, and the automatic switch now covers older messages too.
 - **Show Badges In Chat:** Vencord and Equicord donor and contributor badges with their real pictures, and a switch and position for each kind as in the original.
