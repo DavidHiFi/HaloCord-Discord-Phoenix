@@ -1,0 +1,1 @@
+- **Toast Notifications:** works as the original: pick the corner, time, opacity and how many show, follow each server's notification settings and mutes, skip the open channel, and click a banner to open its message. Has an example button. Friends in servers is now on at first.

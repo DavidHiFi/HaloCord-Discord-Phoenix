@@ -1,6 +1,6 @@
 [package]
 name              = "hc-voice-buttons"
-version           = "0.2.0"
+version           = "0.3.0"
 edition.workspace = true
 license.workspace = true
 publish.workspace = true
@@ -13,6 +13,6 @@ sunbird-sdk = { workspace = true }
 
 [package.metadata.hcs]
 section = "Voice"
-blurb   = '''**Voice Buttons:** `/voicebuttons` lists your call, with buttons to DM or mute each person. Off at first.'''
+blurb   = '''**Voice Buttons:** chat, mute and deafen icons on each person under a voice channel. `/voicebuttons` lists your call. Off at first.'''
 source    = "Equicord"
 developer = "nicola02nb"
