@@ -71,6 +71,8 @@ enum Width {
    W640,
    #[choice(value = "800", label = "800")]
    W800,
+   #[choice(value = "1024", label = "1024")]
+   W1024,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, sunbird_sdk::Choice)]
@@ -147,6 +149,7 @@ fn width(width: Width) -> u32 {
       Width::W480 => 480,
       Width::W640 => 640,
       Width::W800 => 800,
+      Width::W1024 => 1024,
    }
 }
 
