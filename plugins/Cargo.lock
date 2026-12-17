@@ -878,6 +878,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "hc-edit-users"
+version = "0.1.0"
+dependencies = [
+ "hcs-logic",
+ "sunbird-sdk",
+]
+
+[[package]]
 name = "hc-embed-builder"
 version = "0.1.0"
 dependencies = [
