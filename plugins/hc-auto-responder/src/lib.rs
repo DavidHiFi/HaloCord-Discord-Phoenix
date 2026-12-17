@@ -259,7 +259,12 @@ thread_local! {
 fn look(on: bool) -> Component {
    Component::Button(Button {
       label: if on { "AutoResponder (on)".to_owned() } else { "AutoResponder (off)".to_owned() },
-      icon: Some(Icon::Svg(ICON.to_owned())),
+      icon: Some(if matches!(Options::load().location, Location::HeaderBar | Location::ChannelToolbar) {
+         // The header bar draws only Discord's own icons.
+         Icon::Mana("Robot".to_owned())
+      } else {
+         Icon::Svg(ICON.to_owned())
+      }),
       style: ButtonStyle::Icon,
       active: on,
       disabled: false,
@@ -518,7 +523,7 @@ struct AutoResponder;
    settings: Options,
    grants: [gateway, discord_read, discord_write, http],
    description: "Answers your DMs and server pings for you, in your style, using an AI service",
-   version: "0.1.0",
+   version: "0.1.1",
    author: "HaloCord (from TestCord's AutoResponder)",
    enabled: false,
 )]

@@ -52,11 +52,6 @@ const BUTTON: u32 = 1;
 const COMMAND: u32 = 2;
 const KEYS: u32 = 3;
 
-const ICON: &str = concat!(
-   r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">"#,
-   r#"<path d="M5 4h14M12 20V8M6 14l6-6 6 6"/></svg>"#
-);
-
 #[derive(Default)]
 struct State {
    _button:  Option<(Node, Mounted)>,
@@ -74,7 +69,7 @@ fn button(wanted: bool) -> Option<(Node, Mounted)> {
    }
    let look = Component::Button(Button {
       label:    "Jump to the first message".to_owned(),
-      icon:     Some(Icon::Svg(ICON.to_owned())),
+      icon:     Some(Icon::Mana("ArrowLargeUp".to_owned())),
       style:    ButtonStyle::Icon,
       active:   false,
       disabled: false,
@@ -148,7 +143,7 @@ struct JumpToStart;
    settings: Options,
    grants: [discord_read],
    description: "Jump to the first message in a channel, DM or thread",
-   version: "0.1.0",
+   version: "0.1.1",
    author: "HaloCord (from Yapfast's Jump to start)",
 )]
 impl Plugin for JumpToStart {

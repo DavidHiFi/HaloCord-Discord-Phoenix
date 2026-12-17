@@ -84,10 +84,6 @@ enum Hook {
 }
 
 const VOICE_SERVER_UPDATE: &str = "VOICE_SERVER_UPDATE";
-const SERVER_ICON: &str = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" \
-   width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\">\
-   <rect x=\"3\" y=\"4\" width=\"18\" height=\"7\" rx=\"2\"/><rect x=\"3\" y=\"13\" width=\"18\" \
-   height=\"7\" rx=\"2\"/><path d=\"M7 7.5h.01M7 16.5h.01\"/></svg>";
 
 #[derive(Default)]
 struct State {
@@ -181,7 +177,7 @@ fn sync_button(options: &Options) {
    }
    let look = Component::Button(Button {
       label:    "Voice Server Info".to_owned(),
-      icon:     Some(Icon::Svg(SERVER_ICON.to_owned())),
+      icon:     Some(Icon::Mana("Server".to_owned())),
       style:    ButtonStyle::Icon,
       active:   false,
       disabled: false,
@@ -231,7 +227,7 @@ struct VoiceServerInfo;
    settings: Options,
    grants: [gateway, http],
    description: "Shows the address, place and owner of the voice server you are connected to",
-   version: "0.1.0",
+   version: "0.1.1",
    author: "DavidHiFi",
    enabled: false,
 )]

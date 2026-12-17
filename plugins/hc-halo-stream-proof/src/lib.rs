@@ -80,7 +80,6 @@ struct Options {
 }
 
 const SHIELD: u32 = 1;
-const SHIELD_ICON: &str = r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5zm-1 12.6l6-6-1.4-1.4-4.6 4.6-2.1-2.1L7.5 11z"/></svg>"#;
 
 struct Shown {
    node:     Node,
@@ -101,7 +100,7 @@ fn holding() -> bool {
 fn look(on: bool) -> Component {
    Component::Button(Button {
       label:    logic::shield_label(on).to_owned(),
-      icon:     Some(Icon::Svg(SHIELD_ICON.to_owned())),
+      icon:     Some(Icon::Mana("Shield".to_owned())),
       style:    ButtonStyle::Icon,
       active:   on,
       disabled: false,
@@ -167,7 +166,7 @@ struct StreamProof;
    settings: Options,
    grants: [discord_write],
    description: "StreamProof: hides your Go Live preview from others, and a shield in the chat header turns Streamer Mode on and off",
-   version: "0.2.0",
+   version: "0.2.1",
    author: "Halo",
 )]
 impl Plugin for StreamProof {

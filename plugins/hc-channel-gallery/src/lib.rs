@@ -122,8 +122,6 @@ const MORE: u32 = 3;
 /// Tile buttons are tagged from here: three per picture, open, jump and copy link.
 const TILE: u32 = 1000;
 
-const ICON: &str = r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="currentColor" d="M2 5a3 3 0 0 1 3-3h14a3 3 0 0 1 3 3v14a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V5Zm6 4a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm11.7 9.3-4.3-5.4a1 1 0 0 0-1.5 0l-2.6 3.1-1.5-1.8a1 1 0 0 0-1.5 0L4.3 18.3a.4.4 0 0 0 .3.7h14.8a.4.4 0 0 0 .3-.7Z"/></svg>"#;
-
 #[derive(Default)]
 struct State {
    button:   Option<Mounted>,
@@ -369,7 +367,7 @@ fn sync(options: &Options) {
       .then(|| {
          Node::create(OPEN, &Component::Button(Button {
             label:    "Gallery".to_owned(),
-            icon:     Some(Icon::Svg(ICON.to_owned())),
+            icon:     Some(Icon::Mana("Images".to_owned())),
             style:    ButtonStyle::Icon,
             active:   false,
             disabled: false,
@@ -414,7 +412,7 @@ struct ChannelGallery;
    settings: Options,
    grants: [discord_read],
    description: "Shows every picture in the open channel or DM as a gallery, from a header button or /gallery",
-   version: "0.1.0",
+   version: "0.1.1",
    author: "DavidHiFi",
 )]
 impl Plugin for ChannelGallery {

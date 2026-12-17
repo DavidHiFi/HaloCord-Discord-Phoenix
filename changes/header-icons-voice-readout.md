@@ -1,0 +1,2 @@
+- **Voice Quality Readout:** the box no longer says "In a call" when you are not in one.
+- **Header buttons:** 24 plugins show a fitting Discord icon in the header bar instead of the same puzzle piece.

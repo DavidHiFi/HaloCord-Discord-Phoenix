@@ -187,7 +187,12 @@ fn look() -> Component {
    let on = current_place().channel.is_some_and(silent_here);
    Component::Button(Button {
       label: if on { "Silent typing (on)".to_owned() } else { "Silent typing (off)".to_owned() },
-      icon: Some(sunbird::plugin::types::Icon::Svg((if on { KEYS_OFF } else { KEYS }).to_owned())),
+      icon: Some(if matches!(Options::load().location, Location::HeaderBar | Location::ChannelToolbar) {
+         // The header bar draws only Discord's own icons.
+         sunbird::plugin::types::Icon::Mana("Keyboard".to_owned())
+      } else {
+         sunbird::plugin::types::Icon::Svg((if on { KEYS_OFF } else { KEYS }).to_owned())
+      }),
       style: ButtonStyle::Icon,
       active: on,
       disabled: false,
@@ -262,7 +267,7 @@ struct SilentTyping;
    grants: [gateway, discord_write],
    enabled: false,
    description: "Silent Typing: hides that you are typing, everywhere or in chats you pick",
-   version: "0.1.1",
+   version: "0.1.2",
    author: "Halo (from TestCord's SilentTypingEnhanced)",
 )]
 impl Plugin for SilentTyping {

@@ -142,11 +142,6 @@ const QUIET: u32 = 4;
 const REMOVE: u32 = 1000;
 const OWN_MESSAGE: u32 = 0;
 const CHANGED: u32 = 1;
-const CLOCK: &str = concat!(
-   "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" ",
-   "fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\">",
-   "<circle cx=\"12\" cy=\"13\" r=\"8\"/><path d=\"M12 9v4l2.5 2.5M9 2h6\"/></svg>",
-);
 
 fn options_max(options: &Options) -> usize {
    options.max.clamp(1.0, 50.0) as usize
@@ -303,7 +298,7 @@ fn sync_button(options: &Options) {
    }
    let look = Component::Button(Button {
       label:    "Slowmode Queue".to_owned(),
-      icon:     Some(Icon::Svg(CLOCK.to_owned())),
+      icon:     Some(Icon::Mana("Timer".to_owned())),
       style:    ButtonStyle::Icon,
       active:   false,
       disabled: false,
@@ -420,7 +415,7 @@ struct SlowmodeQueue;
    settings: Options,
    grants: [messages, gateway, discord_read, discord_write],
    description: "Holds messages sent during slowmode and sends them as soon as the wait is over",
-   version: "0.1.0",
+   version: "0.1.1",
    author: "DavidHiFi",
    enabled: false,
 )]

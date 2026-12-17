@@ -350,7 +350,7 @@ struct NavidromeRpc;
    enabled: false,
    warning: "Shows the song you play on Navidrome as your activity for everyone who can see it",
    description: "Shows the song your Navidrome server is playing as a Listening to activity",
-   version: "0.1.0",
+   version: "0.1.1",
    author: "HaloCord (from TestCord's NavidromeRPC)",
 )]
 impl Plugin for NavidromeRpc {

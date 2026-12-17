@@ -202,7 +202,12 @@ fn look(on: bool, style: Style) -> Component {
    };
    Component::Button(Button {
       label,
-      icon: Some(Icon::Svg(if on { ICON_ON } else { ICON_OFF }.to_owned())),
+      icon: Some(if matches!(Options::load().location, Location::HeaderBar | Location::ChannelToolbar) {
+         // The header bar draws only Discord's own icons.
+         Icon::Mana("Filter".to_owned())
+      } else {
+         Icon::Svg(if on { ICON_ON } else { ICON_OFF }.to_owned())
+      }),
       style: ButtonStyle::Icon,
       active: on,
       disabled: false,
@@ -242,7 +247,7 @@ struct AntiFilter;
    settings: Options,
    grants: [messages],
    description: "Sends your words in lookalike letters or with hidden invisible marks",
-   version: "0.1.1",
+   version: "0.1.2",
    author: "HaloCord (from TestCord's AntiFilter)",
 )]
 impl Plugin for AntiFilter {

@@ -69,7 +69,20 @@ fn draw(ping: Option<u32>, speaking: usize, mine: f32) {
     });
 }
 
-/// Starts the panel and the level watch when the account is in a call.
+/// Whether the account is in a voice channel, or still joining one.
+fn in_call(state: &voice::VoiceState) -> bool {
+    state.connected || state.channel.is_some()
+}
+
+/// Starts the panel if a call is already running. A level watch opens outside a call too, so
+/// the voice state decides.
+async fn start_if_in_call() {
+    if voice::state().await.is_ok_and(|state| in_call(&state)) {
+        start();
+    }
+}
+
+/// Starts the panel and the level watch. The account must be in a call.
 fn start() {
     if SHOWN.with_borrow(Option::is_some) {
         return;
@@ -119,7 +132,7 @@ struct VoiceQualityReadout;
     settings: Options,
     grants: [voice, gateway],
     description: "Shows your call's ping, who is speaking and your mic level above the account row",
-    version: "0.1.0",
+    version: "0.1.1",
     author: "DavidHiFi",
 )]
 impl Plugin for VoiceQualityReadout {
@@ -129,14 +142,14 @@ impl Plugin for VoiceQualityReadout {
             Ok(hook) => HOOKS.with_borrow_mut(|hooks| hooks.push(hook)),
             Err(err) => write(LogLevel::Info, &format!("hc-voice-quality-readout: no voice state updates: {}", err.name())),
         }
-        start();
+        start_if_in_call().await;
         Ok(())
     }
 
     async fn setting_changed(key: OptionsKey, _options: Options) {
         if matches!(key, OptionsKey::Fps) {
             stop();
-            start();
+            start_if_in_call().await;
             return;
         }
         if SHOWN.with_borrow(Option::is_some) {
@@ -165,6 +178,10 @@ impl Plugin for VoiceQualityReadout {
         let ping = match read {
             Some((ping, ping_at)) if at.saturating_sub(ping_at) < PING_EVERY_MS => ping,
             _ => match voice::state().await {
+                Ok(state) if !in_call(&state) => {
+                    stop();
+                    return;
+                },
                 Ok(state) => state.ping_ms,
                 Err(err) => {
                     write(LogLevel::Info, &format!("hc-voice-quality-readout: no voice state ({})", err.name()));

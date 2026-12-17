@@ -102,11 +102,6 @@ const COMMAND: u32 = 2;
 /// Discord's own per-request most.
 const PAGE: usize = 100;
 
-const ICON: &str = concat!(
-   r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">"#,
-   r#"<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>"#
-);
-
 #[derive(Default)]
 struct State {
    _button:  Option<(Node, Mounted)>,
@@ -124,7 +119,7 @@ fn button(wanted: bool) -> Option<(Node, Mounted)> {
    }
    let look = Component::Button(Button {
       label:    "Export this chat".to_owned(),
-      icon:     Some(Icon::Svg(ICON.to_owned())),
+      icon:     Some(Icon::Mana("Download".to_owned())),
       style:    ButtonStyle::Icon,
       active:   false,
       disabled: false,
@@ -324,7 +319,7 @@ struct ExportDm;
    settings: Options,
    grants: [discord_read],
    description: "Save a DM or channel as a web page, text, markdown, JSON or spreadsheet file",
-   version: "0.1.0",
+   version: "0.1.1",
    author: "HaloCord (from TestCord's ExportDM)",
 )]
 impl Plugin for ExportDm {

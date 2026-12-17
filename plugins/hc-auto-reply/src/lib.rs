@@ -200,7 +200,12 @@ thread_local! {
 fn look(on: bool) -> Component {
    Component::Button(Button {
       label:    if on { "Auto Reply (on)".to_owned() } else { "Auto Reply (off)".to_owned() },
-      icon:     Some(sunbird::plugin::types::Icon::Svg(ICON.to_owned())),
+      icon:     Some(if matches!(Options::load().location, Location::HeaderBar | Location::ChannelToolbar) {
+         // The header bar draws only Discord's own icons.
+         sunbird::plugin::types::Icon::Mana("ChatArrowRight".to_owned())
+      } else {
+         sunbird::plugin::types::Icon::Svg(ICON.to_owned())
+      }),
       style:    ButtonStyle::Icon,
       active:   on,
       disabled: false,
@@ -292,7 +297,7 @@ struct AutoReply;
    settings: Options,
    grants: [gateway, discord_read, discord_write],
    description: "Answers one-to-one DMs for you with a line from your list",
-   version: "0.1.0",
+   version: "0.1.1",
    author: "HaloCord (from TestCord's AutoReply)",
    enabled: false,
 )]
