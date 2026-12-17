@@ -2221,6 +2221,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "hc-server-pinner"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
 name = "hc-server-pruner"
 version = "0.1.0"
 dependencies = [
@@ -2565,6 +2572,13 @@ dependencies = [
 
 [[package]]
 name = "hc-time-alog"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
+name = "hc-time-delete"
 version = "0.1.0"
 dependencies = [
  "sunbird-sdk",

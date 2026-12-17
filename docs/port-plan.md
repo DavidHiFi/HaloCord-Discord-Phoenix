@@ -142,6 +142,8 @@ Left out for now:
 | IrcColors | hc-irc-colors | Partial, script plugin. Same colour per person as Vencord (xxHash64 of the id as the hue, checked against the library Vencord uses). Phoenix cannot recolour only a name, so the colour is a dot after the name (default) or tints the name and message text together. Member list gets a dot beside the role colour. Not ported: the "only people without a role colour" switch. |
 | QuietHours | hc-quiet-hours | Ported, ships off. Same Start and End hours (23 and 8). Holds Discord's sound volume at zero inside the window, waking once an hour instead of checking every minute; pop-up notifications still show. |
 | SilentCall | hc-silent-call | Ported, ships off. Drops `POST /channels/{id}/call/ring` for DMs and group DMs, with the same four settings, chat bar phone button, person menu row and `/silentcall`. A chat seen for the first time is looked up and its ring sent again if it should ring. Differences: the button shows in every chat (no event says when the open chat changes), the menu row has no tick (no checkbox rows) and group DM menus get no row (no group DM menu target). |
+| ServerPinner | hc-server-pinner | Ported, ships off. Same three settings and defaults. A server's right-click menu shows "📌 Pin this server" or "📌 Unpin this server"; pinning puts it first in the saved JSON list, with the original's notifications. The original never drew a pinned category either, so the list is only kept. |
+| TimeDelete | hc-time-delete | Ported, ships off. Same two settings (off, 5 seconds). Each message you send is deleted after the delay; a clock button in the header turns it on or off. |
 
 ## Vencord and Equicord ports (porter-3b)
 

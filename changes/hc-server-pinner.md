@@ -1,0 +1,1 @@
+- **Server Pinner:** new plugin. Pin or unpin a server from its right-click menu. The list is kept for the server category the original planned.
