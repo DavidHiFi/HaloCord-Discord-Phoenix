@@ -139,7 +139,7 @@ struct Options {
    first_colour:  String,
    #[setting(key = "colour2", title = "Second colour", description = "The profile's second colour. Empty uses the first one", default = "")]
    second_colour: String,
-   #[setting(key = "avatarUrl", title = "Profile picture", description = "A picture address starting with https, for your profile only. Empty keeps the real one", default = "")]
+   #[setting(key = "avatarUrl", title = "Profile picture", description = "A picture address starting with https. Empty it to see the real one again", default = "")]
    avatar:        String,
    #[setting(key = "bannerUrl", title = "Banner", description = "A picture address starting with https. Empty keeps the real one", default = "")]
    banner:        String,
@@ -231,13 +231,21 @@ async fn rename(options: &Options) {
    }
 }
 
-/// Writes the typed names over the account `user`.
-fn name_account(user: &Value, options: &Options) {
+/// Writes the typed names and picture over the account `user`.
+fn dress_account(user: &Value, options: &Options) {
    for (key, typed) in [("global_name", typed(&options.display_name)), ("username", typed(&options.username))] {
       if let Some(name) = typed {
          user.set(key, &string(name));
       }
    }
+   if let Some(avatar) = avatar(options) {
+      user.set("avatar", &avatar);
+   }
+}
+
+/// The typed profile picture as the JSON of a picture name.
+fn avatar(options: &Options) -> Option<String> {
+   logic::picture(&options.avatar).map(|name| string(&format!("badge-icons/{name}")))
 }
 
 /// The account as Discord has it. The client answers no request until it has signed in.
@@ -255,9 +263,12 @@ async fn account() -> Option<String> {
    None
 }
 
-/// Shows the typed names on the account itself, or the real ones again once they are emptied.
-async fn rename_account() {
-   let wanted = |options: &Options| typed(&options.display_name).or_else(|| typed(&options.username)).is_some();
+/// Shows the typed names and picture on the account itself, or the real ones again once they are
+/// emptied.
+async fn change_account() {
+   let wanted = |options: &Options| {
+      typed(&options.display_name).or_else(|| typed(&options.username)).is_some() || avatar(options).is_some()
+   };
    if storage::get(SEVERAL).is_some() {
       return;
    }
@@ -269,15 +280,15 @@ async fn rename_account() {
       real = account().await;
    }
    let Some((text, user)) = real.and_then(|text| Value::parse(&text).map(|user| (text, user))) else {
-      write(Level::Warn, "hc-custom-profile: could not read your account, so its name stays");
+      write(Level::Warn, "hc-custom-profile: could not read your account, so its name and picture stay");
       return;
    };
-   // Read again, as the names may have changed while the account was on its way.
+   // Read again, as the settings may have changed while the account was on its way.
    let options = Options::load();
    let shown = wanted(&options);
-   name_account(&user, &options);
+   dress_account(&user, &options);
    if let Err(err) = enqueue(Event::UserUpdate.name(), &user.to_text()) {
-      write(Level::Warn, &format!("hc-custom-profile: could not change your account's name: {}", err.name()));
+      write(Level::Warn, &format!("hc-custom-profile: could not change your account's name and picture: {}", err.name()));
       return;
    }
    STATE.with_borrow_mut(|state| state.real = shown.then_some(text));
@@ -384,8 +395,8 @@ fn change(profile: &Value, options: &Options, me: u64) {
          put(profile, part, "bio", &string(bio));
       }
    }
-   if let Some(avatar) = logic::picture(&options.avatar) {
-      put(profile, "user", "avatar", &string(&format!("badge-icons/{avatar}")));
+   if let Some(avatar) = avatar(options) {
+      put(profile, "user", "avatar", &avatar);
    }
    if let Some(banner) = logic::picture(&options.banner) {
       let banner = string(&format!("badge-icons/{banner}"));
@@ -446,7 +457,7 @@ struct CustomProfile;
    settings: Options,
    grants: [gateway, rewrite, discord_read, discord_write, http],
    enabled: false,
-   description: "Change how your own profile looks, on your screen only. Empty the names before you edit your real profile",
+   description: "Change how your own profile looks, on your screen only. Empty the names and picture before you edit your real profile",
    version: "0.1.0",
    author: "HaloCord (from TestCord's CustomProfile)",
 )]
@@ -471,13 +482,13 @@ impl Plugin for CustomProfile {
    }
 
    async fn deferred(_tag: u32, _id: u64) {
-      rename_account().await;
+      change_account().await;
    }
 
    async fn gateway_event(_tag: u32, _payload: &Payload) {
       STATE.with_borrow_mut(|state| state.real = None);
       rename(&Options::load()).await;
-      rename_account().await;
+      change_account().await;
    }
 
    async fn account_switched(_user: u64) {
@@ -485,15 +496,15 @@ impl Plugin for CustomProfile {
       rename(&Options::load()).await;
    }
 
-   /// Discord sends the whole account again after a change made anywhere, so the typed names go
-   /// back over it.
+   /// Discord sends the whole account again after a change made anywhere, so the typed names and
+   /// picture go back over it.
    fn rewrite(_tag: u32, payload: &Payload) -> Verdict {
       let user = payload.json();
       let mine = user.get("id").and_then(|id| id.text()).and_then(|id| id.parse().ok()) == current_user();
       STATE.with_borrow_mut(|state| {
          if mine && state.real.is_some() {
             state.real = Some(user.to_text());
-            name_account(&user, &Options::load());
+            dress_account(&user, &Options::load());
          }
       });
       Verdict::Keep
@@ -503,8 +514,8 @@ impl Plugin for CustomProfile {
       if matches!(key, OptionsKey::DisplayName) {
          rename(&options).await;
       }
-      if matches!(key, OptionsKey::DisplayName | OptionsKey::Username) {
-         rename_account().await;
+      if matches!(key, OptionsKey::DisplayName | OptionsKey::Username | OptionsKey::Avatar) {
+         change_account().await;
       }
    }
 
