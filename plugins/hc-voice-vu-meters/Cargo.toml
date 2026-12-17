@@ -1,6 +1,6 @@
 [package]
 name              = "hc-voice-vu-meters"
-version           = "0.3.1"
+version           = "0.4.0"
 edition.workspace = true
 license.workspace = true
 publish.workspace = true
@@ -13,6 +13,6 @@ sunbird-sdk = { workspace = true }
 
 [package.metadata.hcs]
 section = "Voice"
-blurb   = '''**Voice VU Meters:** Draws left and right voice meters with a divider beside everyone in your voice call.'''
+blurb   = '''**Voice VU Meters:** Adds live left and right voice meters to everyone in your voice channel and to call tiles.'''
 source    = "TestCord"
 developer = "Kurtzon Audio"
