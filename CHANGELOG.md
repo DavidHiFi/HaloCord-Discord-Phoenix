@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **Relationship Notifier:** new plugin, replacing the one Sunbird ships, with the notice that stays until you close it. Turn off the old one or each notice comes twice.
+- **Reveal All Spoilers:** a second message menu row uncovers the whole chat, and the automatic switch now covers older messages too.
+- **Show Badges In Chat:** Vencord and Equicord donor and contributor badges with their real pictures, and a switch and position for each kind as in the original.
+- **Show Timeout Duration:** new plugin, replacing the one Sunbird ships. The time left reads "1h 5m timeout remaining" next to the icon and counts down, with far less work per message.
+- **Sort Friends:** dates are off at first and the switch reads as it did in the original.
+- **USRBG:** profiles show the person's USRBG banner in Discord's own banner place, with the choice of which one wins when they also have a Nitro banner.
 - **Always Trust:** the untrusted domain popup and the dangerous download popup each have their own switch, as in the original.
 - **Better Forwards:** new plugin. A forward Discord refuses is sent again as text, and you can stay in the channel after forwarding, forward into the channel you are in, or pick which files and embeds go along.
 - **EquiTweaks:** new plugin with three of the original switches: no bullet points, skip server onboarding, and an account standing button in the header. All off at first.

@@ -1,1 +1,0 @@
-- **Show Badges In Chat:** Vencord and Equicord donor and contributor badges with their real pictures, and a switch and position for each kind as in the original.

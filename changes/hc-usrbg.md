@@ -1,1 +1,0 @@
-- **USRBG:** profiles show the person's USRBG banner in Discord's own banner place, with the choice of which one wins when they also have a Nitro banner.

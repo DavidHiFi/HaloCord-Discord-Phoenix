@@ -1,1 +1,0 @@
-- **Show Timeout Duration:** new plugin, replacing the one Sunbird ships. The time left reads "1h 5m timeout remaining" next to the icon and counts down, with far less work per message.
