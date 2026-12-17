@@ -1,0 +1,1 @@
+- **Idle Auto Restart:** new plugin. Restarts Discord after a stretch with no mouse or keyboard use, but never while you are in voice.

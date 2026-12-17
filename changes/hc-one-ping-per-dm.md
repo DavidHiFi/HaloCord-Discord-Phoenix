@@ -1,0 +1,1 @@
+- **One Ping Per DM:** new plugin. Several unread messages in a row in one DM make one sound. Reading the DM starts it over.

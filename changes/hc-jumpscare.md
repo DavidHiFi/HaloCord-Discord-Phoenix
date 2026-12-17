@@ -1,0 +1,1 @@
+- **Jumpscare:** new plugin. Gives a small chance of a jumpscare picture and sound whenever you open a channel, one in a thousand at first.

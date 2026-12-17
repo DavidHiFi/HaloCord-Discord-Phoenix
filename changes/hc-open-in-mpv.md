@@ -1,0 +1,1 @@
+- **Open In Mpv:** new plugin. Right-click a message with a video and play it in mpv.
