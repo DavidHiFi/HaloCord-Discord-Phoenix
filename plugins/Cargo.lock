@@ -2760,7 +2760,7 @@ dependencies = [
 
 [[package]]
 name = "hc-voice-buttons"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -2804,7 +2804,7 @@ dependencies = [
 
 [[package]]
 name = "hc-voice-fake-detector"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "sunbird-sdk",
 ]

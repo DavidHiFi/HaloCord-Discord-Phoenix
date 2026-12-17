@@ -1,0 +1,1 @@
+- **Voice Buttons:** chat, mute and deafen icons on every person's row under a voice channel, red while on, like the original. The server setting flips the server mute straight away and works on this device where you lack the permission, and the setting for yourself only changes your own row.

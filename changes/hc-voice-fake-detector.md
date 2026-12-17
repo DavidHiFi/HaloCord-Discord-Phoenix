@@ -1,0 +1,1 @@
+- **Voice Fake Detector:** the mark also sits on the person's row under the voice channel, like the original.

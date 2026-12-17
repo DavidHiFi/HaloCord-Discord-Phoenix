@@ -1,14 +1,17 @@
 //! Voice Buttons (Equicord's VoiceButtons): buttons for the people in your call.
 //!
-//! `/voicebuttons` lists the call with Open DM, mute and deafen buttons on each person, and
-//! the same actions sit on a person's right-click menu while you share a call with them.
-//! The buttons on the voice panel's own rows need a fork hook (see the README).
+//! Chat, mute and deafen icons sit on each person's row under a voice channel. The same
+//! actions are on a person's right-click menu while you share a call with them, and
+//! `/voicebuttons` lists the call in a box.
 
 mod logic;
 
 use std::{
    cell::RefCell,
-   collections::HashMap,
+   collections::{
+      HashMap,
+      HashSet,
+   },
 };
 
 use exports::sunbird::plugin::{
@@ -16,6 +19,8 @@ use exports::sunbird::plugin::{
    ui_handler::Event,
 };
 use logic::{
+   Kind,
+   Look,
    Person,
    Press,
    ServerChange,
@@ -37,11 +42,18 @@ use sunbird::plugin::{
       Subscription,
       subscribe,
    },
-   host::current_user,
+   host::{
+      current_user,
+      defer,
+   },
    json::Value,
    log::{
       Level,
       write,
+   },
+   stores::{
+      Cell,
+      sql,
    },
    types::Place,
    ui::{
@@ -51,12 +63,17 @@ use sunbird::plugin::{
       ButtonStyle,
       Choice,
       Component,
+      Decorator,
       Dialog,
       DialogSize,
+      Glyph,
+      GlyphArt,
       MenuAction,
       MenuTarget,
       Mounted,
       Node,
+      Piece,
+      Rendered,
       Scroll,
       Space,
       Stack,
@@ -65,6 +82,7 @@ use sunbird::plugin::{
       UiError,
       add_menu_action,
       choose,
+      decorate,
       navigate,
       open_dialog,
       toast,
@@ -105,7 +123,7 @@ struct Options {
    #[setting(
       key = "showChatButton",
       title = "Chat button",
-      description = "Show Open DM on each person in /voicebuttons and their menu",
+      description = "Show the chat button on each person. It opens your DM with them, or your DMs on your own row",
       default = true
    )]
    show_chat:              bool,
@@ -133,21 +151,21 @@ struct Options {
    #[setting(
       key = "useServer",
       title = "Use server mute and deafen",
-      description = "The mute and deafen buttons change the server mute instead when you are in a server call, if Discord lets you. Everyone notices",
+      description = "Use server mute and deafen instead of local when you have permission. Everyone notices",
       default = false
    )]
    use_server:             bool,
    #[setting(
       key = "serverSelf",
-      title = "Also server mute or deafen yourself",
-      description = "With server mute and deafen on, muting someone also does the same to you on the server",
+      title = "Use server mute and deafen on yourself",
+      description = "With server mute and deafen on, your own buttons use it too",
       default = false
    )]
    server_self:            bool,
    #[setting(
       key = "showButtonsSelf",
       title = "Buttons on your own row",
-      description = "Whether your own row in /voicebuttons has working buttons, no buttons, or greyed-out buttons",
+      description = "Whether your own row has working buttons, no buttons, or greyed-out buttons",
       default = SelfButtons::Display
    )]
    show_self:              SelfButtons,
@@ -161,7 +179,7 @@ struct Options {
    #[setting(
       key = "buttonPosition",
       title = "Button side",
-      description = "In /voicebuttons, whether each row's buttons come before the name (left) or after it (right)",
+      description = "In /voicebuttons, whether the buttons come before the name (left) or after it (right). Under a voice channel they always end the row",
       default = ButtonSide::Left
    )]
    position:               ButtonSide,
@@ -174,15 +192,31 @@ const MENU_DM: u32 = 10;
 const MENU_MUTE: u32 = 11;
 const MENU_SERVER: u32 = 12;
 const GATEWAY: u32 = 13;
+const PERSON: u32 = 14;
+const LOOK: u32 = 15;
+const AUDIO: u32 = 16;
+
+/// The end of a person's row under a voice channel. Only a Sunbird with the voice row hook
+/// has it.
+const VOICE_USER: &str = "voice-user";
+/// Colours of the icons: at rest, muted or deafened, and greyed out.
+const REST: u32 = 0xFFA6_ADC8;
+const CUT: u32 = 0xFFF3_8BA8;
+const DIM: u32 = 0xFF58_5B70;
 
 struct Row {
-   user:      u64,
-   is_me:     bool,
-   name:      Node,
-   mute:      Option<Node>,
-   deafen:    Option<Node>,
-   muted:     bool,
-   video_off: bool,
+   user:   u64,
+   is_me:  bool,
+   name:   Node,
+   mute:   Option<Node>,
+   deafen: Option<Node>,
+}
+
+/// Where someone sits.
+#[derive(Clone, Copy)]
+struct Seat {
+   channel: u64,
+   guild:   Option<u64>,
 }
 
 #[derive(Default)]
@@ -199,9 +233,15 @@ struct State {
    /// Counts the boxes opened, so a name lookup for an old box drops its answer.
    opened:      u32,
    /// Who is in which voice channel, from voice state events, for the menu rows.
-   in_call:     HashMap<u64, u64>,
+   in_call:     HashMap<u64, Seat>,
    my_channel:  Option<u64>,
    my_guild:    Option<u64>,
+   /// The icons on the voice rows.
+   icons:       Option<Decorator>,
+   /// How each person drawn so far stands, by user id.
+   looks:       HashMap<u64, Look>,
+   /// Servers that said no to a server mute, where the buttons work on this device instead.
+   refused:     HashSet<u64>,
 }
 
 thread_local! {
@@ -288,23 +328,88 @@ fn deafen_button_label(is_me: bool, deafened: bool) -> String {
 /// What one row in the box is drawn with.
 #[derive(Clone, Copy)]
 struct RowSpec<'a> {
-   options:   &'a Options,
-   is_me:     bool,
-   muted:     bool,
-   video_off: bool,
-   server:    bool,
-   disabled:  bool,
+   options:  &'a Options,
+   is_me:    bool,
+   server:   bool,
+   disabled: bool,
+}
+
+/// The server the buttons act on for this person, none when they act on this device.
+fn on_server(options: &Options, user: u64) -> Option<u64> {
+   if !options.use_server || (Some(user) == current_user() && !options.server_self) {
+      return None;
+   }
+   STATE.with_borrow(|state| {
+      let guild = state.in_call.get(&user)?.guild?;
+      (!state.refused.contains(&guild)).then_some(guild)
+   })
+}
+
+/// Whether `user` counts as muted and as deafened for the buttons.
+fn standing(options: &Options, user: u64) -> (bool, bool) {
+   let server = on_server(options, user).is_some();
+   let me = Some(user) == current_user();
+   STATE.with_borrow(|state| {
+      state
+         .looks
+         .get(&user)
+         .copied()
+         .unwrap_or_default()
+         .standing(me, server, options.disable_video)
+   })
+}
+
+/// Changes what is known about `user`, and redraws them when that changed anything.
+fn relook(user: u64, change: impl FnOnce(&mut Look)) {
+   let changed = STATE.with_borrow_mut(|state| {
+      let look = state.looks.entry(user).or_default();
+      let before = *look;
+      change(look);
+      *look != before
+   });
+   if changed {
+      redraw(user);
+   }
+}
+
+fn redraw(user: u64) {
+   STATE.with_borrow(|state| {
+      if let Some(icons) = &state.icons {
+         icons.invalidate(Some(user));
+      }
+   });
+   refresh_labels(user);
+}
+
+/// Asks the voice engine how `user` stands on this device.
+async fn look_at(user: u64) {
+   if Some(user) == current_user() {
+      if let Ok(now) = voice::state().await {
+         relook(user, |look| {
+            look.self_mute = now.self_mute;
+            look.self_deaf = now.self_deaf;
+         });
+      }
+      return;
+   }
+   let muted = voice::local_mute(user).await;
+   let video_off = voice::local_video_off(user).await;
+   relook(user, |look| {
+      look.muted = muted.unwrap_or(look.muted);
+      look.video_off = video_off.unwrap_or(look.video_off);
+   });
 }
 
 fn row_for(person: &Person, n: usize, spec: &RowSpec<'_>) -> Result<(Node, Row), UiError> {
-   let RowSpec { options, is_me, muted, video_off, server, disabled } = *spec;
+   let RowSpec { options, is_me, server, disabled } = *spec;
    let row = Node::create(ROOT, &Component::Row(stack(Space::Md, Align::Center)))?;
    let name = Node::create(logic::NAME_BASE + n as u32, &text(logic::line(person), TextStyle::Body))?;
-   let deafened = logic::deafened_for_me(muted, video_off, options.disable_video);
+   let (muted, deafened) = standing(options, person.user);
    // (tag, label, which handle to keep: 0 none, 1 mute, 2 deafen)
    let mut buttons: Vec<(u32, String, u8)> = Vec::new();
-   if options.show_chat && !is_me {
-      buttons.push((logic::DM_BASE + n as u32, "Open DM".to_owned(), 0));
+   if options.show_chat {
+      let label = if is_me { "My DMs" } else { "Open DM" };
+      buttons.push((logic::DM_BASE + n as u32, label.to_owned(), 0));
    }
    if options.show_mute {
       buttons.push((
@@ -340,26 +445,15 @@ fn row_for(person: &Person, n: usize, spec: &RowSpec<'_>) -> Result<(Node, Row),
    if options.position == ButtonSide::Left {
       row.insert(&name, None);
    }
-   Ok((row, Row { user: person.user, is_me, name, mute, deafen, muted, video_off }))
+   Ok((row, Row { user: person.user, is_me, name, mute, deafen }))
 }
 
 /// Opens the box for `people`, with how many more there were.
 async fn open(people: Vec<Person>, hidden: usize, guild: Option<u64>) -> Result<(), UiError> {
    let options = Options::load();
    let me = current_user();
-   let my_state = voice::state().await.ok();
-   let mut states: Vec<(bool, bool)> = Vec::with_capacity(people.len());
    for person in &people {
-      if Some(person.user) == me {
-         states.push(match &my_state {
-            Some(state) => (state.self_mute, !state.self_video),
-            None => (person.muted, !person.video),
-         });
-      } else {
-         let muted = voice::local_mute(person.user).await.unwrap_or(false);
-         let video_off = voice::local_video_off(person.user).await.unwrap_or(false);
-         states.push((muted, video_off));
-      }
+      look_at(person.user).await;
    }
    let root = Node::create(ROOT, &Component::Column(stack(Space::Md, Align::Stretch)))?;
    let list = Node::create(ROOT, &Component::Scroll(Scroll { max_height: Some(480), columns: 1 }))?;
@@ -371,8 +465,6 @@ async fn open(people: Vec<Person>, hidden: usize, guild: Option<u64>) -> Result<
       let spec = RowSpec {
          options: &options,
          is_me,
-         muted: states[n].0,
-         video_off: states[n].1,
          server: guild.is_some(),
          disabled,
       };
@@ -478,180 +570,150 @@ async fn open_dm(user: u64) -> Result<(), String> {
    navigate(None, channel, None).map_err(|err| format!("could not show it ({})", err.name()))
 }
 
-fn refresh_row_labels(n: usize) {
-   let options = Options::load();
+/// Puts `user`'s labels right in the open box.
+fn refresh_labels(user: u64) {
+   if STATE.with_borrow(|state| state.rows.is_empty()) {
+      return;
+   }
+   let (muted, deafened) = standing(&Options::load(), user);
    STATE.with_borrow(|state| {
-      if let Some(row) = state.rows.get(n) {
-         let deafened = logic::deafened_for_me(row.muted, row.video_off, options.disable_video);
+      for row in state.rows.iter().filter(|row| row.user == user) {
          if let Some(mute) = &row.mute {
-            let _ = mute.update(&button(
-               &mute_button_label(row.is_me, row.muted),
-               ButtonStyle::Secondary,
-               false,
-            ));
+            let label = mute_button_label(row.is_me, muted);
+            let _ = mute.update(&button(&label, ButtonStyle::Secondary, false));
          }
          if let Some(deafen) = &row.deafen {
-            let _ = deafen.update(&button(
-               &deafen_button_label(row.is_me, deafened),
-               ButtonStyle::Secondary,
-               false,
-            ));
+            let label = deafen_button_label(row.is_me, deafened);
+            let _ = deafen.update(&button(&label, ButtonStyle::Secondary, false));
          }
       }
    });
 }
 
-/// Flips whether row `n`'s person is muted, their server mute with the server setting on.
-async fn toggle_mute(n: usize) {
-   let options = Options::load();
-   let Some((user, is_me)) = STATE.with_borrow(|state| {
-      state.rows.get(n).map(|row| (row.user, row.is_me))
-   }) else {
-      return;
-   };
-   let guild = STATE.with_borrow(|state| state.guild);
-   if is_me {
-      if options.use_server && options.server_self
-         && let Some(guild) = guild
-      {
-         if let Err(err) = server_change_for(user, guild).await {
-            toast(&format!("Voice Buttons: {err}."));
-         }
-         return;
-      }
-      let Ok(voice_state) = voice::state().await else { return };
-      let now = !voice_state.self_mute;
-      if let Err(err) = voice::set_self_mute(now).await {
-         toast(&format!("Voice Buttons: {}.", why(&err)));
-         return;
-      }
-      STATE.with_borrow_mut(|state| {
-         if let Some(row) = state.rows.get_mut(n).filter(|row| row.is_me) {
-            row.muted = now;
-         }
-      });
-      refresh_row_labels(n);
-      return;
-   }
-   if options.use_server
-      && let Some(guild) = guild
-   {
-      if let Err(err) = server_change_for(user, guild).await {
-         toast(&format!("Voice Buttons: {err}."));
-      }
-      return;
-   }
-   let now = match voice::local_mute(user).await {
-      Ok(now) => !now,
-      Err(err) => {
-         toast(&format!("Voice Buttons: {}.", why(&err)));
-         return;
-      },
-   };
-   if let Err(err) = voice::set_local_mute(user, now).await {
-      toast(&format!("Voice Buttons: {}.", why(&err)));
-      return;
-   }
-   STATE.with_borrow_mut(|state| {
-      if let Some(row) = state.rows.get_mut(n).filter(|row| row.user == user) {
-         row.muted = now;
-      }
-   });
-   refresh_row_labels(n);
-}
-
-/// Flips whether row `n`'s person is deafened for you: muted, and their camera hidden too
-/// when that setting is on. Their soundboard cannot be muted from a plugin yet.
-async fn toggle_deafen(n: usize) {
-   let options = Options::load();
-   let Some((user, is_me, muted, video_off)) = STATE.with_borrow(|state| {
-      state.rows.get(n).map(|row| (row.user, row.is_me, row.muted, row.video_off))
-   }) else {
-      return;
-   };
-   let guild = STATE.with_borrow(|state| state.guild);
-   if is_me {
-      if options.use_server && options.server_self
-         && let Some(guild) = guild
-      {
-         if let Err(err) = server_change_for(user, guild).await {
-            toast(&format!("Voice Buttons: {err}."));
-         }
-         return;
-      }
-      let Ok(voice_state) = voice::state().await else { return };
-      let now = !voice_state.self_deaf;
-      if let Err(err) = voice::set_self_deaf(now).await {
-         toast(&format!("Voice Buttons: {}.", why(&err)));
-         return;
-      }
-      STATE.with_borrow_mut(|state| {
-         if let Some(row) = state.rows.get_mut(n).filter(|row| row.is_me) {
-            row.muted = now;
-            row.video_off = now;
-         }
-      });
-      refresh_row_labels(n);
-      return;
-   }
-   if options.use_server
-      && let Some(guild) = guild
-   {
-      if let Err(err) = server_change_for(user, guild).await {
-         toast(&format!("Voice Buttons: {err}."));
-      }
-      return;
-   }
-   let was = logic::deafened_for_me(muted, video_off, options.disable_video);
-   let now = !was;
-   if let Err(err) = voice::set_local_mute(user, now).await {
-      toast(&format!("Voice Buttons: {}.", why(&err)));
-      return;
-   }
-   if options.disable_video
-      && let Err(err) = voice::set_local_video_off(user, now).await
-   {
-      log(&format!("could not change their camera: {}", why(&err)));
-   }
-   STATE.with_borrow_mut(|state| {
-      if let Some(row) = state.rows.get_mut(n).filter(|row| row.user == user) {
-         row.muted = now;
-         if options.disable_video {
-            row.video_off = now;
-         }
-      }
-   });
-   refresh_row_labels(n);
-}
-
-/// Applies one server mute or deafen change to `user` in `guild`.
-async fn apply_server(guild: u64, user: u64, change: ServerChange) -> Result<(), String> {
-   let reply = send(Write {
-      method: WriteMethod::Patch,
-      path:   format!("/guilds/{guild}/members/{user}"),
-      body:   Some(change.body()),
-   })
+/// Opens the newest DM, which shows the DM list beside it. Plugins can only go to a channel,
+/// not to the friends page.
+async fn open_dms() -> Result<(), String> {
+   let rows = sql(
+      "SELECT json_extract(CAST(v AS TEXT), '$.id') FROM channels \
+       WHERE json_extract(CAST(v AS TEXT), '$.type') IN (1, 3) \
+       ORDER BY CAST(json_extract(CAST(v AS TEXT), '$.last_message_id') AS INTEGER) DESC LIMIT 1"
+         .to_owned(),
+      Vec::new(),
+   )
    .await
-   .map_err(|err| err.name().to_owned())?;
-   if reply.status >= 300 {
-      return Err(logic::refusal(reply.status));
+   .map_err(|_| "Discord's channel list could not be read".to_owned())?;
+   let channel = match rows.rows.first().and_then(|row| row.first()) {
+      Some(Cell::Text(id)) => id.parse().ok(),
+      Some(Cell::Integer(id)) => u64::try_from(*id).ok(),
+      _ => None,
    }
-   Ok(())
+   .ok_or("you have no DMs yet")?;
+   navigate(None, channel, None).map_err(|err| format!("could not show it ({})", err.name()))
 }
 
-/// Asks whether to server mute or deafen `user`, then does it. What to offer comes from
-/// Discord, since the voice engine's "muted" mixes a server mute with the person's own.
-async fn server_change_for(user: u64, guild: u64) -> Result<(), String> {
+/// What the chat button does.
+async fn press_chat(user: u64) {
+   let done = if Some(user) == current_user() { open_dms().await } else { open_dm(user).await };
+   if let Err(err) = done {
+      toast(&format!("Voice Buttons: could not open the DM ({err})."));
+   }
+}
+
+/// What the mute and deafen buttons do: the server's mute where you may and want to, else the
+/// one on this device.
+async fn press_voice(user: u64, kind: Kind) {
    let options = Options::load();
+   if let Some(guild) = on_server(&options, user) {
+      match toggle_server(guild, user, kind).await {
+         Ok(()) => return,
+         Err(Refusal::NotAllowed) => {
+            STATE.with_borrow_mut(|state| state.refused.insert(guild));
+            redraw(user);
+         },
+         Err(Refusal::Other(err)) => {
+            toast(&format!("Voice Buttons: {err}."));
+            return;
+         },
+      }
+   }
+   look_at(user).await;
+   let (muted, deafened) = standing(&options, user);
+   let done = match (Some(user) == current_user(), kind) {
+      (true, Kind::Deafen) => voice::set_self_deaf(!deafened).await,
+      (true, _) => voice::set_self_mute(!muted).await,
+      (false, Kind::Deafen) => {
+         // The original goes by the mute alone here, so someone already muted is let go.
+         let done = voice::set_local_mute(user, !muted).await;
+         if done.is_ok()
+            && options.disable_video
+            && let Err(err) = voice::set_local_video_off(user, !muted).await
+         {
+            log(&format!("could not change their camera: {}", why(&err)));
+         }
+         done
+      },
+      (false, _) => voice::set_local_mute(user, !muted).await,
+   };
+   if let Err(err) = done {
+      toast(&format!("Voice Buttons: {}.", why(&err)));
+   }
+   look_at(user).await;
+}
+
+/// Why a server mute or deafen did not happen.
+enum Refusal {
+   /// You lack the permission there.
+   NotAllowed,
+   Other(String),
+}
+
+/// Flips the server mute or deafen of `user`.
+async fn toggle_server(guild: u64, user: u64, kind: Kind) -> Result<(), Refusal> {
+   let known = STATE.with_borrow(|state| state.looks.get(&user).and_then(|look| look.server));
+   let (muted, deafened) = match known {
+      Some(known) => known,
+      None => server_seat(guild, user).await.map_err(Refusal::Other)?,
+   };
+   let change = if kind == Kind::Deafen {
+      ServerChange::Deafen(!deafened)
+   } else {
+      ServerChange::Mute(!muted)
+   };
+   match change_member(guild, user, change).await.map_err(Refusal::Other)? {
+      0..300 => Ok(()),
+      403 => Err(Refusal::NotAllowed),
+      status => Err(Refusal::Other(logic::refusal(status))),
+   }
+}
+
+/// Whether the server has muted and deafened `user`, from Discord.
+async fn server_seat(guild: u64, user: u64) -> Result<(bool, bool), String> {
    let reply = get(format!("/guilds/{guild}/voice-states/{user}")).await.map_err(|err| err.name().to_owned())?;
    if reply.status != 200 {
       return Err(logic::refusal(reply.status));
    }
    let seat = Value::parse(&reply.body).ok_or("Discord's answer was not readable")?;
    let flag = |key: &str| seat.get(key).and_then(|on| on.boolean());
-   let (Some(muted), Some(deafened)) = (flag("mute"), flag("deaf")) else {
-      return Err("Discord did not say if they are muted".to_owned());
-   };
+   flag("mute").zip(flag("deaf")).ok_or_else(|| "Discord did not say if they are muted".to_owned())
+}
+
+/// Sends one server mute or deafen change and gives back Discord's status.
+async fn change_member(guild: u64, user: u64, change: ServerChange) -> Result<u16, String> {
+   send(Write {
+      method: WriteMethod::Patch,
+      path:   format!("/guilds/{guild}/members/{user}"),
+      body:   Some(change.body()),
+   })
+   .await
+   .map(|reply| reply.status)
+   .map_err(|err| err.name().to_owned())
+}
+
+/// Asks whether to server mute or deafen `user`, then does it. What to offer comes from
+/// Discord, since the voice engine's "muted" mixes a server mute with the person's own.
+async fn server_change_for(user: u64, guild: u64) -> Result<(), String> {
+   let options = Options::load();
+   let (muted, deafened) = server_seat(guild, user).await?;
    let offered = ServerChange::offered(muted, deafened);
    let choices = offered
       .iter()
@@ -662,16 +724,11 @@ async fn server_change_for(user: u64, guild: u64) -> Result<(), String> {
    let Some(change) = picked.and_then(|index| offered.get(index as usize)).copied() else {
       return Ok(());
    };
-   apply_server(guild, user, change).await?;
-   toast(&format!("Done: {}", change.label()));
-   // The serverSelf setting does the same to you, so let a failure there be heard.
-   if options.server_self
-      && let Some(me) = current_user()
-      && Some(user) != Some(me)
-      && let Err(err) = apply_server(guild, me, change).await
-   {
-      toast(&format!("Voice Buttons: could not do the same to you ({err})."));
+   let status = change_member(guild, user, change).await?;
+   if status >= 300 {
+      return Err(logic::refusal(status));
    }
+   toast(&format!("Done: {}", change.label()));
    Ok(())
 }
 
@@ -679,24 +736,36 @@ fn snowflake(value: Option<Value>) -> Option<u64> {
    value.and_then(|value| value.text().and_then(|text| text.parse().ok()).or_else(|| value.unsigned()))
 }
 
-/// Keeps `in_call` and my own seat from one voice state entry.
+/// Keeps `in_call`, my own seat and the mutes from one voice state entry.
 fn apply_voice_entry(entry: &Value) {
    let Some(user) = snowflake(entry.get("user_id")) else { return };
-   let channel = snowflake(entry.get("channel_id"));
-   let me = current_user();
+   let seat = snowflake(entry.get("channel_id"))
+      .map(|channel| Seat { channel, guild: snowflake(entry.get("guild_id")) });
+   let me = Some(user) == current_user();
    STATE.with_borrow_mut(|state| {
-      match channel {
-         Some(channel) => {
-            state.in_call.insert(user, channel);
+      if me {
+         state.my_channel = seat.map(|seat| seat.channel);
+         state.my_guild = seat.and_then(|seat| seat.guild);
+      }
+      match seat {
+         Some(seat) => {
+            state.in_call.insert(user, seat);
          },
          None => {
             state.in_call.remove(&user);
+            state.looks.remove(&user);
          },
       }
-      if Some(user) == me {
-         state.my_channel = channel;
-         state.my_guild = snowflake(entry.get("guild_id"));
-      }
+   });
+   // Only people whose row was drawn are kept track of.
+   if seat.is_none() || !STATE.with_borrow(|state| state.looks.contains_key(&user)) {
+      return;
+   }
+   let flag = |key: &str| entry.get(key).and_then(|on| on.boolean());
+   relook(user, |look| {
+      look.server = flag("mute").zip(flag("deaf"));
+      look.self_mute = flag("self_mute").unwrap_or(look.self_mute);
+      look.self_deaf = flag("self_deaf").unwrap_or(look.self_deaf);
    });
 }
 
@@ -704,6 +773,7 @@ fn apply_voice_entry(entry: &Value) {
 /// before this plugin was turned on.
 async fn seed_seats() {
    let Ok(state) = voice::state().await else { return };
+   let guild = state.guild;
    STATE.with_borrow_mut(|seat| {
       seat.my_channel = state.channel;
       seat.my_guild = state.guild;
@@ -713,7 +783,7 @@ async fn seed_seats() {
    {
       STATE.with_borrow_mut(|state| {
          for person in people {
-            state.in_call.insert(person.user, channel);
+            state.in_call.insert(person.user, Seat { channel, guild });
          }
       });
    }
@@ -750,6 +820,11 @@ fn sync_menu() {
    STATE.with_borrow_mut(|state| state.menu_rows = added);
 }
 
+/// Who row `n` of the open box is.
+fn listed(n: usize) -> Option<u64> {
+   STATE.with_borrow(|state| state.rows.get(n).map(|row| row.user))
+}
+
 struct VoiceButtons;
 
 #[sunbird_sdk::plugin(
@@ -757,9 +832,9 @@ struct VoiceButtons;
    settings: Options,
    grants: [voice, gateway, discord_read, discord_write],
    enabled: false,
-   warning: "/voicebuttons and the menu rows act only when you press them. Server mute and deafen apply to everyone, if you may do that there.",
-   description: "Voice Buttons: /voicebuttons lists your call with DM, mute and deafen buttons on each person, also on their menu",
-   version: "0.2.0",
+   warning: "The buttons act only when you press them. Server mute and deafen apply to everyone, if you may do that there.",
+   description: "Voice Buttons: quickly DM, mute and deafen anyone from their row under a voice channel",
+   version: "0.3.0",
    author: "Halo (from Equicord's VoiceButtons)",
 )]
 impl Plugin for VoiceButtons {
@@ -769,7 +844,25 @@ impl Plugin for VoiceButtons {
          .map_err(|err| format!("VOICE_STATE_UPDATE: {}", err.name()))?;
       let second = subscribe(GATEWAY, sunbird_sdk::Event::VoiceStateUpdateBatch.name(), none())
          .map_err(|err| format!("VOICE_STATE_UPDATE_BATCH: {}", err.name()))?;
-      STATE.with_borrow_mut(|state| state.hooks = vec![first, second]);
+      // A mute made in Discord's own menu shows up as a settings change.
+      let audio = subscribe(AUDIO, "USER_SETTINGS_PROTO_UPDATE", none())
+         .map_err(|err| format!("USER_SETTINGS_PROTO_UPDATE: {}", err.name()))?;
+      let icons = match decorate(PERSON, VOICE_USER, 10) {
+         Ok(icons) => {
+            if let Err(err) = icons.take_presses() {
+               log(&format!("the icons can't be pressed: {}", err.name()));
+            }
+            Some(icons)
+         },
+         Err(err) => {
+            log(&format!("no icons on voice rows: {}", err.name()));
+            None
+         },
+      };
+      STATE.with_borrow_mut(|state| {
+         state.hooks = vec![first, second, audio];
+         state.icons = icons;
+      });
       sync_menu();
       seed_seats().await;
       let command = register(0, "voicebuttons", "List the people in your call, with a DM, mute and deafen button on each", None)
@@ -780,6 +873,71 @@ impl Plugin for VoiceButtons {
 
    async fn setting_changed(_key: OptionsKey, _settings: Options) {
       sync_menu();
+      STATE.with_borrow(|state| {
+         if let Some(icons) = &state.icons {
+            icons.invalidate(None);
+         }
+      });
+   }
+
+   /// Looks up someone drawn for the first time.
+   async fn deferred(_tag: u32, user: u64) {
+      look_at(user).await;
+   }
+
+   fn render(tag: u32, user: u64) -> Option<Rendered> {
+      if tag != PERSON {
+         return None;
+      }
+      let options = Options::load();
+      let me = Some(user) == current_user();
+      if me && options.show_self == SelfButtons::Hide {
+         return None;
+      }
+      let new = STATE.with_borrow_mut(|state| {
+         let new = !state.looks.contains_key(&user);
+         state.looks.entry(user).or_default();
+         new
+      });
+      if new {
+         defer(LOOK, user);
+      }
+      let (muted, deafened) = standing(&options, user);
+      let dim = me && options.show_self == SelfButtons::Disable;
+      let icons: Vec<Glyph> = logic::shown(options.show_chat, options.show_mute, options.show_deafen)
+         .into_iter()
+         .map(|kind| {
+            let cut = match kind {
+               Kind::Chat => false,
+               Kind::Mute => muted,
+               Kind::Deafen => deafened,
+            };
+            let color = if dim {
+               DIM
+            } else if cut {
+               CUT
+            } else {
+               REST
+            };
+            Glyph { art: GlyphArt::Svg(logic::icon(kind, cut)), color: Some(color), uri: None }
+         })
+         .collect();
+      (!icons.is_empty()).then(|| {
+         Rendered { pieces: vec![Piece { text: String::new(), color: None, icons }], tint: None }
+      })
+   }
+
+   async fn decoration_press(_tag: u32, user: u64, icon: u32) {
+      let options = Options::load();
+      if Some(user) == current_user() && options.show_self != SelfButtons::Display {
+         return;
+      }
+      let shown = logic::shown(options.show_chat, options.show_mute, options.show_deafen);
+      match shown.get(icon as usize) {
+         Some(Kind::Chat) => press_chat(user).await,
+         Some(kind) => press_voice(user, *kind).await,
+         None => {},
+      }
    }
 
    async fn account_switched(_user: u64) {
@@ -788,11 +946,20 @@ impl Plugin for VoiceButtons {
          state.my_channel = None;
          state.my_guild = None;
          state.known.clear();
+         state.looks.clear();
+         state.refused.clear();
       });
       seed_seats().await;
    }
 
-   async fn gateway_event(_tag: u32, payload: &Payload) {
+   async fn gateway_event(tag: u32, payload: &Payload) {
+      if tag == AUDIO {
+         let people: Vec<u64> = STATE.with_borrow(|state| state.looks.keys().copied().collect());
+         for user in people {
+            look_at(user).await;
+         }
+         return;
+      }
       let json = payload.json();
       match json.get("voice_states").map(|list| list.items()) {
          Some(entries) => {
@@ -810,8 +977,8 @@ impl Plugin for VoiceButtons {
          return false;
       }
       STATE.with_borrow(|state| {
-         let Some(channel) = state.in_call.get(&user) else { return false };
-         if state.my_channel != Some(*channel) {
+         let Some(seat) = state.in_call.get(&user) else { return false };
+         if state.my_channel != Some(seat.channel) {
             return false;
          }
          match tag {
@@ -825,11 +992,7 @@ impl Plugin for VoiceButtons {
 
    async fn menu_action(tag: u32, child: Option<u32>, _target: MenuTarget, user: u64) {
       match tag {
-         MENU_DM => {
-            if let Err(err) = open_dm(user).await {
-               toast(&format!("Voice Buttons: could not open the DM ({err})."));
-            }
-         },
+         MENU_DM => press_chat(user).await,
          MENU_MUTE => {
             let want = match child {
                Some(0) => Some(true),
@@ -845,6 +1008,7 @@ impl Plugin for VoiceButtons {
             {
                toast(&format!("Voice Buttons: {}.", why(&err)));
             }
+            look_at(user).await;
          },
          MENU_SERVER => {
             let guild = voice::state().await.ok().and_then(|state| state.guild)
@@ -876,14 +1040,20 @@ impl Plugin for VoiceButtons {
          },
          (tag, Event::Press) => match logic::press(tag) {
             Some(Press::Dm(n)) => {
-               if let Some(user) = STATE.with_borrow(|state| state.rows.get(n).map(|row| row.user))
-                  && let Err(err) = open_dm(user).await
-               {
-                  toast(&format!("Voice Buttons: could not open the DM ({err})."));
+               if let Some(user) = listed(n) {
+                  press_chat(user).await;
                }
             },
-            Some(Press::Mute(n)) => toggle_mute(n).await,
-            Some(Press::Deafen(n)) => toggle_deafen(n).await,
+            Some(Press::Mute(n)) => {
+               if let Some(user) = listed(n) {
+                  press_voice(user, Kind::Mute).await;
+               }
+            },
+            Some(Press::Deafen(n)) => {
+               if let Some(user) = listed(n) {
+                  press_voice(user, Kind::Deafen).await;
+               }
+            },
             Some(Press::Server(n)) => {
                let target = STATE.with_borrow(|state| {
                   Some((state.rows.get(n)?.user, state.guild?))
