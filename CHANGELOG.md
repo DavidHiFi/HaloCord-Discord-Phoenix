@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Force Mono:** new plugin that plays everyone in a call in centred mono, so nobody can pan around your ears. Its button by your name turns it on and off. Ported from TestCord. Windows only and off at first.
+- **Stereo Guard:** new plugin that silences anyone in your call whose audio is not centred mono, and brings their volume back once it is. Its button opens live scores with Ignore and Unmute for each person. Screen share sound is never touched. Ported from TestCord. Windows only and off at first.
 - **Fake Voice:** draws the muted, deafened, camera and sharing signs others see on your own row and tile in a call (needs the next Sunbird).
 - **Fake Voice:** fake screen sharing now really shows you as live, with nothing captured (needs the next Sunbird).
 - **Fake Voice:** fake activity now launches Watch Together in your call, and leaves it when you switch it off.

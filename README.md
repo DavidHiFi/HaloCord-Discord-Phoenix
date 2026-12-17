@@ -60,7 +60,7 @@ Adding the repository once is all it takes. New plugins and updates come from th
 <!-- plugins:start (made by `cargo hcs readme` from each plugin's [package.metadata.hcs]; edit those, not this list) -->
 
 <details>
-<summary><b>Every plugin (415)</b></summary>
+<summary><b>Every plugin (417)</b></summary>
 
 <br>
 
@@ -279,6 +279,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Follow Majority:** When most of the people in your voice channel move to another channel, it moves you with them. *(off)*
 - **Follow Me:** Right-click someone and pick Follow Me, and they come with you when you change voice channel. *(off)*
 - **Follow User:** Right-click someone and pick Follow to join every voice channel they go to. *(off)*
+- **Force Mono:** A button by your name that plays everyone in mono, the same in both ears. Windows only. *(off)*
 - **Halo Keybinds:** Keys that mute, deafen or leave your call even while another program is in front.
 - **HaloBridge:** Lets desktop tools (a mute key, a bar mic, a voice overlay) drive Discord through a local helper.
 - **HaloCord Engine:** Higher microphone quality, an equalizer and loudness guards inside Discord's voice. Linux only.
@@ -293,6 +294,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Sound Triggers:** Plays a sound when a watched word appears in the chat you are reading.
 - **SoundCloud RPC:** Shows the track SoundCloud says you played last as a listening activity. *(off)*
 - **Status While Active:** Changes your status while you're in voice and puts it back after. *(off)*
+- **Stereo Guard:** Silences people in your call whose audio is not centred mono, and brings them back once it is. Only what you hear changes. Its button opens live scores. Windows only. *(off)*
 - **Stereo Loader:** True stereo microphone audio at up to 384 kbit/s, from 99f9's PhoenixStereo. Windows only. *(off)*
 - **Stereo Mode:** A button by your name that turns your mic's voice processing off and back on. *(off)*
 - **StreamEnhancer:** Your own Go Live preview picture, a higher bit rate cap and frame rate, a send format your viewers can play, and per-streamer picture settings. Linux only. *(off)*
