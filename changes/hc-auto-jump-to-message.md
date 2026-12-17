@@ -1,0 +1,1 @@
+- **Auto Jump to Message:** opens the chat again when a notification comes in. It listened for an event today's Discord never sends, and its mute check asked an address that does not exist.

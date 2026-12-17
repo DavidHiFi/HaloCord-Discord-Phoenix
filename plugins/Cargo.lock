@@ -167,7 +167,7 @@ dependencies = [
 
 [[package]]
 name = "hc-animated-status"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "hcs-logic",
  "sunbird-sdk",
@@ -267,7 +267,7 @@ dependencies = [
 
 [[package]]
 name = "hc-auto-jump-to-message"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -965,7 +965,7 @@ dependencies = [
 
 [[package]]
 name = "hc-follow-user"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "hcs-logic",
  "sunbird-sdk",
