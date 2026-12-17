@@ -60,7 +60,7 @@ Adding the repository once is all it takes. New plugins and updates come from th
 <!-- plugins:start (made by `cargo hcs readme` from each plugin's [package.metadata.hcs]; edit those, not this list) -->
 
 <details>
-<summary><b>Every plugin (435)</b></summary>
+<summary><b>Every plugin (437)</b></summary>
 
 <br>
 
@@ -152,6 +152,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Grammar Fix:** Fixes your own common typos and adds a capital and full stop when you send. *(off)*
 - **Grammar:** Adds capitals and apostrophes, like "dont" to "don't", as you send. *(off)*
 - **Hide Attachments:** Hide one message's pictures, videos and embeds from its menu, just for you.
+- **Hide Messages:** Temporarily hide messages until you restart. A Hide row on a message's menu removes it from your screen only.
 - **Hide Soap:** Hides messages from people you list, and ones with Hebrew letters or words if you turn that on.
 - **Hop On:** Opens Fortnite when someone says "hop on fortnite". You can change the game and the words. *(off)*
 - **I Love Spam:** Shows messages Discord hides as likely spam.
@@ -478,6 +479,7 @@ These act as you on your account.
 - **Profile Copy:** Copies someone's avatar, name, bio and colours onto your profile. Undo puts yours back. *(off)*
 - **Profile Sets:** Save your profile as a set and switch back to it later. *(off)*
 - **Purge DMs:** Deletes every message you sent in a DM with someone. *(off)*
+- **Purge Messages:** `/purge amount [channel] [delay]` deletes your own last messages in a channel, newest first. *(off)*
 - **Quest Completer:** Finishes quests from its button under Home and plays a sound when each is ready. *(off)*
 - **Quick Msg:** `/quickmsg` sends a message that deletes itself after a while. *(off)*
 - **Quick React:** Your own quick list of emoji to react with from a message's right-click menu. *(off)*
