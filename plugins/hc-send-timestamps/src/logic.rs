@@ -1,0 +1,201 @@
+//! Reading times typed in backticks, and writing a moment the way Discord shows it.
+
+const MONTHS: [&str; 12] = [
+   "January",
+   "February",
+   "March",
+   "April",
+   "May",
+   "June",
+   "July",
+   "August",
+   "September",
+   "October",
+   "November",
+   "December",
+];
+const DAYS: [&str; 7] = ["Thursday", "Friday", "Saturday", "Sunday", "Monday", "Tuesday", "Wednesday"];
+
+/// The formats in the picker, in the original's order.
+pub const FORMATS: [&str; 10] = ["", "t", "T", "d", "D", "f", "F", "s", "S", "R"];
+
+/// Minutes past local midnight for `13:37`, `1:37pm` or `1:37 PM`.
+#[must_use]
+pub fn minutes(time: &str) -> Option<u64> {
+   let lower = time.to_ascii_lowercase();
+   let (clock, afternoon) = match lower.strip_suffix("am").or_else(|| lower.strip_suffix("pm")) {
+      Some(clock) => (clock.trim_end(), Some(lower.ends_with("pm"))),
+      None => (lower.as_str(), None),
+   };
+   let (hour, minute) = clock.split_once(':')?;
+   let digits = |part: &str| part.bytes().all(|byte| byte.is_ascii_digit());
+   if !(1..=2).contains(&hour.len()) || minute.len() != 2 || !digits(hour) || !digits(minute) {
+      return None;
+   }
+   let (hour, minute) = (hour.parse::<u64>().ok()?, minute.parse::<u64>().ok()?);
+   let hour = match afternoon {
+      Some(pm) if (1..=12).contains(&hour) => hour % 12 + if pm { 12 } else { 0 },
+      None if hour < 24 => hour,
+      _ => return None,
+   };
+   (minute < 60).then_some(hour * 60 + minute)
+}
+
+/// `text` with every `` `13:37` `` span as a Discord timestamp at the second `next` gives for its
+/// minutes past midnight. None when nothing changed.
+#[must_use]
+pub fn stamp(text: &str, next: impl Fn(u64) -> Option<u64>) -> Option<String> {
+   let mut out = String::with_capacity(text.len());
+   let mut rest = text;
+   let mut changed = false;
+   while let Some(open) = rest.find('`') {
+      let after = &rest[open + 1..];
+      let Some(close) = after.find('`') else {
+         break;
+      };
+      out.push_str(&rest[..open]);
+      if let Some(at) = minutes(&after[..close]).and_then(&next) {
+         out.push_str(&format!("<t:{at}:t>"));
+         changed = true;
+      } else {
+         out.push_str(&rest[open..open + close + 2]);
+      }
+      rest = &after[close + 1..];
+   }
+   out.push_str(rest);
+   changed.then_some(out)
+}
+
+/// The timestamp for `at` (in seconds) that Discord draws as `format`.
+#[must_use]
+pub fn tag(at: i64, format: &str) -> String {
+   if format.is_empty() { format!("<t:{at}>") } else { format!("<t:{at}:{format}>") }
+}
+
+/// Days since 1970 of a date, by Howard Hinnant's civil calendar sums.
+const fn days(year: i64, month: i64, day: i64) -> i64 {
+   let year = if month <= 2 { year - 1 } else { year };
+   let era = year.div_euclid(400);
+   let of_era = year - era * 400;
+   let of_year = (153 * (if month > 2 { month - 3 } else { month + 9 }) + 2) / 5 + day - 1;
+   era * 146_097 + of_era * 365 + of_era / 4 - of_era / 100 + of_year - 719_468
+}
+
+/// A date's year, month and day from days since 1970.
+const fn date(days: i64) -> (i64, i64, i64) {
+   let shifted = days + 719_468;
+   let era = shifted.div_euclid(146_097);
+   let of_era = shifted.rem_euclid(146_097);
+   let year = (of_era - of_era / 1_460 + of_era / 36_524 - of_era / 146_096) / 365;
+   let of_year = of_era - (365 * year + year / 4 - year / 100);
+   let part = (5 * of_year + 2) / 153;
+   let month = if part < 10 { part + 3 } else { part - 9 };
+   let day = of_year - (153 * part + 2) / 5 + 1;
+   (year + era * 400 + if month <= 2 { 1 } else { 0 }, month, day)
+}
+
+/// Seconds since 1970 of a typed local date and time like `2026-12-18 13:37` or
+/// `2026-12-18 1:37pm`, counted as if it were UTC. The date alone means midnight.
+#[must_use]
+pub fn typed(text: &str) -> Option<i64> {
+   let text = text.trim();
+   let (day, time) = text.split_once([' ', 'T']).unwrap_or((text, "0:00"));
+   let mut parts = day.split('-');
+   let year: i64 = parts.next()?.parse().ok().filter(|year| (1970..=9999).contains(year))?;
+   let month: i64 = parts.next()?.parse().ok().filter(|month| (1..=12).contains(month))?;
+   let number: i64 = parts.next()?.parse().ok().filter(|day| (1..=31).contains(day))?;
+   let since = days(year, month, number);
+   if parts.next().is_some() || date(since) != (year, month, number) {
+      return None;
+   }
+   Some(since * 86_400 + i64::try_from(minutes(time.trim())?).ok()? * 60)
+}
+
+/// `local` seconds as the picker's text, like `2026-12-18 13:37`.
+#[must_use]
+pub fn picked(local: i64) -> String {
+   let (year, month, day) = date(local.div_euclid(86_400));
+   let minute = local.rem_euclid(86_400) / 60;
+   format!("{year:04}-{month:02}-{day:02} {:02}:{:02}", minute / 60, minute % 60)
+}
+
+fn relative(seconds: i64) -> String {
+   let far = seconds.unsigned_abs();
+   let (count, unit) = match far {
+      0..=59 => (far, "second"),
+      60..=3_599 => (far / 60, "minute"),
+      3_600..=86_399 => (far / 3_600, "hour"),
+      86_400..=2_591_999 => (far / 86_400, "day"),
+      2_592_000..=31_535_999 => (far / 2_592_000, "month"),
+      _ => (far / 31_536_000, "year"),
+   };
+   let plural = if count == 1 { "" } else { "s" };
+   if seconds < 0 { format!("{count} {unit}{plural} ago") } else { format!("in {count} {unit}{plural}") }
+}
+
+/// How Discord shows `local` seconds in `format`, `away` seconds from now.
+#[must_use]
+pub fn shown(local: i64, away: i64, format: &str) -> String {
+   let since = local.div_euclid(86_400);
+   let (year, month, day) = date(since);
+   let second = local.rem_euclid(86_400);
+   let (hour, minute, second) = (second / 3_600, second / 60 % 60, second % 60);
+   let month_name = usize::try_from(month - 1).ok().and_then(|at| MONTHS.get(at)).copied().unwrap_or_default();
+   let weekday = usize::try_from(since.rem_euclid(7)).ok().and_then(|at| DAYS.get(at)).copied().unwrap_or_default();
+   match format {
+      "t" => format!("{hour:02}:{minute:02}"),
+      "T" => format!("{hour:02}:{minute:02}:{second:02}"),
+      "d" => format!("{day:02}/{month:02}/{year}"),
+      "D" => format!("{day} {month_name} {year}"),
+      "F" => format!("{weekday}, {day} {month_name} {year} at {hour:02}:{minute:02}"),
+      "s" => format!("{day:02}/{month:02}/{year}, {hour:02}:{minute:02}"),
+      "S" => format!("{day:02}/{month:02}/{year}, {hour:02}:{minute:02}:{second:02}"),
+      "R" => relative(away),
+      _ => format!("{day} {month_name} {year} at {hour:02}:{minute:02}"),
+   }
+}
+
+#[cfg(test)]
+mod tests {
+   use super::*;
+
+   #[test]
+   fn times_in_backticks_become_timestamps() {
+      let at = |minutes: u64| Some(1_000 + minutes);
+      assert_eq!(stamp("see you `13:37`!", at).as_deref(), Some("see you <t:1817:t>!"));
+      assert_eq!(stamp("`1:37 PM` or `9:05am`", at).as_deref(), Some("<t:1817:t> or <t:1545:t>"));
+      assert_eq!(stamp("`code` and `25:00`", at), None);
+      assert_eq!(stamp("no ticks 13:37", at), None);
+      assert_eq!(stamp("`open 13:37", at), None);
+   }
+
+   #[test]
+   fn typed_dates_read_back_the_same() {
+      for text in ["1970-01-01 00:00", "2000-02-29 23:59", "2026-12-18 13:37", "2100-03-01 06:00"] {
+         assert_eq!(picked(typed(text).unwrap()), text);
+      }
+      assert_eq!(typed("2026-12-18"), typed("2026-12-18 0:00"));
+      assert_eq!(typed("2026-12-18 1:37pm"), typed("2026-12-18T13:37"));
+      assert_eq!(typed("2026-02-30 10:00"), None);
+      assert_eq!(typed("tomorrow"), None);
+   }
+
+   #[test]
+   fn every_format_reads_like_discord() {
+      let local = typed("2026-12-18 13:37").unwrap() + 5;
+      assert_eq!(shown(local, 0, ""), "18 December 2026 at 13:37");
+      assert_eq!(shown(local, 0, "f"), "18 December 2026 at 13:37");
+      assert_eq!(shown(local, 0, "F"), "Friday, 18 December 2026 at 13:37");
+      assert_eq!(shown(local, 0, "T"), "13:37:05");
+      assert_eq!(shown(local, 0, "d"), "18/12/2026");
+      assert_eq!(shown(local, 0, "S"), "18/12/2026, 13:37:05");
+      assert_eq!(shown(local, 7_300, "R"), "in 2 hours");
+      assert_eq!(shown(local, -60, "R"), "1 minute ago");
+   }
+
+   #[test]
+   fn tags_carry_the_format() {
+      assert_eq!(tag(12, ""), "<t:12>");
+      assert_eq!(tag(12, "R"), "<t:12:R>");
+   }
+}
