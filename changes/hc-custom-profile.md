@@ -1,0 +1,1 @@
+- **Custom Profile** (new, off at first): change how your own profile looks on your screen only: name, username, pronouns, about me, colours, pictures, Discord badges, Nitro and boost badges, an old username badge and one badge of your own. Nothing is sent to Discord.

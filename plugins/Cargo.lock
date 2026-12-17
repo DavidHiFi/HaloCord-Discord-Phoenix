@@ -693,6 +693,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "hc-custom-profile"
+version = "0.1.0"
+dependencies = [
+ "hcs-logic",
+ "sunbird-sdk",
+]
+
+[[package]]
 name = "hc-custom-timestamps"
 version = "0.1.1"
 dependencies = [
