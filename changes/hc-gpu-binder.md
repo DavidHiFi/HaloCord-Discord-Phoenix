@@ -1,0 +1,1 @@
+- **GPU Binder:** new plugin that tells Windows which graphics card Discord should use and sets it again after updates. Needs the newer Sunbird build.
