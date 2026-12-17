@@ -29,14 +29,38 @@ impl Fake {
    }
 }
 
-/// `fake` with fake deafen switched to `on`. When auto-mute is on, switching fake deafen on also switches fake mute on, the way the old clients did. Switching it off leaves fake mute as it was.
+/// `fake` with fake deafen switched to `on`. When auto-mute is on, fake mute follows it both ways, as FakeMuteDeafen did.
 #[must_use]
 pub const fn deafen_switched(mut fake: Fake, on: bool) -> Fake {
    fake.deaf = on;
-   if on && fake.auto_mute {
-      fake.mute = true;
+   if fake.auto_mute {
+      fake.mute = on;
    }
    fake
+}
+
+/// Which real switch to flip and put back so the client sends its voice state again.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Nudge {
+   Mute,
+   Deafen,
+}
+
+/// The switch that never opens a closed mic or ends a real deafen while it is flipped.
+#[must_use]
+pub const fn nudge(self_mute: bool, self_deaf: bool) -> Nudge {
+   if self_mute && !self_deaf { Nudge::Deafen } else { Nudge::Mute }
+}
+
+/// The voice state a frame carries, for the log.
+#[must_use]
+pub fn sent(d: &str) -> String {
+   let word = |key| match read(d, key) {
+      Some(true) => "on",
+      Some(false) => "off",
+      None => "not sent",
+   };
+   format!("mute {}, deafen {}", word("self_mute"), word("self_deaf"))
 }
 
 /// `d` with each faked field forced to true, or `None` when nothing needs changing. A cut mic forces `self_mute` to false unless the frame is deafened or fake mute shows it muted.
@@ -240,9 +264,35 @@ mod tests {
       let fake = deafen_switched(Fake { auto_mute: true, ..Fake::default() }, true);
       assert!(fake.deaf && fake.mute);
       let fake = deafen_switched(Fake { auto_mute: true, mute: true, ..Fake::default() }, false);
+      assert!(!fake.deaf && !fake.mute);
+      let fake = deafen_switched(Fake { mute: true, deaf: true, ..Fake::default() }, false);
       assert!(!fake.deaf && fake.mute);
       let fake = deafen_switched(Fake::default(), true);
       assert!(fake.deaf && !fake.mute);
+   }
+
+   #[test]
+   fn deafen_on_then_off_leaves_the_frame_alone() {
+      let off = Fake { auto_mute: true, ..Fake::default() };
+      let back = deafen_switched(deafen_switched(off, true), false);
+      assert_eq!(back, off);
+      assert_eq!(rewrite(FRAME, back), None);
+   }
+
+   #[test]
+   fn a_nudge_keeps_a_closed_mic_closed() {
+      assert_eq!(nudge(true, false), Nudge::Deafen);
+      assert_eq!(nudge(false, false), Nudge::Mute);
+      assert_eq!(nudge(true, true), Nudge::Mute);
+      assert_eq!(nudge(false, true), Nudge::Mute);
+   }
+
+   #[test]
+   fn the_log_names_what_was_sent() {
+      let fake = Fake { deaf: true, auto_mute: true, ..Fake::default() };
+      assert_eq!(sent(FRAME), "mute off, deafen off");
+      assert_eq!(sent(&rewrite(FRAME, fake).unwrap()), "mute on, deafen on");
+      assert_eq!(sent("{}"), "mute not sent, deafen not sent");
    }
 
    #[test]
