@@ -29,7 +29,7 @@ use logic::{
    Edit,
    Nick,
    SWITCHES,
-   Tag,
+   Tag as Badge,
 };
 use sunbird::plugin::{
    discord::{
@@ -223,7 +223,7 @@ fn user(value: &Value) -> bool {
    if edit.on(2) && value.get("avatar").is_some() {
       changed |= value.set("avatar", "null");
    }
-   if edit.tag != Tag::Default {
+   if edit.tag != Badge::Default {
       let (bot, system) = edit.tag.flags(boolean(value, "bot"), boolean(value, "system"));
       changed |= value.set("bot", &bot.to_string());
       changed |= value.set("system", &system.to_string());
@@ -434,9 +434,9 @@ fn label(text: &str) -> Result<Node, UiError> {
    Node::create(DIALOG, &Component::Text(Text { value: text.to_owned(), style: TextStyle::Label, color: None }))
 }
 
-fn tags(selected: Tag) -> Select {
+fn tags(selected: Badge) -> Select {
    Select {
-      entries:  Tag::ALL.iter().map(|(_, word, name)| SelectEntry { value: (*word).to_owned(), label: (*name).to_owned() }).collect(),
+      entries:  Badge::ALL.iter().map(|(_, word, name)| SelectEntry { value: (*word).to_owned(), label: (*name).to_owned() }).collect(),
       selected: Some(selected.word().to_owned()),
    }
 }
@@ -596,7 +596,7 @@ impl Plugin for EditUsers {
          (PRONOUNS, ui_handler::Event::Input(text)) => draft(|editing| editing.draft.pronouns = text),
          (COLOUR, ui_handler::Event::Input(text)) => draft(|editing| editing.colour = text),
          (TAG, ui_handler::Event::Input(word)) => draft(|editing| {
-            editing.draft.tag = Tag::from_word(&word);
+            editing.draft.tag = Badge::from_word(&word);
             if let Some(node) = &editing.tag {
                let _ = node.update_select(&tags(editing.draft.tag));
             }
