@@ -1,0 +1,1 @@
+- **Exit Sounds:** new plugin from Equicord's ExitSounds. `/leavevoice` sends the sound while you are still in the channel, then leaves; no sound while deafened, and every path still leaves. The disconnect button leaves without a sound: holding it safely needs a send-later hook Sunbird lacks.

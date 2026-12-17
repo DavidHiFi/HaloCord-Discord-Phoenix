@@ -1,0 +1,1 @@
+- **Better GIF Alt Text:** new plugin from Vencord's BetterGifAltText. GIF attachments and GIF embeds with no description get one from the file name, as "GIF - happy cat dance", in new messages and in loaded history, search and pins. Only this device sees it.
