@@ -149,7 +149,7 @@ fn place_button() {
       let done = match &state.header {
          Some((node, _)) => node.update(&look),
          None => Node::create(HEADER, &look).and_then(|node| {
-            let mounted = mount(Slot::HeaderActions.name(), &node)?;
+            let mounted = mount("title-bar", &node).or_else(|_| mount(Slot::HeaderActions.name(), &node))?;
             state.header = Some((node, mounted));
             Ok(())
          }),
@@ -504,7 +504,7 @@ struct AnimatedStatus;
    enabled: false,
    warning: "Changes your custom status every few seconds, which everyone can see",
    description: "Cycles your custom status through the statuses and presets you write",
-   version: "0.1.1",
+   version: "0.1.2",
    author: "DavidHiFi",
 )]
 impl Plugin for AnimatedStatus {

@@ -52,7 +52,7 @@ use sunbird_sdk::Slot;
 /// Where the button goes.
 #[derive(Clone, Copy, PartialEq, Eq, sunbird_sdk::Choice)]
 enum Spot {
-   #[choice(value = "header", label = "Channel header")]
+   #[choice(value = "header", label = "Title bar, by the window buttons")]
    Header,
    #[choice(value = "account", label = "Account panel, by mute and deafen")]
    Account,
@@ -92,6 +92,14 @@ thread_local! {
    static STATE: RefCell<State> = RefCell::new(State::default());
 }
 
+/// A header button goes in the title bar, or the channel header on a Sunbird without that row.
+fn attach(slot: Slot, node: &Node) -> Result<Mounted, sunbird::plugin::ui::UiError> {
+   if matches!(slot, Slot::HeaderActions) && let Ok(mounted) = mount("title-bar", node) {
+      return Ok(mounted);
+   }
+   mount(slot.name(), node)
+}
+
 fn button(spot: Spot) -> Option<Mounted> {
    let slot = match spot {
       Spot::Header => Slot::HeaderActions,
@@ -110,7 +118,7 @@ fn button(spot: Spot) -> Option<Mounted> {
       active:   false,
       disabled: false,
    }))
-   .and_then(|node| mount(slot.name(), &node))
+   .and_then(|node| attach(slot, &node))
    .inspect_err(|err| write(Level::Info, &format!("hc-direct-message-opener: no button: {}", err.name())))
    .ok()
 }
@@ -218,7 +226,7 @@ struct DirectMessageOpener;
    settings: Options,
    grants: [discord_write],
    description: "Opens a DM with anyone from their user ID, from a button or /opendm",
-   version: "0.1.1",
+   version: "0.1.2",
    author: "DavidHiFi",
 )]
 impl Plugin for DirectMessageOpener {

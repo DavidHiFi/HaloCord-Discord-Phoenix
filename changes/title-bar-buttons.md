@@ -1,0 +1,4 @@
+- **HaloCord Toolbox:** new plugin with a wrench in the title bar that opens the plugin list, the theme picker or the themes folder.
+- **Title bar buttons:** Restart Button, Bulk Friend Remove, Direct Message Opener, Halo Stream Proof, Calendar, Export DM, Voice Channel Log, Voice Server Info, Webhook Send and Word Bomb put their button in the title bar beside the window buttons, where HaloCord had them. An older Sunbird without that row keeps them in the channel header.
+- **Button places:** plugins that let you choose where the button goes now tell the title bar and the channel header apart.
+- **Animated Status:** the clock button sits in the title bar.

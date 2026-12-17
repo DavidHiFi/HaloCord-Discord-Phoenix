@@ -167,7 +167,7 @@ dependencies = [
 
 [[package]]
 name = "hc-animated-status"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "hcs-logic",
  "sunbird-sdk",
@@ -182,7 +182,7 @@ dependencies = [
 
 [[package]]
 name = "hc-anti-filter"
-version = "0.1.2"
+version = "0.1.3"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -274,7 +274,7 @@ dependencies = [
 
 [[package]]
 name = "hc-auto-message-repeater"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -288,14 +288,14 @@ dependencies = [
 
 [[package]]
 name = "hc-auto-reply"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "sunbird-sdk",
 ]
 
 [[package]]
 name = "hc-auto-responder"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -352,7 +352,7 @@ dependencies = [
 
 [[package]]
 name = "hc-better-formatting"
-version = "0.2.1"
+version = "0.2.2"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -450,7 +450,7 @@ dependencies = [
 
 [[package]]
 name = "hc-bulk-friend-remove"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -471,7 +471,7 @@ dependencies = [
 
 [[package]]
 name = "hc-calendar"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -506,7 +506,7 @@ dependencies = [
 
 [[package]]
 name = "hc-chat-buttons-plus"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -520,7 +520,7 @@ dependencies = [
 
 [[package]]
 name = "hc-chatgpt-writing"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -583,7 +583,7 @@ dependencies = [
 
 [[package]]
 name = "hc-compose-mode"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -751,7 +751,7 @@ dependencies = [
 
 [[package]]
 name = "hc-direct-message-opener"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -815,7 +815,7 @@ dependencies = [
 
 [[package]]
 name = "hc-encrypted-message"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -829,7 +829,7 @@ dependencies = [
 
 [[package]]
 name = "hc-export-dm"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -942,7 +942,7 @@ dependencies = [
 
 [[package]]
 name = "hc-flood-panel"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -1318,7 +1318,7 @@ dependencies = [
 
 [[package]]
 name = "hc-halo-stream-proof"
-version = "0.2.1"
+version = "0.2.2"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -2036,7 +2036,7 @@ dependencies = [
 
 [[package]]
 name = "hc-restart-button"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -2507,6 +2507,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "hc-toolbox"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
 name = "hc-top-bar"
 version = "0.1.0"
 dependencies = [
@@ -2686,7 +2693,7 @@ dependencies = [
 
 [[package]]
 name = "hc-voice-channel-log"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "hcs-logic",
  "sunbird-sdk",
@@ -2766,7 +2773,7 @@ dependencies = [
 
 [[package]]
 name = "hc-voice-server-info"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -2817,7 +2824,7 @@ dependencies = [
 
 [[package]]
 name = "hc-webhook-send"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -2852,7 +2859,7 @@ dependencies = [
 
 [[package]]
 name = "hc-word-bomb"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "sunbird-sdk",
 ]
