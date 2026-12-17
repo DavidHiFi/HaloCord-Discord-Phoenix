@@ -435,9 +435,26 @@ pub fn port(value: f64) -> u16 {
    }
 }
 
+/// The longest pause between tries of a helper that is not running, unless `retry` is longer.
+const RETRY_MAX_MS: u32 = 15_000;
+
+/// The pause before the next try after `fails` failed ones in a row: `retry`, doubling.
+pub fn retry_wait(retry: u32, fails: u32) -> u32 {
+   retry.saturating_mul(1 << fails.min(5)).min(retry.max(RETRY_MAX_MS))
+}
+
 #[cfg(test)]
 mod tests {
    use super::*;
+
+   #[test]
+   fn retries_slow_down() {
+      assert_eq!(retry_wait(3000, 0), 3000);
+      assert_eq!(retry_wait(3000, 1), 6000);
+      assert_eq!(retry_wait(3000, 2), 12_000);
+      assert_eq!(retry_wait(3000, 900), 15_000);
+      assert_eq!(retry_wait(60_000, 4), 60_000);
+   }
 
    fn seat(channel: u64) -> Seat {
       Seat { guild: 5, channel, ..Seat::default() }

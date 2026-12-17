@@ -1,0 +1,7 @@
+- **Halo Bridge:** while its desktop helper is not running it no longer reads Discord's cache and writes a file on every try, and tries again more slowly (up to 15 seconds apart).
+- **Clips:** asks a helper that is not running every 10 seconds instead of every 2 during a call.
+- **Music Panel:** asks a helper that is not running every 10 seconds; the ping keeps its own pace.
+- **Last Online:** a status change redraws a name only where that name shows a time, not for everyone in every server.
+- **More User Tags:** follows the open chat from Sunbird's event and looks for a closed one half as often.
+- **Staff Tag:** follows the open chat from Sunbird's event and looks for a closed one half as often.
+- **Account Panel Server Profile:** follows the open chat from Sunbird's event instead of looking every 0.7 seconds.

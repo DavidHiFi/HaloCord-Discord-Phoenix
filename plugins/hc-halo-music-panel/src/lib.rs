@@ -133,7 +133,9 @@ struct State {
    discord:   Option<(Option<u64>, Option<u64>, u64)>,
    ping:      Option<(u64, bool)>,
    pinged:    u64,
+   /// When the helper, and when the ping, was last asked.
    fetched:   u64,
+   measured:  u64,
    turn:      u64,
    /// Whether the helper answered as itself last time, so a change is logged once.
    answered:  Option<bool>,
@@ -373,6 +375,7 @@ fn restart() {
    let turn = STATE.with_borrow_mut(|state| {
       state.turn += 1;
       state.fetched = 0;
+      state.measured = 0;
       state.turn
    });
    defer(TICK, turn);
@@ -385,7 +388,7 @@ struct MusicPanel;
    settings: Options,
    grants: [http, discord_read, voice],
    description: "Music Controls for Spotify, TIDAL and Strawberry (MPRIS through HaloBridge's desktop helper) and a ping and memory row, above your account",
-   version: "0.1.0",
+   version: "0.1.1",
    author: "SickoHours",
 )]
 impl Plugin for MusicPanel {
@@ -413,12 +416,14 @@ impl Plugin for MusicPanel {
          TICK => {
             while STATE.with_borrow(|state| state.turn) == id {
                let options = Options::load();
-               let wanted = options.music || options.monitor;
-               if wanted && now().saturating_sub(STATE.with_borrow(|state| state.fetched)) >= u64::from(options.refresh.ms()) {
+               let every = u64::from(options.refresh.ms());
+               let (fetched, measured, silent) = STATE.with_borrow(|state| (state.fetched, state.measured, state.answered == Some(false)));
+               if (options.music || options.monitor) && now().saturating_sub(fetched) >= logic::helper_wait(every, silent) {
                   read_media(&options).await;
-                  if options.monitor && options.ping {
-                     read_ping().await;
-                  }
+               }
+               if options.monitor && options.ping && now().saturating_sub(measured) >= every {
+                  read_ping().await;
+                  STATE.with_borrow_mut(|state| state.measured = now());
                }
                if STATE.with_borrow(|state| state.turn) != id {
                   return;

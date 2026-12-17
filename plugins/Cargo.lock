@@ -1114,7 +1114,7 @@ dependencies = [
 
 [[package]]
 name = "hc-halo-account-panel-server-profile"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -1142,7 +1142,7 @@ dependencies = [
 
 [[package]]
 name = "hc-halo-bridge"
-version = "0.2.1"
+version = "0.2.2"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -1156,7 +1156,7 @@ dependencies = [
 
 [[package]]
 name = "hc-halo-clips"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -1248,7 +1248,7 @@ dependencies = [
 
 [[package]]
 name = "hc-halo-music-panel"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -1304,7 +1304,7 @@ dependencies = [
 
 [[package]]
 name = "hc-halo-staff-tag"
-version = "0.2.3"
+version = "0.2.4"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -1500,7 +1500,7 @@ dependencies = [
 
 [[package]]
 name = "hc-last-online"
-version = "0.1.0"
+version = "0.1.2"
 dependencies = [
  "sunbird-sdk",
 ]

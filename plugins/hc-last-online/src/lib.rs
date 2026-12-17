@@ -116,7 +116,10 @@ fn save(state: &mut State, force: bool) {
 fn status(state: &mut State, user: u64, status: &str) {
    if logic::update(&mut state.seen, user, status, now()) {
       state.dirty = true;
-      if let Some(decorator) = &state.decorator {
+      // Statuses come for everyone in every server; only a name that shows a time redraws.
+      if (state.dms.contains(&user) || Options::load().servers)
+         && let Some(decorator) = &state.decorator
+      {
          decorator.invalidate(Some(user));
       }
    }
@@ -148,7 +151,7 @@ struct LastOnline;
    settings: Options,
    grants: [gateway],
    description: "Shows how long ago someone went offline, after their name in your DM list",
-   version: "0.1.1",
+   version: "0.1.2",
    author: "DavidHiFi",
    tags: Hook,
 )]

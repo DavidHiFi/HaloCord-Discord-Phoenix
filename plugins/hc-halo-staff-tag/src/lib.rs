@@ -400,7 +400,7 @@ struct StaffTag;
    settings: Options,
    grants: [gateway, discord_write, http],
    description: "Marks a server's owner, admins and moderators with a crown after their name on messages, in the member list and in voice channels, and a badge on their profile",
-   version: "0.2.3",
+   version: "0.2.4",
    author: "Halo",
 )]
 impl Plugin for StaffTag {
@@ -448,7 +448,8 @@ impl Plugin for StaffTag {
    async fn deferred(tag: Hook, id: u64) {
       match tag {
          Hook::Tick => {
-            sleep(1000).await;
+            // `place_changed` tells of another chat; this sees the chat close.
+            sleep(2000).await;
             follow().await;
             defer(Hook::Tick.into(), 0);
          },
@@ -471,6 +472,10 @@ impl Plugin for StaffTag {
          },
          _ => {},
       }
+   }
+
+   async fn place_changed(_place: sunbird::plugin::types::Place) {
+      follow().await;
    }
 
    async fn gateway_event(tag: Hook, payload: &Payload) {
