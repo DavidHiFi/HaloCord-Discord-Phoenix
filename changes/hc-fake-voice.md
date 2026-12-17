@@ -1,0 +1,4 @@
+- **Fake Voice:** draws the muted, deafened, camera and sharing signs others see on your own row and tile in a call (needs the next Sunbird).
+- **Fake Voice:** fake screen sharing now really shows you as live, with nothing captured (needs the next Sunbird).
+- **Fake Voice:** fake activity now launches Watch Together in your call, and leaves it when you switch it off.
+- **Fake Voice:** a Fakes button by your name lists every fake, so each can be switched during a call.
