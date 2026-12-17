@@ -1,1 +1,0 @@
-- **Hide Sidebar Tabs:** new plugin. Hides the Friends, Nitro, Shop and Quests rows above your DMs. A title bar button shows them again. Friends comes back while you have friend requests.

@@ -1,1 +1,0 @@
-- **Mute When Server Muted:** new plugin. When a moderator server mutes you, mutes your own mic too, so you are not suddenly live when they lift it.

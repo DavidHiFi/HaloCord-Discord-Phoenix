@@ -1,1 +1,0 @@
-- **JS Text Replace:** new plugin. Rewrites what you send with your own find and replace rules, plain or regex.

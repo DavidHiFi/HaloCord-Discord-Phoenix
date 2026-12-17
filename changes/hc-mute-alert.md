@@ -1,1 +1,0 @@
-- **Mute Alert:** new plugin. Beeps when you talk while muted in a voice call, at most once every two minutes. A button beside your mic pauses it.

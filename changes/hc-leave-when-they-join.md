@@ -1,1 +1,0 @@
-- **Leave When They Join:** new plugin. Leaves the voice call when one of the people you list joins it. Someone already there when you arrive does not count.

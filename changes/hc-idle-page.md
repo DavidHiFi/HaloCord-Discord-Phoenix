@@ -1,1 +1,0 @@
-- **Idle Page:** new plugin. Shows a blank page with your own text when you go idle, or when you type /idlepage.

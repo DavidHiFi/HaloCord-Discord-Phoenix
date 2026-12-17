@@ -1,1 +1,0 @@
-- **Leave All Servers:** new plugin. Lists your servers, all ticked, and leaves the ones you keep ticked after asking you first.

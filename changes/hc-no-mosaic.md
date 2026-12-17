@@ -1,1 +1,0 @@
-- **No Mosaic:** new plugin. Shows each picture in a message at its own size, one under the other, in place of the packed grid.
