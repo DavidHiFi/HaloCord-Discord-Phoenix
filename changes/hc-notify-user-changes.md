@@ -1,0 +1,1 @@
+- **Notify User Changes:** voice and message alerts start switched off, as in the original; only status alerts start on.

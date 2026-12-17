@@ -7,9 +7,11 @@ use std::cell::{
 
 use exports::sunbird::plugin::ui_handler::Event;
 use logic::{
+   Game,
    Images,
    Pick,
    Profile,
+   Widget,
 };
 use sunbird::plugin::{
    discord::get,
@@ -58,6 +60,8 @@ use sunbird_sdk::Slot;
 const COPY: u32 = 1;
 const UNDO: u32 = 2;
 const BACKUP: &str = "backup";
+/// The own game lists from before the first copy that replaced them.
+const GAMES: &str = "games";
 const UNDO_ICON: &str = r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="currentColor" d="M9 5 3 10l6 5v-3.5h5.5a4.5 4.5 0 0 1 0 9H8v2h6.5a6.5 6.5 0 0 0 0-13H9V5Z"/></svg>"#;
 
 #[derive(sunbird_sdk::Settings)]
@@ -85,6 +89,13 @@ struct Options {
       default = true
    )]
    colors:   bool,
+   #[setting(
+      key = "copyGameCollection",
+      title = "Copy the game lists",
+      description = "Favourite game, currently playing, want to play and played games",
+      default = false
+   )]
+   games:    bool,
    #[setting(
       key = "clearMissingFields",
       title = "Clear what they don't have",
@@ -180,17 +191,61 @@ fn sync(options: &Options) {
    });
 }
 
+/// The game lists as `/users/{id}/profile` gives them.
+fn widgets(json: &Value) -> Vec<Widget> {
+   let found = json
+      .get("user_profile")
+      .and_then(|shown| shown.get("widgets"))
+      .or_else(|| json.get("widgets"));
+   let Some(found) = found else { return Vec::new() };
+   found
+      .items()
+      .iter()
+      .filter_map(|widget| {
+         let data = widget.get("data");
+         let games = widget.get("games").or_else(|| data.as_ref().and_then(|data| data.get("games")));
+         Some(Widget {
+            id:    text(widget, "id")?,
+            kind:  text(widget, "type").or_else(|| data.as_ref().and_then(|data| text(data, "type")))?,
+            games: games
+               .map(|games| {
+                  games
+                     .items()
+                     .iter()
+                     .filter_map(|game| {
+                        Some(Game {
+                           id:      text(game, "applicationId")
+                              .or_else(|| text(game, "game_id"))
+                              .or_else(|| text(game, "application_id"))?,
+                           comment: text(game, "comment"),
+                           tags:    game
+                              .get("tags")
+                              .map(|tags| tags.items().iter().filter_map(Value::text).collect())
+                              .unwrap_or_default(),
+                        })
+                     })
+                     .collect()
+               })
+               .unwrap_or_default(),
+         })
+      })
+      .collect()
+}
+
 fn text(value: &Value, key: &str) -> Option<String> {
    value.get(key).and_then(|value| value.text()).filter(|text| !text.is_empty())
 }
 
-async fn profile(user: u64) -> Result<Profile, String> {
+async fn read_profile(user: u64) -> Result<Value, String> {
    let path = format!("/users/{user}/profile?with_mutual_guilds=false&with_mutual_friends=false");
    let reply = get(path).await.map_err(|err| format!("read profile: {err:?}"))?;
    if reply.status != 200 {
       return Err(format!("read profile: status {}", reply.status));
    }
-   let json = Value::parse(&reply.body).ok_or("read profile: bad reply")?;
+   Value::parse(&reply.body).ok_or_else(|| "read profile: bad reply".to_owned())
+}
+
+fn profile(json: &Value) -> Result<Profile, String> {
    let account = json.get("user").ok_or("read profile: no user")?;
    let shown = json.get("user_profile");
    let shown = shown.as_ref();
@@ -235,8 +290,24 @@ async fn images(user: u64, from: &Profile, pick: Pick) -> Result<Images, String>
 }
 
 async fn patch(path: &str, body: Option<String>) -> Result<(), String> {
+   change(WriteMethod::Patch, path, body).await
+}
+
+/// Replaces the own game lists with `theirs`, keeping the old ones for Undo.
+async fn copy_games(me: u64, theirs: &[Widget], clear: bool) -> Result<(), String> {
+   if theirs.is_empty() && !clear {
+      return Ok(());
+   }
+   if storage::get(GAMES).is_none() {
+      let own = widgets(&read_profile(me).await?);
+      storage::set(GAMES, &logic::widgets_body(&own)).map_err(|err| format!("backup: {err:?}"))?;
+   }
+   change(WriteMethod::Put, "/users/@me/widgets", Some(logic::widgets_body(theirs))).await
+}
+
+async fn change(method: WriteMethod, path: &str, body: Option<String>) -> Result<(), String> {
    let Some(body) = body else { return Ok(()) };
-   let reply = send(Write { method: WriteMethod::Patch, path: path.to_owned(), body: Some(body) })
+   let reply = send(Write { method, path: path.to_owned(), body: Some(body) })
       .await
       .map_err(|err| format!("{path}: {err:?}"))?;
    if reply.status >= 300 {
@@ -252,7 +323,7 @@ async fn save_backup(me: u64) -> Result<(), String> {
    if has_backup() {
       return Ok(());
    }
-   let own = profile(me).await?;
+   let own = profile(&read_profile(me).await?)?;
    let pictures = images(me, &own, Pick::ALL).await.map_err(|err| format!("backup {err}"))?;
    let user = logic::user_patch(&own, Pick::ALL, &pictures);
    let shown = logic::profile_patch(&own, Pick::ALL, &pictures);
@@ -283,7 +354,8 @@ async fn copy_from(user: u64) -> Result<(), String> {
       toast("That's your own profile");
       return Ok(());
    }
-   let from = profile(user).await?;
+   let read = read_profile(user).await?;
+   let from = profile(&read)?;
    let label = from.name.clone().unwrap_or_else(|| "their".to_owned());
    if options.confirm
       && !ask(
@@ -301,10 +373,11 @@ async fn copy_from(user: u64) -> Result<(), String> {
    let pictures = images(user, &from, pick).await?;
    let first = patch("/users/@me", logic::user_patch(&from, pick, &pictures)).await;
    let second = patch("/users/@me/profile", logic::profile_patch(&from, pick, &pictures)).await;
-   match (first, second) {
-      (Ok(()), Ok(())) => toast("Profile copied. Undo puts yours back"),
-      (first, second) => {
-         for err in [first.err(), second.err()].into_iter().flatten() {
+   let third = if options.games { copy_games(me, &widgets(&read), options.clear).await } else { Ok(()) };
+   match (first, second, third) {
+      (Ok(()), Ok(()), Ok(())) => toast("Profile copied. Undo puts yours back"),
+      (first, second, third) => {
+         for err in [first.err(), second.err(), third.err()].into_iter().flatten() {
             write(Level::Warn, &format!("hc-profile-copy-button: {err}"));
          }
          toast("Part of the profile didn't copy. Undo puts yours back");
@@ -327,6 +400,8 @@ async fn undo() -> Result<(), String> {
    let body = |key: &str| saved.get(key).map(|value| value.to_text()).filter(|text| text != "null");
    patch("/users/@me", body("user")).await?;
    patch("/users/@me/profile", body("profile")).await?;
+   change(WriteMethod::Put, "/users/@me/widgets", storage::get(GAMES)).await?;
+   storage::delete(GAMES);
    storage::delete(BACKUP);
    sync(&Options::load());
    toast("Your old profile is back");
@@ -353,7 +428,7 @@ struct ProfileCopyButton;
    grants: [discord_read, discord_write, http],
    description: "Right-click a person to copy their avatar, name, bio, pronouns, banner and colours onto your profile. Saves yours first so Undo puts it back",
    warning: "Changes your own profile. Your current one is saved first and Undo puts it back",
-   version: "0.1.0",
+   version: "0.2.0",
    author: "DavidHiFi",
    enabled: false,
 )]

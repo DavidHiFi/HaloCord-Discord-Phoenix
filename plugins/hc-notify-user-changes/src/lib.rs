@@ -50,7 +50,7 @@ struct Options {
       key = "notifyVoice",
       title = "Voice changes",
       description = "Tell me when someone I watch joins or leaves a voice channel",
-      default = true
+      default = false
    )]
    voice:    bool,
    #[setting(
@@ -71,7 +71,7 @@ struct Options {
       key = "notifyMessage",
       title = "Messages",
       description = "Tell me when someone I watch sends a message anywhere I can see",
-      default = true
+      default = false
    )]
    message:  bool,
    #[setting(
@@ -288,7 +288,7 @@ struct NotifyUserChanges;
    settings: Options,
    grants: [gateway],
    description: "Adds Notify on changes to a person's right-click menu, then tells you when they change status, move in voice or send a message",
-   version: "0.1.0",
+   version: "0.2.0",
    author: "DavidHiFi",
    tags: Hook,
 )]

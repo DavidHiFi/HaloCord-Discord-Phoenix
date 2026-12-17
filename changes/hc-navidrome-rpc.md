@@ -1,0 +1,1 @@
+- **Navidrome RPC:** the activity name is a setting again, with the song, artist and album filled in.
