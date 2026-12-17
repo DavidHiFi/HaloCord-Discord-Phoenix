@@ -1409,7 +1409,7 @@ dependencies = [
 
 [[package]]
 name = "hc-image-zoom"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -1811,6 +1811,14 @@ dependencies = [
 name = "hc-op-sec"
 version = "0.1.0"
 dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
+name = "hc-panel-clock"
+version = "0.1.0"
+dependencies = [
+ "hcs-logic",
  "sunbird-sdk",
 ]
 

@@ -1,0 +1,1 @@
+- **Image Zoom:** settings for the zoom speed and the wheel direction. They need the Sunbird build with the zoom speed switch; without it the wheel zooms at Discord's own speed.
