@@ -751,6 +751,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "hc-custom-send-warnings"
+version = "0.1.0"
+dependencies = [
+ "hcs-logic",
+ "sunbird-sdk",
+]
+
+[[package]]
 name = "hc-custom-status-timeouts"
 version = "0.1.0"
 dependencies = [
