@@ -60,7 +60,7 @@ Adding the repository once is all it takes. New plugins and updates come from th
 <!-- plugins:start (made by `cargo hcs readme` from each plugin's [package.metadata.hcs]; edit those, not this list) -->
 
 <details>
-<summary><b>Every plugin (437)</b></summary>
+<summary><b>Every plugin (438)</b></summary>
 
 <br>
 
@@ -481,6 +481,7 @@ These act as you on your account.
 - **Purge DMs:** Deletes every message you sent in a DM with someone. *(off)*
 - **Purge Messages:** `/purge amount [channel] [delay]` deletes your own last messages in a channel, newest first. *(off)*
 - **Quest Completer:** Finishes quests from its button under Home and plays a sound when each is ready. *(off)*
+- **Questify:** Sort, colour, hide and ignore quests on the Quests page, and turn off quest promos. *(off)*
 - **Quick Msg:** `/quickmsg` sends a message that deletes itself after a while. *(off)*
 - **Quick React:** Your own quick list of emoji to react with from a message's right-click menu. *(off)*
 - **Repeat Messages:** Sends a message again, or as a reply to the original. *(off)*

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Questify:** new plugin. Sort, colour, hide and ignore quests on the Quests page, and turn off quest promos. Off at first.
 - **Hide Messages:** new plugin. A Hide row on a message's menu removes it from your screen until Discord restarts. Nothing is sent to Discord. The hover bar button and Hide DM are not ported: Phoenix has no hover bar slot or DM list filter for plugins.
 - **Purge Messages:** new plugin. `/purge amount [channel] [delay]` deletes your own last messages in a channel, newest first, with a 1500 ms pause between deletes like the original. It reads history from Discord, so it also finds messages that were not loaded.
 - **USRBG:** 0.2.1 stops failing at start: the banner list stays one value looked up per person instead of tens of thousands of copies, which ran out of host handles.

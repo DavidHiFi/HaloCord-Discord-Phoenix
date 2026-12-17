@@ -1,1 +1,0 @@
-- **Questify:** new plugin. Sort, colour, hide and ignore quests on the Quests page, and turn off quest promos. Off at first.
