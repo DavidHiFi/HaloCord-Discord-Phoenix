@@ -1,7 +1,5 @@
 //! The statuses and presets, when each one shows, and the bytes Discord stores a status in.
 
-use hcs_logic::json;
-
 pub const MIN_SECONDS: u32 = 5;
 pub const MAX_SECONDS: u32 = 300;
 pub const DEFAULT_SECONDS: u32 = 10;
@@ -78,15 +76,6 @@ impl Emoji {
          (id, false) => format!("<:{}:{id}>", self.name),
       }
    }
-
-   fn json(&self) -> Vec<(&'static str, String)> {
-      let mut fields = vec![("emojiName", json::string(&self.name))];
-      if self.id != 0 {
-         fields.push(("emojiId", json::string(&self.id.to_string())));
-         fields.push(("animated", self.animated.to_string()));
-      }
-      fields
-   }
 }
 
 /// One status in the cycle.
@@ -148,26 +137,6 @@ pub fn lines(text: &str) -> Vec<Status> {
          })
       })
       .collect()
-}
-
-#[must_use]
-pub fn statuses_json(list: &[Status]) -> String {
-   json::array(list.iter().map(|status| {
-      let mut fields = vec![("text", json::string(&status.text))];
-      fields.extend(status.emoji.iter().flat_map(Emoji::json));
-      fields.extend(status.preset.iter().map(|preset| ("preset", json::string(preset))));
-      fields.extend(status.kind.map(|kind| ("status", json::string(kind.value()))));
-      json::object(fields)
-   }))
-}
-
-#[must_use]
-pub fn presets_json(list: &[Preset]) -> String {
-   json::array(list.iter().map(|preset| {
-      let mut fields = vec![("id", json::string(&preset.id)), ("name", json::string(&preset.name))];
-      fields.extend(preset.emoji.iter().flat_map(Emoji::json));
-      json::object(fields)
-   }))
 }
 
 /// The first number in `text` whose unit starts with `unit`, like the 2 in "2 min".
@@ -421,22 +390,6 @@ mod tests {
       assert_eq!(list.len(), 2);
       assert_eq!(list[0].text, "Hello");
       assert_eq!(list[1].emoji.as_ref().map(|emoji| emoji.name.as_str()), Some("x"));
-   }
-
-   #[test]
-   fn writes_the_original_json() {
-      let status = Status {
-         text:   "hi".to_owned(),
-         emoji:  Some(Emoji { name: "e".to_owned(), id: 7, animated: true }),
-         preset: Some("Work".to_owned()),
-         kind:   Some(Kind::Dnd),
-      };
-      assert_eq!(
-         statuses_json(&[status]),
-         r#"[{"text":"hi","emojiName":"e","emojiId":"7","animated":true,"preset":"Work","status":"dnd"}]"#
-      );
-      let preset = Preset { id: "1".to_owned(), name: "Work".to_owned(), emoji: None };
-      assert_eq!(presets_json(&[preset]), r#"[{"id":"1","name":"Work"}]"#);
    }
 
    #[test]

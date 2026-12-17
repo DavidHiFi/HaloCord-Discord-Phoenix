@@ -1,9 +1,7 @@
 //! What to do when the person you follow moves, and who the panel lists.
 
-use hcs_logic::permissions::{
-   CONNECT,
-   MOVE_MEMBERS,
-};
+const CONNECT: u64 = 1 << 20;
+const MOVE_MEMBERS: u64 = 1 << 24;
 
 /// A voice channel: its server (0 for a DM or group call) and its id.
 pub type Place = (u64, u64);
@@ -148,7 +146,8 @@ pub fn toggle_pin(text: &str, id: u64) -> String {
    } else {
       list.push(id);
    }
-   hcs_logic::json::array(list.iter().map(|pin| hcs_logic::json::string(&pin.to_string())))
+   let list: Vec<String> = list.iter().map(|pin| format!("\"{pin}\"")).collect();
+   format!("[{}]", list.join(","))
 }
 
 /// Discord's picture for someone, `size` pixels across.

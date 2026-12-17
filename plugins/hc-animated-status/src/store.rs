@@ -1,5 +1,7 @@
 //! The saved lists, and what Discord's own store says about you.
 
+use hcs_logic::json;
+
 use crate::{
    logic::{
       self,
@@ -29,6 +31,33 @@ fn emoji(value: &Value) -> Option<Emoji> {
       id:       text(value, "emojiId").and_then(|id| id.parse().ok()).unwrap_or(0),
       animated: value.get("animated").and_then(|animated| animated.boolean()).unwrap_or(false),
    })
+}
+
+fn emoji_fields(emoji: &Emoji) -> Vec<(&'static str, String)> {
+   let mut fields = vec![("emojiName", json::string(&emoji.name))];
+   if emoji.id != 0 {
+      fields.push(("emojiId", json::string(&emoji.id.to_string())));
+      fields.push(("animated", emoji.animated.to_string()));
+   }
+   fields
+}
+
+fn statuses_json(list: &[Status]) -> String {
+   json::array(list.iter().map(|status| {
+      let mut fields = vec![("text", json::string(&status.text))];
+      fields.extend(status.emoji.iter().flat_map(emoji_fields));
+      fields.extend(status.preset.iter().map(|preset| ("preset", json::string(preset))));
+      fields.extend(status.kind.map(|kind| ("status", json::string(kind.value()))));
+      json::object(fields)
+   }))
+}
+
+fn presets_json(list: &[Preset]) -> String {
+   json::array(list.iter().map(|preset| {
+      let mut fields = vec![("id", json::string(&preset.id)), ("name", json::string(&preset.name))];
+      fields.extend(preset.emoji.iter().flat_map(emoji_fields));
+      json::object(fields)
+   }))
 }
 
 pub fn statuses(raw: &str) -> Vec<Status> {
@@ -62,11 +91,11 @@ pub fn presets(raw: &str) -> Vec<Preset> {
 }
 
 pub fn save_statuses(list: &[Status]) -> bool {
-   settings::set("statuses", &settings::Value::Text(logic::statuses_json(list)))
+   settings::set("statuses", &settings::Value::Text(statuses_json(list)))
 }
 
 pub fn save_presets(list: &[Preset]) -> bool {
-   settings::set("presets", &settings::Value::Text(logic::presets_json(list)))
+   settings::set("presets", &settings::Value::Text(presets_json(list)))
 }
 
 async fn row(query: &str, args: Vec<String>) -> Option<Vec<Cell>> {
