@@ -1,1 +1,0 @@
-- **Navidrome Rich Presence:** when your server can't be reached, the message and the log no longer include the sign-in token from the address.
