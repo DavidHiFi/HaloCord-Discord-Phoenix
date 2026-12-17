@@ -1,4 +1,4 @@
-//! Names, pictures and permissions out of Discord's own store.
+//! Names and permissions out of Discord's own store.
 
 use std::collections::HashMap;
 
@@ -19,8 +19,7 @@ use crate::sunbird::plugin::{
 
 #[derive(Clone)]
 pub struct Person {
-   pub name:   String,
-   pub avatar: String,
+   pub name: String,
 }
 
 async fn rows(query: &str, args: Vec<String>) -> Vec<Vec<Cell>> {
@@ -63,13 +62,12 @@ pub async fn people(ids: &[u64]) -> HashMap<u64, Person> {
    let mut out = HashMap::new();
    for ids in ids.chunks(200) {
       let (query, args) = within(
-         "SELECT k, COALESCE(json_extract(CAST(v AS TEXT), '$.global_name'), json_extract(CAST(v AS TEXT), '$.username')), json_extract(CAST(v AS TEXT), '$.avatar') FROM users WHERE k IN (?)",
+         "SELECT k, COALESCE(json_extract(CAST(v AS TEXT), '$.global_name'), json_extract(CAST(v AS TEXT), '$.username')) FROM users WHERE k IN (?)",
          ids,
       );
       for row in rows(&query, args).await {
          if let (Some(id), Some(name)) = (number(row.first()), text(row.get(1))) {
-            let avatar = text(row.get(2)).unwrap_or_default();
-            out.insert(id, Person { name, avatar });
+            out.insert(id, Person { name });
          }
       }
    }
