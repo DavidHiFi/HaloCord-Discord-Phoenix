@@ -184,10 +184,20 @@ fn silent_here(channel: u64) -> bool {
 }
 
 fn look() -> Component {
-   let on = current_place().channel.is_some_and(silent_here);
+   let options = Options::load();
+   let header = matches!(options.location, Location::HeaderBar | Location::ChannelToolbar);
+   let here = current_place();
+   // The header button shows and flips the global switch, as it did before;
+   // the chat bar button speaks for the open chat.
+   let on = if header { options.enabled } else { here.channel.is_some_and(silent_here) };
+   let label = if header {
+      logic::header_label(on)
+   } else {
+      logic::chat_label(options.enabled, options.specific, on, here.guild.is_some())
+   };
    Component::Button(Button {
-      label: if on { "Silent typing (on)".to_owned() } else { "Silent typing (off)".to_owned() },
-      icon: Some(if matches!(Options::load().location, Location::HeaderBar | Location::ChannelToolbar) {
+      label: label.to_owned(),
+      icon: Some(if header {
          // The header bar draws only Discord's own icons.
          sunbird::plugin::types::Icon::Mana("Keyboard".to_owned())
       } else {
@@ -267,7 +277,7 @@ struct SilentTyping;
    grants: [gateway, discord_write],
    enabled: false,
    description: "Silent Typing: hides that you are typing, everywhere or in chats you pick",
-   version: "0.1.2",
+   version: "0.1.3",
    author: "Halo (from TestCord's SilentTypingEnhanced)",
 )]
 impl Plugin for SilentTyping {
@@ -346,7 +356,10 @@ impl Plugin for SilentTyping {
 
    async fn ui_event(_tag: u32, event: ui_handler::Event, place: Place) {
       if let ui_handler::Event::Press = event {
-         let note = flip(place.channel.or(current_place().channel));
+         let chat = (Options::load().location == Location::ChatBar)
+            .then(|| place.channel.or(current_place().channel))
+            .flatten();
+         let note = flip(chat);
          toast(&note);
       }
    }

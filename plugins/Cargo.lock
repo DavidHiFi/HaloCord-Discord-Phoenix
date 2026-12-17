@@ -1958,7 +1958,7 @@ dependencies = [
 
 [[package]]
 name = "hc-random-voice"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "hcs-logic",
  "sunbird-sdk",
@@ -2227,7 +2227,7 @@ dependencies = [
 
 [[package]]
 name = "hc-silent-typing"
-version = "0.1.2"
+version = "0.1.3"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -2723,7 +2723,7 @@ dependencies = [
 
 [[package]]
 name = "hc-voice-fake-detector"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -2759,7 +2759,7 @@ dependencies = [
 
 [[package]]
 name = "hc-voice-rejoin"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "sunbird-sdk",
 ]
