@@ -1493,6 +1493,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "hc-js-text-replace"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
 name = "hc-jump-to"
 version = "0.1.0"
 dependencies = [
@@ -1558,6 +1565,13 @@ dependencies = [
 [[package]]
 name = "hc-leave-all-groups"
 version = "0.2.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
+name = "hc-leave-all-servers"
+version = "0.1.0"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -1858,8 +1872,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "hc-one-ping-per-dm"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
 name = "hc-op-sec"
 version = "0.2.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
+name = "hc-open-in-mpv"
+version = "0.1.0"
 dependencies = [
  "sunbird-sdk",
 ]
