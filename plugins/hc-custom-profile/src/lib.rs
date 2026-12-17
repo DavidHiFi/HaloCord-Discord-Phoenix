@@ -375,7 +375,7 @@ struct CustomProfile;
 
 #[sunbird_sdk::plugin(
    settings: Options,
-   grants: [gateway, rewrite, discord_write],
+   grants: [gateway, rewrite, discord_write, http],
    enabled: false,
    description: "Change how your own profile looks, on your screen only. Turn it off before you edit your real profile",
    version: "0.1.0",
