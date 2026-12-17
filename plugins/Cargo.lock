@@ -2134,6 +2134,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "hc-send-timestamps"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
 name = "hc-sent-from-my-uname"
 version = "0.1.0"
 dependencies = [
@@ -2270,14 +2277,15 @@ dependencies = [
 
 [[package]]
 name = "hc-solo-audio"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
+ "hcs-logic",
  "sunbird-sdk",
 ]
 
 [[package]]
 name = "hc-song-link"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -2680,6 +2688,13 @@ dependencies = [
 
 [[package]]
 name = "hc-vibe-check"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
+name = "hc-view-icons"
 version = "0.1.0"
 dependencies = [
  "sunbird-sdk",
