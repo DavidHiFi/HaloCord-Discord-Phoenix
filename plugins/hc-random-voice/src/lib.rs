@@ -9,6 +9,7 @@ use std::{
    collections::{
       HashMap,
       HashSet,
+      hash_map::Entry,
    },
 };
 
@@ -357,9 +358,8 @@ async fn first_fit(rooms: &[Room], options: &Options, me: u64) -> Option<(u64, u
          {
             continue;
          }
-         if !servers.contains_key(&room.guild) {
-            let server = load_server(room.guild, me).await;
-            servers.insert(room.guild, server);
+         if let Entry::Vacant(slot) = servers.entry(room.guild) {
+            slot.insert(load_server(room.guild, me).await);
          }
          let Some(server) = servers.get(&room.guild).and_then(Option::as_ref) else {
             continue;
