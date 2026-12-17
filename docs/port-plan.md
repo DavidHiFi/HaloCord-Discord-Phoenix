@@ -144,6 +144,7 @@ Left out for now:
 | SilentCall | hc-silent-call | Ported, ships off. Drops `POST /channels/{id}/call/ring` for DMs and group DMs, with the same four settings, chat bar phone button, person menu row and `/silentcall`. A chat seen for the first time is looked up and its ring sent again if it should ring. Differences: the button shows in every chat (no event says when the open chat changes), the menu row has no tick (no checkbox rows) and group DM menus get no row (no group DM menu target). |
 | ServerPinner | hc-server-pinner | Ported, ships off. Same three settings and defaults. A server's right-click menu shows "📌 Pin this server" or "📌 Unpin this server"; pinning puts it first in the saved JSON list, with the original's notifications. The original never drew a pinned category either, so the list is only kept. |
 | TimeDelete | hc-time-delete | Ported, ships off. Same two settings (off, 5 seconds). Each message you send is deleted after the delay; a clock button in the header turns it on or off. |
+| VCOwnerDetector | hc-vc-owner-detector | Ported, ships off. Same two settings, the channel menu row "Check VC Owner", the check one second after you join a voice channel, the same notices and the Alt+V server list editor. A permission change to your voice channel re-checks it instead of a timer every two seconds. Not ported: the yellow speaking name when you own the channel (voice list names belong to the call tiles helper, and the SDK has no voice list name style). |
 
 ## Vencord and Equicord ports (porter-3b)
 
