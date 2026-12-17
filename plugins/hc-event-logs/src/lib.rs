@@ -234,9 +234,8 @@ struct Person {
 
 #[derive(Clone, Copy)]
 struct Sent {
-   author:  u64,
-   channel: u64,
-   guild:   Option<u64>,
+   author: u64,
+   guild:  Option<u64>,
 }
 
 struct View {
@@ -523,7 +522,7 @@ impl State {
          self.edits.remove(&gone);
       }
       self.sent_order.push_back(message);
-      self.sent.insert(message, Sent { author, channel, guild });
+      self.sent.insert(message, Sent { author, guild });
       let Some(me) = current_user() else {
          return;
       };
