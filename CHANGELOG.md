@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **USRBG:** 0.2.1 stops failing at start: the banner list stays one value looked up per person instead of tens of thousands of copies, which ran out of host handles.
 - **Quiet Hours:** new plugin. Silences Discord's sounds during a time window you set (23:00 to 08:00 by default). Pop-up notifications still show.
 - **Server Pinner:** new plugin. Pin or unpin a server from its right-click menu. The list is kept for the server category the original planned.
 - **Silent Call:** new plugin. Starts DM and group DM calls without ringing anyone. A phone button in the chat bar, a person menu row and /silentcall switch it.
