@@ -309,11 +309,11 @@ impl State {
    }
 }
 
-/// Flips `part`, saves it as the setting, shows it to the call and returns the note to show. Turning fake deafen on with auto-mute on also turns fake mute on, as the old clients did.
+/// Flips `part`, saves it as the setting, shows it to the call and returns the note to show. With auto-mute on, fake mute follows fake deafen both ways, as the old clients did.
 async fn flip(part: Part) -> String {
-   let (on, mute_too) = STATE.with_borrow_mut(|state| {
+   let (on, mute_follows) = STATE.with_borrow_mut(|state| {
       let on = !state.on(part);
-      let mute_too = matches!(part, Part::Deaf) && on && state.fake.auto_mute;
+      let mute_follows = matches!(part, Part::Deaf) && state.fake.auto_mute;
       if matches!(part, Part::Deaf) {
          state.fake = logic::deafen_switched(state.fake, on);
          state.refresh(Part::Deaf);
@@ -322,11 +322,11 @@ async fn flip(part: Part) -> String {
          state.set(part, on);
          state.refresh(part);
       }
-      (on, mute_too)
+      (on, mute_follows)
    });
    settings::set(part.key(), &settings::Value::Switch(on));
-   if mute_too {
-      settings::set(Part::Mute.key(), &settings::Value::Switch(true));
+   if mute_follows {
+      settings::set(Part::Mute.key(), &settings::Value::Switch(on));
    }
    if matches!(part, Part::Game) {
       logic::game_note(on)
@@ -362,7 +362,7 @@ const fn fake_of(options: &Options) -> Fake {
    }
 }
 
-/// Makes the client send its voice state again, so the call sees the switches now rather than at the next change. Flips the real mute, or the real deafen while deafened, and puts it straight back; the rewrite covers both frames. `false` when not in a call.
+/// Makes the client send its voice state again, so the call sees the switches now rather than at the next change. Flips a real switch and puts it straight back, picked so a closed mic never opens; the rewrite covers both frames. `false` when not in a call.
 async fn resend() -> bool {
    let Ok(state) = voice::state().await else {
       return false;
@@ -370,10 +370,9 @@ async fn resend() -> bool {
    if !state.connected {
       return false;
    }
-   let done = if state.self_deaf {
-      voice::set_self_deaf(false).await.is_ok() && voice::set_self_deaf(true).await.is_ok()
-   } else {
-      voice::set_self_mute(!state.self_mute).await.is_ok() && voice::set_self_mute(state.self_mute).await.is_ok()
+   let done = match logic::nudge(state.self_mute, state.self_deaf) {
+      logic::Nudge::Deafen => voice::set_self_deaf(!state.self_deaf).await.is_ok() && voice::set_self_deaf(state.self_deaf).await.is_ok(),
+      logic::Nudge::Mute => voice::set_self_mute(!state.self_mute).await.is_ok() && voice::set_self_mute(state.self_mute).await.is_ok(),
    };
    if !done {
       write(Level::Info, "hc-fake-voice: the voice engine refused the resend");
@@ -477,7 +476,7 @@ struct FakeVoice;
    enabled: false,
    warning: "Changes what others see about your mic, sound, camera, screen and activity",
    description: "Look muted, deafened, on camera, sharing or in an activity while you are not",
-   version: "0.3.0",
+   version: "0.3.1",
    author: "HaloCord (from TestCord's FakeMuteDeafen and FakeVoice)",
 )]
 impl Plugin for FakeVoice {
@@ -600,7 +599,10 @@ impl Plugin for FakeVoice {
       if !fake.any() {
          return SendVerdict::Keep;
       }
-      logic::rewrite(&d, fake).map_or(SendVerdict::Keep, SendVerdict::Replace)
+      logic::rewrite(&d, fake).map_or(SendVerdict::Keep, |frame| {
+         write(Level::Info, &format!("hc-fake-voice: others are shown {}", logic::sent(&frame)));
+         SendVerdict::Replace(frame)
+      })
    }
 
    fn rewrite(_tag: u32, payload: &Payload) -> RewriteVerdict {
