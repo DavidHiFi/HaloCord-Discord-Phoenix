@@ -1374,6 +1374,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "hc-hide-sidebar-tabs"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
 name = "hc-hide-soap"
 version = "0.1.0"
 dependencies = [
@@ -1431,6 +1438,13 @@ dependencies = [
 
 [[package]]
 name = "hc-idle-auto-restart"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
+name = "hc-idle-page"
 version = "0.1.0"
 dependencies = [
  "sunbird-sdk",
@@ -1509,6 +1523,13 @@ dependencies = [
 [[package]]
 name = "hc-jump-to-start"
 version = "0.1.1"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
+name = "hc-jumpscare"
+version = "0.1.0"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -1747,6 +1768,13 @@ dependencies = [
 
 [[package]]
 name = "hc-moyai"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
+name = "hc-mute-alert"
 version = "0.1.0"
 dependencies = [
  "sunbird-sdk",

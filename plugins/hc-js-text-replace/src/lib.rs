@@ -86,7 +86,7 @@ fn flags(letters: &str) -> Option<PatternFlags> {
 /// `text` after `rule`, or none when the rule's pattern is broken.
 fn run(rule: &Rule, text: &str) -> Option<String> {
    let (source, letters) = logic::pattern(&rule.find);
-   Pattern::parse(&source, flags(&letters)?).ok()?.replace(text, &rule.replace).ok()
+   Some(Pattern::parse(&source, flags(&letters)?).ok()?.replace(text, &rule.replace))
 }
 
 struct JsTextReplace;
