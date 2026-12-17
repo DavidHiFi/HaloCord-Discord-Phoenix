@@ -60,7 +60,7 @@ Adding the repository once is all it takes. New plugins and updates come from th
 <!-- plugins:start (made by `cargo hcs readme` from each plugin's [package.metadata.hcs]; edit those, not this list) -->
 
 <details>
-<summary><b>Every plugin (417)</b></summary>
+<summary><b>Every plugin (418)</b></summary>
 
 <br>
 
@@ -280,6 +280,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Follow Me:** Right-click someone and pick Follow Me, and they come with you when you change voice channel. *(off)*
 - **Follow User:** Right-click someone and pick Follow to join every voice channel they go to. *(off)*
 - **Force Mono:** A button by your name that plays everyone in mono, the same in both ears. Windows only. *(off)*
+- **Halo Calls:** Fills voice call tiles with full-size profile pictures and banners, rounded, with a speaking glow.
 - **Halo Keybinds:** Keys that mute, deafen or leave your call even while another program is in front.
 - **HaloBridge:** Lets desktop tools (a mute key, a bar mic, a voice overlay) drive Discord through a local helper.
 - **HaloCord Engine:** Higher microphone quality, an equalizer and loudness guards inside Discord's voice. Linux only.

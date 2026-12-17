@@ -1,1 +1,0 @@
-- **Halo Calls:** new plugin that fills voice call tiles with the person's full-size picture over their profile banner, rounded, with the speaking glow on the tile or the picture. Needs a Sunbird with call tile looks.
