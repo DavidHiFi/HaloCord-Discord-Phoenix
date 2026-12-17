@@ -73,6 +73,20 @@ enum Width {
    W800,
 }
 
+#[derive(Clone, Copy, PartialEq, Eq, sunbird_sdk::Choice)]
+enum Height {
+   #[choice(value = "240", label = "240")]
+   H240,
+   #[choice(value = "360", label = "360")]
+   H360,
+   #[choice(value = "480", label = "480")]
+   H480,
+   #[choice(value = "576", label = "576")]
+   H576,
+   #[choice(value = "720", label = "720")]
+   H720,
+}
+
 #[derive(sunbird_sdk::Settings)]
 struct Options {
    #[setting(
@@ -89,6 +103,13 @@ struct Options {
       default = Width::W480
    )]
    width:     Width,
+   #[setting(
+      key = "height",
+      title = "Height",
+      description = "The GIF is no taller than this, in pixels, so tall pictures stay small too",
+      default = Height::H576
+   )]
+   height:    Height,
    #[setting(
       key = "askFirst",
       title = "Ask before sending",
@@ -126,6 +147,16 @@ fn width(width: Width) -> u32 {
       Width::W480 => 480,
       Width::W640 => 640,
       Width::W800 => 800,
+   }
+}
+
+fn height(height: Height) -> u32 {
+   match height {
+      Height::H240 => 240,
+      Height::H360 => 360,
+      Height::H480 => 480,
+      Height::H576 => 576,
+      Height::H720 => 720,
    }
 }
 
@@ -266,7 +297,7 @@ async fn make(invocation: Invocation, place: Place) -> Result<String, String> {
    }
    let options = Options::load();
    toast("Making the GIF...");
-   let mut maker = making::Maker::new(width(options.width), delay(options.speed));
+   let mut maker = making::Maker::new(width(options.width), height(options.height), delay(options.speed));
    for (at, bytes) in pictures.into_iter().enumerate() {
       let picture = making::decode(&bytes, at)?;
       drop(bytes);
@@ -322,7 +353,7 @@ struct GifMaker;
    enabled: false,
    warning: "/gifmaker sends the GIF it makes to the open chat as you, after asking",
    description: "GIF maker: /gifmaker turns pictures you pick into one looping GIF and sends it here",
-   version: "0.1.0",
+   version: "0.1.1",
    author: "Halo",
 )]
 impl Plugin for GifMaker {

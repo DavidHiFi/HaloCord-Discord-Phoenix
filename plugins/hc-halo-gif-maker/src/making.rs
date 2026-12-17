@@ -24,14 +24,23 @@ use image::{
    },
 };
 
-/// The size a `width` by `height` picture is drawn at, no wider than `most` and its shape kept.
+/// The size a `width` by `height` picture is drawn at, no wider than `wide` and no taller than
+/// `tall`, its shape kept.
 #[must_use]
-pub fn fit(width: u32, height: u32, most: u32) -> (u32, u32) {
-   if width <= most || width == 0 {
-      return (width.max(1), height.max(1));
+pub fn fit(width: u32, height: u32, wide: u32, tall: u32) -> (u32, u32) {
+   let (width, height, wide, tall) = (width.max(1), height.max(1), wide.max(1), tall.max(1));
+   if width <= wide && height <= tall {
+      return (width, height);
    }
-   let scaled = (u64::from(height) * u64::from(most) / u64::from(width)).max(1);
-   (most, u32::try_from(scaled).unwrap_or(u32::MAX))
+   let (width, height) = (u64::from(width), u64::from(height));
+   let (wide, tall) = (u64::from(wide), u64::from(tall));
+   // Scale by the tighter side: width * wide / width against height * tall / height.
+   let (w, h) = if width * tall >= height * wide {
+      (wide, (height * wide / width).max(1))
+   } else {
+      ((width * tall / height).max(1), tall)
+   };
+   (u32::try_from(w).unwrap_or(u32::MAX), u32::try_from(h).unwrap_or(u32::MAX))
 }
 
 /// `picture` fitted inside `width` by `height`, centred on a clear background.
@@ -89,25 +98,27 @@ pub struct Maker {
    encoder: Option<GifEncoder<Shared>>,
    size:    Option<(u32, u32)>,
    most:    u32,
+   tall:    u32,
    delay:   Delay,
 }
 
 impl Maker {
-   /// A GIF no wider than `most` pixels, each picture shown `delay_ms`.
+   /// A GIF no wider than `most` and no taller than `tall` pixels, each picture shown `delay_ms`.
    #[must_use]
-   pub fn new(most: u32, delay_ms: u32) -> Self {
+   pub fn new(most: u32, tall: u32, delay_ms: u32) -> Self {
       Self {
          bytes:   Rc::new(RefCell::new(Vec::new())),
          encoder: None,
          size:    None,
          most:    most.max(16),
+         tall:    tall.max(16),
          delay:   Delay::from_numer_denom_ms(delay_ms.max(20), 1),
       }
    }
 
    /// Adds `picture` as the next frame. The first sets the size.
    pub fn push(&mut self, picture: &RgbaImage) -> Result<(), String> {
-      let (width, height) = *self.size.get_or_insert_with(|| fit(picture.width(), picture.height(), self.most));
+      let (width, height) = *self.size.get_or_insert_with(|| fit(picture.width(), picture.height(), self.most, self.tall));
       let frame = fitted(picture, width, height);
       if self.encoder.is_none() {
          let mut encoder = GifEncoder::new_with_speed(Shared(Rc::clone(&self.bytes)), 10);
@@ -132,8 +143,8 @@ impl Maker {
 
 /// One looping GIF of `pictures` (each a file's bytes) at once, for tests.
 #[cfg(not(target_family = "wasm"))]
-pub fn make(pictures: &[Vec<u8>], most: u32, delay_ms: u32) -> Result<(Vec<u8>, u32, u32), String> {
-   let mut maker = Maker::new(most, delay_ms);
+pub fn make(pictures: &[Vec<u8>], most: u32, tall: u32, delay_ms: u32) -> Result<(Vec<u8>, u32, u32), String> {
+   let mut maker = Maker::new(most, tall, delay_ms);
    for (at, bytes) in pictures.iter().enumerate() {
       maker.push(&decode(bytes, at)?)?;
    }
