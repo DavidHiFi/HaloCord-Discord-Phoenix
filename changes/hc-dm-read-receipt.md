@@ -1,0 +1,1 @@
+- **DM Read Receipt:** waits for sign-in before it reads your DM list, so Seen works straight after a restart.

@@ -17,6 +17,14 @@ use sunbird::plugin::{
       subscribe,
    },
    host::defer,
+   log::{
+      Level,
+      write,
+   },
+   rewrite::{
+      LocalOverride,
+      rename_user,
+   },
    stores::{
       Cell,
       sql,
@@ -35,6 +43,20 @@ use sunbird_sdk::{
 
 const RED: u32 = 0xFFED_4245;
 
+#[derive(Clone, Copy, PartialEq, Eq, sunbird_sdk::Choice)]
+enum Style {
+   #[choice(value = "strikethrough", label = "Strikethrough")]
+   Strikethrough,
+   #[choice(value = "badge", label = "Badge")]
+   Badge,
+}
+
+#[derive(sunbird_sdk::Settings)]
+struct Options {
+   #[setting(key = "indicatorStyle", title = "How to indicate dead members", description = "Cross the name out, or put a red cross beside it", default = Style::Strikethrough)]
+   style: Style,
+}
+
 #[derive(Clone, Copy, sunbird_sdk::Tag)]
 enum Hook {
    Header,
@@ -45,7 +67,9 @@ enum Hook {
 
 #[derive(sunbird_sdk::FromJson)]
 struct User {
-   id: Option<u64>,
+   id:          Option<u64>,
+   global_name: Option<String>,
+   username:    Option<String>,
 }
 
 #[derive(sunbird_sdk::FromJson)]
@@ -77,6 +101,10 @@ struct State {
    members: HashMap<(u64, u64), bool>,
    /// Messages whose cache rows were asked for already.
    read:    HashSet<u64>,
+   /// The name a person shows with no server nickname left.
+   names:   HashMap<u64, String>,
+   /// Crossed-out names on screen, by `(guild, user)`. `None` while one is being put up.
+   struck:  HashMap<(u64, u64), Option<LocalOverride>>,
 }
 
 thread_local! {
@@ -96,12 +124,53 @@ fn author_of(message: &Message, guild: Option<u64>) -> Option<Author> {
    })
 }
 
+/// Keeps the name of whoever wrote `message`.
+fn remember_name(message: &Message) {
+   let Some(author) = &message.author else { return };
+   let name = author.global_name.as_ref().or(author.username.as_ref());
+   if let (Some(id), Some(name)) = (author.id, name) {
+      STATE.with_borrow_mut(|state| state.names.insert(id, name.clone()));
+   }
+}
+
+/// Crosses out the name of someone who left, where the setting asks for it.
+async fn strike(guild: u64, user: u64) {
+   if Options::load().style != Style::Strikethrough {
+      return;
+   }
+   let name = STATE.with_borrow_mut(|state| {
+      if state.members.get(&(guild, user)) != Some(&false) || state.struck.contains_key(&(guild, user)) {
+         return None;
+      }
+      let name = state.names.get(&user).map(|name| logic::struck(name))?;
+      state.struck.insert((guild, user), None);
+      Some(name)
+   });
+   let Some(name) = name else { return };
+   let held = rename_user(user, Some(guild), name).await;
+   STATE.with_borrow_mut(|state| match held {
+      // Back in the server, or restyled, while the name was going up: let it drop.
+      Ok(held) => {
+         if state.members.get(&(guild, user)) == Some(&false)
+            && let Some(slot) = state.struck.get_mut(&(guild, user))
+         {
+            *slot = Some(held);
+         }
+      },
+      Err(err) => {
+         state.struck.remove(&(guild, user));
+         write(Level::Info, &format!("hc-dead-members: name: {err}"));
+      },
+   });
+}
+
 fn remember(id: u64, author: Author) {
    STATE.with_borrow_mut(|state| {
       if state.authors.len() >= MAX_REMEMBERED {
          state.authors.clear();
          state.members.clear();
          state.read.clear();
+         state.names.clear();
       }
       state.authors.insert(id, author);
    });
@@ -139,6 +208,7 @@ async fn read_cache(id: u64) {
          return;
       };
       remember(id, author);
+      remember_name(&message);
    }
    let Some(Author {
       user,
@@ -149,6 +219,7 @@ async fn read_cache(id: u64) {
       return;
    };
    if STATE.with_borrow(|state| state.members.contains_key(&(guild, user))) {
+      strike(guild, user).await;
       return;
    }
    // Only judge servers the client knows; a missing server row says nothing about the person.
@@ -162,6 +233,9 @@ async fn read_cache(id: u64) {
       .await
       .is_some();
    STATE.with_borrow_mut(|state| state.members.insert((guild, user), member));
+   if !member {
+      strike(guild, user).await;
+   }
 }
 
 fn standing(state: &State, author: Author) -> Standing {
@@ -186,10 +260,11 @@ fn redraw(id: Option<u64>) {
 struct DeadMembers;
 
 #[sunbird_sdk::plugin(
+   settings: Options,
    tags: Hook,
-   grants: [gateway],
+   grants: [gateway, rewrite],
    description: "Shows when the sender of a message has left the guild",
-   version: "0.1.1",
+   version: "0.1.2",
    author: "DavidHiFi",
 )]
 impl Plugin for DeadMembers {
@@ -210,6 +285,19 @@ impl Plugin for DeadMembers {
       Ok(())
    }
 
+   async fn setting_changed(_key: OptionsKey, options: Options) {
+      let gone: Vec<(u64, u64)> = STATE.with_borrow_mut(|state| {
+         state.struck.clear();
+         state.members.iter().filter(|(_, stays)| !**stays).map(|(key, _)| *key).collect()
+      });
+      redraw(None);
+      if options.style == Style::Strikethrough {
+         for (guild, user) in gone {
+            strike(guild, user).await;
+         }
+      }
+   }
+
    async fn gateway_event(tag: Hook, payload: &Payload) {
       let json = payload.json();
       match tag {
@@ -219,6 +307,7 @@ impl Plugin for DeadMembers {
             };
             if let Some(author) = author_of(&message, None) {
                remember(id, author);
+               remember_name(&message);
                // Someone sending in a server is in it.
                if let Some(guild) = author.guild {
                   STATE.with_borrow_mut(|state| state.members.insert((guild, author.user), true));
@@ -233,7 +322,15 @@ impl Plugin for DeadMembers {
                return;
             };
             let stays = matches!(tag, Hook::MemberAdd);
-            STATE.with_borrow_mut(|state| state.members.insert((guild, user), stays));
+            STATE.with_borrow_mut(|state| {
+               state.members.insert((guild, user), stays);
+               if stays {
+                  state.struck.remove(&(guild, user));
+               }
+            });
+            if !stays {
+               strike(guild, user).await;
+            }
             redraw(None);
          },
          Hook::Header => {},
@@ -252,6 +349,9 @@ impl Plugin for DeadMembers {
          }
          now
       });
+      if Options::load().style != Style::Badge {
+         return None;
+      }
       let text = logic::mark(now)?;
       Some(Rendered {
          pieces: vec![Piece {

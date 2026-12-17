@@ -45,6 +45,8 @@ enum Timer {
 
 #[derive(sunbird_sdk::Settings)]
 struct Options {
+   #[setting(key = "enablePresence", title = "Show Custom RPC", description = "Whether to show the presence", default = true)]
+   enabled:     bool,
    #[setting(
       key = "appID",
       title = "App ID",
@@ -126,7 +128,7 @@ fn look(options: &Options, started: u64) -> Look {
 /// Discord's local activity socket refused, which at a fresh start usually
 /// means Phoenix has not opened it yet and a retry is worth it.
 async fn show(options: &Options, force: bool) -> bool {
-   let Some(client) = logic::app_id(&options.app) else {
+   let Some(client) = logic::app_id(&options.app).filter(|_| options.enabled) else {
       STATE.with_borrow_mut(|state| {
          state.shown = None;
          state.sent = None;
@@ -172,7 +174,7 @@ struct CustomRpc;
    enabled: false,
    warning: "Shows the activity you write on your profile for everyone who can see your activity",
    description: "Shows an activity you write yourself on your profile",
-   version: "0.1.2",
+   version: "0.1.3",
    author: "DavidHiFi",
 )]
 impl Plugin for CustomRpc {
