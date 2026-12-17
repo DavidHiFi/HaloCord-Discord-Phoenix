@@ -60,7 +60,7 @@ Left out for now:
 - CustomDNS: needs native networking inside Discord, which plugins cannot reach.
 - CursorMacOS: changes the cursors of the whole PC, not Discord, so it does not belong in a Discord plugin.
 - Not ported on purpose, because they track people, run the account like a bot, send automated or mass messages, or handle tokens: AntiDeleteMessage, AntiNameChange, AntiNickname, AutoNickname, ApiSniper, AutoBanMenu, AutoChannelReact, AutoReact, AutoDeleteDMs, AutoMessageSender, AutoRedeem, AutoReplyContent, DMAway, BetterGodMode, ClanSwitcher, ContextLarp, DsaWarnings and DXTokenImporter.
-- Clone Emoji parts: sticker cloning needs a multipart upload (change AI); editing or removing from the emoji picker needs a picker menu target (change AJ); removing from frequently used needs a settings write (change AK).
+- Expression Manager parts: sticker cloning needs a form upload with named fields (change AI); a menu inside the emoji picker needs a picker menu target (change AJ); removing from frequently used needs a settings write (change AK).
 
 ## Vencord and Equicord ports (porter-1)
 
