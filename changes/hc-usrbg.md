@@ -1,0 +1,1 @@
+- **USRBG:** 0.2.1 stops failing at start: the banner list stays one value looked up per person instead of tens of thousands of copies, which ran out of host handles.
