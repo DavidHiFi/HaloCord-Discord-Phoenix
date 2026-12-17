@@ -1,0 +1,1 @@
+- **Voice VU Meters:** the meter is drawn like the original again: two upright bars with a divider and a peak line, the original green to yellow to red, and the original's speed. The microphone box above your account is gone.
