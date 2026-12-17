@@ -1,0 +1,1 @@
+- **Block Krisp:** new plugin that stops Discord loading Krisp (applies at the next start).

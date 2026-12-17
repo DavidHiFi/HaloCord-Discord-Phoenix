@@ -373,6 +373,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "hc-better-gif-picker"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
 name = "hc-better-invites"
 version = "0.1.0"
 dependencies = [
@@ -424,6 +431,13 @@ dependencies = [
 [[package]]
 name = "hc-better-user-tools"
 version = "0.1.1"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
+name = "hc-block-krisp"
+version = "0.1.0"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -687,6 +701,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "hc-custom-idle"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
 name = "hc-custom-reaction-buttons"
 version = "0.1.0"
 dependencies = [
@@ -705,6 +726,13 @@ name = "hc-custom-profile"
 version = "0.1.0"
 dependencies = [
  "hcs-logic",
+ "sunbird-sdk",
+]
+
+[[package]]
+name = "hc-custom-status-timeouts"
+version = "0.1.0"
+dependencies = [
  "sunbird-sdk",
 ]
 
@@ -914,6 +942,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "hc-fast-ping"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
 name = "hc-femboy-command"
 version = "0.1.0"
 dependencies = [
@@ -1051,6 +1086,13 @@ dependencies = [
 
 [[package]]
 name = "hc-full-search-context"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
+name = "hc-gateway-logger"
 version = "0.1.0"
 dependencies = [
  "sunbird-sdk",

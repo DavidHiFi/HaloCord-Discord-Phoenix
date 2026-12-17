@@ -1,0 +1,1 @@
+- **Gateway Logger:** new plugin that logs gateway events to the Sunbird log.
