@@ -415,7 +415,7 @@ dependencies = [
 
 [[package]]
 name = "hc-better-user-tools"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -879,7 +879,7 @@ dependencies = [
 
 [[package]]
 name = "hc-fake-voice"
-version = "0.3.1"
+version = "0.3.2"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -1549,7 +1549,7 @@ dependencies = [
 
 [[package]]
 name = "hc-lyrics-status"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -2398,7 +2398,7 @@ dependencies = [
 
 [[package]]
 name = "hc-stereo-mode"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "sunbird-sdk",
 ]

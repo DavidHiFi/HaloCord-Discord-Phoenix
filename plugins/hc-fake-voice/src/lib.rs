@@ -145,13 +145,13 @@ impl Part {
       }
    }
 
-   const fn icon(self) -> &'static str {
+   fn icon(self) -> Icon {
       match self {
-         Self::Mute => MIC,
-         Self::Deaf => HEADPHONES,
-         Self::Video => CAMERA,
-         Self::Stream => SCREEN,
-         Self::Game => GAMEPAD,
+         Self::Mute => Icon::Mana("MicrophoneSlash".to_owned()),
+         Self::Deaf => Icon::Svg(HEADSET.to_owned()),
+         Self::Video => Icon::Mana("Video".to_owned()),
+         Self::Stream => Icon::Mana("ScreenArrow".to_owned()),
+         Self::Game => Icon::Mana("GameController".to_owned()),
       }
    }
 
@@ -176,27 +176,8 @@ const LIVE: u32 = 32;
 /// Deferred: mute the real mic for a cut mic on joining a call.
 const CUT: u32 = 40;
 
-const MIC: &str = concat!(
-   r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">"#,
-   r#"<path d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3Z"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M3 3l18 18"/></svg>"#
-);
-const HEADPHONES: &str = concat!(
-   r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">"#,
-   r#"<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="7" rx="1"/><rect x="17" y="14" width="4" height="7" rx="1"/>"#,
-   r#"<path d="M3 3l18 18"/></svg>"#
-);
-const CAMERA: &str = concat!(
-   r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">"#,
-   r#"<rect x="2" y="6" width="13" height="12" rx="2"/><path d="M15 10l6-3v10l-6-3"/></svg>"#
-);
-const SCREEN: &str = concat!(
-   r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">"#,
-   r#"<rect x="2" y="4" width="20" height="13" rx="2"/><path d="M12 8v5M9.5 10.5L12 8l2.5 2.5M8 21h8M12 17v4"/></svg>"#
-);
-const GAMEPAD: &str = concat!(
-   r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">"#,
-   r#"<path d="M6 9h12a4 4 0 0 1 4 4v2a3 3 0 0 1-5.6 1.6L15 15H9l-1.4 1.6A3 3 0 0 1 2 15v-2a4 4 0 0 1 4-4Z"/><path d="M7 12v3M5.5 13.5h3"/><circle cx="16" cy="11.5" r="0.6"/><circle cx="18.5" cy="14" r="0.6"/></svg>"#
-);
+/// The headset of the old Fake Voice plugin.
+const HEADSET: &str = r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path fill="currentColor" d="M256 48C141.1 48 48 141.1 48 256v40c0 13.3-10.7 24-24 24s-24-10.7-24-24V256C0 114.6 114.6 0 256 0S512 114.6 512 256V400.1c0 48.6-39.4 88-88.1 88L313.6 488c-8.3 14.3-23.8 24-41.6 24H240c-26.5 0-48-21.5-48-48s21.5-48 48-48h32c17.8 0 33.3 9.7 41.6 24l110.4.1c22.1 0 40-17.9 40-40V256c0-114.9-93.1-208-208-208zM144 208h16c17.7 0 32 14.3 32 32V352c0 17.7-14.3 32-32 32H144c-35.3 0-64-28.7-64-64V272c0-35.3 28.7-64 64-64zm224 0c35.3 0 64 28.7 64 64v48c0 35.3-28.7 64-64 64H352c-17.7 0-32-14.3-32-32V240c0-17.7 14.3-32 32-32h16z"/></svg>"#;
 
 #[derive(Default)]
 struct State {
@@ -239,7 +220,7 @@ impl State {
       let on = self.on(part);
       Component::Button(Button {
          label:    format!("Fake {}: {}", part.word(), if on { "on" } else { "off" }),
-         icon:     Some(Icon::Svg(part.icon().to_owned())),
+         icon:     Some(part.icon()),
          style:    ButtonStyle::Icon,
          active:   on,
          disabled: false,
@@ -476,7 +457,7 @@ struct FakeVoice;
    enabled: false,
    warning: "Changes what others see about your mic, sound, camera, screen and activity",
    description: "Look muted, deafened, on camera, sharing or in an activity while you are not",
-   version: "0.3.1",
+   version: "0.3.2",
    author: "HaloCord (from TestCord's FakeMuteDeafen and FakeVoice)",
 )]
 impl Plugin for FakeVoice {
