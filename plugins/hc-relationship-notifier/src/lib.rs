@@ -129,9 +129,9 @@ const TITLE: &str = "Relationship Notifier";
 /// Group chats' channel type.
 const GROUP: u64 = 3;
 /// How long a removal waits for the answer to a request of your own that caused it.
-const OWN_WAIT_MS: u64 = 2500;
+const OWN_WAIT_MS: u32 = 2500;
 /// How long to wait for Discord's own full lists before asking for them.
-const READY_WAIT_MS: u64 = 20_000;
+const READY_WAIT_MS: u32 = 20_000;
 /// Notices shown at once for one start, so a long absence does not fill the screen.
 const MOST_NOTICES: usize = 10;
 
