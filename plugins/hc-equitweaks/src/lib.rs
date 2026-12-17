@@ -108,7 +108,7 @@ async fn refresh() {
       .and_then(|hub| hub.get("account_standing")?.get("state")?.unsigned());
    STATE.with_borrow(|state| {
       if let Some((node, _)) = &state.button {
-         node.update(&look(Standing::from_state(standing)));
+         let _ = node.update(&look(Standing::from_state(standing)));
       }
    });
 }
