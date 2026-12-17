@@ -70,6 +70,7 @@ struct ServerPinner;
 #[sunbird_sdk::plugin(
    platform: "desktop",
    settings: Options,
+   tags: Hook,
    grants: [],
    enabled: false,
    description: "Allows pinning servers via context menu",

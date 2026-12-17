@@ -120,6 +120,7 @@ struct TimeDelete;
 #[sunbird_sdk::plugin(
    platform: "desktop",
    settings: Options,
+   tags: Hook,
    grants: [gateway, discord_write],
    enabled: false,
    description: "Automatically deletes your sent messages after a configurable delay.",

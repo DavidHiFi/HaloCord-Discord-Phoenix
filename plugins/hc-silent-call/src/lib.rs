@@ -206,6 +206,7 @@ struct SilentCall;
 #[sunbird_sdk::plugin(
    platform: "desktop",
    settings: Options,
+   tags: Hook,
    grants: [discord_read, discord_write],
    enabled: false,
    description: "Join DM/Group DM calls without ringing anyone.",
