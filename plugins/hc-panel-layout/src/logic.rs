@@ -8,12 +8,12 @@ pub fn argb(hex: &str, opacity: f64) -> Option<u32> {
       3 => {
          let short = u32::from_str_radix(digits, 16).ok()?;
          let (r, g, b) = ((short >> 8) & 0xF, (short >> 4) & 0xF, short & 0xF);
-         (r * 0x11) << 16 | (g * 0x11) << 8 | b * 0x11
+         ((r * 0x11) << 16) | ((g * 0x11) << 8) | (b * 0x11)
       },
       _ => return None,
    };
    let alpha = (opacity.clamp(0.0, 100.0) / 100.0 * 255.0).round() as u32;
-   Some(alpha << 24 | rgb)
+   Some((alpha << 24) | rgb)
 }
 
 /// Plugin names from a comma or newline separated list, without blanks.
