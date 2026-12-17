@@ -994,6 +994,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "hc-force-mono"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
 name = "hc-force-owner-crown"
 version = "0.1.0"
 dependencies = [
@@ -2451,6 +2458,13 @@ dependencies = [
 
 [[package]]
 name = "hc-steam-status-sync"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
+name = "hc-stereo-guard"
 version = "0.1.0"
 dependencies = [
  "sunbird-sdk",

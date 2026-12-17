@@ -1,0 +1,1 @@
+- **Stereo Guard:** new plugin that silences anyone in your call whose audio is not centred mono, and brings their volume back once it is. Its button opens live scores with Ignore and Unmute for each person. Screen share sound is never touched. Ported from TestCord. Windows only and off at first.
