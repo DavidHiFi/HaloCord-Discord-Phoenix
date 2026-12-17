@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Voice Quality Readout:** the box no longer says "In a call" when you are not in one.
+- **Header buttons:** 24 plugins show a fitting Discord icon in the header bar instead of the same puzzle piece.
 - **Navidrome Rich Presence:** when your server can't be reached, the message and the log no longer include the sign-in token from the address.
 - **Fake Voice:** turning fake deafen off also turns off the fake mute it switched on, as in the original, so you no longer stay looking muted. Flipping a fake switch while really muted never opens your mic, even for a moment.
 - **MochaCord theme:** the muted and deafened voice buttons keep a readable icon, and the notification icon shows on its accent fill.
