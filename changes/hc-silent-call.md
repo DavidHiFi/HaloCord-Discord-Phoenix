@@ -1,1 +1,0 @@
-- **Silent Call:** new plugin. Starts DM and group DM calls without ringing anyone. A phone button in the chat bar, a person menu row and /silentcall switch it.

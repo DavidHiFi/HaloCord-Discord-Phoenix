@@ -1,1 +1,0 @@
-- **VCOwnerDetector:** new plugin. Finds who owns the voice channel from the permissions a voice bot gives its owner. Right-click a voice channel and pick Check VC Owner, or join one. Alt+V opens the list of servers and the permissions to look for.

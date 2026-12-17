@@ -60,7 +60,7 @@ Adding the repository once is all it takes. New plugins and updates come from th
 <!-- plugins:start (made by `cargo hcs readme` from each plugin's [package.metadata.hcs]; edit those, not this list) -->
 
 <details>
-<summary><b>Every plugin (430)</b></summary>
+<summary><b>Every plugin (435)</b></summary>
 
 <br>
 
@@ -241,6 +241,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Super Reactions:** Every reaction you add is a super reaction. *(off)*
 - **Surface Translate:** Channel names in your language, only you see them. *(off)*
 - **Time Alog:** `/timealog` makes your messages delete themselves after a set time. *(off)*
+- **Time Delete:** Deletes the messages you send after a delay you set (5 seconds by default). A clock button in the header turns it on or off.
 - **Time Mention:** `/time` turns things like "in 2 hours" or "3pm Berlin" into a timestamp everyone sees in their own time.
 - **Tone Indicators:** Explains tone tags like /j or /srs under the message. *(off)*
 - **Translate Premium:** Translates every message from the people you pick. *(off)*
@@ -296,6 +297,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Ping Under Name:** Moves the call ping from under the call timer to underneath your name.
 - **Random Voice:** A dice button that joins a random voice channel with people in it. *(off)*
 - **Share VC Ban:** Lets people you trust post a voice ban command with one short message. *(off)*
+- **Silent Call:** Starts DM and group DM calls without ringing anyone. A phone button in the chat bar, a person menu row and /silentcall switch it.
 - **Solo Audio:** A button near mute and deafen that opens a panel to solo one person or a saved group in your call.
 - **Sound Triggers:** Plays a sound when a watched word appears in the chat you are reading.
 - **SoundCloud RPC:** Shows the track SoundCloud says you played last as a listening activity. *(off)*
@@ -307,6 +309,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Toggle Video Bind:** A key that turns your camera on and off while you are in a call.
 - **Universal Volume:** Sets everyone in your voice channel to the same volume, new people too. *(off)*
 - **VC Narrator:** Says who joins, leaves and moves in your voice channel. *(off)*
+- **VCOwnerDetector:** Finds who owns the voice channel from the permissions a voice bot gives its owner. Right-click a voice channel and pick Check VC Owner, or join one. Alt+V opens the list of servers and the permissions to look for.
 - **Voice Blacklist:** Server mutes, deafens and disconnects people you blacklist from a voice channel. *(off)*
 - **Voice Buttons:** Chat, mute and deafen icons on each person under a voice channel. `/voicebuttons` lists your call. *(off)*
 - **Voice Channel Log:** Keeps a list of who joined, left and moved in voice channels.
@@ -342,6 +345,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Notify User Changes:** Tells you when someone changes their status, moves in voice or sends a message.
 - **One Ping Per DM:** Several unread messages in a row in one DM make one sound. Reading the DM starts it over. *(off)*
 - **Ping Notifications:** Pops up a desktop alert when you're pinged or get a DM. *(off)*
+- **Quiet Hours:** Silences Discord's sounds during a time window you set (23:00 to 08:00 by default). Pop-up notifications still show.
 - **Reaction Logger:** Tells you when someone reacts to your messages.
 - **Reaction Tracker:** Counts who reacts to your messages most, shown with `/reactionstats`. *(off)*
 - **Relationship Notifier:** Tells you when a friend, group chat or server removes you, even while Discord was closed.
@@ -409,6 +413,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Server Backup:** Back up a server's roles and channels, and rebuild them later. *(off)*
 - **Server Diff:** Shows what changed in a server's channels, roles and settings since you last looked. *(off)*
 - **Server Info:** Right-click a server to see facts about it.
+- **Server Pinner:** Pin or unpin a server from its right-click menu. The list is kept for the server category the original planned.
 - **Server Profiles Toolbox:** Copy, paste or reset your server profile from a server's menu. *(off)*
 - **Server Pruner:** Goes through your servers one by one so you can pick which to leave. *(off)*
 - **Server Search:** A search button at the top of the server list that finds and opens any server or channel.

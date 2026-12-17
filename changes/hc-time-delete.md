@@ -1,1 +1,0 @@
-- **Time Delete:** new plugin. Deletes the messages you send after a delay you set (5 seconds by default). A clock button in the header turns it on or off.

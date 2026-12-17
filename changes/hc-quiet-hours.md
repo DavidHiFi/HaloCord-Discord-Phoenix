@@ -1,1 +1,0 @@
-- **Quiet Hours:** new plugin. Silences Discord's sounds during a time window you set (23:00 to 08:00 by default). Pop-up notifications still show.
