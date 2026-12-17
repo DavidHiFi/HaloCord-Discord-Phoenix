@@ -60,7 +60,7 @@ Adding the repository once is all it takes. New plugins and updates come from th
 <!-- plugins:start (made by `cargo hcs readme` from each plugin's [package.metadata.hcs]; edit those, not this list) -->
 
 <details>
-<summary><b>Every plugin (403)</b></summary>
+<summary><b>Every plugin (404)</b></summary>
 
 <br>
 
@@ -482,6 +482,7 @@ These act as you on your account.
 - **Channel Badges:** Coloured tags on channels showing what kind they are, like Voice, Forum or NSFW.
 - **Clean Channel Name:** Takes emoji and decoration out of channel names in the list, just for you.
 - **Custom App Icons:** Changes Discord's taskbar icon on Windows to a PNG of your own, with up to 10 kept to switch between.
+- **Custom Profile:** Your own name, about me, colours and badges on your profile, on your screen only. *(off)*
 - **Custom User Colors:** Marks anyone with a colour you pick from their menu, after their name in lists and chat.
 - **IRC Colors:** Gives everyone their own name colour, like an old IRC chat. [How to add it](plugins/hc-irc-colors/README.md).
 - **Media Status:** Shows what your Jellyfin or Plex server is playing as your status. *(off)*
