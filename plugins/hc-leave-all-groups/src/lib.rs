@@ -77,7 +77,7 @@ struct Options {
       key = "delay",
       title = "Gap between groups (ms)",
       description = "Wait between each group so Discord doesn't slow you down. 50 to 5000",
-      default = 300.0
+      default = 200.0
    )]
    delay:      f64,
    #[setting(
@@ -262,7 +262,7 @@ struct LeaveAllGroups;
    settings: Options,
    grants: [discord_read, discord_write],
    description: "Leaves all your group DMs at once, quietly, keeping the ones you own or list",
-   version: "0.1.0",
+   version: "0.2.0",
    author: "DavidHiFi",
    enabled: false,
 )]

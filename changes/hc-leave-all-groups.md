@@ -1,0 +1,1 @@
+- **Leave All Groups:** the wait between groups starts at 200 ms, as in the original.

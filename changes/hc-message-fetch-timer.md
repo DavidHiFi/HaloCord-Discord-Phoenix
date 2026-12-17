@@ -1,0 +1,1 @@
+- **Message Fetch Timer:** pick where the time shows: chat bar, header, beside the channel's name, or nowhere. Press it to see how long ago the messages loaded.

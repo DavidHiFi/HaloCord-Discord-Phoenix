@@ -1234,7 +1234,7 @@ dependencies = [
 
 [[package]]
 name = "hc-halo-more-user-tags"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -1521,7 +1521,7 @@ dependencies = [
 
 [[package]]
 name = "hc-leave-all-groups"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -1598,7 +1598,7 @@ dependencies = [
 
 [[package]]
 name = "hc-message-fetch-timer"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -1725,14 +1725,14 @@ dependencies = [
 
 [[package]]
 name = "hc-navidrome-rpc"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "sunbird-sdk",
 ]
 
 [[package]]
 name = "hc-new-user-indicator"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -1788,7 +1788,7 @@ dependencies = [
 
 [[package]]
 name = "hc-notify-user-changes"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -1802,7 +1802,7 @@ dependencies = [
 
 [[package]]
 name = "hc-op-sec"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -1887,7 +1887,7 @@ dependencies = [
 
 [[package]]
 name = "hc-profile-copy-button"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "sunbird-sdk",
 ]

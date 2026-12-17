@@ -1,0 +1,1 @@
+- **OpSec:** curly quotes start on, as in the original.

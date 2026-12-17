@@ -172,6 +172,7 @@ fn json_string(text: &str, out: &mut String) {
 /// What the activity shows.
 #[derive(Clone, Default, PartialEq, Eq, Debug)]
 pub struct Look {
+   pub name:       Option<String>,
    pub details:    Option<String>,
    pub state:      Option<String>,
    pub large_text: Option<String>,
@@ -186,7 +187,7 @@ pub struct Look {
 #[must_use]
 pub fn activity(look: &Look) -> String {
    let mut out = format!("{{\"type\":2,\"status_display_type\":{}", look.display.min(2));
-   for (key, value) in [("details", &look.details), ("state", &look.state)] {
+   for (key, value) in [("name", &look.name), ("details", &look.details), ("state", &look.state)] {
       if let Some(value) = value {
          let _ = write!(out, ",\"{key}\":");
          json_string(value, &mut out);
@@ -290,6 +291,7 @@ mod tests {
    #[test]
    fn activities() {
       let look = Look {
+         name:       Some("Navidrome".to_owned()),
          details:    Some("Song \"1\"".to_owned()),
          state:      Some("A".to_owned()),
          large_text: Some("Record".to_owned()),
@@ -299,7 +301,7 @@ mod tests {
       };
       assert_eq!(
          activity(&look),
-         r#"{"type":2,"status_display_type":1,"details":"Song \"1\"","state":"A","assets":{"large_text":"Record"},"timestamps":{"start":1000,"end":2000}}"#
+         r#"{"type":2,"status_display_type":1,"name":"Navidrome","details":"Song \"1\"","state":"A","assets":{"large_text":"Record"},"timestamps":{"start":1000,"end":2000}}"#
       );
       assert_eq!(activity(&Look::default()), r#"{"type":2,"status_display_type":0}"#);
       assert_eq!(poll_ms(0.2), 1000);
