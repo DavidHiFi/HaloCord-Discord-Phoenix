@@ -1,12 +1,14 @@
-// @description Shows a message author's Discord badges and Nitro badge beside their name in chat. Only this device changes.
-// @version 0.1.0
+// @description Shows a message author's Discord, Nitro, Vencord and Equicord badges beside their name in chat. Only this device changes.
+// @version 0.2.0
 // @author DavidHiFi
-// @permissions gateway discord
+// @permissions gateway discord http
 
 // Ported from Equicord's ShowBadgesInChat. The badges come from the author's public flags, read
 // from messages as they arrive and load, and from Phoenix's cache. The Nitro badge needs the
 // person's Nitro type, which Discord only sends with their profile, so it shows for people whose
-// profile was opened since Discord started, the same as Equicord. Nothing is sent to Discord.
+// profile was opened since Discord started, the same as Equicord. Donor and contributor badges
+// come from Vencord's and Equicord's public badge lists, read whole, so no list server learns who
+// is being looked at. Nothing is sent to Discord.
 
 (() => {
   "use strict";
@@ -32,42 +34,113 @@
   ]);
   const NITRO = ["2ba85e8026a8614b640c2837bcdfe21b", 0xffff73fa];
 
-  /// Desktop Phoenix draws a shape filled with one colour beside names, not a picture, so each
-  /// badge is a coloured shield and Nitro a gem. Phones show Discord's own picture from `uri`.
+  /// Where the donors and the contributors are listed, as in TestCord's own badge code.
+  const VENCORD_DONORS = "https://badges.vencord.dev/badges.json";
+  const EQUICORD_DONORS = "https://badge.equicord.org/badges.json";
+  const CONTRIBUTORS = "https://badges.equicord.org/users";
+  const EQUICORD_CONTRIBUTOR = { name: "Equicord Contributor", uri: "https://equicord.org/assets/favicon.png" };
+  const VENCORD_CONTRIBUTOR = { name: "Vencord Contributor", uri: "https://cdn.discordapp.com/emojis/1092089799109775453.png" };
+  /// How long a list is kept before it is read again.
+  const LIST_AGE = 6 * 60 * 60 * 1000;
+  /// How long to leave a list alone after it could not be read.
+  const RETRY_AGE = 10 * 60 * 1000;
+  /// Sunbird draws this many pictures beside a name at most.
+  const MOST_ICONS = 8;
+
+  /// Each badge's picture is Discord's own. These shapes stand in where a picture cannot be drawn.
   const SHIELD = '<svg viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5l-8-3Z"/></svg>';
   const GEM = '<svg viewBox="0 0 24 24"><path d="M6 3h12l4 6-10 12L2 9l4-6Z"/></svg>';
 
   const settings = phoenix.settings.define({
+    showEquicordDonor: {
+      type: "switch",
+      title: "Equicord donor badges",
+      description: "Show Equicord donor badges.",
+      default: true,
+      onChange: () => changed(),
+    },
+    showEquicordContributor: {
+      type: "switch",
+      title: "Equicord contributor badge",
+      description: "Show the Equicord contributor badge.",
+      default: true,
+      onChange: () => changed(),
+    },
+    showVencordDonor: {
+      type: "switch",
+      title: "Vencord donor badges",
+      description: "Show Vencord donor badges.",
+      default: true,
+      onChange: () => changed(),
+    },
+    showVencordContributor: {
+      type: "switch",
+      title: "Vencord contributor badge",
+      description: "Show the Vencord contributor badge.",
+      default: true,
+      onChange: () => changed(),
+    },
     showDiscordProfile: {
       type: "switch",
-      title: "Show Discord profile badges",
-      description: "HypeSquad, Discord Staff, Early Supporter, Bug Hunter and the rest.",
+      title: "Discord profile badges (HypeSquad, Discord Staff, Early Supporter, etc.)",
+      description: "Show Discord profile badges.",
       default: true,
-      onChange: () => redraw(),
+      onChange: () => changed(),
     },
     showDiscordNitro: {
       type: "switch",
-      title: "Show the Nitro badge",
-      description: "Shown for people whose profile was opened since Discord started.",
+      title: "Nitro badge",
+      description: "Show the Nitro badge, for people whose profile was opened since Discord started.",
       default: true,
+      onChange: () => changed(),
+    },
+    EquicordDonorPosition: {
+      type: "number",
+      title: "Equicord donor badges: place",
+      description: "The position of the Equicord donor badges. Lower numbers come first.",
+      default: 0,
+      onChange: () => redraw(),
+    },
+    EquicordContributorPosition: {
+      type: "number",
+      title: "Equicord contributor badge: place",
+      description: "The position of the Equicord contributor badge. Lower numbers come first.",
+      default: 1,
+      onChange: () => redraw(),
+    },
+    VencordDonorPosition: {
+      type: "number",
+      title: "Vencord donor badges: place",
+      description: "The position of the Vencord donor badges. Lower numbers come first.",
+      default: 4,
+      onChange: () => redraw(),
+    },
+    VencordContributorPosition: {
+      type: "number",
+      title: "Vencord contributor badge: place",
+      description: "The position of the Vencord contributor badge. Lower numbers come first.",
+      default: 5,
+      onChange: () => redraw(),
+    },
+    DiscordProfilePosition: {
+      type: "number",
+      title: "Discord profile badges: place",
+      description: "The position of the Discord profile badges. Lower numbers come first.",
+      default: 6,
+      onChange: () => redraw(),
+    },
+    DiscordNitroPosition: {
+      type: "number",
+      title: "Nitro badge: place",
+      description: "The position of the Nitro badge. Lower numbers come first.",
+      default: 7,
       onChange: () => redraw(),
     },
     colourful: {
       type: "switch",
-      title: "Colour each badge",
-      description: "Draw each badge in its own colour. Off draws them all in the text colour.",
+      title: "Colour the stand-in shapes",
+      description: "Where a badge's picture cannot be drawn, colour its shape. Off uses the text colour.",
       default: true,
-      onChange: () => redraw(),
-    },
-    order: {
-      type: "select",
-      title: "Order",
-      description: "Which badges come first after the name.",
-      options: [
-        { value: "profile", label: "Profile badges, then Nitro" },
-        { value: "nitro", label: "Nitro, then profile badges" },
-      ],
-      default: "profile",
       onChange: () => redraw(),
     },
     roundness: {
@@ -78,6 +151,65 @@
       onChange: () => redraw(),
     },
   });
+
+  /// One badge list each: user id to its badges, when it was read, and whether a read is running.
+  const lists = {
+    vencordDonors: { url: VENCORD_DONORS, people: new Map(), due: 0, reading: false, read: donors },
+    equicordDonors: { url: EQUICORD_DONORS, people: new Map(), due: 0, reading: false, read: donors },
+    contributors: { url: CONTRIBUTORS, people: new Map(), due: 0, reading: false, read: contributors },
+  };
+
+  function donors(json) {
+    const found = new Map();
+    for (const [userId, list] of Object.entries(json || {})) {
+      if (!Array.isArray(list)) continue;
+      const badges = list
+        .filter((b) => b && typeof b.badge === "string" && b.badge.startsWith("https://"))
+        .map((b) => ({ name: String(b.tooltip || "Donor"), uri: b.badge }));
+      if (badges.length) found.set(userId, badges);
+    }
+    return found;
+  }
+
+  /// User id to which of the two contributor badges they have.
+  function contributors(json) {
+    const found = new Map();
+    for (const [userId, list] of Object.entries((json && json.users) || {})) {
+      if (!Array.isArray(list)) continue;
+      const has = (mod, tooltip) => list.some((b) => b && b.mod === mod && b.tooltip === tooltip);
+      const vencord = has("vencord", VENCORD_CONTRIBUTOR.name);
+      const equicord = has("equicord", EQUICORD_CONTRIBUTOR.name);
+      if (vencord || equicord) found.set(userId, { vencord, equicord });
+    }
+    return found;
+  }
+
+  /// What `list` says about someone, reading it in the background when it is old.
+  function listed(list, userId) {
+    if (!list.reading && Date.now() >= list.due) {
+      list.reading = true;
+      phoenix
+        .fetch(list.url)
+        .then((answer) => {
+          if (!answer.ok) throw new Error(`answered ${answer.status}`);
+          list.people = list.read(answer.json());
+          list.due = Date.now() + LIST_AGE;
+          redraw();
+        })
+        .catch(() => {
+          list.due = Date.now() + RETRY_AGE;
+        })
+        .then(() => {
+          list.reading = false;
+        });
+    }
+    return list.people.get(userId);
+  }
+
+  function changed() {
+    for (const list of Object.values(lists)) if (!list.people.size) list.due = 0;
+    redraw();
+  }
 
   /// User id to `{ flags, premium }`; either may be missing.
   const people = new Map();
@@ -111,20 +243,34 @@
     return "Discord Nitro";
   }
 
-  /// The badges to draw for someone, as `{ name, hash }` in order.
-  function badgesFor(person) {
-    const profile = [];
+  /// The badges to draw for someone, as `{ name, uri, color, svg }` in order.
+  function badgesFor(userId, person) {
+    const sources = [];
+    const add = (place, badges) => {
+      if (badges && badges.length) sources.push({ place: Number(settings[place]) || 0, badges });
+    };
+    const outside = (b) => ({ ...b, color: 0xff89b4fa, svg: SHIELD });
+    if (settings.showEquicordDonor) add("EquicordDonorPosition", (listed(lists.equicordDonors, userId) || []).map(outside));
+    if (settings.showVencordDonor) add("VencordDonorPosition", (listed(lists.vencordDonors, userId) || []).map(outside));
+    if (settings.showEquicordContributor || settings.showVencordContributor) {
+      const has = listed(lists.contributors, userId) || {};
+      if (settings.showEquicordContributor && has.equicord) add("EquicordContributorPosition", [outside(EQUICORD_CONTRIBUTOR)]);
+      if (settings.showVencordContributor && has.vencord) add("VencordContributorPosition", [outside(VENCORD_CONTRIBUTOR)]);
+    }
     const flags = person.flags | 0;
     if (settings.showDiscordProfile) {
-      for (const [bit, name, hash, color] of PROFILE_BADGES) {
-        if (flags & (1 << bit)) profile.push({ name, hash, color, svg: SHIELD });
-      }
+      add(
+        "DiscordProfilePosition",
+        PROFILE_BADGES.filter(([bit]) => flags & (1 << bit)).map(([, name, hash, color]) => ({ name, uri: `${CDN}${hash}.png`, color, svg: SHIELD })),
+      );
     }
-    const nitro = [];
     if (settings.showDiscordNitro && (person.premium | 0) > 0) {
-      nitro.push({ name: nitroName(person.premium), hash: NITRO[0], color: NITRO[1], svg: GEM });
+      add("DiscordNitroPosition", [{ name: nitroName(person.premium), uri: `${CDN}${NITRO[0]}.png`, color: NITRO[1], svg: GEM }]);
     }
-    return settings.order === "nitro" ? nitro.concat(profile) : profile.concat(nitro);
+    return sources
+      .sort((a, b) => a.place - b.place)
+      .flatMap((source) => source.badges)
+      .slice(0, MOST_ICONS);
   }
 
   /// Phoenix's cache keys ids padded to 20 digits.
@@ -143,16 +289,15 @@
   }
 
   function render(ctx) {
-    const person = people.get(ctx.userId);
-    if (!person || typeof person.flags !== "number") lookUp(ctx.userId);
-    if (!person) return null;
-    const badges = badgesFor(person);
+    const person = people.get(ctx.userId) || {};
+    if (typeof person.flags !== "number") lookUp(ctx.userId);
+    const badges = badgesFor(ctx.userId, person);
     if (!badges.length) return null;
     const radius = Math.max(0, Number(settings.roundness) || 0);
     return {
       text: badges.map((b) => b.name).join(", "),
       icons: badges.map((b) => {
-        const icon = { svg: b.svg, uri: `${CDN}${b.hash}.png`, radius };
+        const icon = { svg: b.svg, uri: b.uri, radius };
         if (settings.colourful) icon.color = b.color;
         return icon;
       }),
@@ -193,5 +338,6 @@
   phoenix.onUnload(() => {
     people.clear();
     asked.clear();
+    for (const list of Object.values(lists)) list.people.clear();
   });
 })();

@@ -42,7 +42,7 @@ t("Nitro shows once a profile says so, and the order setting moves it", () => {
   fire(rec, "messageCreate", msg("1", { id: "7", public_flags: STAFF }));
   respond(rec, "GET", "/users/7/profile", { user: { id: "7", public_flags: STAFF }, premium_type: 2 });
   assert.strictEqual(names(render(rec, "7")), "Discord Staff, Discord Nitro");
-  rec.values.order = "nitro";
+  rec.values.DiscordNitroPosition = 1;
   assert.strictEqual(names(render(rec, "7")), "Discord Nitro, Discord Staff");
   respond(rec, "GET", "/users/7/profile", { user: { id: "7", public_flags: 0 }, premium_type: 3 });
   assert.strictEqual(names(render(rec, "7")), "Discord Nitro Basic");
@@ -97,4 +97,46 @@ t("unloading clears what it learned", () => {
   rec.unload.forEach((fn) => fn());
   rec.sql = async () => [];
   assert.strictEqual(render(rec, "9"), null);
+});
+
+const lists = {
+  "https://badges.vencord.dev/badges.json": { 5: [{ tooltip: "a donor", badge: "https://badges.vencord.dev/a.png" }] },
+  "https://badge.equicord.org/badges.json": { 5: [{ tooltip: "kind soul", badge: "https://badge.equicord.org/b.webp" }, { tooltip: "odd", badge: "http://x/y.png" }] },
+  "https://badges.equicord.org/users": {
+    users: {
+      5: [
+        { mod: "vencord", tooltip: "Vencord Contributor", badge: "https://x/v.png" },
+        { mod: "equicord", tooltip: "Equicord Contributor", badge: "https://x/e.png" },
+      ],
+      6: [{ mod: "aliucord", tooltip: "donor", badge: "https://x/z.png" }],
+    },
+  },
+};
+
+t("donor and contributor badges come first, in Equicord's order, with their own pictures", async () => {
+  const asked = [];
+  const rec = load(FILE, { fetch: async (url) => { asked.push(url); return { ok: true, status: 200, json: () => lists[url] }; } });
+  fire(rec, "messageCreate", msg("1", { id: "5", public_flags: STAFF }));
+  render(rec, "5");
+  await tick();
+  const out = render(rec, "5");
+  assert.strictEqual(names(out), "kind soul, Equicord Contributor, a donor, Vencord Contributor, Discord Staff");
+  assert.strictEqual(out.icons[0].uri, "https://badge.equicord.org/b.webp");
+  assert.strictEqual(render(rec, "6"), null);
+  assert.strictEqual(asked.length, 3, "each list is read once");
+  rec.values.showVencordDonor = false;
+  rec.values.showEquicordContributor = false;
+  rec.values.DiscordProfilePosition = -1;
+  assert.strictEqual(names(render(rec, "5")), "Discord Staff, kind soul, Vencord Contributor");
+});
+
+t("a list that cannot be read is left alone for a while", async () => {
+  let asked = 0;
+  const rec = load(FILE, { fetch: async () => { asked++; throw new Error("offline"); } });
+  fire(rec, "messageCreate", msg("1", { id: "5", public_flags: STAFF }));
+  render(rec, "5");
+  await tick();
+  assert.strictEqual(names(render(rec, "5")), "Discord Staff");
+  await tick();
+  assert.strictEqual(asked, 3);
 });

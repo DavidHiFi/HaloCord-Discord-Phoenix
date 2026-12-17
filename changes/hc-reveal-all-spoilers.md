@@ -1,0 +1,1 @@
+- **Reveal All Spoilers:** a second message menu row uncovers the whole chat, and the automatic switch now covers older messages too.

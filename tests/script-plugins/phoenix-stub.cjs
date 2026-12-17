@@ -47,6 +47,7 @@ function load(file, opts = {}) {
     },
     onUnload: (fn) => rec.unload.push(fn),
     sleep: async () => {},
+    fetch: opts.fetch || (async () => ({ ok: false, status: 503, json: () => null, text: () => "" })),
   };
   globalThis.phoenix = phoenix;
   new Function(fs.readFileSync(file, "utf8"))();

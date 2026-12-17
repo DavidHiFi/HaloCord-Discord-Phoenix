@@ -38,9 +38,9 @@ use sunbird::plugin::{
 struct Options {
    #[setting(
       key = "showDates",
-      title = "Show dates",
-      description = "Show the day each friend request was sent",
-      default = true
+      title = "Show Dates",
+      description = "Show dates on friend requests",
+      default = false
    )]
    dates: bool,
 }
@@ -130,7 +130,7 @@ struct SortFriends;
    grants: [discord_read],
    enabled: false,
    description: "Sort Friends: /friendrequests lists your open friend requests, newest first",
-   version: "0.1.0",
+   version: "0.1.1",
    author: "HaloCord (from Vencord's SortFriendRequests)",
 )]
 impl Plugin for SortFriends {
