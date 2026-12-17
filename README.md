@@ -60,7 +60,7 @@ Adding the repository once is all it takes. New plugins and updates come from th
 <!-- plugins:start (made by `cargo hcs readme` from each plugin's [package.metadata.hcs]; edit those, not this list) -->
 
 <details>
-<summary><b>Every plugin (415)</b></summary>
+<summary><b>Every plugin (418)</b></summary>
 
 <br>
 
@@ -279,6 +279,8 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Follow Majority:** When most of the people in your voice channel move to another channel, it moves you with them. *(off)*
 - **Follow Me:** Right-click someone and pick Follow Me, and they come with you when you change voice channel. *(off)*
 - **Follow User:** Right-click someone and pick Follow to join every voice channel they go to. *(off)*
+- **Force Mono:** A button by your name that plays everyone in mono, the same in both ears. Windows only. *(off)*
+- **Halo Calls:** Fills voice call tiles with full-size profile pictures and banners, rounded, with a speaking glow.
 - **Halo Keybinds:** Keys that mute, deafen or leave your call even while another program is in front.
 - **HaloBridge:** Lets desktop tools (a mute key, a bar mic, a voice overlay) drive Discord through a local helper.
 - **HaloCord Engine:** Higher microphone quality, an equalizer and loudness guards inside Discord's voice. Linux only.
@@ -293,6 +295,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Sound Triggers:** Plays a sound when a watched word appears in the chat you are reading.
 - **SoundCloud RPC:** Shows the track SoundCloud says you played last as a listening activity. *(off)*
 - **Status While Active:** Changes your status while you're in voice and puts it back after. *(off)*
+- **Stereo Guard:** Silences people in your call whose audio is not centred mono, and brings them back once it is. Only what you hear changes. Its button opens live scores. Windows only. *(off)*
 - **Stereo Loader:** True stereo microphone audio at up to 384 kbit/s, from 99f9's PhoenixStereo. Windows only. *(off)*
 - **Stereo Mode:** A button by your name that turns your mic's voice processing off and back on. *(off)*
 - **StreamEnhancer:** Your own Go Live preview picture, a higher bit rate cap and frame rate, a send format your viewers can play, and per-streamer picture settings. Linux only. *(off)*
@@ -300,7 +303,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Universal Volume:** Sets everyone in your voice channel to the same volume, new people too. *(off)*
 - **VC Narrator:** Says who joins, leaves and moves in your voice channel. *(off)*
 - **Voice Blacklist:** Server mutes, deafens and disconnects people you blacklist from a voice channel. *(off)*
-- **Voice Buttons:** `/voicebuttons` lists your call, with buttons to DM or mute each person. *(off)*
+- **Voice Buttons:** Chat, mute and deafen icons on each person under a voice channel. `/voicebuttons` lists your call. *(off)*
 - **Voice Channel Log:** Keeps a list of who joined, left and moved in voice channels.
 - **Voice Channel Search:** `/vcsearch` finds voice channels across all your servers.
 - **Voice Chat Utilities:** Mute, move or disconnect everyone in a voice channel at once. *(off)*
@@ -339,7 +342,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Reply Ping Control:** Choose whether replies to your messages ping you. *(off)*
 - **Silence Users:** Stops chosen people's mentions from pinging you. *(off)*
 - **Status Bypass:** Lets chosen people, channels and servers still reach you while you're on Do Not Disturb.
-- **Toast Notifications:** Pops up a small alert for new messages and friend requests.
+- **Toast Notifications:** Pops up a banner for new messages and friend requests in the corner you pick; click it to open the message.
 - **Unread Count Badge:** Shows how many unread messages each channel has.
 - **Voice Join Messages:** Tells you in a friend's DM when they join a voice channel.
 - **Wellbeing:** Keeps track of your time on Discord and nudges you to take breaks. *(off)*

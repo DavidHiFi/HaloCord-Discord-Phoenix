@@ -994,6 +994,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "hc-force-mono"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
 name = "hc-force-owner-crown"
 version = "0.1.0"
 dependencies = [
@@ -1179,6 +1186,13 @@ dependencies = [
 [[package]]
 name = "hc-halo-call-prefs"
 version = "0.1.1"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
+name = "hc-halo-calls"
+version = "0.1.0"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -2472,6 +2486,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "hc-stereo-guard"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
 name = "hc-stereo-loader"
 version = "0.1.1"
 dependencies = [
@@ -2568,7 +2589,7 @@ dependencies = [
 
 [[package]]
 name = "hc-toast-notifications"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -2775,7 +2796,7 @@ dependencies = [
 
 [[package]]
 name = "hc-voice-buttons"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -2819,7 +2840,7 @@ dependencies = [
 
 [[package]]
 name = "hc-voice-fake-detector"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -3316,7 +3337,7 @@ checksum = "3a219298ac11a56ea9a6d2120044824d6f01aeb034955e7af7bc16858527deea"
 [[package]]
 name = "sunbird-sdk"
 version = "0.8.1"
-source = "git+https://github.com/DavidHiFi/sunbird?rev=1f3d76271f2bdf4c96f12c6c0883d0e6192e1c2d#1f3d76271f2bdf4c96f12c6c0883d0e6192e1c2d"
+source = "git+https://github.com/DavidHiFi/sunbird?rev=18754d800b3435e47e2f39724a444b9e524ed1ac#18754d800b3435e47e2f39724a444b9e524ed1ac"
 dependencies = [
  "sunbird-sdk-macros",
  "talc",
@@ -3326,7 +3347,7 @@ dependencies = [
 [[package]]
 name = "sunbird-sdk-macros"
 version = "0.8.1"
-source = "git+https://github.com/DavidHiFi/sunbird?rev=1f3d76271f2bdf4c96f12c6c0883d0e6192e1c2d#1f3d76271f2bdf4c96f12c6c0883d0e6192e1c2d"
+source = "git+https://github.com/DavidHiFi/sunbird?rev=18754d800b3435e47e2f39724a444b9e524ed1ac#18754d800b3435e47e2f39724a444b9e524ed1ac"
 dependencies = [
  "proc-macro2",
  "quote",
