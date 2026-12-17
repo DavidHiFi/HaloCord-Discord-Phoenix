@@ -19,6 +19,23 @@ pub fn pixels(value: f64, fallback: u32) -> u32 {
     }
 }
 
+/// A web picture as a picture name Sunbird turns back into its address, none unless it is https.
+pub fn picture(url: &str) -> Option<String> {
+    (url.len() > "https://".len() && url.starts_with("https://")).then(|| {
+        let mut name = String::from("phx_u_");
+        for byte in url.bytes() {
+            name.push_str(&format!("{byte:02x}"));
+        }
+        name
+    })
+}
+
+/// The person whose profile `path` asks for.
+pub fn profile_of(path: &str) -> Option<u64> {
+    let path = path.split(['?', '#']).next().unwrap_or(path);
+    path.strip_prefix("/users/")?.strip_suffix("/profile")?.parse().ok()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -29,6 +46,14 @@ mod tests {
             image_url("https://usrbg.is-hardly.online/", "usrbg", "banners/", 42, "abc"),
             "https://usrbg.is-hardly.online/usrbg/banners/42?abc"
         );
+    }
+
+    #[test]
+    fn profiles_are_known_by_their_path() {
+        assert_eq!(profile_of("/users/42/profile?with_mutual_guilds=true"), Some(42));
+        assert_eq!(profile_of("/users/42"), None);
+        assert_eq!(picture("https://a"), Some("phx_u_68747470733a2f2f61".to_owned()));
+        assert_eq!(picture("http://a"), None);
     }
 
     #[test]

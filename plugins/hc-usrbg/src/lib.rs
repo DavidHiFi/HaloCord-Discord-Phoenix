@@ -7,14 +7,31 @@ use std::{
 
 use exports::sunbird::plugin::ui_handler::Event;
 use sunbird::plugin::{
-   host::now,
+   discord::{
+      Endpoint,
+      Interceptor,
+      Method as DiscordMethod,
+      Pattern,
+      Request as DiscordRequest,
+      Response,
+      Route,
+   },
+   discord_write::intercept_responses,
+   entities::Body,
+   host::{
+      defer,
+      now,
+   },
    http::{
       FetchError,
       Method,
       Request,
       fetch,
    },
-   json::Value,
+   json::{
+      Kind,
+      Value,
+   },
    types::Place,
    ui::{
       Align,
@@ -32,8 +49,24 @@ use sunbird::plugin::{
    },
 };
 
+/// The banner a profile shows when the person has both.
+#[derive(Clone, Copy, PartialEq, Eq, sunbird_sdk::Choice)]
+enum First {
+   #[choice(value = "true", label = "Nitro banner")]
+   Nitro,
+   #[choice(value = "false", label = "USRBG banner")]
+   Usrbg,
+}
+
 #[derive(sunbird_sdk::Settings)]
 struct Options {
+   #[setting(
+      key = "nitroFirst",
+      title = "Nitro First",
+      description = "Banner to use if both Nitro and USRBG banners are present",
+      default = First::Nitro
+   )]
+   first:         First,
    #[setting(
       key = "api",
       title = "USRBG address",
@@ -63,6 +96,8 @@ struct Options {
 
 const TAB: u32 = 1;
 const PAGE: u32 = 2;
+const PROFILE: u32 = 5;
+const LIST: u32 = 6;
 /// The most banners kept from one answer.
 const MOST_USERS: usize = 100_000;
 
@@ -76,6 +111,7 @@ struct Banners {
 }
 
 thread_local! {
+   static PROFILES: RefCell<Option<Interceptor>> = const { RefCell::new(None) };
    static TAB_HANDLE: RefCell<Option<ProfileTab>> = const { RefCell::new(None) };
    static PAGE_SHOWN: RefCell<Option<Mounted>> = const { RefCell::new(None) };
    static BANNERS: RefCell<Option<Banners>> = const { RefCell::new(None) };
@@ -111,13 +147,18 @@ fn read(json: &Value, at: u64) -> Option<Banners> {
    })
 }
 
+/// Whether the kept list is recent enough.
+fn young(options: &Options) -> bool {
+   let minutes = options.cache_minutes.clamp(0.0, 1440.0) as u64;
+   BANNERS.with_borrow(|kept| kept.as_ref().is_some_and(|kept| logic::fresh(kept.at, now(), minutes)))
+}
+
 /// The banner list, read now if the kept one is old.
 async fn banners(options: &Options) -> Result<(), String> {
-   let minutes = options.cache_minutes.clamp(0.0, 1440.0) as u64;
-   let at = now();
-   if BANNERS.with_borrow(|kept| kept.as_ref().is_some_and(|kept| logic::fresh(kept.at, at, minutes))) {
+   if young(options) {
       return Ok(());
    }
+   let at = now();
    let request = Request {
       method:  Method::Get,
       url:     options.api.clone(),
@@ -147,6 +188,29 @@ fn banner(user: u64) -> Option<String> {
       let etag = kept.users.get(&user)?;
       Some(logic::image_url(&kept.endpoint, &kept.bucket, &kept.prefix, user, etag))
    })
+}
+
+/// Puts `user`'s USRBG banner into the profile Discord is about to show. Whether it changed.
+fn dress(profile: &Value, user: u64, first: First) -> bool {
+   let Some(url) = banner(user) else {
+      return false;
+   };
+   let parts = ["user", "user_profile", "guild_member_profile"]
+      .into_iter()
+      .filter_map(|part| profile.get(part))
+      .filter(|part| part.kind() == Kind::Object)
+      .collect::<Vec<_>>();
+   let own = parts.iter().any(|part| part.get("banner").and_then(|banner| banner.text()).is_some_and(|banner| !banner.is_empty()));
+   if own && first == First::Nitro {
+      return false;
+   }
+   let Some(name) = logic::picture(&url) else {
+      return false;
+   };
+   for part in &parts {
+      part.set("banner", &format!("\"badge-icons/{name}\""));
+   }
+   !parts.is_empty()
 }
 
 fn node(tag: u32, component: &Component) -> Result<Node, String> {
@@ -189,15 +253,40 @@ struct Usrbg;
 
 #[sunbird_sdk::plugin(
    settings: Options,
-   grants: [http],
-   description: "Shows someone's USRBG banner on their profile",
-   version: "0.1.0",
+   grants: [http, discord_read, discord_write],
+   description: "Displays user banners from USRBG, allowing anyone to get a banner without Nitro",
+   version: "0.2.0",
    author: "DavidHiFi",
 )]
 impl Plugin for Usrbg {
    async fn init() -> Result<(), String> {
       place_tab(Options::load().tab);
+      let profiles = intercept_responses(PROFILE, &Route {
+         method:   Some(DiscordMethod::Get),
+         endpoint: Endpoint::Path(Pattern { prefix: "/users/".to_owned(), suffix: Some("/profile".to_owned()) }),
+      });
+      PROFILES.set(Some(profiles));
+      defer(LIST, 0);
       Ok(())
+   }
+
+   async fn deferred(_tag: u32, _id: u64) {
+      // A list that cannot be read is tried again with the next profile.
+      let _ = banners(&Options::load()).await;
+   }
+
+   async fn discord_rewrite_response(_tag: u32, request: DiscordRequest, status: u16, body: &Body) -> Option<Response> {
+      if !(200..300).contains(&status) {
+         return None;
+      }
+      let user = logic::profile_of(&request.path)?;
+      let options = Options::load();
+      // The profile never waits for the list: an old one is used while the new one is read.
+      if !young(&options) {
+         defer(LIST, 0);
+      }
+      let profile = Value::parse(&body.text()?)?;
+      dress(&profile, user, options.first).then(|| Response { status, body: profile.to_text() })
    }
 
    async fn setting_changed(key: OptionsKey, options: Options) {
@@ -206,6 +295,7 @@ impl Plugin for Usrbg {
       }
       if matches!(key, OptionsKey::Api | OptionsKey::CacheMinutes) {
          BANNERS.with_borrow_mut(|kept| *kept = None);
+         defer(LIST, 0);
       }
    }
 

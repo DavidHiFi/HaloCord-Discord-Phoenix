@@ -1,11 +1,12 @@
-// @description Reveals every spoiler in a message from its menu, and can reveal spoilers in new messages as they arrive. Only this device changes.
-// @version 0.1.0
+// @description Reveals every spoiler in a message from its menu, or in the whole chat, and can reveal every spoiler by itself. Only this device changes.
+// @version 0.2.0
 // @author DavidHiFi
-// @permissions gateway messages
+// @permissions gateway messages discord
 
 // Ported from Vencord's RevealAllSpoilers. Vencord revealed every spoiler in a
 // message on Ctrl-click; Phoenix gives plugins no click on a spoiler, so the
-// reveal is a row on the message menu instead. The message is shown again on
+// reveal is a row on the message menu instead, with a second row for the whole
+// chat where Vencord had Ctrl+Shift-click. The message is shown again on
 // this device with the spoiler marks taken out of its text and its attachments.
 // Nothing is sent to Discord, and reloading the channel brings the spoilers back.
 
@@ -27,8 +28,8 @@
     attachments: { type: "switch", title: "Reveal images and files too", description: "Also uncover attachments marked as spoilers, not just spoiler text.", default: true },
     revealNew: {
       type: "switch",
-      title: "Reveal new messages",
-      description: "Show spoilers uncovered in every message that arrives while Discord is open. Older messages still need the menu row.",
+      title: "Reveal all spoilers automatically",
+      description: "Automatically reveal all spoilers. No spoilers at all when enabled. Reopen a chat that is already on screen.",
       default: false,
     },
   });
@@ -67,7 +68,37 @@
     return copy;
   }
 
+  /// How many of a chat's newest messages the whole-chat row goes through.
+  const CHAT_MESSAGES = 500;
+
   let removeRow = null;
+
+  async function revealChat(channelId) {
+    if (!channelId || !phoenix.stores) return;
+    const start = String(channelId).padStart(20, "0");
+    let rows = [];
+    try {
+      rows = await phoenix.stores.sql(
+        `select cast(v as text) as v from messages where k >= ? and k < ? order by k desc limit ${CHAT_MESSAGES}`,
+        `${start}:`,
+        `${start};`,
+      );
+    } catch {
+      phoenix.ui.toast("Reveal All Spoilers: could not read this chat's messages");
+      return;
+    }
+    let shown = 0;
+    for (const row of rows || []) {
+      let message;
+      try {
+        message = uncover(JSON.parse(row.v));
+      } catch {
+        continue;
+      }
+      if (message && phoenix.messages.updateLocal(message)) shown++;
+    }
+    phoenix.ui.toast(shown ? `Revealed spoilers in ${shown} message${shown === 1 ? "" : "s"}` : "Reveal All Spoilers: no spoilers found in this chat");
+  }
 
   function addRow() {
     if (removeRow) removeRow();
@@ -87,6 +118,19 @@
   }
 
   addRow();
+  phoenix.ui.addMessageAction({
+    label: "Reveal Spoilers in Chat",
+    visible: (ctx) => hasSpoiler(ctx.message),
+    onPress: (ctx) => revealChat(ctx.channelId || (ctx.message && ctx.message.channel_id)),
+  });
+
+  /// Older messages are uncovered as Discord loads them.
+  phoenix.discord.onResponse({ method: "GET", pathSuffix: "/messages" }, (res) => {
+    if (!settings.revealNew) return undefined;
+    const list = res.json();
+    if (!Array.isArray(list) || !list.some(hasSpoiler)) return undefined;
+    return { body: JSON.stringify(list.map((message) => uncover(message) || message)) };
+  });
 
   const created = phoenix.gateway.messageCreate;
   if (created) {

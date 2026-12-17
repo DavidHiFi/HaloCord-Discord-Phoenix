@@ -1,0 +1,1 @@
+- **Relationship Notifier:** new plugin, replacing the one Sunbird ships, with the notice that stays until you close it. Turn off the old one or each notice comes twice.

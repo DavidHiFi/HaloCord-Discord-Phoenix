@@ -2007,6 +2007,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "hc-relationship-notifier"
+version = "0.1.0"
+dependencies = [
+ "hcs-logic",
+ "sunbird-sdk",
+]
+
+[[package]]
 name = "hc-repeat-messages"
 version = "0.1.0"
 dependencies = [
@@ -2198,6 +2206,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "hc-show-timeout-duration"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
 name = "hc-shy-typing"
 version = "0.1.0"
 dependencies = [
@@ -2277,7 +2292,7 @@ dependencies = [
 
 [[package]]
 name = "hc-sort-friends"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -2616,7 +2631,7 @@ dependencies = [
 
 [[package]]
 name = "hc-usrbg"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "sunbird-sdk",
 ]

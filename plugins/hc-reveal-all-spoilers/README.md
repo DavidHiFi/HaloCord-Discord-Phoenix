@@ -10,7 +10,7 @@ Copy `hc-reveal-all-spoilers.js` into Sunbird's plugin folder (`%LOCALAPPDATA%\D
 
 ## Use
 
-Open a message's menu and pick Reveal Spoilers. The row only shows on messages that have a spoiler.
+Open a message's menu and pick Reveal Spoilers, or Reveal Spoilers in Chat to uncover the chat's newest 500 messages. The rows only show on messages that have a spoiler.
 
 ## Settings
 
@@ -18,10 +18,10 @@ Open a message's menu and pick Reveal Spoilers. The row only shows on messages t
 |---|---|---|
 | Menu row name | Reveal Spoilers | What the row on the message menu says. |
 | Reveal images and files too | on | Also uncovers attachments marked as spoilers. |
-| Reveal new messages | off | Uncovers spoilers in every message that arrives while Discord is open. |
+| Reveal all spoilers automatically | off | No spoilers at all when enabled. A chat already on screen changes once it is reopened. |
 
 Nothing is sent to Discord. Reloading the channel brings the spoilers back.
 
 ## What differs from Vencord
 
-Vencord revealed a message's spoilers on Ctrl-click, and the whole chat's on Ctrl+Shift-click. Phoenix gives plugins no click on a spoiler, so the reveal is a menu row, plus the switch for new messages.
+Vencord revealed a message's spoilers on Ctrl-click, and the whole chat's on Ctrl+Shift-click. Phoenix gives plugins no click on a spoiler, so both are menu rows.
