@@ -1,1 +1,0 @@
-- **Voice VU Meters:** The meters sit where the original had them: at the end of each person's row in a voice channel, and on call tiles and screen shares. The original's settings are back, including nine tile positions, peak numbers you click to reset, and a button by your name. Needs the Sunbird build with the voice row and call tile places.

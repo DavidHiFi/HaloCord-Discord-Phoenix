@@ -1,1 +1,0 @@
-- **EquiTweaks:** new plugin with three of the original switches: no bullet points, skip server onboarding, and an account standing button in the header. All off at first.

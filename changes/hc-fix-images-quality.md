@@ -1,1 +1,0 @@
-- **Fix Images Quality:** has its original setting, "Load original images in chat". Off, it loads a sharp copy that is easier on memory; on, it loads the uploaded file.

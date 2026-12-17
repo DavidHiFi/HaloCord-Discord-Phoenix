@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **Always Trust:** the untrusted domain popup and the dangerous download popup each have their own switch, as in the original.
+- **Better Forwards:** new plugin. A forward Discord refuses is sent again as text, and you can stay in the channel after forwarding, forward into the channel you are in, or pick which files and embeds go along.
+- **EquiTweaks:** new plugin with three of the original switches: no bullet points, skip server onboarding, and an account standing button in the header. All off at first.
+- **Fix Codeblock Gap:** new plugin that removes the gap between a code block and the text below it.
+- **Fix Images Quality:** has its original setting, "Load original images in chat". Off, it loads a sharp copy that is easier on memory; on, it loads the uploaded file.
+- **GPU Binder:** new plugin that tells Windows which graphics card Discord should use and sets it again after updates. Needs the newer Sunbird build.
+- **Voice VU Meters:** The meters sit where the original had them: at the end of each person's row in a voice channel, and on call tiles and screen shares. The original's settings are back, including nine tile positions, peak numbers you click to reset, and a button by your name. Needs the Sunbird build with the voice row and call tile places.
 - **Animated Status:** has its window back behind a clock button at the top of Discord, with a live preview, emojis, Online to Invisible per status, presets you can run, and a switch to start by itself. It no longer starts on its own unless you ask, and your other status settings stay as they are.
 - **AntiLog Premium:** a message you delete with it now also leaves your own chat, so your message logger does not keep it in red. Turn off Hide it from your own logger to keep the old way.
 - **Auto Jump to Message:** opens the chat again when a notification comes in. It listened for an event today's Discord never sends, and its mute check asked an address that does not exist.

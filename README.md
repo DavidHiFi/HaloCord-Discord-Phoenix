@@ -60,7 +60,7 @@ Adding the repository once is all it takes. New plugins and updates come from th
 <!-- plugins:start (made by `cargo hcs readme` from each plugin's [package.metadata.hcs]; edit those, not this list) -->
 
 <details>
-<summary><b>Every plugin (409)</b></summary>
+<summary><b>Every plugin (413)</b></summary>
 
 <br>
 
@@ -104,6 +104,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Auto Zipper:** `/zip` packs files you pick into one zip and sends it to the chat. *(off)*
 - **AutoResponder:** Answers DMs for you in your style, using an AI service. *(off)*
 - **Better Formatting:** Wrap text in marks like `^^small^^`, or style selected text from a button menu.
+- **Better Forwards:** Sends a failed forward again as text, and lets you stay put, forward here or forward only some parts.
 - **Better GIF Load:** The GIF picker loads smaller GIFs, so it uses less data and memory. Pick how small in its settings. Off at first. Windows only.
 - **Better Invites:** Shows who sent an invite and when it runs out, and lets you peek at the server first. *(off)*
 - **Better Upload Button:** Opens the file picker when you click "+", and the menu when you right click it. Off at first. Windows only.
@@ -126,6 +127,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **DM Read Receipt:** Shows Seen under your last DM once the other person writes back.
 - **Embed Builder:** `/embedbuild` builds a fancy embed message and copies it for sites like Discohook.
 - **Encrypted Message:** Scrambles your messages so only people with this plugin can read them. It is not real security. *(off)*
+- **EquiTweaks:** Small switches: no bullet points, skip server onboarding, and an account standing button. All off at first.
 - **Export DM:** Saves the open DM or channel as a web page, text, markdown, JSON or spreadsheet file.
 - **Export Message:** Saves one message as a text file from its menu, and your contacts lists to the clipboard on request.
 - **Fake DMs:** `/fakedm` adds a message only you can see, as if someone sent it, and nothing about it is ever sent. *(off)*
@@ -135,8 +137,9 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **File Preview:** Opens PDF, Office and 3D files from a message in a viewer page.
 - **Find Reply:** A Find reply row on messages that jumps to the first reply to it, so you can follow old conversations.
 - **First Message Guard:** Asks you to press Enter twice for your first message in a new channel. *(off)*
+- **Fix Codeblock Gap:** Removes the gap between code blocks and the text below them. *(off)*
 - **Fix File Extensions:** Renames files with odd endings like .mkv or .bmp before they upload, so Discord can preview them. *(off)*
-- **Fix Images Quality:** Loads chat images at the size they were uploaded at, so they look sharp instead of scaled down. Off at first. Windows only.
+- **Fix Images Quality:** Loads chat images sharp instead of scaled down, or as the original file if you pick that. Off at first. Windows only.
 - **Flood Panel:** Sends a flood of messages in a channel at a pace you pick. *(off)*
 - **Forward Details:** Shows where a forwarded message came from and when it was first sent.
 - **Freaky:** `/freakytransform` sends your text in curly letters. *(off)*
@@ -308,7 +311,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Voice Server Info:** Shows where the voice server you're on is. *(off)*
 - **Voice Spam Ban:** Bans people who keep rejoining a voice channel by posting your ban command. *(off)*
 - **Voice Stats:** Shows how long you've spent in voice with each person.
-- **Voice VU Meters:** Draws left and right voice meters with a divider beside everyone in your voice call.
+- **Voice VU Meters:** Adds live left and right voice meters to everyone in your voice channel and to call tiles.
 - **Volume Booster:** Lets the User Volume slider in a person's menu go to 400%. Off at first, because loud voices clip.
 - **Wait for Slot:** Join the queue for a full voice channel, and get in when a spot opens. *(off)*
 - **Webcam Start Notifier:** Tells you when someone in your call turns their camera on or off. *(off)*
@@ -487,6 +490,7 @@ These act as you on your account.
 - **Custom App Icons:** Changes Discord's taskbar icon on Windows to a PNG of your own, with up to 10 kept to switch between.
 - **Custom Profile:** Your own name, about me, colours and badges on your profile, on your screen only. *(off)*
 - **Custom User Colors:** Marks anyone with a colour you pick from their menu, after their name in lists and chat.
+- **GPU Binder:** Tells Windows which graphics card Discord should use, and sets it again if an update forgets. Windows only. *(off)*
 - **HaloCord Toolbox:** A wrench in the title bar that opens the plugin list, the theme picker or the themes folder.
 - **IRC Colors:** Gives everyone their own name colour, like an old IRC chat. [How to add it](plugins/hc-irc-colors/README.md).
 - **Media Status:** Shows what your Jellyfin or Plex server is playing as your status. *(off)*
