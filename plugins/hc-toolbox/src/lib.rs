@@ -5,6 +5,7 @@ use std::cell::RefCell;
 use exports::sunbird::plugin::ui_handler::Event;
 use logic::Row;
 use sunbird::plugin::{
+   appearance::open_themes_folder,
    log::{
       Level,
       write,
@@ -23,7 +24,6 @@ use sunbird::plugin::{
       choose,
       mount,
       open_sunbird_settings,
-      open_themes_folder,
       toast,
    },
 };
