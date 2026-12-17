@@ -1430,6 +1430,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "hc-idle-auto-restart"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
 name = "hc-image-filename"
 version = "0.1.0"
 dependencies = [
@@ -1551,6 +1558,13 @@ dependencies = [
 [[package]]
 name = "hc-leave-all-groups"
 version = "0.2.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
+name = "hc-leave-when-they-join"
+version = "0.1.0"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -1733,6 +1747,13 @@ dependencies = [
 
 [[package]]
 name = "hc-mute-unmute-servers"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
+name = "hc-mute-when-server-muted"
 version = "0.1.0"
 dependencies = [
  "sunbird-sdk",
