@@ -60,7 +60,7 @@ Adding the repository once is all it takes. New plugins and updates come from th
 <!-- plugins:start (made by `cargo hcs readme` from each plugin's [package.metadata.hcs]; edit those, not this list) -->
 
 <details>
-<summary><b>Every plugin (413)</b></summary>
+<summary><b>Every plugin (415)</b></summary>
 
 <br>
 
@@ -221,6 +221,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Show Badges In Chat:** Shows people's Discord badges next to their name in chat. [How to add it](plugins/hc-show-badges-in-chat/README.md).
 - **Show Message Embeds:** Show Embed on a message brings back the link previews Discord left out.
 - **Show Roles In Chat:** Shows each person's top role, in its colour, on their messages. [How to add it](plugins/hc-show-roles-in-chat/README.md).
+- **Show Timeout Duration:** Shows how much longer someone's timeout lasts, next to the timeout icon by their name.
 - **Silent Edit:** Edit a message without the "(edited)" tag. *(off)*
 - **Silent Typing:** Hides that you are typing, everywhere or in chats you pick. *(off)*
 - **Silly Kitten:** Turns your messages into cute kitten talk :3 *(off)*
@@ -334,6 +335,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Ping Notifications:** Pops up a desktop alert when you're pinged or get a DM. *(off)*
 - **Reaction Logger:** Tells you when someone reacts to your messages.
 - **Reaction Tracker:** Counts who reacts to your messages most, shown with `/reactionstats`. *(off)*
+- **Relationship Notifier:** Tells you when a friend, group chat or server removes you, even while Discord was closed.
 - **Reply Ping Control:** Choose whether replies to your messages ping you. *(off)*
 - **Silence Users:** Stops chosen people's mentions from pinging you. *(off)*
 - **Status Bypass:** Lets chosen people, channels and servers still reach you while you're on Do Not Disturb.
