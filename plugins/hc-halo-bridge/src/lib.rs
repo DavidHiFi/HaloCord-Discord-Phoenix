@@ -58,7 +58,7 @@ use sunbird::plugin::{
 };
 use sunbird_sdk::Event;
 
-const VERSION: &str = "0.2.0";
+const VERSION: &str = "0.2.2";
 const PAIR_HEADER: &str = "X-HaloCord-Sunbird";
 const KEY_HEADER: &str = "X-HaloCord-Sunbird-Key";
 const TOKEN_HEADER: &str = "X-HaloCord-Sunbird-Token";
@@ -169,6 +169,8 @@ struct State {
    /// and the account that asked.
    to_watch: Option<(u64, u64, u64, u64)>,
    tries:    u64,
+   /// The challenge already in the storage file, kept while nothing answers the port.
+   challenge: Option<String>,
    speaking: HashSet<u64>,
    /// Go Live streams this client is in, with their viewers.
    streams:  Streams,
@@ -642,12 +644,26 @@ async fn key() -> Result<(String, u16), String> {
       return Ok((key, port));
    }
    unpair();
-   let challenge = challenge().await;
-   storage::set("challenge", &logic::json_text(&challenge))
-      .map_err(|err| format!("could not keep the pairing challenge: {err:?}"))?;
-   // Storage reaches the disk just behind the call.
-   sleep(300).await;
-   let (status, body) = call(port, Method::Get, "/sunbird/hello", None, None).await?;
+   // Making one reads the cache and writes the storage file. While nothing answers the port
+   // nobody has seen it, so the next try uses it again.
+   let challenge = match STATE.with_borrow_mut(|state| state.challenge.take()) {
+      Some(challenge) => challenge,
+      None => {
+         let challenge = challenge().await;
+         storage::set("challenge", &logic::json_text(&challenge))
+            .map_err(|err| format!("could not keep the pairing challenge: {err:?}"))?;
+         // Storage reaches the disk just behind the call.
+         sleep(300).await;
+         challenge
+      },
+   };
+   let (status, body) = match call(port, Method::Get, "/sunbird/hello", None, None).await {
+      Ok(reply) => reply,
+      Err(err) => {
+         STATE.with_borrow_mut(|state| state.challenge = Some(challenge));
+         return Err(err);
+      },
+   };
    let json = (status == 200)
       .then(|| Value::parse(&body))
       .flatten()
@@ -698,6 +714,7 @@ async fn push() {
 
 async fn ask_loop() {
    let mut failing = false;
+   let mut fails = 0;
    loop {
       let options = Options::load();
       let retry = logic::millis(options.retry, 500, 60_000);
@@ -714,6 +731,7 @@ async fn ask_loop() {
                log(Level::Info, "connected to the desktop helper");
                failing = false;
             }
+            fails = 0;
             answer(&body).await;
          },
          Ok((204 | 401, _)) => {
@@ -721,20 +739,23 @@ async fn ask_loop() {
                log(Level::Info, "connected to the desktop helper");
                failing = false;
             }
+            fails = 0;
          },
          Ok((status, _)) => {
             if !failing {
                log(Level::Info, &format!("the desktop helper answered {status}, retrying"));
             }
             failing = true;
-            sleep(retry).await;
+            sleep(logic::retry_wait(retry, fails)).await;
+            fails += 1;
          },
          Err(err) => {
             if !failing {
                log(Level::Info, &format!("the desktop helper is not reachable ({err}), retrying"));
             }
             failing = true;
-            sleep(retry).await;
+            sleep(logic::retry_wait(retry, fails)).await;
+            fails += 1;
          },
       }
    }
@@ -1044,7 +1065,7 @@ struct HaloBridge;
    tags: Hook,
    grants: [gateway, http, discord_read, discord_write],
    description: "Lets Halo's desktop tools (the halocord command, the bar's mic, the voice keys, the voice overlay and the Stream Deck) drive Discord through a small helper on this computer",
-   version: "0.2.1",
+   version: "0.2.2",
    author: "DavidHiFi",
 )]
 impl Plugin for HaloBridge {

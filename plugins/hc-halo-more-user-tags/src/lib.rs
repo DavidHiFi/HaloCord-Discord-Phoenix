@@ -237,7 +237,7 @@ struct MoreUserTags;
    grants: [gateway],
    enabled: false,
    description: "More user tags: Owner, Admin, Staff, Mod, VC Mod or Chat Mod after names, by what each member may do in the server",
-   version: "0.1.0",
+   version: "0.1.1",
    author: "Halo",
 )]
 impl Plugin for MoreUserTags {
@@ -267,9 +267,14 @@ impl Plugin for MoreUserTags {
       if tag != Hook::Tick {
          return;
       }
-      sleep(1000).await;
+      // `place_changed` tells of another chat; this sees the chat close.
+      sleep(2000).await;
       follow().await;
       defer(Hook::Tick.into(), 0);
+   }
+
+   async fn place_changed(_place: sunbird::plugin::types::Place) {
+      follow().await;
    }
 
    async fn gateway_event(_tag: Hook, payload: &Payload) {
