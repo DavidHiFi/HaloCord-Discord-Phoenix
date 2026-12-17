@@ -2,9 +2,11 @@
 //! CustomProfile.
 //!
 //! The original patches the client's user and profile stores. Desktop Phoenix has no such patches,
-//! so this changes the answer to the client's own request for your profile as it arrives, and
-//! renames you on your messages with a local rename. Nothing is sent to Discord, and turning the
-//! plugin off shows the real profile the next time it is opened.
+//! so this changes the answer to the client's own request for your profile as it arrives, renames
+//! you on your messages with a local rename, and hands the client a copy of your own account with
+//! the new name, which is where the profile card and the user area read it. Nothing is sent to
+//! Discord. Emptying a name shows the real one again at once. A plugin is not told when it is
+//! turned off, so the account's name then stays until Discord restarts.
 //!
 //! Left out: copying another person's profile (it would pass you off as them), the email and phone
 //! fields, and the account age, which the client works out from your id.
@@ -16,6 +18,7 @@ use std::cell::{
    RefCell,
 };
 
+use exports::sunbird::plugin::rewrite_handler::Verdict;
 use hcs_logic::{
    json::{
       array,
@@ -36,6 +39,7 @@ use sunbird::plugin::{
       Request,
       Response,
       Route,
+      get,
    },
    discord_write::intercept_responses,
    entities::Body,
@@ -47,7 +51,9 @@ use sunbird::plugin::{
    },
    host::{
       current_user,
+      defer,
       now,
+      sleep,
    },
    json::{
       Kind,
@@ -59,8 +65,11 @@ use sunbird::plugin::{
    },
    rewrite::{
       LocalOverride,
+      enqueue,
+      intercept,
       rename_user,
    },
+   storage,
 };
 use sunbird_sdk::Event;
 
@@ -118,9 +127,9 @@ enum Boost {
 
 #[derive(sunbird_sdk::Settings)]
 struct Options {
-   #[setting(key = "displayName", title = "Display name", description = "Shown on your profile and your messages. Empty keeps the real one", default = "")]
+   #[setting(key = "displayName", title = "Display name", description = "Shown on your profile, your user area and your messages. Empty it to see the real one again", default = "")]
    display_name:  String,
-   #[setting(key = "username", title = "Username", description = "Shown on your profile. Empty keeps the real one", default = "")]
+   #[setting(key = "username", title = "Username", description = "Shown on your profile. Empty it to see the real one again", default = "")]
    username:      String,
    #[setting(key = "pronouns", title = "Pronouns", description = "Empty keeps the real ones", default = "")]
    pronouns:      String,
@@ -176,12 +185,20 @@ struct Options {
 
 const PROFILE: u32 = 0;
 const READY: u32 = 1;
+const ACCOUNT: u32 = 2;
+
+/// Set once another account came to the front. A local account update reaches every signed-in
+/// account, so with more than one the account's own name is left alone.
+const SEVERAL: &str = "severalAccounts";
 
 #[derive(Default)]
 struct State {
    intercept: Option<Interceptor>,
    ready:     Option<Subscription>,
    name:      Option<LocalOverride>,
+   account:   Option<Subscription>,
+   /// The account as Discord last sent it, kept while a changed copy is shown. Memory only.
+   real:      Option<String>,
 }
 
 thread_local! {
@@ -212,6 +229,58 @@ async fn rename(options: &Options) {
    if RENAMES.get() == turn {
       STATE.with_borrow_mut(|state| state.name = name);
    }
+}
+
+/// Writes the typed names over the account `user`.
+fn name_account(user: &Value, options: &Options) {
+   for (key, typed) in [("global_name", typed(&options.display_name)), ("username", typed(&options.username))] {
+      if let Some(name) = typed {
+         user.set(key, &string(name));
+      }
+   }
+}
+
+/// The account as Discord has it. The client answers no request until it has signed in.
+async fn account() -> Option<String> {
+   for wait in [0, 2_000, 5_000, 15_000] {
+      if wait > 0 {
+         sleep(wait).await;
+      }
+      if let Ok(answer) = get("/users/@me".to_owned()).await
+         && (200..300).contains(&answer.status)
+      {
+         return Some(answer.body);
+      }
+   }
+   None
+}
+
+/// Shows the typed names on the account itself, or the real ones again once they are emptied.
+async fn rename_account() {
+   let wanted = |options: &Options| typed(&options.display_name).or_else(|| typed(&options.username)).is_some();
+   if storage::get(SEVERAL).is_some() {
+      return;
+   }
+   let mut real = STATE.with_borrow(|state| state.real.clone());
+   if real.is_none() {
+      if !wanted(&Options::load()) {
+         return;
+      }
+      real = account().await;
+   }
+   let Some((text, user)) = real.and_then(|text| Value::parse(&text).map(|user| (text, user))) else {
+      write(Level::Warn, "hc-custom-profile: could not read your account, so its name stays");
+      return;
+   };
+   // Read again, as the names may have changed while the account was on its way.
+   let options = Options::load();
+   let shown = wanted(&options);
+   name_account(&user, &options);
+   if let Err(err) = enqueue(Event::UserUpdate.name(), &user.to_text()) {
+      write(Level::Warn, &format!("hc-custom-profile: could not change your account's name: {}", err.name()));
+      return;
+   }
+   STATE.with_borrow_mut(|state| state.real = shown.then_some(text));
 }
 
 fn today() -> Date {
@@ -375,35 +444,67 @@ struct CustomProfile;
 
 #[sunbird_sdk::plugin(
    settings: Options,
-   grants: [gateway, rewrite, discord_write, http],
+   grants: [gateway, rewrite, discord_read, discord_write, http],
    enabled: false,
-   description: "Change how your own profile looks, on your screen only. Turn it off before you edit your real profile",
+   description: "Change how your own profile looks, on your screen only. Empty the names before you edit your real profile",
    version: "0.1.0",
    author: "HaloCord (from TestCord's CustomProfile)",
 )]
 impl Plugin for CustomProfile {
    async fn init() -> Result<(), String> {
-      let intercept = intercept_responses(PROFILE, &Route {
+      let responses = intercept_responses(PROFILE, &Route {
          method:   Some(Method::Get),
          endpoint: Endpoint::Path(Pattern { prefix: "/users/".to_owned(), suffix: Some("/profile".to_owned()) }),
       });
       // The account is known once Discord signs in, and changes when the user switches.
       let ready = subscribe(READY, Event::Ready.name(), Filter { channel: None, guild: None, author: None }).ok();
+      let account = intercept(ACCOUNT, Event::UserUpdate.name(), Filter { channel: None, guild: None, author: None }).ok();
       STATE.with_borrow_mut(|state| {
-         state.intercept = Some(intercept);
+         state.intercept = Some(responses);
          state.ready = ready;
+         state.account = account;
       });
       rename(&Options::load()).await;
+      // Apart from init, as at startup the account takes a while to answer.
+      defer(ACCOUNT, 0);
       Ok(())
    }
 
+   async fn deferred(_tag: u32, _id: u64) {
+      rename_account().await;
+   }
+
    async fn gateway_event(_tag: u32, _payload: &Payload) {
+      STATE.with_borrow_mut(|state| state.real = None);
       rename(&Options::load()).await;
+      rename_account().await;
+   }
+
+   async fn account_switched(_user: u64) {
+      let _ = storage::set(SEVERAL, "true");
+      rename(&Options::load()).await;
+   }
+
+   /// Discord sends the whole account again after a change made anywhere, so the typed names go
+   /// back over it.
+   fn rewrite(_tag: u32, payload: &Payload) -> Verdict {
+      let user = payload.json();
+      let mine = user.get("id").and_then(|id| id.text()).and_then(|id| id.parse().ok()) == current_user();
+      STATE.with_borrow_mut(|state| {
+         if mine && state.real.is_some() {
+            state.real = Some(user.to_text());
+            name_account(&user, &Options::load());
+         }
+      });
+      Verdict::Keep
    }
 
    async fn setting_changed(key: OptionsKey, options: Options) {
       if matches!(key, OptionsKey::DisplayName) {
          rename(&options).await;
+      }
+      if matches!(key, OptionsKey::DisplayName | OptionsKey::Username) {
+         rename_account().await;
       }
    }
 
