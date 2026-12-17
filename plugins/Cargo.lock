@@ -1388,6 +1388,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "hc-hide-messages"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
 name = "hc-hide-sidebar-tabs"
 version = "0.1.0"
 dependencies = [
@@ -2077,6 +2084,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "hc-purge-messages"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
 name = "hc-quest-completer"
 version = "0.3.2"
 dependencies = [
@@ -2107,6 +2121,13 @@ dependencies = [
 
 [[package]]
 name = "hc-quick-theme-switcher"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
+name = "hc-quiet-hours"
 version = "0.1.0"
 dependencies = [
  "sunbird-sdk",
@@ -2319,6 +2340,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "hc-server-pinner"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
 name = "hc-server-pruner"
 version = "0.1.0"
 dependencies = [
@@ -2391,6 +2419,13 @@ dependencies = [
 
 [[package]]
 name = "hc-silence-users"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
+name = "hc-silent-call"
 version = "0.1.0"
 dependencies = [
  "sunbird-sdk",
@@ -2662,6 +2697,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "hc-time-delete"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
 name = "hc-timezones"
 version = "0.1.1"
 dependencies = [
@@ -2809,7 +2851,7 @@ dependencies = [
 
 [[package]]
 name = "hc-usrbg"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -2837,6 +2879,13 @@ dependencies = [
 
 [[package]]
 name = "hc-vc-narrator"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
+name = "hc-vc-owner-detector"
 version = "0.1.0"
 dependencies = [
  "sunbird-sdk",
@@ -3420,7 +3469,7 @@ checksum = "3a219298ac11a56ea9a6d2120044824d6f01aeb034955e7af7bc16858527deea"
 [[package]]
 name = "sunbird-sdk"
 version = "0.8.1"
-source = "git+https://github.com/DavidHiFi/sunbird?rev=502826ffcb8bb181a26d03246176bc583cd5bfaf#502826ffcb8bb181a26d03246176bc583cd5bfaf"
+source = "git+https://github.com/DavidHiFi/sunbird?rev=f82137982bf78f684f7a2fbb4dd7c7a016835c2e#f82137982bf78f684f7a2fbb4dd7c7a016835c2e"
 dependencies = [
  "sunbird-sdk-macros",
  "talc",
@@ -3430,7 +3479,7 @@ dependencies = [
 [[package]]
 name = "sunbird-sdk-macros"
 version = "0.8.1"
-source = "git+https://github.com/DavidHiFi/sunbird?rev=502826ffcb8bb181a26d03246176bc583cd5bfaf#502826ffcb8bb181a26d03246176bc583cd5bfaf"
+source = "git+https://github.com/DavidHiFi/sunbird?rev=f82137982bf78f684f7a2fbb4dd7c7a016835c2e#f82137982bf78f684f7a2fbb4dd7c7a016835c2e"
 dependencies = [
  "proc-macro2",
  "quote",

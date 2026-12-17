@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **Hide Messages:** new plugin. A Hide row on a message's menu removes it from your screen until Discord restarts. Nothing is sent to Discord. The hover bar button and Hide DM are not ported: Phoenix has no hover bar slot or DM list filter for plugins.
+- **Purge Messages:** new plugin. `/purge amount [channel] [delay]` deletes your own last messages in a channel, newest first, with a 1500 ms pause between deletes like the original. It reads history from Discord, so it also finds messages that were not loaded.
+- **USRBG:** 0.2.1 stops failing at start: the banner list stays one value looked up per person instead of tens of thousands of copies, which ran out of host handles.
+- **Quiet Hours:** new plugin. Silences Discord's sounds during a time window you set (23:00 to 08:00 by default). Pop-up notifications still show.
+- **Server Pinner:** new plugin. Pin or unpin a server from its right-click menu. The list is kept for the server category the original planned.
+- **Silent Call:** new plugin. Starts DM and group DM calls without ringing anyone. A phone button in the chat bar, a person menu row and /silentcall switch it.
+- **Time Delete:** new plugin. Deletes the messages you send after a delay you set (5 seconds by default). A clock button in the header turns it on or off.
+- **VCOwnerDetector:** new plugin. Finds who owns the voice channel from the permissions a voice bot gives its owner. Right-click a voice channel and pick Check VC Owner, or join one. Alt+V opens the list of servers and the permissions to look for.
 - **Hide Sidebar Tabs:** new plugin. Hides the Friends, Nitro, Shop and Quests rows above your DMs. A title bar button shows them again. Friends comes back while you have friend requests.
 - **Idle Auto Restart:** new plugin. Restarts Discord after a stretch with no mouse or keyboard use, but never while you are in voice.
 - **Idle Page:** new plugin. Shows a blank page with your own text when you go idle, or when you type /idlepage.
