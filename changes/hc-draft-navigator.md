@@ -1,0 +1,1 @@
+- **Draft Navigator:** new plugin that lists and searches your unsent drafts.

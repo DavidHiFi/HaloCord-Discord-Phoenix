@@ -1,0 +1,1 @@
+- **Copy Emoji Markdown:** new plugin that copies a message's custom emojis as markdown.

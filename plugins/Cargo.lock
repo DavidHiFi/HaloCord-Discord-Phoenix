@@ -618,6 +618,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "hc-copy-emoji-markdown"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
 name = "hc-copy-file-contents"
 version = "0.1.0"
 dependencies = [
@@ -823,6 +830,13 @@ dependencies = [
 
 [[package]]
 name = "hc-download-all-attachments"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
+name = "hc-draft-navigator"
 version = "0.1.0"
 dependencies = [
  "sunbird-sdk",
