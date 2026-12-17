@@ -1,1 +1,0 @@
-- **Better Gif Picker:** new plugin that opens the GIF picker on your favourites.

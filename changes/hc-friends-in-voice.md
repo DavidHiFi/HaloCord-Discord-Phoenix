@@ -1,1 +1,0 @@
-- **Friends In Voice:** new plugin listing friends in voice with one-press Join.

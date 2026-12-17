@@ -1,1 +1,0 @@
-- **Fast Ping:** new plugin that turns a selected user ID in the chat box into a mention.

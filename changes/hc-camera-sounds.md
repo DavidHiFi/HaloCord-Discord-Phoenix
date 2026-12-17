@@ -1,1 +1,0 @@
-- **Camera Sounds:** new plugin, back from HaloCord for Yapfast. Plays its own rising chime for a camera turning on and a falling one for off, with a volume, DM and server switches, and a switch to skip your own camera. Discord's own stream sounds cannot be played from a plugin.

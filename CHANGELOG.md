@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+- **Better GIF Alt Text:** new plugin from Vencord's BetterGifAltText. GIF attachments and GIF embeds with no description get one from the file name, as "GIF - happy cat dance", in new messages and in loaded history, search and pins. Only this device sees it.
+- **Better Gif Picker:** new plugin that opens the GIF picker on your favourites.
+- **Block Krisp:** new plugin that stops Discord loading Krisp (applies at the next start).
+- **Camera Sounds:** new plugin, back from HaloCord for Yapfast. Plays its own rising chime for a camera turning on and a falling one for off, with a volume, DM and server switches, and a switch to skip your own camera. Discord's own stream sounds cannot be played from a plugin.
+- **Copy Emoji Markdown:** new plugin that copies a message's custom emojis as markdown.
+- **Custom Idle:** new plugin that sets the idle timeout and can hold you idle until you come back.
+- **Custom Send Warnings:** new plugin from TestCord's CustomSendWarnings. Each rule is a line of words or a /pattern/ and an optional warning. A matching message is held and a box asks before it goes. Send anyway posts it as plain text; Cancel copies it so nothing is lost. This client has no @everyone or token warning of its own, so the switches that turned those off are not needed.
+- **Custom Status Timeouts:** new plugin with more status timeout choices, from a clock button by mute and deafen.
+- **Declutter:** new plugin from Equicord's Declutter. Profile flair is taken out of user data on this device as it arrives and as messages, search, pins and profiles load, each with its own switch, plus a Keep mine switch. The boost bar above the channel list is switched off. Shop, Quests, Gift, Orbs and tooltips use the client's hide switch. Library, Family Center, billing settings, emoji picker categories, the Mute menus, popout badges, the invisible warning and always showing usernames have no hook in this client yet.
+- **Draft Navigator:** new plugin that lists and searches your unsent drafts.
+- **Edit Users:** new plugin from Vencord's EditUsers. Names show at once through the local rename. Pronouns, banner colour, the App, Official, Server or no tag, and the nickname, avatar and banner switches are rewritten on this device as user data arrives and as messages, search, pins and profiles load. The edits are kept as one line per person, which doubles as a backup. Avatar and banner pictures from a link, decorations and the Original Poster tag have no hook in this client yet; username colour is Custom User Colors.
+- **Exit Sounds:** new plugin from Equicord's ExitSounds. `/leavevoice` sends the sound while you are still in the channel, then leaves; no sound while deafened, and every path still leaves. The disconnect button leaves without a sound: holding it safely needs a send-later hook Sunbird lacks.
+- **Fast Ping:** new plugin that turns a selected user ID in the chat box into a mention.
+- **Friends In Voice:** new plugin listing friends in voice with one-press Join.
+- **Gateway Logger:** new plugin that logs gateway events to the Sunbird log.
 - **Questify:** new plugin. Sort, colour, hide and ignore quests on the Quests page, and turn off quest promos. Off at first.
 - **Hide Messages:** new plugin. A Hide row on a message's menu removes it from your screen until Discord restarts. Nothing is sent to Discord. The hover bar button and Hide DM are not ported: Phoenix has no hover bar slot or DM list filter for plugins.
 - **Purge Messages:** new plugin. `/purge amount [channel] [delay]` deletes your own last messages in a channel, newest first, with a 1500 ms pause between deletes like the original. It reads history from Discord, so it also finds messages that were not loaded.

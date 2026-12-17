@@ -1,1 +1,0 @@
-- **Custom Idle:** new plugin that sets the idle timeout and can hold you idle until you come back.

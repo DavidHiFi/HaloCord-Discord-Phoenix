@@ -60,7 +60,7 @@ Adding the repository once is all it takes. New plugins and updates come from th
 <!-- plugins:start (made by `cargo hcs readme` from each plugin's [package.metadata.hcs]; edit those, not this list) -->
 
 <details>
-<summary><b>Every plugin (438)</b></summary>
+<summary><b>Every plugin (453)</b></summary>
 
 <br>
 
@@ -70,6 +70,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 
 - **Avatar Grabber:** `/avatar` gives you the full-size picture of anyone's avatar.
 - **Channel Gallery:** See every picture in a channel or DM as a grid.
+- **Copy Emoji Markdown:** Adds Copy Emoji Markdown to a message menu, copying its custom emojis as `<:name:id>` text. *(off)*
 - **Copy File Contents:** Copies the text inside an attached text or code file.
 - **Copy Media Link:** Copies the links to every picture, video and file in a message.
 - **Copy Profile Colors:** Copies the two colours of someone's profile.
@@ -105,7 +106,9 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **AutoResponder:** Answers DMs for you in your style, using an AI service. *(off)*
 - **Better Formatting:** Wrap text in marks like `^^small^^`, or style selected text from a button menu.
 - **Better Forwards:** Sends a failed forward again as text, and lets you stay put, forward here or forward only some parts.
+- **Better GIF Alt Text:** A GIF's alt text says what is in it, taken from its file name, in place of plain "GIF". On at first.
 - **Better GIF Load:** The GIF picker loads smaller GIFs, so it uses less data and memory. Pick how small in its settings. Off at first. Windows only.
+- **Better Gif Picker:** Opens the GIF picker on your favourites instead of trending. *(off)*
 - **Better Invites:** Shows who sent an invite and when it runs out, and lets you peek at the server first. *(off)*
 - **Better Upload Button:** Opens the file picker when you click "+", and the menu when you right click it. Off at first. Windows only.
 - **Big File Upload:** `/bigupload` puts a file too big for Discord on Catbox or Litterbox. *(off)*
@@ -120,11 +123,13 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Compose Mode:** Enter starts a new line instead of sending. Ctrl+Enter sends.
 - **Content Warning:** Hides messages with words you pick behind a spoiler.
 - **Custom Commands:** Make your own slash commands that send a saved message. *(off)*
+- **Custom Send Warnings:** Hold a message back and ask first when it matches your own words or patterns. Send anyway or cancel and keep the text.
 - **Custom Timestamps:** Writes the time on messages in a format you choose, like [Today at] HH:mm:ss. *(off)*
 - **Dead Members:** Marks messages from people who have left the server.
 - **Define:** `/define` looks up what a word means.
 - **Disable Compression:** `/sendraw` sends files you pick exactly as they are, never shrunk or converted. *(off)*
 - **DM Read Receipt:** Shows Seen under your last DM once the other person writes back.
+- **Draft Navigator:** Lists every unsent draft with a search, a preview and a Jump button, from a chat bar button or `/drafts`. *(off)*
 - **Embed Builder:** `/embedbuild` builds a fancy embed message and copies it for sites like Discohook.
 - **Encrypted Message:** Scrambles your messages so only people with this plugin can read them. It is not real security. *(off)*
 - **EquiTweaks:** Small switches: no bullet points, skip server onboarding, and an account standing button. All off at first.
@@ -133,6 +138,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Fake DMs:** `/fakedm` adds a message only you can see, as if someone sent it, and nothing about it is ever sent. *(off)*
 - **Fake DMs:** Puts a message in any chat that only you can see, from yourself or anyone you name.
 - **Fake Perm:** Fake moderator rows on a person's and a message's menu in servers: nickname, mute, deafen, disconnect, timeout, kick, ban and delete. Only your screen changes. *(off)*
+- **Fast Ping:** Select a user ID you typed in the chat box and press Ping to turn it into a mention. *(off)*
 - **Femboy Command:** `/femboy` posts a random safe femboy picture. *(off)*
 - **File Preview:** Opens PDF, Office and 3D files from a message in a viewer page.
 - **Find Reply:** A Find reply row on messages that jumps to the first reply to it, so you can follow old conversations.
@@ -273,17 +279,21 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Auto Mute:** Mutes you in voice after the silence timeout you set, or when someone who is not your friend joins your channel. *(off)*
 - **AutoDeco:** Disconnects you from voice when a person you pick joins your channel. *(off)*
 - **Better User Tools:** Adds mic test and go quiet buttons beside your mute and deafen buttons. *(off)*
+- **Block Krisp:** Stops Discord loading Krisp noise suppression at its next start. Off at first. Windows only.
 - **Call Preferences:** Opens streams in your call and joins calls unmuted or deafened, as you choose. *(off)*
+- **Camera Sounds:** Plays a short chime when someone in your call turns their camera on, and another when they turn it off. *(off)*
 - **Click to Unmute:** Right-click someone in a call to mute or unmute them for yourself. *(off)*
 - **Clips:** Clip the last 30 seconds of a stream, or record it, with HaloBridge's desktop helper.
 - **Decibel Limiter:** Mutes anyone suddenly shouting in voice for a moment, then puts their sound back. *(off)*
 - **Disable Cameras:** Your camera starts off every time you join a voice channel. *(off)*
 - **Disconnect User:** Disconnects a chosen person from voice every time they join one, where you can move people. *(off)*
+- **Exit Sounds:** `/leavevoice` plays your chosen soundboard sound in your voice channel, then leaves. Set the sound and server IDs in its settings. *(off)*
 - **Fake Voice:** Others see you as muted, deafened, on camera, sharing or in an activity while you are not. *(off)*
 - **Follow Majority:** When most of the people in your voice channel move to another channel, it moves you with them. *(off)*
 - **Follow Me:** Right-click someone and pick Follow Me, and they come with you when you change voice channel. *(off)*
 - **Follow User:** Right-click someone and pick Follow to join every voice channel they go to. *(off)*
 - **Force Mono:** A button by your name that plays everyone in mono, the same in both ears. Windows only. *(off)*
+- **Friends In Voice:** A top bar button lists which voice channel your friends are in, with Join beside each. Right-click someone and pick Watch in voice to keep them on the list. *(off)*
 - **Halo Calls:** Fills voice call tiles with full-size profile pictures and banners, rounded, with a speaking glow.
 - **Halo Keybinds:** Keys that mute, deafen or leave your call even while another program is in front.
 - **HaloBridge:** Lets desktop tools (a mute key, a bar mic, a voice overlay) drive Discord through a local helper.
@@ -380,6 +390,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Disguise:** Your own names for people and made-up connections on your profile, only you see them. *(off)*
 - **Duplicate Category:** Copies a channel category, with its permissions if you want. *(off)*
 - **Edit Channels:** Rename a channel or thread so only you see the new name.
+- **Edit Users:** Give people a name, pronouns, banner colour and tag only you see, and hide their server nicknames, avatars or banners. Right-click a person and pick Edit User.
 - **Event Pinner:** Brings back a server event if someone deletes or changes it. *(off)*
 - **Fake Connections:** Adds made-up connections like GitHub or Steam to your own profile, only on your screen. *(off)*
 - **Fake Friends:** Shows anyone as your friend or as a friend request, on your screen only, from `/fakefriend` or a person's menu. Nothing is sent. *(off)*
@@ -453,10 +464,13 @@ These act as you on your account.
 - **Bulk Friend Remove:** Tick friends from a list and remove them all at once. *(off)*
 - **Clear My Server Mute:** Undoes a server mute or deafen on you straight away, if you have the right to. *(off)*
 - **Close All DMs:** Closes every one-to-one DM at once from a button, keeping people you pick. *(off)*
+- **Custom Idle:** Sets how long before you go idle, or turns auto-idle off, and can keep you idle until you press Exit idle. *(off)*
 - **Custom RPC:** Shows an activity you write yourself on your profile. Needs a Discord app ID. *(off)*
+- **Custom Status Timeouts:** Adds more "for how long" choices when you set Idle, Do Not Disturb or Invisible. *(off)*
 - **Do Not Disturb While Gaming:** Your status goes to the one you pick while you play, and back after. *(off)*
 - **Expression Manager:** Clone, edit and delete emojis and stickers from a message's menu. *(off)*
 - **Fake URL:** A chat bar button and `/fakeurl` send a link that shows one text but opens another page. *(off)*
+- **Gateway Logger:** Writes every gateway event to the Sunbird log, keeping login data out. *(off)*
 - **Gensokyo Radio RPC:** Shows the song Gensokyo Radio is playing now as your Listening to status. *(off)*
 - **Ghost Typing:** Keeps "is typing" showing under your name until you turn it off. *(off)*
 - **GIF Transfer:** Saves your favourite GIFs to a file and adds them back from one. *(off)*
@@ -511,6 +525,7 @@ These act as you on your account.
 - **Custom App Icons:** Changes Discord's taskbar icon on Windows to a PNG of your own, with up to 10 kept to switch between.
 - **Custom Profile:** Your own name, about me, colours and badges on your profile, on your screen only. *(off)*
 - **Custom User Colors:** Marks anyone with a colour you pick from their menu, after their name in lists and chat.
+- **Declutter:** Less profile flair and fewer shop rows: decorations, nameplates, effects, frames, clan tags, styled names and the server boost bar go, and the Shop, Quests, Gift and Orbs items can be hidden. On at first.
 - **GPU Binder:** Tells Windows which graphics card Discord should use, and sets it again if an update forgets. Windows only. *(off)*
 - **HaloCord Toolbox:** A wrench in the title bar that opens the plugin list, the theme picker or the themes folder.
 - **Hide Sidebar Tabs:** Hides the Friends, Nitro, Shop and Quests rows above your DMs. A title bar button shows them again. Friends comes back while you have friend requests. *(off)*

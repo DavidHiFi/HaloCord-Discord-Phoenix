@@ -1,1 +1,0 @@
-- **Custom Status Timeouts:** new plugin with more status timeout choices, from a clock button by mute and deafen.
