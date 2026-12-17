@@ -1,0 +1,1 @@
+- **Random Voice:** rebuilt to match the original: all its filters (people, spaces left, channel limit, muted, deafened, camera, stream), the shortcut, auto mute, deafen, camera, stream and navigate, friends first, and finding a new call when yours empties. It also skips channels you cannot join. The old fewest and most people settings are gone.

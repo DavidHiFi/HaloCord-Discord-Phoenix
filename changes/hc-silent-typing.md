@@ -1,0 +1,1 @@
+- **Silent Typing:** the button uses the original's words, and the header button always flips the global switch.

@@ -1,0 +1,1 @@
+- **Voice Fake Detector:** looks and reads like the original: the pink ghost mark after the name, the original labels, and a FakeVoice caught notification with their picture. New setting to also flag a camera icon that never sends video. It only checks while you are in voice.

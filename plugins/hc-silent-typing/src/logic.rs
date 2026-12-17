@@ -44,6 +44,26 @@ pub fn press(global: bool, specific: bool, id: u64) -> Press {
    }
 }
 
+/// The header button's words, which speak for the global switch.
+#[must_use]
+pub const fn header_label(enabled: bool) -> &'static str {
+   if enabled { "Silent Typing: ON" } else { "Silent Typing: OFF" }
+}
+
+/// The chat bar button's words: what a press would do here.
+#[must_use]
+pub const fn chat_label(global: bool, specific: bool, silent: bool, server: bool) -> &'static str {
+   match (specific, global, silent, server) {
+      (true, false, ..) => "Re-enable Silent Typing globally",
+      (true, true, true, true) => "Disable Silent Typing for current guild",
+      (true, true, true, false) => "Disable Silent Typing for current user",
+      (true, true, false, true) => "Enable Silent Typing for current guild",
+      (true, true, false, false) => "Enable Silent Typing for current user",
+      (false, _, true, _) => "Disable Silent Typing",
+      (false, _, false, _) => "Enable Silent Typing",
+   }
+}
+
 /// The words after `/silenttype` as a switch value, or none to just flip
 /// whichever way it is now.
 #[must_use]
@@ -87,5 +107,13 @@ mod tests {
       assert_eq!(wanted(" Off "), Some(false));
       assert_eq!(wanted(""), None);
       assert_eq!(wanted("maybe"), None);
+   }
+
+   #[test]
+   fn buttons_say_what_the_original_said() {
+      assert_eq!(header_label(true), "Silent Typing: ON");
+      assert_eq!(chat_label(true, false, true, true), "Disable Silent Typing");
+      assert_eq!(chat_label(false, true, false, true), "Re-enable Silent Typing globally");
+      assert_eq!(chat_label(true, true, false, false), "Enable Silent Typing for current user");
    }
 }
