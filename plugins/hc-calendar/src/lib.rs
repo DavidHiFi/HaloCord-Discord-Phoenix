@@ -57,7 +57,7 @@ use sunbird_sdk::Slot;
 
 #[derive(Clone, Copy, PartialEq, Eq, sunbird_sdk::Choice)]
 enum Location {
-   #[choice(value = "header", label = "A button in the channel header")]
+   #[choice(value = "header", label = "A button in the title bar")]
    Header,
    #[choice(value = "command", label = "Only the /calendar command")]
    Command,
@@ -94,7 +94,7 @@ struct Options {
    #[setting(
       key = "location",
       title = "Where to open it",
-      description = "/calendar always works; this adds the header button too",
+      description = "/calendar always works; this adds the title bar button too",
       default = Location::Header
    )]
    location:   Location,
@@ -459,7 +459,7 @@ fn sync(options: &Options) {
             active:   false,
             disabled: false,
          }))
-         .and_then(|node| mount(Slot::HeaderActions.name(), &node))
+         .and_then(|node| mount("title-bar", &node).or_else(|_| mount(Slot::HeaderActions.name(), &node)))
          .ok()
       })
       .flatten();
@@ -472,8 +472,8 @@ struct Calendar;
    platform: "desktop",
    settings: Options,
    grants: [],
-   description: "A month calendar with notes per day, reminders and Discord timestamps, from a header button or /calendar",
-   version: "0.1.1",
+   description: "A month calendar with notes per day, reminders and Discord timestamps, from a title bar button or /calendar",
+   version: "0.1.2",
    author: "DavidHiFi",
 )]
 impl Plugin for Calendar {

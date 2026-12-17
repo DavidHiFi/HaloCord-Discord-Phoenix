@@ -98,8 +98,8 @@ struct Options {
    copy:        bool,
    #[setting(
       key = "showIcon",
-      title = "Button in the header",
-      description = "Show a Word Bomb button at the top right of the channel header",
+      title = "Button in the title bar",
+      description = "Show a Word Bomb button at the top right, beside the window buttons",
       default = true
    )]
    icon:        bool,
@@ -180,7 +180,7 @@ fn sync_button(options: &Options) {
       active:   false,
       disabled: false,
    });
-   match Node::create(BUTTON, &look).and_then(|node| mount(Slot::HeaderActions.name(), &node)) {
+   match Node::create(BUTTON, &look).and_then(|node| mount("title-bar", &node).or_else(|_| mount(Slot::HeaderActions.name(), &node))) {
       Ok(mounted) => STATE.with_borrow_mut(|state| state.button = Some(mounted)),
       Err(err) => toast(&format!("Word Bomb has no button: {}", err.name())),
    }
@@ -353,7 +353,7 @@ struct WordBomb;
    settings: Options,
    grants: [http],
    description: "Finds words for word-bomb games from a syllable and tracks the letters left",
-   version: "0.1.1",
+   version: "0.1.2",
    author: "DavidHiFi",
    enabled: false,
 )]

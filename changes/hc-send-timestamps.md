@@ -1,0 +1,1 @@
+- **Send Timestamps:** new plugin. Turns a time in backticks into a Discord timestamp as you send it, and adds a date picker button to the message box.

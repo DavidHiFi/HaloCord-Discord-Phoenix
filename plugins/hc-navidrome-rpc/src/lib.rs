@@ -63,10 +63,17 @@ struct Options {
    #[setting(
       key = "clientId",
       title = "Discord app id",
-      description = "The Discord app the activity shows under; its name is what people see after Listening to",
+      description = "The Discord app the activity shows under; used for the cover and the name when the name is empty",
       default = "1396969056136986775"
    )]
    client_id:   String,
+   #[setting(
+      key = "name",
+      title = "Activity name",
+      description = "What shows after Listening to. %TRACK%, %ARTIST%, %ARTISTS% and %ALBUM% are filled in",
+      default = "Navidrome"
+   )]
+   name:        String,
    #[setting(key = "details", title = "First line", description = "%TRACK%, %ARTIST%, %ARTISTS% and %ALBUM% are filled in", default = "%TRACK%")]
    details:     String,
    #[setting(key = "state", title = "Second line", description = "%TRACK%, %ARTIST%, %ARTISTS% and %ALBUM% are filled in", default = "%ARTISTS%")]
@@ -261,6 +268,7 @@ fn look(options: &Options, track: &Track, image: Option<String>) -> Look {
       (start, start + track.duration.max(1) * 1000)
    });
    Look {
+      name: logic::clip(&logic::fill(&options.name, track)),
       details: logic::clip(&logic::fill(&options.details, track)),
       state: logic::clip(&logic::fill(&options.state, track)),
       large_text: logic::clip(&logic::fill(&options.cover_text, track)),
@@ -350,7 +358,7 @@ struct NavidromeRpc;
    enabled: false,
    warning: "Shows the song you play on Navidrome as your activity for everyone who can see it",
    description: "Shows the song your Navidrome server is playing as a Listening to activity",
-   version: "0.1.1",
+   version: "0.2.0",
    author: "HaloCord (from TestCord's NavidromeRPC)",
 )]
 impl Plugin for NavidromeRpc {

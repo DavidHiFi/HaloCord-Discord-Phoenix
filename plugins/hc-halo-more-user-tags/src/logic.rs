@@ -14,6 +14,7 @@ const CHAT_MOD: u64 = 1 << 40;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Tag {
+   Webhook,
    Owner,
    Admin,
    Staff,
@@ -23,11 +24,13 @@ pub enum Tag {
 }
 
 impl Tag {
-   pub const ALL: [Self; 6] = [Self::Owner, Self::Admin, Self::Staff, Self::Mod, Self::VcMod, Self::ChatMod];
+   /// The tags a member can hold, in the order they are tried.
+   pub const MEMBER: [Self; 6] = [Self::Owner, Self::Admin, Self::Staff, Self::Mod, Self::VcMod, Self::ChatMod];
 
    #[must_use]
    pub const fn label(self) -> &'static str {
       match self {
+         Self::Webhook => "Webhook",
          Self::Owner => "Owner",
          Self::Admin => "Admin",
          Self::Staff => "Staff",
@@ -41,6 +44,7 @@ impl Tag {
    #[must_use]
    pub const fn color(self) -> u32 {
       match self {
+         Self::Webhook => 0xFF99_AAB5,
          Self::Owner => 0xFFF0_B232,
          Self::Admin => 0xFFED_4245,
          Self::Staff => 0xFF57_F287,
@@ -52,7 +56,7 @@ impl Tag {
 
    const fn fits(self, permissions: u64) -> bool {
       match self {
-         Self::Owner => false,
+         Self::Webhook | Self::Owner => false,
          Self::Admin => permissions & ADMINISTRATOR != 0,
          Self::Staff => permissions & STAFF != 0,
          Self::Mod => permissions & MOD != 0,
@@ -62,8 +66,40 @@ impl Tag {
    }
 }
 
+/// One rule a channel sets over the server's own permissions.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Overwrite {
+   pub id:     u64,
+   /// For one member, not a role.
+   pub member: bool,
+   pub allow:  u64,
+   pub deny:   u64,
+}
+
+/// What `user` may do with `base` from their roles and a channel's `rules`, in Discord's order:
+/// @everyone's rule, then every role's together, then the member's own.
+fn in_channel(user: u64, guild: u64, member_roles: &[u64], base: u64, rules: &[Overwrite]) -> u64 {
+   if base & ADMINISTRATOR != 0 {
+      return u64::MAX;
+   }
+   let mut allowed = base;
+   if let Some(rule) = rules.iter().find(|rule| !rule.member && rule.id == guild) {
+      allowed = (allowed & !rule.deny) | rule.allow;
+   }
+   let (allow, deny) = rules
+      .iter()
+      .filter(|rule| !rule.member && rule.id != guild && member_roles.contains(&rule.id))
+      .fold((0, 0), |(allow, deny), rule| (allow | rule.allow, deny | rule.deny));
+   allowed = (allowed & !deny) | allow;
+   if let Some(rule) = rules.iter().find(|rule| rule.member && rule.id == user) {
+      allowed = (allowed & !rule.deny) | rule.allow;
+   }
+   allowed
+}
+
 /// The first wanted tag that fits `user` on server `guild` (owned by `owner`) with
-/// `member_roles`, given each role's permissions, or none.
+/// `member_roles`, given each role's permissions and the open channel's `rules`,
+/// or none. An owner whose own tag is off gets none, since every other tag fits an owner.
 #[must_use]
 pub fn tag(
    user: u64,
@@ -71,14 +107,16 @@ pub fn tag(
    owner: Option<u64>,
    member_roles: &[u64],
    roles: &HashMap<u64, u64>,
+   rules: &[Overwrite],
    wanted: impl Fn(Tag) -> bool,
 ) -> Option<Tag> {
+   if owner == Some(user) {
+      return wanted(Tag::Owner).then_some(Tag::Owner);
+   }
    let everyone = roles.get(&guild).copied().unwrap_or(0);
    let permissions = member_roles.iter().filter_map(|id| roles.get(id)).fold(everyone, |all, role| all | role);
-   Tag::ALL.into_iter().filter(|tag| wanted(*tag)).find(|tag| match tag {
-      Tag::Owner => owner == Some(user),
-      other => other.fits(permissions),
-   })
+   let permissions = in_channel(user, guild, member_roles, permissions, rules);
+   Tag::MEMBER.into_iter().filter(|tag| wanted(*tag)).find(|tag| tag.fits(permissions))
 }
 
 /// The cache's key for an id: 20 digits, zero-padded.
@@ -122,27 +160,36 @@ mod tests {
 
    #[test]
    fn each_tag_by_its_permission() {
-      assert_eq!(tag(5, 1, Some(5), &[], &roles(), all), Some(Tag::Owner));
-      assert_eq!(tag(5, 1, None, &[10], &roles(), all), Some(Tag::Admin));
-      assert_eq!(tag(5, 1, None, &[11], &roles(), all), Some(Tag::Staff));
-      assert_eq!(tag(5, 1, None, &[12], &roles(), all), Some(Tag::Mod));
-      assert_eq!(tag(5, 1, None, &[13], &roles(), all), Some(Tag::VcMod));
-      assert_eq!(tag(5, 1, None, &[14], &roles(), all), Some(Tag::ChatMod));
-      assert_eq!(tag(5, 1, None, &[], &roles(), all), None);
+      assert_eq!(tag(5, 1, Some(5), &[], &roles(), &[], all), Some(Tag::Owner));
+      assert_eq!(tag(5, 1, None, &[10], &roles(), &[], all), Some(Tag::Admin));
+      assert_eq!(tag(5, 1, None, &[11], &roles(), &[], all), Some(Tag::Staff));
+      assert_eq!(tag(5, 1, None, &[12], &roles(), &[], all), Some(Tag::Mod));
+      assert_eq!(tag(5, 1, None, &[13], &roles(), &[], all), Some(Tag::VcMod));
+      assert_eq!(tag(5, 1, None, &[14], &roles(), &[], all), Some(Tag::ChatMod));
+      assert_eq!(tag(5, 1, None, &[], &roles(), &[], all), None);
    }
 
    #[test]
    fn first_that_fits_wins_and_switches_skip() {
-      assert_eq!(tag(5, 1, None, &[12, 14], &roles(), all), Some(Tag::Mod));
-      assert_eq!(tag(5, 1, None, &[12, 14], &roles(), |tag| tag != Tag::Mod), Some(Tag::ChatMod));
-      assert_eq!(tag(5, 1, Some(5), &[10], &roles(), |tag| tag != Tag::Owner), Some(Tag::Admin));
+      assert_eq!(tag(5, 1, None, &[12, 14], &roles(), &[], all), Some(Tag::Mod));
+      assert_eq!(tag(5, 1, None, &[12, 14], &roles(), &[], |tag| tag != Tag::Mod), Some(Tag::ChatMod));
+      assert_eq!(tag(5, 1, Some(5), &[10], &roles(), &[], |tag| tag != Tag::Owner), None);
+   }
+
+   #[test]
+   fn channel_rules_count() {
+      let rule = |id, member, allow, deny| Overwrite { id, member, allow, deny };
+      assert_eq!(tag(5, 1, None, &[12], &roles(), &[rule(12, false, 0, 1 << 13)], all), None);
+      assert_eq!(tag(5, 1, None, &[], &roles(), &[rule(5, true, 1 << 13, 0)], all), Some(Tag::Mod));
+      assert_eq!(tag(5, 1, None, &[], &roles(), &[rule(6, true, 1 << 13, 0)], all), None);
+      assert_eq!(tag(5, 1, None, &[10], &roles(), &[rule(5, true, 0, ADMINISTRATOR)], all), Some(Tag::Admin));
    }
 
    #[test]
    fn everyone_role_counts() {
       let mut roles = roles();
       roles.insert(1, 1 << 24);
-      assert_eq!(tag(5, 1, None, &[], &roles, all), Some(Tag::VcMod));
+      assert_eq!(tag(5, 1, None, &[], &roles, &[], all), Some(Tag::VcMod));
    }
 
    #[test]

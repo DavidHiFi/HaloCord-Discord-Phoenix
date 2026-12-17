@@ -70,7 +70,7 @@ struct Options {
       key = "fixQuotes",
       title = "Curly quotes",
       description = "Straight quotes and apostrophes to curly ones",
-      default = false
+      default = true
    )]
    quotes:         bool,
    #[setting(
@@ -213,7 +213,7 @@ struct OpSec;
    settings: Options,
    grants: [messages],
    description: "Autocorrects the messages you send in English and Italian: contractions, common misspellings, punctuation, spaces, capitals and a closing full stop. Code, links, mentions and emoji are left alone",
-   version: "0.1.0",
+   version: "0.2.0",
    author: "DavidHiFi",
    enabled: false,
 )]

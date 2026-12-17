@@ -5,20 +5,44 @@ use std::collections::HashMap;
 
 /// After someone mutes, their speaking flag can stay on for a moment, so samples this soon after
 /// the mute never count.
-pub const GRACE_MS: u64 = 2000;
+pub const GRACE_MS: u64 = 1500;
+/// How long a shown camera may go without sending video before it counts as fake.
+pub const VIDEO_MS: u64 = 10_000;
+/// How often an unresolved camera is looked at again.
+const VIDEO_AGAIN_MS: u64 = 5_000;
 /// Separate bursts of talk needed while muted. A flag stuck on from before the mute is one long
 /// run with no new start, so it never reaches this.
 pub const ONSETS: u32 = 2;
 /// The fewest and most speaking samples the setting may ask for.
 pub const SAMPLES_RANGE: (f64, f64) = (3.0, 40.0);
 
-/// How someone fakes their voice state.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Fake {
+/// How someone fakes their voice state. Empty when they don't.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Fake {
    /// Shown as muted, still talking.
-   Muted,
+   pub mute:  bool,
    /// Shown as deafened, still talking.
-   Deafened,
+   pub deaf:  bool,
+   /// Shows a camera that sends nothing.
+   pub video: bool,
+}
+
+impl Fake {
+   const fn any(self) -> bool {
+      self.mute || self.deaf || self.video
+   }
+
+   /// The original's words for it.
+   #[must_use]
+   pub const fn label(self) -> &'static str {
+      match (self.mute, self.deaf, self.video) {
+         (true, true, _) => "Faking mute & deafen",
+         (_, true, _) => "Faking deafen",
+         (true, ..) => "Faking mute",
+         (_, _, true) => "Faking camera",
+         _ => "Faking voice state",
+      }
+   }
 }
 
 /// One person in the channel at one moment.
@@ -28,6 +52,7 @@ pub struct Sample {
    pub speaking: bool,
    pub muted:    bool,
    pub deafened: bool,
+   pub video:    bool,
 }
 
 /// What one step changed.
@@ -35,7 +60,7 @@ pub struct Sample {
 pub struct Changes {
    /// People marked for the first time since they muted.
    pub marked:  Vec<(u64, Fake)>,
-   /// People whose mark went away: they left or really unmuted.
+   /// People whose mark went away or changed: they left, really unmuted, or fake less than before.
    pub cleared: Vec<u64>,
 }
 
@@ -46,7 +71,10 @@ struct Person {
    was_speaking: bool,
    samples:      u32,
    onsets:       u32,
-   mark:         Option<Fake>,
+   mark:         Fake,
+   /// When the current camera started, and when it is next worth a look.
+   video_since:  Option<u64>,
+   video_next:   u64,
    /// Not marked until they unmute or leave, for example because they are muted on this device.
    excused:      bool,
 }
@@ -54,7 +82,9 @@ struct Person {
 /// Everyone seen in the channel and how sure the detector is about each.
 #[derive(Default)]
 pub struct Tracker {
-   people: HashMap<u64, Person>,
+   people:      HashMap<u64, Person>,
+   /// Some camera in this channel really arrived, so incoming video works here.
+   video_works: bool,
 }
 
 /// The speaking-samples setting, kept inside its range.
@@ -77,17 +107,35 @@ impl Tracker {
          .copied()
          .collect();
       for user in gone {
-         if self.people.remove(&user).and_then(|person| person.mark).is_some() {
+         if self.people.remove(&user).is_some_and(|person| person.mark.any()) {
             changes.cleared.push(user);
          }
       }
       for sample in seen.iter().filter(|sample| Some(sample.user) != me) {
          let person = self.people.entry(sample.user).or_default();
-         if !sample.muted && !sample.deafened {
-            if person.mark.is_some() {
+         if sample.video {
+            if person.video_since.is_none() {
+               person.video_since = Some(now);
+               person.video_next = now + VIDEO_MS;
+            }
+         } else {
+            person.video_since = None;
+            if std::mem::take(&mut person.mark.video) {
                changes.cleared.push(sample.user);
             }
-            *person = Person { was_speaking: sample.speaking, ..Person::default() };
+         }
+         if !sample.muted && !sample.deafened {
+            let before = person.mark;
+            *person = Person {
+               was_speaking: sample.speaking,
+               mark: Fake { mute: false, deaf: false, ..before },
+               video_since: person.video_since,
+               video_next: person.video_next,
+               ..Person::default()
+            };
+            if before != person.mark {
+               changes.cleared.push(sample.user);
+            }
             continue;
          }
          let Some(since) = person.hidden_since else {
@@ -103,14 +151,59 @@ impl Tracker {
             }
          }
          person.was_speaking = sample.speaking;
-         if person.mark.is_none()
-            && !person.excused
-            && person.samples >= needed.max(1)
-            && person.onsets >= ONSETS
-         {
-            let fake = if sample.deafened { Fake::Deafened } else { Fake::Muted };
-            person.mark = Some(fake);
-            changes.marked.push((sample.user, fake));
+         let caught = person.mark.mute || person.mark.deaf;
+         let now_fake = Fake { mute: sample.muted, deaf: sample.deafened, ..person.mark };
+         if caught {
+            // Someone who drops one of the two keeps the mark for the other.
+            if person.mark != now_fake {
+               person.mark = now_fake;
+               changes.cleared.push(sample.user);
+            }
+         } else if !person.excused && person.samples >= needed.max(1) && person.onsets >= ONSETS {
+            let first = !person.mark.any();
+            person.mark = now_fake;
+            if first {
+               changes.marked.push((sample.user, now_fake));
+            } else {
+               changes.cleared.push(sample.user);
+            }
+         }
+      }
+      changes
+   }
+
+   /// Whether some shown camera is due a look at `now`. Asking puts off the next look.
+   pub fn cameras_due(&mut self, now: u64) -> bool {
+      let mut due = false;
+      for person in self.people.values_mut() {
+         if person.video_since.is_some() && now >= person.video_next {
+            person.video_next = now + VIDEO_AGAIN_MS;
+            due = true;
+         }
+      }
+      due
+   }
+
+   /// Takes who really sends video now. Nobody is judged until some camera has arrived, because
+   /// with incoming video off nobody's would.
+   pub fn cameras(&mut self, real: &[u64], now: u64) -> Changes {
+      let mut changes = Changes::default();
+      self.video_works |= !real.is_empty();
+      if !self.video_works {
+         return changes;
+      }
+      for (user, person) in &mut self.people {
+         let Some(since) = person.video_since else { continue };
+         let fake = now.saturating_sub(since) >= VIDEO_MS && !real.contains(user);
+         if fake == person.mark.video {
+            continue;
+         }
+         let first = !person.mark.any();
+         person.mark.video = fake;
+         if fake && first {
+            changes.marked.push((*user, person.mark));
+         } else {
+            changes.cleared.push(*user);
          }
       }
       changes
@@ -119,7 +212,7 @@ impl Tracker {
    /// Drops `user`'s mark and keeps it off until they unmute or leave.
    pub fn excuse(&mut self, user: u64) {
       if let Some(person) = self.people.get_mut(&user) {
-         person.mark = None;
+         person.mark = Fake::default();
          person.excused = true;
       }
    }
@@ -127,7 +220,8 @@ impl Tracker {
    /// Forgets everyone, giving back who was marked.
    pub fn clear(&mut self) -> Vec<u64> {
       let mut marked: Vec<u64> =
-         self.people.drain().filter(|(_, person)| person.mark.is_some()).map(|(user, _)| user).collect();
+         self.people.drain().filter(|(_, person)| person.mark.any()).map(|(user, _)| user).collect();
+      self.video_works = false;
       marked.sort_unstable();
       marked
    }
@@ -135,7 +229,7 @@ impl Tracker {
    /// `user`'s mark, if any.
    #[must_use]
    pub fn mark(&self, user: u64) -> Option<Fake> {
-      self.people.get(&user).and_then(|person| person.mark)
+      self.people.get(&user).map(|person| person.mark).filter(|mark| mark.any())
    }
 
    /// Everyone marked now, by user id.
@@ -144,27 +238,35 @@ impl Tracker {
       let mut marked: Vec<(u64, Fake)> = self
          .people
          .iter()
-         .filter_map(|(user, person)| person.mark.map(|fake| (*user, fake)))
+         .filter_map(|(user, person)| person.mark.any().then_some((*user, person.mark)))
          .collect();
       marked.sort_unstable_by_key(|(user, _)| *user);
       marked
    }
 }
 
-/// The toast for someone just marked.
+/// The notification's text for someone just marked.
 #[must_use]
 pub fn notice(name: &str, fake: Fake) -> String {
-   match fake {
-      Fake::Muted => format!("{name} shows as muted but is talking"),
-      Fake::Deafened => format!("{name} shows as deafened but is talking"),
+   let label = fake.label().to_lowercase();
+   if fake.mute || fake.deaf {
+      format!("{name} is {label} but still talking.")
+   } else {
+      format!("{name} is {label}.")
    }
+}
+
+/// The user id in a media stats group's subtitle, like `user 123 · SSRC 9`.
+#[must_use]
+pub fn subtitle_user(subtitle: &str) -> Option<u64> {
+   subtitle.strip_prefix("user ")?.split(|c: char| !c.is_ascii_digit()).next()?.parse().ok()
 }
 
 /// The command's answer: who is marked now.
 #[must_use]
 pub fn listing(marked: &[(String, Fake)]) -> String {
    if marked.is_empty() {
-      return "Nobody in your voice channel is faking their mute right now".to_owned();
+      return "Nobody in your voice channel is faking right now".to_owned();
    }
    let lines: Vec<String> = marked.iter().map(|(name, fake)| format!("- {}", notice(name, *fake))).collect();
    format!("Marked now:\n{}", lines.join("\n"))
@@ -179,12 +281,14 @@ mod tests {
    const BEN: u64 = 3;
 
    fn muted(user: u64, speaking: bool) -> Sample {
-      Sample { user, speaking, muted: true, deafened: false }
+      Sample { user, speaking, muted: true, deafened: false, video: false }
    }
 
    fn open(user: u64, speaking: bool) -> Sample {
-      Sample { user, speaking, muted: false, deafened: false }
+      Sample { user, speaking, muted: false, deafened: false, video: false }
    }
+
+   const MUTE: Fake = Fake { mute: true, deaf: false, video: false };
 
    /// Feeds `pattern` for `user` one sample every 250 ms from `start`, returning every change.
    fn feed(tracker: &mut Tracker, start: u64, pattern: &[Sample]) -> Changes {
@@ -210,8 +314,8 @@ mod tests {
    fn talking_in_bursts_while_muted_is_marked_once() {
       let mut tracker = Tracker::default();
       let changes = feed(&mut tracker, 0, &talking_while_muted(ANN));
-      assert_eq!(changes.marked, vec![(ANN, Fake::Muted)]);
-      assert_eq!(tracker.mark(ANN), Some(Fake::Muted));
+      assert_eq!(changes.marked, vec![(ANN, MUTE)]);
+      assert_eq!(tracker.mark(ANN), Some(MUTE));
    }
 
    #[test]
@@ -222,7 +326,7 @@ mod tests {
          .map(|sample| Sample { deafened: true, ..sample })
          .collect();
       let changes = feed(&mut tracker, 0, &pattern);
-      assert_eq!(changes.marked, vec![(ANN, Fake::Deafened)]);
+      assert_eq!(changes.marked, vec![(ANN, Fake { deaf: true, ..MUTE })]);
    }
 
    #[test]
@@ -293,7 +397,7 @@ mod tests {
       assert!(changes.marked.is_empty());
       tracker.step(&[open(ANN, false)], Some(ME), 20_000, 4);
       let changes = feed(&mut tracker, 30_000, &talking_while_muted(ANN));
-      assert_eq!(changes.marked, vec![(ANN, Fake::Muted)]);
+      assert_eq!(changes.marked, vec![(ANN, MUTE)]);
    }
 
    #[test]
@@ -316,7 +420,53 @@ mod tests {
    #[test]
    fn listing_reads_plainly() {
       assert!(listing(&[]).starts_with("Nobody"));
-      let text = listing(&[("Ann".to_owned(), Fake::Deafened)]);
-      assert_eq!(text, "Marked now:\n- Ann shows as deafened but is talking");
+      let text = listing(&[("Ann".to_owned(), Fake { deaf: true, ..Fake::default() })]);
+      assert_eq!(text, "Marked now:\n- Ann is faking deafen but still talking.");
+   }
+
+   fn camera(user: u64) -> Sample {
+      Sample { video: true, ..open(user, false) }
+   }
+
+   #[test]
+   fn a_camera_that_sends_nothing_is_marked_once_video_works() {
+      let mut tracker = Tracker::default();
+      let both = [camera(ANN), camera(BEN)];
+      tracker.step(&both, Some(ME), 0, 4);
+      assert!(!tracker.cameras_due(9_000));
+      assert!(tracker.cameras_due(10_000) && !tracker.cameras_due(10_000));
+      assert_eq!(tracker.cameras(&[], 10_000), Changes::default());
+      let changes = tracker.cameras(&[BEN], 15_000);
+      assert_eq!(changes.marked, vec![(ANN, Fake { video: true, ..Fake::default() })]);
+      assert_eq!(tracker.mark(BEN), None);
+      assert_eq!(tracker.cameras(&[ANN, BEN], 20_000).cleared, vec![ANN]);
+      assert_eq!(tracker.mark(ANN), None);
+   }
+
+   #[test]
+   fn turning_the_camera_off_clears_its_mark() {
+      let mut tracker = Tracker::default();
+      tracker.step(&[camera(ANN), camera(BEN)], Some(ME), 0, 4);
+      tracker.cameras(&[BEN], 11_000);
+      assert_eq!(tracker.step(&[open(ANN, false)], Some(ME), 12_000, 4).cleared.len(), 1);
+      assert_eq!(tracker.mark(ANN), None);
+   }
+
+   #[test]
+   fn undeafening_keeps_the_mute_mark() {
+      let mut tracker = Tracker::default();
+      let deaf: Vec<Sample> =
+         talking_while_muted(ANN).into_iter().map(|sample| Sample { deafened: true, ..sample }).collect();
+      feed(&mut tracker, 0, &deaf);
+      assert_eq!(tracker.step(&[muted(ANN, false)], Some(ME), 50_000, 4).cleared, vec![ANN]);
+      assert_eq!(tracker.mark(ANN), Some(MUTE));
+   }
+
+   #[test]
+   fn words_match_the_original() {
+      assert_eq!(notice("Ann", Fake { deaf: true, ..MUTE }), "Ann is faking mute & deafen but still talking.");
+      assert_eq!(notice("Ann", Fake { video: true, ..Fake::default() }), "Ann is faking camera.");
+      assert_eq!(subtitle_user("user 42 · SSRC 9"), Some(42));
+      assert_eq!(subtitle_user("SSRC 9"), None);
    }
 }

@@ -1,0 +1,1 @@
+- **Solo Audio:** works like the old one again: a Solo Audio Control panel with Solo Status, Manage Groups and Audio Settings, named groups with their own volume, a background volume, keep friends audible, and Audio Groups in people's menus. Named groups replace the single Solo group.

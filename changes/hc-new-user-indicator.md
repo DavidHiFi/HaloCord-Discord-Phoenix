@@ -1,0 +1,1 @@
+- **New User Indicator:** leaves bots alone, as in the original.

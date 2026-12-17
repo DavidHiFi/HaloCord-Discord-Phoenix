@@ -78,7 +78,7 @@ use sunbird_sdk::{
 enum ButtonPlace {
    #[choice(value = "chatbar", label = "By the message box")]
    ChatBar,
-   #[choice(value = "headerbar", label = "In the channel header")]
+   #[choice(value = "headerbar", label = "In the title bar")]
    HeaderBar,
    #[choice(value = "disabled", label = "Nowhere")]
    Hidden,
@@ -160,6 +160,15 @@ fn look(on: bool) -> Component {
    })
 }
 
+/// The title bar is where HaloCord put header buttons. A Sunbird without that row has the channel
+/// header.
+fn attach(slot: Slot, title_bar: bool, node: &Node) -> Result<Mounted, sunbird::plugin::ui::UiError> {
+   if title_bar && let Ok(mounted) = mount("title-bar", node) {
+      return Ok(mounted);
+   }
+   mount(slot.name(), node)
+}
+
 impl State {
    fn set(&mut self, on: bool) {
       self.on = on;
@@ -181,7 +190,7 @@ impl State {
          ButtonPlace::Hidden => return,
       };
       match Node::create(BUTTON, &look(self.on)) {
-         Ok(node) => match mount(slot.name(), &node) {
+         Ok(node) => match attach(slot, matches!(location, ButtonPlace::HeaderBar), &node) {
             Ok(mounted) => self.button = Some((node, mounted)),
             Err(err) => write(Level::Info, &format!("no lock button: {}", err.name())),
          },
@@ -261,7 +270,7 @@ struct EncryptedMessage;
    settings: Options,
    grants: [messages, rewrite, discord_write],
    description: "Scramble your messages so only people with this plugin can read them, and unscramble theirs",
-   version: "0.1.1",
+   version: "0.1.2",
    author: "HaloCord (from TestCord's EncryptedMessage by Nightcord and x2b)",
    enabled: false,
 )]

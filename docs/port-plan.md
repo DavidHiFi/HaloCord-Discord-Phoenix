@@ -60,7 +60,7 @@ Left out for now:
 - CustomDNS: needs native networking inside Discord, which plugins cannot reach.
 - CursorMacOS: changes the cursors of the whole PC, not Discord, so it does not belong in a Discord plugin.
 - Not ported on purpose, because they track people, run the account like a bot, send automated or mass messages, or handle tokens: AntiDeleteMessage, AntiNameChange, AntiNickname, AutoNickname, ApiSniper, AutoBanMenu, AutoChannelReact, AutoReact, AutoDeleteDMs, AutoMessageSender, AutoRedeem, AutoReplyContent, DMAway, BetterGodMode, ClanSwitcher, ContextLarp, DsaWarnings and DXTokenImporter.
-- Clone Emoji parts: sticker cloning needs a multipart upload (change AI); editing or removing from the emoji picker needs a picker menu target (change AJ); removing from frequently used needs a settings write (change AK).
+- Expression Manager parts: sticker cloning needs a form upload with named fields (change AI); a menu inside the emoji picker needs a picker menu target (change AJ); removing from frequently used needs a settings write (change AK).
 
 ## Vencord and Equicord ports (porter-1)
 
@@ -249,11 +249,14 @@ Rows the triage in `docs/handoff/triage-2026-12-10.md` found buildable with fork
 - Find Reply (`plugins/hc-find-reply`): Find reply message row; pages forward 100 messages at a time until one replies to it (or pings its author, a setting), then `navigate`. The original's hide-the-row-when-no-reply needs a sync answer the row can't give, so the row always shows and says when there is none.
 - Direct Message Opener (`plugins/hc-direct-message-opener`): a header or account button and `/opendm`; a small dialog takes a user ID or mention, `POST /users/@me/channels` opens the DM and `navigate` shows it.
 - Last Active (`plugins/hc-last-active`): Last message on people (this channel or this server) and Your last message here on channels, through Discord's message search, then `navigate`.
-- Follow User (switched off, `plugins/hc-follow-user`): Follow and Unfollow rows on people; the voice tracker sees where the followed person goes and `voice join` follows, with settings to join right away, only follow while in voice, and leave with them. One person at a time, kept in the `followUserId` setting.
-- Solo Audio (`plugins/hc-solo-audio`): Solo and Stop solo rows on people, through `voice solo`, which mutes everyone else on this device only. The original's control panel by mute and its group solo are not ported.
-- Random Voice (switched off, `plugins/hc-random-voice`): a dice button by mute and deafen joins a random voice channel the tracker knows, limited by server list and fewest or most people.
+- Follow User (switched off, `plugins/hc-follow-user`): Follow, Unfollow, Pin and Unpin rows on people, the original's follow window behind a button by your name, and its header button; the voice tracker sees where the followed person goes and `voice join` follows. Every original setting is kept. One person at a time, kept in the `followUserId` setting.
+- Random Voice (`plugins/hc-random-voice`): a dice button by mute and deafen joins a random voice channel that passes the original's filters. The right-click server checklist is not ported: the server ids are typed in the settings instead.
+- Solo Audio (`plugins/hc-solo-audio`): the original's Solo Audio Control panel, named groups with their own volume, background volume and keep friends audible. Its quick menu on the button needs a right-click, which mounted buttons do not report, so everything in it is in the panel.
+- View Icons (`plugins/hc-view-icons`): avatar, server avatar, decoration, server icon and banner rows with the original's format and size settings. Group DM icons have no menu a plugin can add to.
+- Send Timestamps (`plugins/hc-send-timestamps`): the original's picker and `replaceMessageContents`.
 - Anti Move, AntiMoveDeco (switched off, `plugins/hc-anti-move`): watches your own outgoing voice changes (`gateway_send` op 4); a move or disconnect of your seat without one in the last 4 seconds is undone with `voice join`, at most 3 times a minute.
-- Voice Rejoin (switched off, `plugins/hc-voice-rejoin`): writes down your voice channel every 10 seconds and forgets it when you leave; on start it rejoins within the time limit (15 minutes by default, DM calls only as a setting). The original's "don't rejoin a call that ended" is not ported.
+- Voice Rejoin (`plugins/hc-voice-rejoin`): remembers your voice channel and rejoins it after a restart, with the original's delay, time limit, ended-call and DM-only settings.
+- Voice Fake Detector (`plugins/hc-voice-fake-detector`): a ghost in the member list and a notification for a faked mute, deafen or camera. The marks on voice channel rows and profiles need a loader decoration there, which does not exist yet.
 - Follow Majority (switched off, `plugins/hc-follow-majority`): remembers who shared your channel and moves you when a set share of them (75% by default, at least 2) sit in one other channel of the same server.
 - Auto camera off (`plugins/hc-mod-alert` 0.2.0): a Turn my camera off setting on Mod alert; when staff you get notices for joins and your camera is on, `voice camera-off` turns it off.
 - Custom RPC (switched off, `plugins/hc-custom-rpc`): an activity built from settings (kind, two lines, two pictures with tips, two buttons, a timer) shown through `show-activity` under the app ID you give. The original's preview card and Twitch streaming kind are not ported.
@@ -306,7 +309,7 @@ From the p10 list (statuscommand to ZIPplus). Quest Completer was already ported
 - Hook, accroche (`plugins/hc-accroche`, switched off): a person's menu hooks them, and they are moved back to your channel when they change channels, or you change yours; anchoring returns you to their channel when you are moved, on the events and a five-second check. Every original setting is kept, with waits in seconds.
 - AntiSnitch (`plugins/hc-anti-snitch`): the original's built-in list of watched ids is not shipped; yours comes from the settings or a person's menu, stored on this device. Joins and typing in your open chat alarm, with the original volume and typing settings (typing alerts are throttled per person, which the web original did not need because its toasts replaced each other).
 - AutoDeco (`plugins/hc-auto-deco`, switched off): a person's menu picks the one person; when they join your voice channel you leave it.
-- Auto Jump to Message (`plugins/hc-auto-jump-to-message`): RPC_NOTIFICATION_CREATE jumps to its chat unless muted. The unfocused-only setting cannot read true window focus (no fork query yet), so it currently means "unless that chat is already open".
+- Auto Jump to Message (`plugins/hc-auto-jump-to-message`): a desktop notification jumps to its chat unless the chat, its category or its server is muted. Plugins can't read window focus, so the unfocused-only setting means "unless that chat is already open".
 
 ## Swarm 40 p06 ports, batch 3 (13 December 2026)
 

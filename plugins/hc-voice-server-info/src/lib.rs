@@ -61,8 +61,8 @@ struct Options {
    notify: bool,
    #[setting(
       key = "showIcon",
-      title = "Button in the header",
-      description = "Show a Voice Server Info button at the top right of the channel header",
+      title = "Button in the title bar",
+      description = "Show a Voice Server Info button at the top right, beside the window buttons",
       default = true
    )]
    icon:   bool,
@@ -183,7 +183,7 @@ fn sync_button(options: &Options) {
       disabled: false,
    });
    match Node::create(Hook::Button as u32, &look)
-      .and_then(|node| mount(Slot::HeaderActions.name(), &node))
+      .and_then(|node| mount("title-bar", &node).or_else(|_| mount(Slot::HeaderActions.name(), &node)))
    {
       Ok(mounted) => STATE.with_borrow_mut(|state| state.button = Some(mounted)),
       Err(err) => toast(&format!("Voice Server Info has no button: {}", err.name())),
@@ -227,7 +227,7 @@ struct VoiceServerInfo;
    settings: Options,
    grants: [gateway, http],
    description: "Shows the address, place and owner of the voice server you are connected to",
-   version: "0.1.1",
+   version: "0.1.2",
    author: "DavidHiFi",
    enabled: false,
 )]

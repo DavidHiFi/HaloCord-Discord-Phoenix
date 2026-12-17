@@ -46,7 +46,7 @@ function fetchLike(url, init = {}) {
 }
 
 /** A pretend Phoenix with one voice call's worth of state. */
-function pretendClient({ port, commands = COMMANDS, overrides = {} }) {
+function pretendClient({ port, commands = COMMANDS, overrides = {}, extraScreens = [] }) {
   const hooks = {};
   const sent = { 3: [], 4: [], 18: [], 19: [] };
   const calls = [];
@@ -55,7 +55,8 @@ function pretendClient({ port, commands = COMMANDS, overrides = {} }) {
   const logs = [];
   const voice = { guild_id: 'g1', channel_id: null, self_mute: false, self_deaf: false, self_video: false };
   const send = (op, d) => {
-    const out = hooks[op] ? hooks[op](JSON.parse(JSON.stringify(d))) : d;
+    // A hook that returns nothing leaves the message as it was.
+    const out = (hooks[op] && hooks[op](JSON.parse(JSON.stringify(d)))) || d;
     sent[op].push(out);
     return out;
   };
@@ -64,7 +65,10 @@ function pretendClient({ port, commands = COMMANDS, overrides = {} }) {
     { id: 'screen:main', name: 'Main', bounds: { x: 0, y: 0, width: 2560, height: 1440 } },
     { id: 'screen:left', name: 'Left', bounds: { x: -1920, y: 0, width: 1920, height: 1080 } },
     { id: 'screen:right', name: 'Right', bounds: { x: 2560, y: 0, width: 1920, height: 1080 } },
+    ...extraScreens,
   ];
+  // What Sunbird's loader does: the set source steers the next start only.
+  let nextSource = null;
   const run = {
     hello: () => ({ commands }),
     voice_state: () => ({ ...voice }),
@@ -78,7 +82,12 @@ function pretendClient({ port, commands = COMMANDS, overrides = {} }) {
     start_camera: () => { voice.self_video = true; sendVoice(); return null; },
     stop_camera: () => { voice.self_video = false; sendVoice(); return null; },
     leave_voice: () => { voice.channel_id = null; sendVoice(); return null; },
-    start_stream: (args) => { send(18, { type: 'guild', guild_id: voice.guild_id, channel_id: voice.channel_id, source: args.source_id }); return null; },
+    set_video_source: (args) => { nextSource = args.id; return {}; },
+    start_stream: () => {
+      send(18, { type: 'guild', guild_id: voice.guild_id, channel_id: voice.channel_id, source: nextSource || 'screen:main' });
+      nextSource = null;
+      return null;
+    },
     stop_stream: () => { send(19, { stream_key: 'x' }); return null; },
     ...overrides,
   };
@@ -101,7 +110,8 @@ function pretendClient({ port, commands = COMMANDS, overrides = {} }) {
       me: async () => ({ id: '42' }),
       async command(name, args) {
         calls.push([name, args]);
-        if (!commands.includes(name) && name !== 'hello') throw new Error(`unknown variant \`${name}\``);
+        // set_video_source is Sunbird's own, so Discord's list never has it.
+        if (!commands.includes(name) && name !== 'hello' && name !== 'set_video_source') throw new Error(`unknown variant \`${name}\``);
         const fn = run[name];
         if (!fn) throw new Error(`unknown variant \`${name}\``);
         return fn(args || {});
@@ -169,12 +179,12 @@ test('real keys use the client\'s own commands', async (t) => {
   // Screens: slot 1 is left of the main screen, 2 the main one, 3 the right, 4 none.
   const left = await bridge.press('screen-1');
   assert.ok(left.ok, left.error);
-  assert.deepStrictEqual(plain(client.calls.filter(([n]) => n === 'start_stream').pop()[1]), { source_id: 'screen:left' });
+  assert.strictEqual(client.sent[18].at(-1).source, 'screen:left');
   let view = bridge.view();
   assert.deepStrictEqual(view.screens.map((s) => [s.present, s.active]), [[true, true], [true, false], [true, false], [false, false]]);
   // Another screen key jumps to that screen.
   assert.ok((await bridge.press('screen-3')).ok);
-  assert.deepStrictEqual(plain(client.calls.filter(([n]) => n === 'start_stream').pop()[1]), { source_id: 'screen:right' });
+  assert.strictEqual(client.sent[18].at(-1).source, 'screen:right');
   // The same key again stops sharing.
   assert.ok((await bridge.press('screen-3')).ok);
   view = bridge.view();
@@ -187,6 +197,49 @@ test('real keys use the client\'s own commands', async (t) => {
   assert.ok(!client.calls.some(([n]) => /^disconnect$|logout|close/i.test(n)));
   const again = await bridge.press('leave');
   assert.ok(again.ok);
+});
+
+const TOP = { id: 'screen:top', name: 'Top', bounds: { x: 321, y: -1080, width: 1920, height: 1080 } };
+const SLOTS = ['screen:left', 'screen:main', 'screen:right', 'screen:top'];
+
+test('each screen key shares its own screen and stops it again', async (t) => {
+  const { bridge, client } = await setup(t, { extraScreens: [TOP] });
+  for (const [index, source] of SLOTS.entries()) {
+    const key = `screen-${index + 1}`;
+    const started = await bridge.press(key);
+    assert.ok(started.ok, started.error);
+    assert.strictEqual(client.sent[18].at(-1).source, source);
+    assert.deepStrictEqual(plain(bridge.view().screens.map((s) => s.active)), SLOTS.map((each) => each === source));
+    assert.ok((await bridge.press(key)).ok);
+    assert.strictEqual(bridge.view().sharing, false);
+  }
+  assert.deepStrictEqual([client.sent[18].length, client.sent[19].length], [4, 4]);
+});
+
+test('a screen key waits for a slow stop before it jumps', async (t) => {
+  let client;
+  const made = await setup(t, {
+    extraScreens: [TOP],
+    overrides: { stop_stream: () => { setTimeout(() => client.send(19, { stream_key: 'x' }), 300); return null; } },
+  });
+  client = made.client;
+  assert.ok((await made.bridge.press('screen-1')).ok);
+  assert.ok((await made.bridge.press('screen-4')).ok);
+  await sleep(500);
+  assert.strictEqual(client.sent[18].at(-1).source, 'screen:top');
+  await made.bridge.press('refresh');
+  assert.deepStrictEqual(plain(made.bridge.view().screens.map((s) => s.active)), [false, false, false, true]);
+});
+
+test('a loader that cannot choose a screen shares nothing from a screen key', async (t) => {
+  const { bridge, client } = await setup(t, {
+    overrides: { set_video_source: () => { throw new Error('unknown variant `set_video_source`'); } },
+  });
+  const pressed = await bridge.press('screen-1');
+  assert.strictEqual(pressed.ok, false);
+  assert.match(pressed.error, /cannot choose a screen/);
+  assert.strictEqual(client.sent[18].length, 0);
+  assert.ok((await bridge.press('share')).ok, 'the plain share key still works');
 });
 
 test('fake mute, deafen and camera change only what others see', async (t) => {

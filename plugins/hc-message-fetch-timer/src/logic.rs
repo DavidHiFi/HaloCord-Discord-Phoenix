@@ -10,6 +10,19 @@ pub fn took(ms: u64, show_ms: bool) -> Option<String> {
    (seconds > 0).then(|| format!("{seconds}s"))
 }
 
+/// How long ago, in the largest whole unit: `2 minutes ago`, or `just now`.
+#[must_use]
+pub fn ago(ms: u64) -> String {
+   let seconds = ms / 1000;
+   for (size, unit) in [(86_400, "day"), (3_600, "hour"), (60, "minute")] {
+      let count = seconds / size;
+      if count > 0 {
+         return format!("{count} {unit}{} ago", if count > 1 { "s" } else { "" });
+      }
+   }
+   "just now".to_owned()
+}
+
 /// `#rgb`, `#rrggbb` or `#aarrggbb` as ARGB.
 #[must_use]
 pub fn color(text: &str) -> Option<u32> {
@@ -35,6 +48,13 @@ mod tests {
       assert_eq!(took(850, true).unwrap(), "850ms");
       assert_eq!(took(1_600, false).unwrap(), "2s");
       assert_eq!(took(400, false), None);
+   }
+
+   #[test]
+   fn ages() {
+      assert_eq!(ago(59_000), "just now");
+      assert_eq!(ago(60_000), "1 minute ago");
+      assert_eq!(ago(2 * 86_400_000), "2 days ago");
    }
 
    #[test]

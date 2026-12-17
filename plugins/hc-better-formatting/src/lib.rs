@@ -45,9 +45,9 @@ use sunbird_sdk::Slot;
 enum Location {
    #[choice(value = "chatbar", label = "Beside the message box")]
    ChatBar,
-   #[choice(value = "headerbar", label = "In the channel's header bar")]
+   #[choice(value = "headerbar", label = "In the title bar")]
    HeaderBar,
-   #[choice(value = "channeltoolbar", label = "In the channel toolbar (the header bar here)")]
+   #[choice(value = "channeltoolbar", label = "In the channel header")]
    ChannelToolbar,
    #[choice(value = "disabled", label = "Nowhere")]
    Disabled,
@@ -156,7 +156,7 @@ struct Options {
    #[setting(
       key = "location",
       title = "Where the button goes",
-      description = "Beside the message box, or in the channel's header bar",
+      description = "Beside the message box, in the title bar, or in the channel header",
       default = Location::ChatBar
    )]
    location:    Location,
@@ -206,7 +206,7 @@ impl Options {
 struct State {
    rules:  Rules,
    _send:  SendHook,
-   slot:   Option<Slot>,
+   place:  Option<(Slot, bool)>,
    button: Option<Mounted>,
 }
 
@@ -214,20 +214,30 @@ thread_local! {
    static STATE: RefCell<Option<State>> = const { RefCell::new(None) };
 }
 
-/// Where the button goes, or none.
-fn place(options: &Options) -> Option<Slot> {
+/// Where the button goes and whether the title bar is wanted, or none.
+fn place(options: &Options) -> Option<(Slot, bool)> {
    if !options.show_button {
       return None;
    }
    match options.location {
-      Location::ChatBar => Some(Slot::ComposerActions),
-      Location::HeaderBar | Location::ChannelToolbar => Some(Slot::HeaderActions),
+      Location::ChatBar => Some((Slot::ComposerActions, false)),
+      Location::HeaderBar => Some((Slot::HeaderActions, true)),
+      Location::ChannelToolbar => Some((Slot::HeaderActions, false)),
       Location::Disabled => None,
    }
 }
 
-fn button(slot: Option<Slot>) -> Option<Mounted> {
-   let slot = slot?;
+/// The title bar is where HaloCord put header buttons. A Sunbird without that row has the channel
+/// header.
+fn attach(slot: Slot, title_bar: bool, node: &Node) -> Result<Mounted, sunbird::plugin::ui::UiError> {
+   if title_bar && let Ok(mounted) = mount("title-bar", node) {
+      return Ok(mounted);
+   }
+   mount(slot.name(), node)
+}
+
+fn button(place: Option<(Slot, bool)>) -> Option<Mounted> {
+   let (slot, title_bar) = place?;
    let made = Node::create(0, &Component::Button(Button {
       // The header bar shows the label on hover and draws only Discord's own
       // icons; the message box row shows the label itself.
@@ -237,7 +247,7 @@ fn button(slot: Option<Slot>) -> Option<Mounted> {
       active:   false,
       disabled: false,
    }))
-   .and_then(|node| mount(slot.name(), &node));
+   .and_then(|node| attach(slot, title_bar, &node));
    made
       .inspect_err(|err| {
          write(Level::Info, &format!("hc-better-formatting: no button: {}", err.name()));
@@ -346,18 +356,18 @@ struct BetterFormatting;
    settings: Options,
    grants: [messages],
    description: "Write ^^small^^, %%caps%%, ##wide##, &&flip&& and more, or pick a format from the button for the selected text",
-   version: "0.2.1",
+   version: "0.2.2",
    author: "DavidHiFi",
 )]
 impl Plugin for BetterFormatting {
    async fn init() -> Result<(), String> {
       let options = Options::load();
-      let slot = place(&options);
+      let place = place(&options);
       STATE.set(Some(State {
          rules:  options.rules(),
          _send:  hook_send(0),
-         slot,
-         button: button(slot),
+         place,
+         button: button(place),
       }));
       Ok(())
    }
@@ -378,11 +388,11 @@ impl Plugin for BetterFormatting {
       STATE.with_borrow_mut(|state| {
          if let Some(state) = state {
             state.rules = options.rules();
-            let slot = place(&options);
-            if slot != state.slot {
+            let place = place(&options);
+            if place != state.place {
                state.button = None;
-               state.slot = slot;
-               state.button = button(slot);
+               state.place = place;
+               state.button = button(place);
             }
          }
       });

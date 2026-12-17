@@ -47,6 +47,13 @@ pub fn from_base64(text: &str) -> Option<Vec<u8>> {
    Some(out)
 }
 
+/// The GIFs of `wanted` that are not in `have`.
+#[must_use]
+pub fn missing(have: &[Gif], wanted: &[Gif]) -> Vec<Gif> {
+   let known: std::collections::HashSet<&str> = have.iter().map(|gif| gif.url.as_str()).collect();
+   wanted.iter().filter(|gif| !known.contains(gif.url.as_str())).cloned().collect()
+}
+
 /// `bytes` as standard, padded base64.
 #[must_use]
 pub fn to_base64(bytes: &[u8]) -> String {
@@ -259,6 +266,12 @@ mod tests {
          format: 2,
          order,
       }
+   }
+
+   #[test]
+   fn finds_the_gifs_that_did_not_stick() {
+      let have = [sample("a", 1)];
+      assert_eq!(missing(&have, &[sample("a", 9), sample("b", 2)]), [sample("b", 2)]);
    }
 
    #[test]

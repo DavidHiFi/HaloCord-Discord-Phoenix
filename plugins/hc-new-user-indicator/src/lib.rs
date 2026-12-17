@@ -1,9 +1,19 @@
 mod logic;
 
-use std::cell::RefCell;
+use std::{
+   cell::RefCell,
+   collections::HashMap,
+};
 
 use sunbird::plugin::{
-   host::now,
+   host::{
+      defer,
+      now,
+   },
+   stores::{
+      Cell,
+      sql,
+   },
    ui::{
       Decorator,
       Glyph,
@@ -75,9 +85,16 @@ const SPROUT: &str = r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 
 enum Hook {
    Chat,
    Lists,
+   /// Looks up whether a young account is a bot.
+   Bot,
 }
 
+/// Accounts looked up before the list starts over.
+const KEPT: usize = 4096;
+
 thread_local! {
+   /// Whether each young account is a bot, `None` while its row is read.
+   static BOTS: RefCell<HashMap<u64, Option<bool>>> = RefCell::new(HashMap::new());
    static DECORATORS: RefCell<Vec<Decorator>> = const { RefCell::new(Vec::new()) };
 }
 
@@ -102,13 +119,28 @@ fn place(options: &Options) -> Result<(), String> {
    Ok(())
 }
 
+/// Whether `user` is a bot, asking for a look-up the first time.
+fn is_bot(user: u64) -> Option<bool> {
+   BOTS.with_borrow_mut(|bots| {
+      if let Some(bot) = bots.get(&user) {
+         return *bot;
+      }
+      if bots.len() >= KEPT {
+         bots.clear();
+      }
+      bots.insert(user, None);
+      defer(Hook::Bot.into(), user);
+      None
+   })
+}
+
 struct NewUserIndicator;
 
 #[sunbird_sdk::plugin(
    settings: Options,
-   grants: [],
+   grants: [gateway],
    description: "Marks accounts made in the last few days beside their name in chat and in member lists",
-   version: "0.1.0",
+   version: "0.2.0",
    author: "DavidHiFi",
    tags: Hook,
 )]
@@ -129,9 +161,34 @@ impl Plugin for NewUserIndicator {
       }
    }
 
+   async fn deferred(tag: Hook, user: u64) {
+      if !matches!(tag, Hook::Bot) {
+         return;
+      }
+      let row = sql(
+         "SELECT coalesce(json_extract(CAST(v AS TEXT), '$.bot'), 0) FROM users WHERE k = ?".to_owned(),
+         vec![format!("{user:020}")],
+      )
+      .await;
+      let bot = row.is_ok_and(|rows| {
+         matches!(rows.rows.first().and_then(|row| row.first()), Some(Cell::Integer(bot)) if *bot != 0)
+      });
+      BOTS.with_borrow_mut(|bots| bots.insert(user, Some(bot)));
+      if !bot {
+         DECORATORS.with_borrow(|all| {
+            for decorator in all {
+               decorator.invalidate(Some(user));
+            }
+         });
+      }
+   }
+
    fn render(_tag: Hook, id: u64) -> Option<Rendered> {
       let options = Options::load();
       let age = logic::young(id, now(), options.days)?;
+      if is_bot(id) != Some(false) {
+         return None;
+      }
       let color = logic::color(&options.color).unwrap_or(GREEN);
       let mut text = options.label.trim().to_owned();
       if options.show_age {

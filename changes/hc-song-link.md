@@ -1,0 +1,1 @@
+- **Song Link:** shows the song and links to each service under the message, adds /musiclink, a switch for each service, and opening Spotify and Apple Music in their desktop apps.

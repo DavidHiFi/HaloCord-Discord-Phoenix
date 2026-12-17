@@ -1,0 +1,1 @@
+- **Custom RPC:** new Show Custom RPC switch that hides the activity without losing what you wrote.
