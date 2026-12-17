@@ -75,7 +75,7 @@ const ICON: &str = r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24
 
 #[derive(Clone, Copy, PartialEq, Eq, sunbird_sdk::Choice)]
 enum Spot {
-   #[choice(value = "header", label = "Channel header, by the inbox")]
+   #[choice(value = "header", label = "Title bar, by the window buttons")]
    Header,
    #[choice(value = "account", label = "Account panel, by mute and deafen")]
    Account,
@@ -88,7 +88,7 @@ struct Options {
    #[setting(
       key = "spot",
       title = "Where the button goes",
-      description = "HaloCord put it in the top right, next to the inbox",
+      description = "HaloCord put it in the title bar, at the top right",
       default = Spot::Header
    )]
    spot:     Spot,
@@ -129,6 +129,14 @@ thread_local! {
    static STOPPED: Cell<bool> = const { Cell::new(false) };
 }
 
+/// A header button goes in the title bar, or the channel header on a Sunbird without that row.
+fn attach(slot: Slot, node: &Node) -> Result<Mounted, sunbird::plugin::ui::UiError> {
+   if matches!(slot, Slot::HeaderActions) && let Ok(mounted) = mount("title-bar", node) {
+      return Ok(mounted);
+   }
+   mount(slot.name(), node)
+}
+
 fn place(slot: Slot) -> Option<Mounted> {
    Node::create(OPEN, &Component::Button(Button {
       label:    "Remove friends".to_owned(),
@@ -142,7 +150,7 @@ fn place(slot: Slot) -> Option<Mounted> {
       active:   false,
       disabled: false,
    }))
-   .and_then(|node| mount(slot.name(), &node))
+   .and_then(|node| attach(slot, &node))
    .inspect_err(|err| {
       write(Level::Info, &format!("hc-bulk-friend-remove: no button: {}", err.name()));
    })
@@ -487,7 +495,7 @@ struct BulkFriendRemove;
    grants: [discord_read, discord_write],
    description: "A button that lists your friends with tick boxes and removes the ticked ones",
    warning: "Removing friends can't be undone. You would have to send them new friend requests.",
-   version: "0.1.1",
+   version: "0.1.2",
    author: "DavidHiFi",
    enabled: false,
 )]

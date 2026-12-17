@@ -46,9 +46,9 @@ const TWEAK: &str = "ctrl-enter-send";
 enum Location {
    #[choice(value = "chatbar", label = "Beside the message box")]
    ChatBar,
-   #[choice(value = "headerbar", label = "In the channel header bar")]
+   #[choice(value = "headerbar", label = "In the title bar")]
    HeaderBar,
-   #[choice(value = "channeltoolbar", label = "In the channel toolbar (the header bar here)")]
+   #[choice(value = "channeltoolbar", label = "In the channel header")]
    ChannelToolbar,
    #[choice(value = "disabled", label = "Nowhere")]
    Disabled,
@@ -70,14 +70,14 @@ struct Options {
    #[setting(
       key = "location",
       title = "Where the button goes",
-      description = "Beside the message box, in the channel header, or nowhere",
+      description = "Beside the message box, in the title bar, in the channel header, or nowhere",
       default = Location::ChatBar
    )]
    location:   Location,
    #[setting(
       key = "showIcon",
       title = "Show the button beside the message box",
-      description = "Only for the message box spot. The header button always shows",
+      description = "Only for the message box spot. The title bar and channel header buttons always show",
       default = false
    )]
    show_icon:  bool,
@@ -149,6 +149,15 @@ fn hold(on: bool) {
    });
 }
 
+/// The title bar is where HaloCord put header buttons. A Sunbird without that row has the channel
+/// header.
+fn attach(slot: Slot, title_bar: bool, node: &Node) -> Result<Mounted, sunbird::plugin::ui::UiError> {
+   if title_bar && let Ok(mounted) = mount("title-bar", node) {
+      return Ok(mounted);
+   }
+   mount(slot.name(), node)
+}
+
 fn sync_button(options: &Options) {
    STATE.with_borrow_mut(|state| {
       state.button = None;
@@ -159,7 +168,7 @@ fn sync_button(options: &Options) {
       };
       let made = Node::create(Hook::Button.into(), &look(options.is_enabled))
          .map_err(|err| err.name().to_owned())
-         .and_then(|node| mount(slot.name(), &node).map(|mounted| (node, mounted)).map_err(|err| err.name().to_owned()));
+         .and_then(|node| attach(slot, matches!(options.location, Location::HeaderBar), &node).map(|mounted| (node, mounted)).map_err(|err| err.name().to_owned()));
       match made {
          Ok(button) => state.button = Some(button),
          Err(err) => write(Level::Info, &format!("hc-compose-mode: no button: {err}")),
@@ -182,7 +191,7 @@ struct ComposeMode;
    settings: Options,
    grants: [],
    description: "Enter starts a new line instead of sending; Ctrl+Enter sends",
-   version: "0.1.1",
+   version: "0.1.2",
    author: "HaloCord (from TestCord's ComposeMode)",
 )]
 impl Plugin for ComposeMode {

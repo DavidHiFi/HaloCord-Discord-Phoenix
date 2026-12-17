@@ -90,7 +90,7 @@ struct Options {
    reactions: bool,
    #[setting(key = "maxMessages", title = "Most messages", description = "Stop after this many of the newest messages. 0 saves the whole chat", default = 0.0)]
    most:      f64,
-   #[setting(key = "button", title = "Show the button", description = "Put an export button in the chat header", default = true)]
+   #[setting(key = "button", title = "Show the button", description = "Put an export button in the title bar", default = true)]
    button:    bool,
    #[setting(key = "command", title = "Add /exportdm", description = "Export the open chat by command, with an optional file type", default = true)]
    command:   bool,
@@ -126,8 +126,8 @@ fn button(wanted: bool) -> Option<(Node, Mounted)> {
    });
    Node::create(BUTTON, &look)
       .map_err(|err| err.name().to_owned())
-      .and_then(|node| mount(Slot::HeaderActions.name(), &node).map(|mounted| (node, mounted)).map_err(|err| err.name().to_owned()))
-      .inspect_err(|err| write(Level::Info, &format!("hc-export-dm: no header button: {err}")))
+      .and_then(|node| mount("title-bar", &node).or_else(|_| mount(Slot::HeaderActions.name(), &node)).map(|mounted| (node, mounted)).map_err(|err| err.name().to_owned()))
+      .inspect_err(|err| write(Level::Info, &format!("hc-export-dm: no title bar button: {err}")))
       .ok()
 }
 
@@ -319,7 +319,7 @@ struct ExportDm;
    settings: Options,
    grants: [discord_read],
    description: "Save a DM or channel as a web page, text, markdown, JSON or spreadsheet file",
-   version: "0.1.1",
+   version: "0.1.2",
    author: "HaloCord (from TestCord's ExportDM)",
 )]
 impl Plugin for ExportDm {

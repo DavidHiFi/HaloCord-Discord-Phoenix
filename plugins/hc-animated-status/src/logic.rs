@@ -8,6 +8,12 @@ pub struct Status {
    pub emoji: String,
 }
 
+/// The words that show over the button.
+#[must_use]
+pub const fn label(running: bool) -> &'static str {
+   if running { "Animated Status: Running" } else { "Animated Status: Stopped" }
+}
+
 /// Reads the list: one status per line, with an optional emoji before a `|`, like `🎮 | Gaming`.
 #[must_use]
 pub fn parse(text: &str) -> Vec<Status> {
@@ -94,6 +100,12 @@ pub fn encode(status: &Status, created_at: u64) -> Vec<u8> {
 #[cfg(test)]
 mod tests {
    use super::*;
+
+   #[test]
+   fn names_the_state() {
+      assert_eq!(label(true), "Animated Status: Running");
+      assert_eq!(label(false), "Animated Status: Stopped");
+   }
 
    #[test]
    fn parses_lines() {

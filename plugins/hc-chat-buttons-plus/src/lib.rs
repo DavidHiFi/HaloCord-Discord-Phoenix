@@ -116,12 +116,12 @@ fn define() {
       Spec {
          key: LOCATION.to_owned(),
          title: "Where the buttons go".to_owned(),
-         description: Some("Beside the message box, in the channel header, or nowhere".to_owned()),
+         description: Some("Beside the message box, in the title bar, in the channel header, or nowhere".to_owned()),
          kind: Kind::Select(SettingSelect {
             options: vec![
                place("chatbar", "Beside the message box"),
-               place("headerbar", "In the channel header bar"),
-               place("channeltoolbar", "In the channel toolbar (the header bar here)"),
+               place("headerbar", "In the title bar"),
+               place("channeltoolbar", "In the channel header"),
                place("disabled", "Nowhere"),
             ],
             default: "chatbar".to_owned(),
@@ -161,6 +161,15 @@ fn slot_for(place: &str) -> Option<Slot> {
    }
 }
 
+/// The title bar is where HaloCord put header buttons. A Sunbird without that row has the channel
+/// header.
+fn attach(slot: Slot, title_bar: bool, node: &Node) -> Result<Mounted, sunbird::plugin::ui::UiError> {
+   if title_bar && let Ok(mounted) = mount("title-bar", node) {
+      return Ok(mounted);
+   }
+   mount(slot.name(), node)
+}
+
 /// Puts every switched-on button where the location setting says.
 fn sync_buttons() {
    let place = text_of(LOCATION, "chatbar");
@@ -182,7 +191,7 @@ fn sync_buttons() {
             disabled: false,
          });
          match Node::create(BUTTONS + index as u32, &look)
-            .and_then(|node| mount(slot.name(), &node).map(|mounted| (node, mounted)))
+            .and_then(|node| attach(slot, place == "headerbar", &node).map(|mounted| (node, mounted)))
          {
             Ok(pair) => made.push(pair),
             Err(err) => write(Level::Info, &format!("hc-chat-buttons-plus: button {} refused: {}", entry.label, err.name())),
@@ -333,7 +342,7 @@ struct ChatButtonsPlus;
    platform: "desktop",
    grants: [discord_write],
    description: "Your own buttons that each send a message you choose",
-   version: "0.1.0",
+   version: "0.1.1",
    author: "HaloCord (from TestCord's ChatButtonsPlus)",
 )]
 impl Plugin for ChatButtonsPlus {

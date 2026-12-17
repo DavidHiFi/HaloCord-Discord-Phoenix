@@ -136,12 +136,12 @@ fn define() {
       Spec {
          key: LOCATION.to_owned(),
          title: "Where the button goes".to_owned(),
-         description: Some("Beside the message box, in the channel header, or nowhere".to_owned()),
+         description: Some("Beside the message box, in the title bar, in the channel header, or nowhere".to_owned()),
          kind: Kind::Select(SettingSelect {
             options: vec![
                place("chatbar", "Beside the message box"),
-               place("headerbar", "In the channel header bar"),
-               place("channeltoolbar", "In the channel toolbar (the header bar here)"),
+               place("headerbar", "In the title bar"),
+               place("channeltoolbar", "In the channel header"),
                place("disabled", "Nowhere"),
             ],
             default: "chatbar".to_owned(),
@@ -213,6 +213,15 @@ fn look(running: bool) -> Component {
    })
 }
 
+/// The title bar is where HaloCord put header buttons. A Sunbird without that row has the channel
+/// header.
+fn attach(slot: Slot, title_bar: bool, node: &Node) -> Result<Mounted, sunbird::plugin::ui::UiError> {
+   if title_bar && let Ok(mounted) = mount("title-bar", node) {
+      return Ok(mounted);
+   }
+   mount(slot.name(), node)
+}
+
 fn sync_button() {
    let place = text_of(LOCATION, "chatbar");
    STATE.with_borrow_mut(|state| {
@@ -224,7 +233,7 @@ fn sync_button() {
       };
       let made = Node::create(BUTTON, &look(state.running))
          .map_err(|err| err.name().to_owned())
-         .and_then(|node| mount(slot.name(), &node).map(|mounted| (node, mounted)).map_err(|err| err.name().to_owned()));
+         .and_then(|node| attach(slot, place == "headerbar", &node).map(|mounted| (node, mounted)).map_err(|err| err.name().to_owned()));
       match made {
          Ok(button) => state._button = Some(button),
          Err(err) => write(Level::Info, &format!("hc-auto-message-repeater: no button: {err}")),
@@ -532,7 +541,7 @@ struct AutoMessageRepeater;
    platform: "desktop",
    grants: [discord_write],
    description: "Repeats your messages in the open channel on a timer, with filler sentences",
-   version: "0.1.1",
+   version: "0.1.2",
    author: "HaloCord (from TestCord's AutoMessageRepeater)",
    enabled: false,
 )]
