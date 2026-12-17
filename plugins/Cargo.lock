@@ -2008,6 +2008,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "hc-quiet-hours"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
 name = "hc-random-voice"
 version = "0.2.0"
 dependencies = [
@@ -2286,6 +2293,13 @@ dependencies = [
 
 [[package]]
 name = "hc-silence-users"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
+name = "hc-silent-call"
 version = "0.1.0"
 dependencies = [
  "sunbird-sdk",
