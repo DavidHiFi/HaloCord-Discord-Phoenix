@@ -116,6 +116,79 @@ pub const fn deafened_for_me(muted_for_me: bool, video_off_for_me: bool, disable
    muted_for_me && (!disable_video || video_off_for_me)
 }
 
+/// What a button on someone's row does, in the original's order.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Kind {
+   Chat,
+   Mute,
+   Deafen,
+}
+
+/// The buttons that are switched on.
+#[must_use]
+pub fn shown(chat: bool, mute: bool, deafen: bool) -> Vec<Kind> {
+   [(Kind::Chat, chat), (Kind::Mute, mute), (Kind::Deafen, deafen)]
+      .into_iter()
+      .filter_map(|(kind, on)| on.then_some(kind))
+      .collect()
+}
+
+const CHAT: &str = concat!(
+   r#"<path fill="currentColor" d="M12 3C6.5 3 2 6.9 2 11.6c0 2.6 1.4 5 3.6 6.5L5 21.4c-.1.5.4.9.9.7"#,
+   r#"l3.9-1.9c.7.1 1.4.2 2.2.2 5.5 0 10-3.9 10-8.7S17.5 3 12 3Z"/>"#,
+);
+const MIC: &str = concat!(
+   r#"<rect fill="currentColor" x="8.5" y="2" width="7" height="13" rx="3.5"/>"#,
+   r#"<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" "#,
+   r#"d="M5 11.5a7 7 0 0 0 14 0M12 18.5V22"/>"#,
+);
+const HEADPHONES: &str = concat!(
+   r#"<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" "#,
+   r#"d="M3.5 16v-4a8.5 8.5 0 0 1 17 0v4"/>"#,
+   r#"<rect fill="currentColor" x="3" y="13" width="5.5" height="8" rx="2"/>"#,
+   r#"<rect fill="currentColor" x="15.5" y="13" width="5.5" height="8" rx="2"/>"#,
+);
+const SLASH: &str =
+   r#"<path stroke="currentColor" stroke-width="2.5" stroke-linecap="round" d="M3 21 21 3"/>"#;
+
+/// A button's icon, struck through when `cut`.
+#[must_use]
+pub fn icon(kind: Kind, cut: bool) -> String {
+   let art = match kind {
+      Kind::Chat => CHAT,
+      Kind::Mute => MIC,
+      Kind::Deafen => HEADPHONES,
+   };
+   let slash = if cut { SLASH } else { "" };
+   format!(r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">{art}{slash}</svg>"#)
+}
+
+/// How someone stands: on this device, by their own hand, and on the server (mute, deafen)
+/// once Discord said so.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[expect(clippy::struct_excessive_bools, reason = "each one is Discord's own flag")]
+pub struct Look {
+   pub muted:     bool,
+   pub video_off: bool,
+   pub self_mute: bool,
+   pub self_deaf: bool,
+   pub server:    Option<(bool, bool)>,
+}
+
+impl Look {
+   /// Whether the buttons show them as muted and as deafened.
+   #[must_use]
+   pub fn standing(self, me: bool, server: bool, disable_video: bool) -> (bool, bool) {
+      if server {
+         self.server.unwrap_or_default()
+      } else if me {
+         (self.self_mute, self.self_deaf)
+      } else {
+         (self.muted, deafened_for_me(self.muted, self.video_off, disable_video))
+      }
+   }
+}
+
 /// The label of a deafen button, from whether they are deafened for you now.
 #[must_use]
 pub const fn deafen_label(deafened_for_me: bool) -> &'static str {
@@ -302,6 +375,24 @@ mod tests {
       assert_eq!(display_name("amy", None, NameShow::Both), "@amy");
       assert_eq!(display_name("amy", Some(""), NameShow::Global), "@amy");
       assert_eq!(display_name("amy", Some("Amy A"), NameShow::Username), "@amy");
+   }
+
+   #[test]
+   fn the_buttons_keep_the_originals_order() {
+      assert_eq!(shown(true, true, true), vec![Kind::Chat, Kind::Mute, Kind::Deafen]);
+      assert_eq!(shown(false, false, true), vec![Kind::Deafen]);
+      assert!(shown(false, false, false).is_empty());
+      assert!(icon(Kind::Mute, true).len() > icon(Kind::Mute, false).len());
+   }
+
+   #[test]
+   fn who_counts_as_muted() {
+      let look = Look { muted: true, video_off: true, self_deaf: true, ..Look::default() };
+      assert_eq!(look.standing(false, false, true), (true, true));
+      assert_eq!(look.standing(true, false, true), (false, true));
+      assert_eq!(look.standing(false, true, true), (false, false));
+      let look = Look { server: Some((true, false)), ..look };
+      assert_eq!(look.standing(false, true, true), (true, false));
    }
 
    #[test]

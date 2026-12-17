@@ -53,6 +53,7 @@ const LOOP: u32 = 1;
 const NAMES: u32 = 2;
 const COMMAND: u32 = 3;
 const VOICE: u32 = 4;
+const ROWS: u32 = 5;
 /// How often the channel is checked while in voice. Discord's speaking flag flips every 50 ms, so
 /// four looks a second still sees each pause between words of real talk.
 const IN_VOICE_MS: u32 = 250;
@@ -100,6 +101,8 @@ struct Options {
 struct State {
    tracker: Tracker,
    names:   Option<Decorator>,
+   /// The same mark on the rows under a voice channel, where the loader has them.
+   rows:    Option<Decorator>,
    command: Option<Command>,
    hook:    Option<Subscription>,
    /// Display names and picture links already looked up, by user id.
@@ -115,9 +118,9 @@ thread_local! {
 
 fn redraw(users: &[u64]) {
    STATE.with_borrow(|state| {
-      if let Some(names) = &state.names {
+      for marks in [&state.names, &state.rows].into_iter().flatten() {
          for user in users {
-            names.invalidate(Some(*user));
+            marks.invalidate(Some(*user));
          }
       }
    });
@@ -231,7 +234,7 @@ struct VoiceFakeDetector;
    settings: Options,
    grants: [voice, gateway, discord_read, discord_write],
    description: "Flags people in your voice channel who fake their voice state: shown as muted or deafened but still talking, or showing a camera icon without sending video. The mark clears when they leave or genuinely unmute.",
-   version: "0.2.0",
+   version: "0.3.0",
    author: "HaloCord (from TestCord's VoiceFakeDetector)",
    enabled: false,
 )]
@@ -246,6 +249,7 @@ impl Plugin for VoiceFakeDetector {
       STATE.with_borrow_mut(|state| {
          state.hook = Some(hook);
          state.names = Some(names);
+         state.rows = decorate(ROWS, "voice-user", 0).ok();
          state.command = Some(command);
       });
       restart();
@@ -295,10 +299,12 @@ impl Plugin for VoiceFakeDetector {
    }
 
    fn render(tag: u32, id: u64) -> Option<Rendered> {
-      if tag != NAMES {
-         return None;
-      }
-      if !Options::load().member_list {
+      let wanted = match tag {
+         NAMES => Options::load().member_list,
+         ROWS => true,
+         _ => false,
+      };
+      if !wanted {
          return None;
       }
       STATE.with_borrow(|state| state.tracker.mark(id))?;
