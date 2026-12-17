@@ -1641,6 +1641,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "hc-message-notifier"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
+name = "hc-message-reminders"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
 name = "hc-message-statistics"
 version = "0.1.0"
 dependencies = [
