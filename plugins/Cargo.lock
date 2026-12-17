@@ -153,7 +153,7 @@ dependencies = [
 
 [[package]]
 name = "hc-always-trust"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -354,6 +354,14 @@ dependencies = [
 name = "hc-better-formatting"
 version = "0.2.1"
 dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
+name = "hc-better-forwards"
+version = "0.1.0"
+dependencies = [
+ "hcs-logic",
  "sunbird-sdk",
 ]
 
@@ -821,6 +829,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "hc-equitweaks"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
 name = "hc-event-pinner"
 version = "0.1.0"
 dependencies = [
@@ -927,6 +942,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "hc-fix-codeblock-gap"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
 name = "hc-fix-file-extensions"
 version = "0.1.0"
 dependencies = [
@@ -935,7 +957,7 @@ dependencies = [
 
 [[package]]
 name = "hc-fix-images-quality"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -1086,6 +1108,13 @@ dependencies = [
 
 [[package]]
 name = "hc-google-that"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
+name = "hc-gpu-binder"
 version = "0.1.0"
 dependencies = [
  "sunbird-sdk",

@@ -1,0 +1,1 @@
+- **Better Forwards:** new plugin. A forward Discord refuses is sent again as text, and you can stay in the channel after forwarding, forward into the channel you are in, or pick which files and embeds go along.

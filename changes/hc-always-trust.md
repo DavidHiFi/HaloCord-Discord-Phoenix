@@ -1,0 +1,1 @@
+- **Always Trust:** the untrusted domain popup and the dangerous download popup each have their own switch, as in the original.
