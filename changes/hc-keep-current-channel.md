@@ -1,1 +1,0 @@
-- **Keep Current Channel:** 0.1.1 no longer makes Discord say "You don't have access to this link" at start: it only reopens a channel Discord still knows, in the right server, and saves the channel when you move instead of every five seconds.

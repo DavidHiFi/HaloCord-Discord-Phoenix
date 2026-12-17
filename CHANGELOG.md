@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Keep Current Channel:** 0.1.1 no longer makes Discord say "You don't have access to this link" at start: it only reopens a channel Discord still knows, in the right server, and saves the channel when you move instead of every five seconds.
 - **Custom Profile** (new, off at first): change how your own profile looks on your screen only: name, username, pronouns, about me, colours, pictures, Discord badges, Nitro and boost badges, an old username badge and one badge of your own. Nothing is sent to Discord.
 - **Voice VU Meters:** the meter is drawn like the original again: two upright bars with a divider and a peak line, the original green to yellow to red, and the original's speed. It also no longer uses up the space Sunbird keeps for plugin icons, which could hide the meter and other plugins' new icons after a few minutes of talking. The microphone box above your account is gone.
 - **Voice Quality Readout:** the box no longer says "In a call" when you are not in one.
