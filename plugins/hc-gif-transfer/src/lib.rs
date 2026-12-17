@@ -27,7 +27,11 @@ use sunbird::plugin::{
       WriteMethod,
       send,
    },
-   host::now,
+   host::{
+      defer,
+      now,
+      sleep,
+   },
    json::Value,
    types::Place,
    ui::save_file,
@@ -56,6 +60,50 @@ struct Options {
       default = 500.0
    )]
    max_import:      f64,
+   #[setting(
+      key = "ensureCompleteImport",
+      title = "Check the import",
+      description = "Re-check favorites after importing and re-add any missing GIFs until fully imported",
+      default = true
+   )]
+   complete:        bool,
+   #[setting(
+      key = "maxRetryPasses",
+      title = "Most checks",
+      description = "How many extra passes to re-add missing GIFs when checking the import",
+      default = 3.0
+   )]
+   passes:          f64,
+   #[setting(
+      key = "retryPassDelay",
+      title = "Wait between checks (ms)",
+      description = "Wait between passes when checking the import",
+      default = 2000.0
+   )]
+   pass_delay:      f64,
+   #[setting(
+      key = "settleWatch",
+      title = "Watch for late removals",
+      description = "Look at favorites again after importing and re-add any GIFs Discord removes",
+      default = true
+   )]
+   settle:          bool,
+   #[setting(
+      key = "settleWatchDuration",
+      title = "How long to watch (ms)",
+      description = "How long after the import to look for late removals, up to 120000",
+      default = 15000.0
+   )]
+   settle_ms:       f64,
+}
+
+#[expect(
+   clippy::cast_possible_truncation,
+   clippy::cast_sign_loss,
+   reason = "clamped"
+)]
+fn whole(value: f64, usual: u32, most: u32) -> u32 {
+   if value.is_finite() { value.clamp(0.0, f64::from(most)) as u32 } else { usual }
 }
 
 impl Options {
@@ -73,14 +121,18 @@ impl Options {
 enum Hook {
    Export,
    Import,
+   Settle,
 }
 
 const SETTINGS: &str = "/users/@me/settings-proto/2";
+/// Looks spread over the watch after an import.
+const SETTLE_LOOKS: u32 = 3;
 const UNEXPECTED: &str = "Discord sent an unexpected answer";
 
 thread_local! {
    static COMMANDS: RefCell<Vec<Command>> = const { RefCell::new(Vec::new()) };
    static BUSY: Cell<bool> = const { Cell::new(false) };
+   static WATCHED: RefCell<Vec<Gif>> = const { RefCell::new(Vec::new()) };
 }
 
 async fn saved() -> Result<Vec<Gif>, String> {
@@ -189,6 +241,36 @@ async fn export() -> String {
    }
 }
 
+/// Saves `have` with `added` on the end.
+async fn store(have: &[Gif], added: &[Gif]) -> Result<(), String> {
+   let mut all: Vec<Gif> =
+      have.iter().filter(|gif| !added.iter().any(|new| new.url == gif.url)).cloned().collect();
+   all.extend(added.iter().cloned());
+   let body = json::object([("settings", json::string(&logic::to_base64(&logic::encode(&all))))]);
+   let sent = send(Write {
+      method: WriteMethod::Patch,
+      path:   SETTINGS.to_owned(),
+      body:   Some(body),
+   })
+   .await;
+   match sent {
+      Ok(response) if (200..300).contains(&response.status) => Ok(()),
+      Ok(response) => Err(format!("Discord said no (HTTP {})", response.status)),
+      Err(err) => Err(format!("Could not reach Discord ({})", err.name())),
+   }
+}
+
+/// Puts back whichever of `wanted` Discord dropped, and answers the list it has now.
+async fn readd(wanted: &[Gif]) -> Result<Vec<Gif>, String> {
+   let have = saved().await?;
+   let gone = logic::missing(&have, wanted);
+   if gone.is_empty() {
+      return Ok(have);
+   }
+   store(&have, &gone).await?;
+   saved().await
+}
+
 async fn import(bytes: &[u8]) -> String {
    let Some(file) = read_file(bytes) else {
       return "That file is not a GIF export. Pick a .json file from /gifexport or TestCord's GifTransfer."
@@ -208,21 +290,29 @@ async fn import(bytes: &[u8]) -> String {
    if added.is_empty() {
       return format!("All {} GIFs in that file are already in your favourites.", file.len());
    }
-   let mut all: Vec<Gif> = have.iter().filter(|gif| !added.iter().any(|new| new.url == gif.url)).cloned().collect();
-   all.extend(added.iter().cloned());
-   let body = json::object([("settings", json::string(&logic::to_base64(&logic::encode(&all))))]);
-   let sent = send(Write {
-      method: WriteMethod::Patch,
-      path:   SETTINGS.to_owned(),
-      body:   Some(body),
-   })
-   .await;
-   match sent {
-      Ok(response) if (200..300).contains(&response.status) => {},
-      Ok(response) => return format!("Import failed. Discord said no (HTTP {}).", response.status),
-      Err(err) => return format!("Import failed. Could not reach Discord ({}).", err.name()),
+   if let Err(note) = store(&have, &added).await {
+      return format!("Import failed. {note}.");
    }
-   let now_saved = saved().await.map_or(0, |gifs| gifs.len());
+   let mut now = saved().await.unwrap_or_default();
+   if options.complete {
+      let pause = whole(options.pass_delay, 2_000, 60_000);
+      for _ in 0..whole(options.passes, 3, 20) {
+         if logic::missing(&now, &added).is_empty() {
+            break;
+         }
+         sleep(pause).await;
+         now = readd(&added).await.unwrap_or(now);
+      }
+   }
+   let still = logic::missing(&now, &added).len();
+   if still > 0 {
+      return format!("Import finished with {still} GIFs still missing. Run Import again to retry.");
+   }
+   if options.settle && options.settle_ms > 0.0 {
+      WATCHED.replace(added.clone());
+      defer(Hook::Settle.into(), 0);
+   }
+   let now_saved = now.len();
    let mut note = format!("Added {} GIFs. You now have {now_saved} favourites.", added.len());
    if left_out > 0 {
       note.push_str(&format!(" {left_out} more were left out by the import limit; run it again to add them."));
@@ -258,7 +348,7 @@ struct GifTransfer;
    grants: [discord_read, discord_write],
    description: "Adds /gifexport and /gifimport, which save your favourite GIFs to a file and add them back from one",
    warning: "/gifimport adds GIFs to your favourites list",
-   version: "0.1.0",
+   version: "0.1.1",
    author: "HaloCord (from TestCord's GifTransfer)",
    enabled: false,
 )]
@@ -290,9 +380,24 @@ impl Plugin for GifTransfer {
       Ok(())
    }
 
+   async fn deferred(tag: Hook, _id: u64) {
+      if !matches!(tag, Hook::Settle) {
+         return;
+      }
+      let wanted = WATCHED.take();
+      let options = Options::load();
+      let step = whole(options.settle_ms, 15_000, 120_000) / SETTLE_LOOKS;
+      for _ in 0..SETTLE_LOOKS {
+         sleep(step).await;
+         if readd(&wanted).await.is_err() {
+            return;
+         }
+      }
+   }
+
    async fn invoked(tag: Hook, invocation: Invocation, _place: Place) -> Outcome {
       match tag {
-         Hook::Export => guarded(export()).await,
+         Hook::Export | Hook::Settle => guarded(export()).await,
          Hook::Import => {
             let Some(bytes) = attachment(&invocation).map(<[u8]>::to_vec) else {
                return Outcome::Reply("Pick the export file to import.".to_owned());

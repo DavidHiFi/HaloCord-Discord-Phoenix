@@ -105,6 +105,8 @@ enum Hook {
    Opened,
    /// The line under your last message.
    Row,
+   /// Signed in: Discord answers requests from here on.
+   Ready,
 }
 
 #[derive(Default)]
@@ -219,7 +221,7 @@ struct DmReadReceipt;
    tags: Hook,
    grants: [gateway, discord_read],
    description: "Shows Seen under your last DM once the other person writes back, and typing while they type",
-   version: "0.1.0",
+   version: "0.1.1",
    author: "DavidHiFi",
 )]
 impl Plugin for DmReadReceipt {
@@ -243,6 +245,7 @@ impl Plugin for DmReadReceipt {
       for (hook, event) in [
          (Hook::Typing, "TYPING_START"),
          (Hook::Opened, "CHANNEL_CREATE"),
+         (Hook::Ready, "READY"),
       ] {
          match subscribe(hook.into(), event, all()) {
             Ok(sub) => subs.push(sub),
@@ -256,7 +259,10 @@ impl Plugin for DmReadReceipt {
          state.subs = subs;
          state.row = Some(row);
       });
-      load_dms().await;
+      // Started before sign-in, READY asks instead.
+      if current_user().is_some() {
+         load_dms().await;
+      }
       Ok(())
    }
 
@@ -317,6 +323,7 @@ impl Plugin for DmReadReceipt {
                learn(channel, json.get("type").and_then(|kind| kind.integer()));
             }
          },
+         Hook::Ready => load_dms().await,
          Hook::Loaded | Hook::Row => {},
       }
    }

@@ -1,8 +1,11 @@
 mod logic;
 
-use std::cell::{
-   Cell as Flag,
-   RefCell,
+use std::{
+   cell::{
+      Cell as Flag,
+      RefCell,
+   },
+   collections::VecDeque,
 };
 
 use logic::{
@@ -34,6 +37,10 @@ use sunbird::plugin::{
    log::{
       Level,
       write,
+   },
+   rewrite::{
+      LocalOverride,
+      hide_message,
    },
    types::{
       Icon,
@@ -110,6 +117,14 @@ struct Options {
       default = true
    )]
    confirm_purge:       bool,
+   #[setting(
+      key = "purgeLocalLoggers",
+      title = "Hide it from your own logger",
+      description = "Completely purge the message from your own chat too, so a message logger never \
+                     shows it in red",
+      default = true
+   )]
+   purge_local:         bool,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, sunbird_sdk::Tag)]
@@ -122,6 +137,8 @@ enum Hook {
 struct Handles {
    row:     Option<Action>,
    command: Option<Command>,
+   /// Deleted messages kept out of your own chat, newest last.
+   hidden:  VecDeque<LocalOverride>,
 }
 
 thread_local! {
@@ -132,6 +149,7 @@ thread_local! {
 const MIN_INTERVAL_MS: u32 = 250;
 const PAGE_GAP_MS: u32 = 100;
 const TRIES: u32 = 3;
+const MAX_HIDDEN: usize = 500;
 
 fn mode() -> Mode {
    match Options::load().mode {
@@ -186,8 +204,30 @@ fn id_of(value: &Value) -> Option<u64> {
    value.text().and_then(|text| text.parse().ok()).or_else(|| value.unsigned())
 }
 
-/// Deletes one of your messages the way the setting says.
+/// Takes a deleted message out of your own chat, so a local logger has nothing to keep.
+async fn hide_locally(channel: u64, id: u64) {
+   if !Options::load().purge_local {
+      return;
+   }
+   match hide_message(channel, id).await {
+      Ok(hidden) => HANDLES.with_borrow_mut(|handles| {
+         if handles.hidden.len() >= MAX_HIDDEN {
+            handles.hidden.pop_front();
+         }
+         handles.hidden.push_back(hidden);
+      }),
+      Err(err) => write(Level::Warn, &format!("antilog-premium: hide {id}: {err:?}")),
+   }
+}
+
+/// Deletes one of your messages the way the setting says, then hides it here.
 async fn antilog_delete(channel: u64, id: u64) -> Result<(), String> {
+   delete(channel, id).await?;
+   hide_locally(channel, id).await;
+   Ok(())
+}
+
+async fn delete(channel: u64, id: u64) -> Result<(), String> {
    let options = Options::load();
    let text = logic::replacement(&options.replacement_message).to_owned();
    let message = format!("/channels/{channel}/messages/{id}");
@@ -304,11 +344,11 @@ struct AntilogPremium;
    platform: "desktop",
    settings: Options,
    tags: Hook,
-   grants: [discord_read, discord_write],
+   grants: [discord_read, discord_write, rewrite],
    enabled: false,
    warning: "Edits and deletes your messages when you use it",
    description: "Adds AntiLog Delete to your own messages and /silentpurgeenhanced, which delete so message loggers keep only a stand-in",
-   version: "0.1.0",
+   version: "0.1.1",
    author: "DavidHiFi",
 )]
 impl Plugin for AntilogPremium {

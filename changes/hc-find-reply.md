@@ -1,0 +1,1 @@
+- **Find Reply:** the row is now called Jump to Reply, shows only on messages that have a reply (turn off Hide with no replies to always show it), and opens a panel to step between several replies.
