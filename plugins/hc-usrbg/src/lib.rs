@@ -1,9 +1,6 @@
 mod logic;
 
-use std::{
-   cell::RefCell,
-   collections::HashMap,
-};
+use std::cell::RefCell;
 
 use exports::sunbird::plugin::ui_handler::Event;
 use sunbird::plugin::{
@@ -98,15 +95,14 @@ const TAB: u32 = 1;
 const PAGE: u32 = 2;
 const PROFILE: u32 = 5;
 const LIST: u32 = 6;
-/// The most banners kept from one answer.
-const MOST_USERS: usize = 100_000;
-
-/// The banner list: where the pictures live, and each person's version mark.
+/// The banner list: where the pictures live, and each person's version mark. `users` stays one
+/// host value looked up per person: copying its entries out takes a handle each, and the list
+/// is far past the host's handle limit.
 struct Banners {
    endpoint: String,
    bucket:   String,
    prefix:   String,
-   users:    HashMap<u64, String>,
+   users:    Value,
    at:       u64,
 }
 
@@ -129,15 +125,7 @@ fn words(text: &str, style: TextStyle) -> Component {
 /// Reads the banner list from `json`, or none when it is not the shape USRBG serves.
 fn read(json: &Value, at: u64) -> Option<Banners> {
    let text = |name: &str| json.get(name).and_then(|value| value.text());
-   let mut users = HashMap::new();
-   for (key, value) in json.get("users")?.entries() {
-      if users.len() >= MOST_USERS {
-         break;
-      }
-      if let (Ok(id), Some(etag)) = (key.parse(), value.text()) {
-         users.insert(id, etag);
-      }
-   }
+   let users = json.get("users").filter(|users| users.kind() == Kind::Object)?;
    Some(Banners {
       endpoint: text("endpoint")?,
       bucket: text("bucket")?,
@@ -185,8 +173,8 @@ async fn banners(options: &Options) -> Result<(), String> {
 fn banner(user: u64) -> Option<String> {
    BANNERS.with_borrow(|kept| {
       let kept = kept.as_ref()?;
-      let etag = kept.users.get(&user)?;
-      Some(logic::image_url(&kept.endpoint, &kept.bucket, &kept.prefix, user, etag))
+      let etag = kept.users.get(&user.to_string())?.text()?;
+      Some(logic::image_url(&kept.endpoint, &kept.bucket, &kept.prefix, user, &etag))
    })
 }
 
@@ -255,7 +243,7 @@ struct Usrbg;
    settings: Options,
    grants: [http, discord_read, discord_write],
    description: "Displays user banners from USRBG, allowing anyone to get a banner without Nitro",
-   version: "0.2.0",
+   version: "0.2.1",
    author: "DavidHiFi",
 )]
 impl Plugin for Usrbg {
