@@ -1388,6 +1388,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "hc-hide-messages"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
 name = "hc-hide-soap"
 version = "0.1.0"
 dependencies = [
@@ -1973,6 +1980,13 @@ dependencies = [
 
 [[package]]
 name = "hc-purge-dms"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
+name = "hc-purge-messages"
 version = "0.1.0"
 dependencies = [
  "sunbird-sdk",

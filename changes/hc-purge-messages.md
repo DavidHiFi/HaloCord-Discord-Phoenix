@@ -1,0 +1,1 @@
+- **Purge Messages:** new plugin. `/purge amount [channel] [delay]` deletes your own last messages in a channel, newest first, with a 1500 ms pause between deletes like the original. It reads history from Discord, so it also finds messages that were not loaded.
