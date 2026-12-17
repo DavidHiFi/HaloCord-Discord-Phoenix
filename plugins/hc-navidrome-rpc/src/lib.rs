@@ -159,12 +159,12 @@ fn clear() {
 async fn get(url: String) -> Result<(u16, Value), String> {
    let response = fetch(Request {
       method: Method::Get,
-      url,
+      url: url.clone(),
       headers: vec![("User-Agent".to_owned(), AGENT.to_owned())],
       body: None,
    })
    .await
-   .map_err(|err| format!("{err:?}"))?;
+   .map_err(|err| logic::without_address(&format!("{err:?}"), &url))?;
    let text = String::from_utf8_lossy(&response.body).into_owned();
    let json = Value::parse(&text).ok_or_else(|| format!("the server answered {} with no JSON", response.status))?;
    Ok((response.status, json))

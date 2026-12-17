@@ -126,6 +126,13 @@ pub fn api_url(server: &str, method: &str, user: &str, password: &str, salt: &st
    )
 }
 
+/// A failed call's error without what follows `?` in its address: that part holds the sign-in token.
+#[must_use]
+pub fn without_address(error: &str, url: &str) -> String {
+   let query = url.find('?').map_or("", |at| &url[at..]);
+   if query.is_empty() { error.to_owned() } else { error.replace(query, "") }
+}
+
 /// A fresh salt for each call, from the clock and a counter.
 #[must_use]
 pub fn salt(now: u64, count: u64) -> String {
@@ -221,6 +228,14 @@ pub fn poll_ms(seconds: f64) -> u32 {
 #[cfg(test)]
 mod tests {
    use super::*;
+
+   #[test]
+   fn errors_leave_the_sign_in_token_out() {
+      let url = api_url("http://music.local", "getNowPlaying", "me", "secret", "abc");
+      let error = format!("Network(\"{url}: timed out\")");
+      assert_eq!(without_address(&error, &url), "Network(\"http://music.local/rest/getNowPlaying: timed out\")");
+      assert_eq!(without_address("Denied", "http://music.local"), "Denied");
+   }
 
    fn track() -> Track {
       Track {
