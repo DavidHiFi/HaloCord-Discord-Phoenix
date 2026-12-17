@@ -1388,6 +1388,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "hc-hide-sidebar-tabs"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
 name = "hc-hide-soap"
 version = "0.1.0"
 dependencies = [
@@ -1438,6 +1445,20 @@ dependencies = [
 
 [[package]]
 name = "hc-id-translater"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
+name = "hc-idle-auto-restart"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
+name = "hc-idle-page"
 version = "0.1.0"
 dependencies = [
  "sunbird-sdk",
@@ -1500,6 +1521,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "hc-js-text-replace"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
 name = "hc-jump-to"
 version = "0.1.0"
 dependencies = [
@@ -1509,6 +1537,13 @@ dependencies = [
 [[package]]
 name = "hc-jump-to-start"
 version = "0.1.1"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
+name = "hc-jumpscare"
+version = "0.1.0"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -1565,6 +1600,20 @@ dependencies = [
 [[package]]
 name = "hc-leave-all-groups"
 version = "0.2.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
+name = "hc-leave-all-servers"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
+name = "hc-leave-when-they-join"
+version = "0.1.0"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -1739,6 +1788,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "hc-mute-alert"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
 name = "hc-mute-all-servers"
 version = "0.1.0"
 dependencies = [
@@ -1747,6 +1803,13 @@ dependencies = [
 
 [[package]]
 name = "hc-mute-unmute-servers"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
+name = "hc-mute-when-server-muted"
 version = "0.1.0"
 dependencies = [
  "sunbird-sdk",
@@ -1809,6 +1872,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "hc-no-mosaic"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
 name = "hc-no-typing-animation"
 version = "0.1.0"
 dependencies = [
@@ -1858,8 +1928,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "hc-one-ping-per-dm"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
 name = "hc-op-sec"
 version = "0.2.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
+name = "hc-open-in-mpv"
+version = "0.1.0"
 dependencies = [
  "sunbird-sdk",
 ]
