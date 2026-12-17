@@ -1,0 +1,1 @@
+- **Panel Clock:** new plugin that shows the time and the date above the account row, with 12 or 24 hour time, seconds and the date as settings.
