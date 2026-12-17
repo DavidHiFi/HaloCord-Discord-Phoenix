@@ -40,10 +40,10 @@ impl Kind {
    #[must_use]
    pub const fn colour(self) -> u32 {
       match self {
-         Self::Online => 0x23_A5_5A,
-         Self::Idle => 0xF0_B2_32,
-         Self::Dnd => 0xF2_3F_43,
-         Self::Invisible => 0x80_84_8E,
+         Self::Online => 0x0023_A55A,
+         Self::Idle => 0x00F0_B232,
+         Self::Dnd => 0x00F2_3F43,
+         Self::Invisible => 0x0080_848E,
       }
    }
 
@@ -245,7 +245,7 @@ pub fn base64(bytes: &[u8]) -> String {
 #[must_use]
 pub fn unhex(text: &str) -> Vec<u8> {
    let digit = |byte: u8| char::from(byte).to_digit(16).and_then(|digit| u8::try_from(digit).ok()).unwrap_or(0);
-   text.as_bytes().chunks_exact(2).map(|pair| digit(pair[0]) << 4 | digit(pair[1])).collect()
+   text.as_bytes().as_chunks::<2>().0.iter().map(|&[high, low]| digit(high) << 4 | digit(low)).collect()
 }
 
 fn varint(out: &mut Vec<u8>, mut value: u64) {
