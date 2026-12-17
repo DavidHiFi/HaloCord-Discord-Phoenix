@@ -52,7 +52,7 @@ pub fn name(secs: u64) -> String {
       (SECOND, "Second"),
    ];
    for (size, unit) in UNITS {
-      if secs >= size && secs % size == 0 {
+      if secs >= size && secs.is_multiple_of(size) {
          return label(secs / size, unit);
       }
    }
