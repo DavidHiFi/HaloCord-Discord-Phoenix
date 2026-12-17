@@ -21,7 +21,7 @@ pub fn quiet(now: u8, start: u8, end: u8) -> bool {
 #[must_use]
 pub fn local_hour(at: u64, offset: i32) -> u8 {
    let seconds = i64::try_from(at / 1000).unwrap_or(0) + i64::from(offset);
-   #[expect(clippy::cast_possible_truncation, clippy::cast_sign_loss, reason = "0..=23")]
+   #[expect(clippy::cast_possible_truncation, reason = "0..=23")]
    let hour = (seconds.rem_euclid(DAY_S) / 3600) as u8;
    hour
 }
