@@ -42,16 +42,26 @@ use sunbird::plugin::{
       write,
    },
    storage,
-   types::Place,
+   types::{
+      Icon,
+      Place,
+   },
    ui::{
+      Button,
+      ButtonStyle,
+      Component,
+      Mounted,
+      Node,
       Panel,
       PanelButton,
       PanelProgress,
       UserPanel,
       add_user_panel,
+      mount,
       toast,
    },
 };
+use sunbird_sdk::Slot;
 
 #[derive(Clone, Copy, PartialEq, Eq, sunbird_sdk::Choice)]
 enum Player {
@@ -120,11 +130,18 @@ struct Options {
    last_status_on_stop:    bool,
    #[setting(
       key = "showPanelButton",
+      title = "Button by your name",
+      description = "A button by your name that turns Lyrics Status on and off",
+      default = true
+   )]
+   show_panel_button:      bool,
+   #[setting(
+      key = "songPanel",
       title = "Show the song panel",
       description = "A panel above your account with the song, the line, and buttons to pause lyrics or nudge their timing",
       default = true
    )]
-   show_panel_button:      bool,
+   song_panel:             bool,
    #[setting(
       key = "lyricDelay",
       title = "Lyric timing (ms)",
@@ -165,7 +182,13 @@ enum Hook {
    Toggle,
    Earlier,
    Later,
+   Switch,
 }
+
+/// The original's icon.
+const NOTE: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"><path fill="currentColor" d="M8.65 1.51A2 2 0 0 0 6 3.41v9.88A3.98 3.98 0 0 0 4.5 13C2.57 13 1 14.34 1 16s1.57 3 3.5 3S8 17.66 8 16V5.4l11 3.81v7.08a3.98 3.98 0 0 0-1.5-.29c-1.93 0-3.5 1.34-3.5 3s1.57 3 3.5 3 3.5-1.34 3.5-3V7.03c0-.74-.47-1.4-1.18-1.65L8.65 1.51Z"/></svg>"##;
+/// [`NOTE`] struck through, as the original draws it while off.
+const NOTE_OFF: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"><mask id="line"><rect width="24" height="24" fill="#ffffff"/><line x1="22" y1="2" x2="2" y2="22" stroke="#000000" stroke-width="6" stroke-linecap="round"/></mask><g mask="url(#line)"><path fill="currentColor" d="M8.65 1.51A2 2 0 0 0 6 3.41v9.88A3.98 3.98 0 0 0 4.5 13C2.57 13 1 14.34 1 16s1.57 3 3.5 3S8 17.66 8 16V5.4l11 3.81v7.08a3.98 3.98 0 0 0-1.5-.29c-1.93 0-3.5 1.34-3.5 3s1.57 3 3.5 3 3.5-1.34 3.5-3V7.03c0-.74-.47-1.4-1.18-1.65L8.65 1.51Z"/></g><line x1="22" y1="2" x2="2" y2="22" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>"##;
 
 /// The most songs whose lyrics are remembered; past it the list starts again.
 const LYRICS_CAP: usize = 200;
@@ -199,6 +222,7 @@ struct Track {
 struct State {
    hooks:      Vec<Subscription>,
    panel:      Option<UserPanel>,
+   button:     Option<(Node, Mounted)>,
    /// Bumped on every song change or stop; a timer for an older one ends itself.
    generation: u64,
    track:      Option<Track>,
@@ -336,13 +360,43 @@ fn button(tag: Hook, label: String, on: bool) -> PanelButton {
    PanelButton { tag: tag.into(), label, icon: None, active: on }
 }
 
+/// The button by your name, as the original shows it.
+fn look(on: bool) -> Component {
+   Component::Button(Button {
+      label:    if on { "Disable Lyrics Status" } else { "Enable Lyrics Status" }.to_owned(),
+      icon:     Some(Icon::Svg(if on { NOTE } else { NOTE_OFF }.to_owned())),
+      style:    if on { ButtonStyle::Icon } else { ButtonStyle::Danger },
+      active:   on,
+      disabled: false,
+   })
+}
+
+/// Shows, updates or takes down the button to match the settings.
+fn place_button(state: &mut State) {
+   if !Options::load().show_panel_button {
+      state.button = None;
+      return;
+   }
+   let look = look(active());
+   if let Some((node, _)) = &state.button {
+      let _ = node.update(&look);
+      return;
+   }
+   let placed = Node::create(Hook::Switch.into(), &look)
+      .and_then(|node| mount(Slot::AccountActions.name(), &node).map(|mounted| (node, mounted)));
+   match placed {
+      Ok(held) => state.button = Some(held),
+      Err(err) => log(&format!("no button by your name: {}", err.name())),
+   }
+}
+
 fn draw(state: &mut State) {
    if state.panel.is_none() {
       state.panel = add_user_panel(None).ok();
    }
    let Some(panel) = &state.panel else { return };
    let options = Options::load();
-   let Some(track) = state.track.as_ref().filter(|_| options.show_panel_button) else {
+   let Some(track) = state.track.as_ref().filter(|_| options.song_panel) else {
       panel.update(None);
       return;
    };
@@ -776,7 +830,10 @@ fn toggle() {
    } else {
       stopped();
    }
-   STATE.with_borrow_mut(draw);
+   STATE.with_borrow_mut(|state| {
+      place_button(state);
+      draw(state);
+   });
 }
 
 struct LyricsStatus;
@@ -789,7 +846,7 @@ struct LyricsStatus;
    enabled: false,
    warning: "Changes your custom status every few seconds while music plays",
    description: "Shows the line of the song you are playing in Dopamine, Spotify or TIDAL as your custom status, with synced lyrics from LrcLib",
-   version: "0.1.0",
+   version: "0.1.1",
    author: "DavidHiFi",
 )]
 impl Plugin for LyricsStatus {
@@ -810,6 +867,7 @@ impl Plugin for LyricsStatus {
          state.panel = panel;
          state.delays = load_delays();
          state.wrote = storage::get("wrote").is_some();
+         place_button(state);
       });
       Ok(())
    }
@@ -827,7 +885,7 @@ impl Plugin for LyricsStatus {
          Hook::Run => run(id).await,
          Hook::Save => save().await,
          Hook::Cover => find_cover().await,
-         Hook::Sessions | Hook::Toggle | Hook::Earlier | Hook::Later => {},
+         Hook::Sessions | Hook::Toggle | Hook::Earlier | Hook::Later | Hook::Switch => {},
       }
    }
 
@@ -837,7 +895,7 @@ impl Plugin for LyricsStatus {
       }
       let step = i64::from(logic::whole(Options::load().delay_step, 10, 10_000));
       match tag {
-         Hook::Toggle => toggle(),
+         Hook::Toggle | Hook::Switch => toggle(),
          Hook::Earlier => nudge(-step),
          Hook::Later => nudge(step),
          _ => {},
@@ -851,6 +909,7 @@ impl Plugin for LyricsStatus {
          }
          state.generation += 1;
          defer(Hook::Run.into(), state.generation);
+         place_button(state);
          draw(state);
       });
    }
