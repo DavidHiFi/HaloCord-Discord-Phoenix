@@ -1092,6 +1092,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "hc-friends-in-voice"
+version = "0.1.0"
+dependencies = [
+ "hcs-logic",
+ "sunbird-sdk",
+]
+
+[[package]]
 name = "hc-friendship-ranks"
 version = "0.1.0"
 dependencies = [
