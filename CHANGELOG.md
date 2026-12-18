@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- **Halo Hidden Things:** the allowed users and roles setting now uses the original's name and wording.
+- **Silent Typing:** now matches HaloCord's original: all its settings, the keyboard button by the chat box, the /silent-typing command, and typing still shows where you are in voice or just sent a message if you pick that.
+- **Song Link:** your country setting now uses the original's name, so a saved country carries over.
+- **Spotify Activity Toggle:** the Next to Mute/Deafen spot now saves as the original's value, so a saved spot carries over.
+- **Temp Mail:** checks for new mail every 15 seconds by default, as the original does.
+- **Toast Notifications:** the DM, group, friend, ignore and always-notify settings now use the original's names, so saved choices carry over.
+- **Toggle Video Bind:** the default key is now Ctrl+Shift+X under the original's key name, so a saved bind carries over.
+- **Voice Fake Detector:** adds the original's Show in voice channels switch.
+- **Volume Booster:** adds the original's Reset volume row to a person's menu, which puts their volume back to 100%.
+- **Zero Width Sanitizer:** adds the original's Verbose logs switch.
 - **Ignore Calls:** Temporarily Ignore Calls (until Discord restarts) and Permanently Ignore Calls rows like the original, and the typed id list now uses the original's permanentlyIgnoredUsers name.
 - **IRC Colors:** Settings use the original's names (applyColorOnlyInDms, memberListColors) and wording.
 - **Ignore Activities:** The log setting says HaloCord console.

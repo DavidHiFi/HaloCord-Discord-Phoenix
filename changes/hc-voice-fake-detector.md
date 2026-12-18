@@ -1,1 +1,0 @@
-- **Voice Fake Detector:** adds the original's Show in voice channels switch.

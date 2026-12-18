@@ -1,1 +1,0 @@
-- **Spotify Activity Toggle:** the Next to Mute/Deafen spot now saves as the original's value, so a saved spot carries over.

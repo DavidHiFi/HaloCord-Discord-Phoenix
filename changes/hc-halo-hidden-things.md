@@ -1,1 +1,0 @@
-- **Halo Hidden Things:** the allowed users and roles setting now uses the original's name and wording.
