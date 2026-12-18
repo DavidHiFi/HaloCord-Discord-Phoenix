@@ -978,11 +978,11 @@ async fn run_video(id: u64, plan: &Plan, generation: u64) -> bool {
       }
    }
    while !video.finished() {
-      sleep(1000).await;
+      sleep(logic::VIDEO_TICK_MS).await;
       if !alive(id, generation) {
          return false;
       }
-      let report = video.tick(1.0, &mut rng);
+      let report = video.tick(f64::from(logic::VIDEO_TICK_MS) / 1000.0, &mut rng);
       show_progress(id, video.shown);
       if let Some(at) = report {
          match post(id, "video-progress", format!("{{\"timestamp\":{at}}}")).await {
@@ -2099,7 +2099,7 @@ struct QuestCompleter;
    enabled: false,
    warning: "Finishes Discord quests for you. Discord's rules forbid this and can take rewards away or ban the account",
    description: "Finishes the quests you accept: videos, PC, console and activity play quests",
-   version: "0.4.0",
+   version: "0.4.1",
    author: "HaloCord (from TestCord's Questify)",
 )]
 impl Plugin for QuestCompleter {

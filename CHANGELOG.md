@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+- **Auto Theme Switcher:** asks for a HaloCord loader new enough to read Windows light or dark mode, so a slightly older one no longer fails to load it.
+- **Moyai:** asks for a HaloCord loader new enough to have the background check, so a slightly older one no longer fails to load it.
+- **Ping Under Name:** the ping now sits under your name as plain text drawn by the client itself, so the readout no longer lands at the top-left of the sidebar. The signal icon beside Voice Connected now stays put: hiding it is a switch, off by default, since the hide did not hold on every redraw and made the icon come and go.
+- **Auto Theme Switcher:** a new Follow Windows light or dark mode setting switches with Windows instead of by the clock, checked every 30 seconds. Needs the newest HaloCord loader.
+- **Click To Unmute:** the toast now names the person you muted or unmuted, as the original did.
+- **Add Attachments:** an Add Attachments row on your own messages' right-click menu opens a file picker and adds the files, as the original's message button did. The picker needs the newest HaloCord loader; on older ones the row points you to /addfiles.
+- **More User Tags:** tags now show in voice channels too, with an In voice channels setting to turn them off there.
+- **Stream Proof:** a new Black out your stream setting (on by default) keeps HaloCord out of screenshots and screen shares while the shield is up.
+- **Moyai:** two settings from the original are back. Quality picks the Normal MP3 boom (the default) or the HD WAV. Boom while Discord is in the background (on by default) can keep it quiet when another window is in front. Needs the newest HaloCord loader.
+- **Quest Completer:** video quests now move on every quarter second, as the original did, so the progress bar runs smoothly.
+- **Fake Voice:** the fake mute and deafen buttons use Discord's own slashed mic and headset, and turn red like a real mute while on. With the account buttons above your name, they still sit beside the real mic and headset (needs the next Sunbird).
+- **Fake Voice:** the extra badges on your own row and tile and the Fakes button are off by default. Turn them on in settings.
 - **Jump To:** On a server message, the rows now jump to that person's first or last message in the channel, like the original. Rows read Jump To, First Message and Last Message.
 - **Last Active:** Rows read Your Last Message and User's Last Message, and the no-result message matches the original.
 - **Quest Completer:** now matches the original Questify: a new-quest banner and sound, an excluded-quest banner and sound, the right-click style menu on the quest button (Show Quests, Mark All Ignored, Reset Ignored List, Queue All Quests, Clear Quest Queue, pause auto-enrollment or processing, Fetch Quests, Choose Counted Types), the quest button indicator setting, counted quest types, a quest list with live progress bars, resume after restart, and the original fetch rate limits.

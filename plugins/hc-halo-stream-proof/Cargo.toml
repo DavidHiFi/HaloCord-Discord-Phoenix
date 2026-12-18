@@ -1,6 +1,6 @@
 [package]
 name              = "hc-halo-stream-proof"
-version           = "0.2.2"
+version           = "0.3.0"
 edition.workspace = true
 license.workspace = true
 publish.workspace = true
@@ -13,6 +13,6 @@ sunbird-sdk = { workspace = true }
 
 [package.metadata.hcs]
 section = "Privacy"
-blurb   = '''**StreamProof:** A shield button for Streamer Mode, and stops Discord uploading a still of your Go Live.'''
+blurb   = '''**StreamProof:** A shield button for Streamer Mode that also blacks Discord out of screen shares, and stops Discord uploading a still of your Go Live.'''
 source    = "TestCord"
 developer = "TheArmagan"

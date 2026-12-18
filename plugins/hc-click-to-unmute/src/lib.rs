@@ -8,6 +8,10 @@ use sunbird::plugin::{
         Level,
         write,
     },
+    stores::{
+        Cell,
+        sql,
+    },
     ui::{
         Action,
         Choice,
@@ -64,11 +68,26 @@ fn problem(err: &voice::VoiceError) -> &'static str {
     }
 }
 
+/// A person's display name from the client's own store, for the note.
+async fn person_name(user: u64) -> Option<String> {
+    let rows = sql(
+        "SELECT COALESCE(json_extract(CAST(v AS TEXT), '$.global_name'), json_extract(CAST(v AS TEXT), '$.username')) FROM users WHERE k = ? LIMIT 1".to_owned(),
+        vec![format!("{user:020}")],
+    )
+    .await
+    .ok()?;
+    match rows.rows.into_iter().next()?.pop()? {
+        Cell::Text(text) => Some(text),
+        _ => None,
+    }
+}
+
 async fn change(user: u64, muted: bool) {
     match voice::set_local_mute(user, muted).await {
         Ok(()) => {
             if Options::load().announce {
-                toast(logic::note(muted));
+                let name = person_name(user).await;
+                toast(&logic::named_note(muted, name.as_deref()));
             }
         },
         Err(err) => toast(&format!("{}: {}", logic::failed(muted), problem(&err))),
@@ -80,9 +99,9 @@ struct ClickToUnmute;
 #[sunbird_sdk::plugin(
     platform: "desktop",
     settings: Options,
-    grants: [voice],
+    grants: [gateway, voice],
     description: "Mute or unmute someone in your call for yourself from their right-click menu",
-    version: "0.1.0",
+    version: "0.1.1",
     author: "DavidHiFi",
     enabled: false,
 )]

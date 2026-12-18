@@ -1,2 +1,0 @@
-- **Fake Voice:** the fake mute and deafen buttons use Discord's own slashed mic and headset, and turn red like a real mute while on. With the account buttons above your name, they still sit beside the real mic and headset (needs the next Sunbird).
-- **Fake Voice:** the extra badges on your own row and tile and the Fakes button are off by default. Turn them on in settings.

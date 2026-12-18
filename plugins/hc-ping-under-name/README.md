@@ -1,30 +1,30 @@
 # Ping Under Name
 
-Moves the call ping readout from underneath the call timer to directly
-underneath your name in the bottom left corner, and hides the original
-readout in the voice panel.
+Shows the call ping directly underneath your name in the bottom left
+corner. Discord's signal icon beside "Voice Connected" stays where it is
+unless you turn on the switch that hides it.
 
 ## Why a script plugin
 
-Drawing around a named Discord view exists only on the JavaScript side
-(`phoenix.ui.patchView`). The Rust plugin interface can read the ping
-(`voice.state`) and draw panels above the account row, but it cannot hide
-Discord's own ping view or draw underneath the account row. So the part
-that moves the readout has to be JavaScript, while the reading itself comes
-from the client's own `voice_state` command.
+Hiding a named Discord view exists only on the JavaScript side
+(`phoenix.ui.patchView`). The Rust plugin interface cannot hide Discord's
+own ping view. Drawing the reading underneath the account row is done by
+the client's own user panel instead: rows drawn around
+`discord_desktop::ui::user_panel_view::PanelView` land at that view's root
+(top-left of the sidebar), not under the name, so the client draws the
+text and this plugin only handles the icon.
 
 ## How it works
 
-- Hides Discord's ping chip (`PingChip`) with a view patch.
-- Draws `Ping <n> ms` after
-  `discord_desktop::ui::user_panel_view::PanelView`, which renders the
-  account row, so the reading lands underneath your name.
-- Reads `voice_state` on a timer (setting, default every 5 seconds) and
-  only redraws when the text changes. Outside a call the row stays empty.
+- The client's user panel polls its own `voice_state` command and draws
+  `Ping <n> ms` as plain text under the account row while you are in a
+  call. Outside a call there is no row.
+- With the switch on, hides Discord's ping chip (`PingChip`, the signal
+  icon in the call panel) with a view patch.
 
 ## Settings
 
-- **Move the ping under your name** (on): turns the move on or off. Turning
-  it off brings the original ping back.
-- **How often to read the ping (ms)**: refresh interval, clamped between
-  2 and 30 seconds.
+- **Hide the signal icon in the call panel** (off): hides the voice
+  connection icon beside "Voice Connected". The ping under your name shows
+  either way. It was on before 1.2.0, and the hide did not hold on
+  every redraw, so the icon came and went.

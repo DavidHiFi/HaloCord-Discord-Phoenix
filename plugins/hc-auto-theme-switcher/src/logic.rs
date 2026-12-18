@@ -39,6 +39,19 @@ pub fn mode(now: u32, light: u32, dark: u32) -> Mode {
    if is_light { Mode::Light } else { Mode::Dark }
 }
 
+/// The loader state that names Windows' app mode.
+pub const SYSTEM_STATE: &str = "system-theme";
+
+/// Windows' app mode as a part of the day; anything else falls back to the clock.
+#[must_use]
+pub fn system_mode(name: &str) -> Option<Mode> {
+   match name {
+      "light" => Some(Mode::Light),
+      "dark" => Some(Mode::Dark),
+      _ => None,
+   }
+}
+
 /// The `http` and `https` links in `text`, one per line or split by spaces.
 #[must_use]
 pub fn links(text: &str) -> Vec<String> {
@@ -52,6 +65,13 @@ pub fn links(text: &str) -> Vec<String> {
 #[cfg(test)]
 mod tests {
    use super::*;
+
+   #[test]
+   fn reads_the_windows_mode() {
+      assert_eq!(system_mode("light"), Some(Mode::Light));
+      assert_eq!(system_mode("dark"), Some(Mode::Dark));
+      assert_eq!(system_mode(""), None);
+   }
 
    #[test]
    fn reads_clock_times() {
