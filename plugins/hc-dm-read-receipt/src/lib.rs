@@ -82,9 +82,9 @@ struct Options {
    groups:      bool,
    #[setting(
       key = "color",
-      title = "Color",
-      description = "Hex color of the text, like #949BA4",
-      default = "#949BA4"
+      title = "Colour",
+      description = "Hex colour of the text, like #9399b2",
+      default = "#9399b2"
    )]
    color:       String,
 }
@@ -221,7 +221,7 @@ struct DmReadReceipt;
    tags: Hook,
    grants: [gateway, discord_read],
    description: "Shows Seen under your last DM once the other person writes back, and typing while they type",
-   version: "0.1.1",
+   version: "0.1.2",
    author: "DavidHiFi",
 )]
 impl Plugin for DmReadReceipt {

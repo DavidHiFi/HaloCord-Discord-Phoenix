@@ -55,8 +55,8 @@ struct Options {
    #[setting(
       key = "color",
       title = "Color",
-      description = "Hex color of the pin and label, like #B5BAC1",
-      default = "#B5BAC1"
+      description = "Hex colour of the pin and label, like #a6adc8",
+      default = "#a6adc8"
    )]
    color: String,
    #[setting(
@@ -168,7 +168,7 @@ struct PinIcon;
    tags: Hook,
    grants: [gateway, discord_read],
    description: "Marks pinned messages with a pin under their text. Only watches; it never pins or sends anything",
-   version: "0.1.0",
+   version: "0.1.1",
    author: "DavidHiFi",
 )]
 impl Plugin for PinIcon {
