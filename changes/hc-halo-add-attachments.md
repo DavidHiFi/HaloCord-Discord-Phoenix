@@ -1,1 +1,0 @@
-- **Add Attachments:** uses the original's messages when a message is full and after adding files.

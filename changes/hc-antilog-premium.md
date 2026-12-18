@@ -1,1 +1,0 @@
-- **Antilog Premium:** the delete methods use the original's names.

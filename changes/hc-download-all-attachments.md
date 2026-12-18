@@ -1,1 +1,0 @@
-- **Download All Attachments:** now saves each file, asking where, like the original. Open and Copy are still there.

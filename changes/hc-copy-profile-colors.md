@@ -1,1 +1,0 @@
-- **Copy Profile Colors:** adds the original's Copy Server Profile Colors row in servers, and uses the original's messages.

@@ -1,1 +1,0 @@
-- **Boost Counts:** the list is called Boosters, as in the original.

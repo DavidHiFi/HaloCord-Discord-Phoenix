@@ -1,1 +1,0 @@
-- **Better GIF Load:** GIF quality is High, Low or Horrible like the original, and starts on High.

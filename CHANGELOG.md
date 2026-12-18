@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **Anti Move:** works like the original AntiMoveDeco again: a button on your account panel turns the protection on while you are in a voice channel, and it starts off.
+- **Antilog Premium:** the delete methods use the original's names.
+- **Better GIF Load:** GIF quality is High, Low or Horrible like the original, and starts on High.
+- **Boost Counts:** the list is called Boosters, as in the original.
+- **Copy Profile Colors:** adds the original's Copy Server Profile Colors row in servers, and uses the original's messages.
+- **Download All Attachments:** now saves each file, asking where, like the original. Open and Copy are still there.
+- **Add Attachments:** uses the original's messages when a message is full and after adding files.
 - **Message Click Actions:** single, double and triple clicks, each with its own action and key, plus reactions, quotes, pins, threads and the timing settings from the original. Needs the new Sunbird loader.
 - **Message Notifier:** new plugin. Picks people by id; a banner with a Jump button shows when one of them sends a message in a channel you are not reading. Needs the new Sunbird loader for the Jump button.
 - **Message Reminders:** new plugin. A Remind me submenu on every message (30 minutes, 1 hour, 3 hours, this evening, tomorrow morning), a banner with a Jump button when it is due, and /reminders to list, jump to or cancel them. The original opened its list from the Toolbox; here it is /reminders. Needs the new Sunbird loader for the Jump button.

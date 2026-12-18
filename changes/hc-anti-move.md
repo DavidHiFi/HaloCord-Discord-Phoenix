@@ -1,1 +1,0 @@
-- **Anti Move:** works like the original AntiMoveDeco again: a button on your account panel turns the protection on while you are in a voice channel, and it starts off.
