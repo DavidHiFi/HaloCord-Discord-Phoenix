@@ -137,7 +137,7 @@ impl Unmute {
    }
 }
 
-#[derive(sunbird_sdk::Settings)]
+#[derive(Clone, sunbird_sdk::Settings)]
 struct Options {
    #[setting(
       key = "enabled",
@@ -208,9 +208,6 @@ const ROWS: u32 = 1000;
 const SCAN_MS: u64 = 500;
 /// How often the open window is brought up to date.
 const REFRESH_MS: u64 = 250;
-/// How often to ask whose voice a stream is, for someone with none known and for anyone.
-const ASK_MS: u64 = 3000;
-const ASK_AGAIN_MS: u64 = 15_000;
 
 const IGNORED: &str = "ignored";
 const HELD: &str = "held";
@@ -254,8 +251,8 @@ struct State {
    rows:    Vec<u64>,
    /// The streams that are someone's voice. A screen share's sound is stereo on purpose.
    voices:  Vec<(u64, u32)>,
-   /// When that was last asked, on the host's clock.
-   asked:   u64,
+   /// When to ask that again.
+   asking:  logic::Asking,
    scanned: u64,
    drawn:   u64,
    /// The library's clock at the last look.
@@ -268,6 +265,13 @@ thread_local! {
    /// Goes up with each start, so only the newest loop keeps looking.
    static RUN: Flag<u64> = const { Flag::new(0) };
    static LOOKING: Flag<bool> = const { Flag::new(false) };
+   /// The settings, read once and then kept up to date by `setting_changed`, so the looks
+   /// several times a second never read them again.
+   static OPTIONS: RefCell<Option<Options>> = const { RefCell::new(None) };
+}
+
+fn options() -> Options {
+   OPTIONS.with_borrow_mut(|options| options.get_or_insert_with(Options::load).clone())
 }
 
 async fn first(query: &str, key: String) -> Option<Vec<Cell>> {
@@ -347,7 +351,7 @@ async fn release_all() {
    let held = STATE.with_borrow_mut(|state| {
       state.people.clear();
       state.voices.clear();
-      state.asked = 0;
+      state.asking = logic::Asking::default();
       state.guard.keep(&[], state.since)
    });
    for (user, volume) in held {
@@ -428,17 +432,11 @@ async fn look(library: u32, options: &Options) -> Result<Option<u32>, String> {
       return Ok(Some(1000));
    }
    let at = now();
-   let ask = STATE.with_borrow(|state| {
-      let waited = at.saturating_sub(state.asked);
-      report.heard.iter().filter(|heard| !is_voice(&state.voices, heard)).any(|heard| {
-         let known = state.voices.iter().any(|(user, _)| *user == heard.user);
-         waited >= if known { ASK_AGAIN_MS } else { ASK_MS }
-      })
-   });
-   if ask {
+   let unknown = STATE.with_borrow(|state| logic::unknown(&state.voices, &report.heard));
+   if STATE.with_borrow(|state| state.asking.due(&unknown, at)) {
       let found = voices().await;
       STATE.with_borrow_mut(|state| {
-         state.asked = at;
+         state.asking.asked(unknown, at);
          state.voices = found.unwrap_or_default();
       });
    }
@@ -781,6 +779,7 @@ impl Plugin for StereoGuard {
    }
 
    async fn setting_changed(key: OptionsKey, options: Options) {
+      OPTIONS.with_borrow_mut(|kept| *kept = Some(options.clone()));
       if key == OptionsKey::Enabled {
          place_button(options.enabled);
          start(&options);
@@ -815,7 +814,7 @@ impl Plugin for StereoGuard {
       // The voice engine connects a few seconds after the account shows up in the channel.
       let mut misses = 0;
       while RUN.get() == run && misses < 20 {
-         let rest = match look(library, &Options::load()).await {
+         let rest = match look(library, &options()).await {
             Ok(Some(rest)) => {
                misses = 0;
                rest
@@ -823,7 +822,7 @@ impl Plugin for StereoGuard {
             Ok(None) => {
                if misses == 0 {
                   release_all().await;
-                  refresh(&Options::load());
+                  refresh(&options());
                }
                misses += 1;
                500
@@ -837,7 +836,7 @@ impl Plugin for StereoGuard {
          sleep(rest).await;
       }
       // A newer loop is looking already unless this one is the newest.
-      if RUN.get() == run || !Options::load().enabled {
+      if RUN.get() == run || !options().enabled {
          LOOKING.set(false);
          let _ = call(library, "hc_voice_levels", b"");
          release_all().await;

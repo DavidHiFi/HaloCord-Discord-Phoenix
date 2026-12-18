@@ -103,6 +103,56 @@ pub fn parse(text: &str) -> Option<Report> {
    Some(Report { on, now, heard: lines.filter_map(heard).collect() })
 }
 
+/// The soonest the voice engine is asked again whose voice a stream is.
+pub const ASK_MS: u64 = 3000;
+/// The longest the asks about the same people wait.
+pub const ASK_MOST_MS: u64 = 60_000;
+
+/// When to ask the voice engine whose voice each stream is. One ask is about
+/// 100 KB of stats. A stream still unexplained after an ask is nearly always
+/// a screen share, which never turns into a voice, so asks about the same
+/// people wait twice as long each time. Anyone new resets the wait.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Asking {
+   asked: u64,
+   gap:   u64,
+   /// Who the last ask was about, sorted.
+   about: Vec<u64>,
+}
+
+impl Asking {
+   /// Whether to ask at `now` about `unknown`, the sorted people heard on
+   /// streams no known voice explains.
+   #[must_use]
+   pub fn due(&self, unknown: &[u64], now: u64) -> bool {
+      if unknown.is_empty() {
+         return false;
+      }
+      let gap = if unknown == self.about { self.gap.max(ASK_MS) } else { ASK_MS };
+      now.saturating_sub(self.asked) >= gap
+   }
+
+   /// An ask at `now` about `unknown`.
+   pub fn asked(&mut self, unknown: Vec<u64>, now: u64) {
+      self.gap = if unknown == self.about { self.gap.saturating_mul(2).clamp(ASK_MS, ASK_MOST_MS) } else { ASK_MS };
+      self.about = unknown;
+      self.asked = now;
+   }
+}
+
+/// The people in `heard` on a stream that none of `voices` explains, sorted.
+#[must_use]
+pub fn unknown(voices: &[(u64, u32)], heard: &[Heard]) -> Vec<u64> {
+   let mut users: Vec<u64> = heard
+      .iter()
+      .filter(|heard| !voices.iter().any(|(user, ssrc)| *user == heard.user && heard.ids.contains(ssrc)))
+      .map(|heard| heard.user)
+      .collect();
+   users.sort_unstable();
+   users.dedup();
+   users
+}
+
 /// The user and SSRC in a voice stats group's subtitle: `user <id> · SSRC <n>`.
 #[must_use]
 pub fn subtitle_source(subtitle: &str) -> Option<(u64, u32)> {
@@ -455,6 +505,36 @@ mod tests {
 
    fn stereo(at: u64, left: f64, right: f64) -> Reading {
       Reading { at, left, right, mid: f64::midpoint(left, right), side: (left - right).abs() / 2.0 }
+   }
+
+   #[test]
+   fn only_streams_no_voice_explains_are_unknown() {
+      let anna_voice = Heard { user: ANNA, ids: [7, 960], readings: Vec::new() };
+      let anna_share = Heard { user: ANNA, ids: [8, 1920], readings: Vec::new() };
+      let ben = Heard { user: 222, ids: [9, 480], readings: Vec::new() };
+      let heard = [ben.clone(), anna_voice, anna_share, ben];
+      assert_eq!(unknown(&[(ANNA, 7)], &heard), vec![ANNA, 222]);
+      assert_eq!(unknown(&[(ANNA, 7), (ANNA, 8), (222, 9)], &heard), Vec::<u64>::new());
+   }
+
+   #[test]
+   fn asks_about_the_same_people_back_off_and_someone_new_resets_them() {
+      let mut asking = Asking::default();
+      assert!(!asking.due(&[], 0), "nothing unknown asks nothing");
+      assert!(asking.due(&[ANNA], 0));
+      let mut at = 0;
+      let mut gaps = Vec::new();
+      for _ in 0..8 {
+         asking.asked(vec![ANNA], at);
+         let next = (at..).step_by(250).find(|now| asking.due(&[ANNA], *now)).unwrap();
+         gaps.push(next - at);
+         at = next;
+      }
+      assert_eq!(gaps, [3000, 6000, 12_000, 24_000, 48_000, 60_000, 60_000, 60_000]);
+      assert!(asking.due(&[ANNA, 222], at + ASK_MS), "someone new waits only the shortest gap");
+      asking.asked(vec![ANNA, 222], at + ASK_MS);
+      assert!(!asking.due(&[ANNA, 222], at + 2 * ASK_MS - 1));
+      assert!(asking.due(&[ANNA, 222], at + 2 * ASK_MS));
    }
 
    fn guard() -> Guard {
