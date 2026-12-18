@@ -204,6 +204,10 @@ const CUT: u32 = 40;
 const SETTLE: u32 = 41;
 /// How long the old clients waited after a channel change before sending again.
 const SETTLE_MS: u32 = 500;
+/// Your own incoming voice state, which carries the switches to the Stream Deck plugin.
+const VOICE: u32 = 34;
+/// Saves and shows switches a Stream Deck key changed, outside the send hook.
+const PERSIST: u32 = 42;
 /// The button that lists every fake.
 const FAKES: u32 = 6;
 /// Your row in a voice channel and your tile in a call, by name: the SDK this builds against has no names for them yet.
@@ -666,7 +670,7 @@ struct FakeVoice;
    enabled: false,
    warning: "Changes what others see about your mic, sound, camera, screen and activity",
    description: "Look muted, deafened, on camera, sharing or in an activity while you are not",
-   version: "0.4.2",
+   version: "0.4.3",
    author: "HaloCord (from TestCord's FakeMuteDeafen and FakeVoice)",
 )]
 impl Plugin for FakeVoice {
@@ -685,6 +689,10 @@ impl Plugin for FakeVoice {
       match intercept_incoming(LIVE, "PRESENCE_UPDATE", all) {
          Ok(hook) => watch.push(hook),
          Err(err) => write(Level::Info, &format!("hc-fake-voice: cannot watch your status: {}", err.name())),
+      }
+      match intercept_incoming(VOICE, "VOICE_STATE_UPDATE", Filter { channel: None, guild: None, author: None }) {
+         Ok(hook) => watch.push(hook),
+         Err(err) => write(Level::Info, &format!("hc-fake-voice: the Stream Deck cannot see the switches: {}", err.name())),
       }
       let mut streams = Vec::new();
       for op in [STREAM_START, STREAM_END] {
@@ -770,6 +778,17 @@ impl Plugin for FakeVoice {
    async fn deferred(tag: u32, _id: u64) {
       match tag {
          CUT => cut_mic(true).await,
+         PERSIST => {
+            let fake = STATE.with_borrow(|state| {
+               for part in PARTS {
+                  state.refresh(part);
+               }
+               state.fake
+            });
+            settings::set(Part::Mute.key(), &settings::Value::Switch(fake.mute));
+            settings::set(Part::Deaf.key(), &settings::Value::Switch(fake.deaf));
+            settle().await;
+         },
          SETTLE => {
             sleep(SETTLE_MS).await;
             STATE.with_borrow_mut(|state| state.queued = false);
@@ -827,6 +846,21 @@ impl Plugin for FakeVoice {
       if op != SendOp::VoiceStateUpdate.op() {
          return SendVerdict::Keep;
       }
+      // A Stream Deck key rides on this frame: apply it here, so both places show one set of switches, and never let Discord see it.
+      let (d, ask) = logic::take_deck(&d);
+      let marked = ask.any();
+      let fake = if marked {
+         let fake = STATE.with_borrow_mut(|state| {
+            state.fake = logic::apply_deck(state.fake, ask);
+            state.fake
+         });
+         write(Level::Info, &format!("hc-fake-voice: the Stream Deck set fake mute {}, fake deafen {}", fake.mute, fake.deaf));
+         defer(PERSIST, 0);
+         fake
+      } else {
+         fake
+      };
+      let kept = || if marked { SendVerdict::Replace(d.clone()) } else { SendVerdict::Keep };
       if fake.any() || STATE.with_borrow(|state| state.stream.is_some() || state.game.is_some()) {
          settle_soon();
       }
@@ -834,19 +868,26 @@ impl Plugin for FakeVoice {
          defer(CUT, 0);
       }
       if !fake.any() {
-         return SendVerdict::Keep;
+         return kept();
       }
-      logic::rewrite(&d, fake).map_or(SendVerdict::Keep, |frame| {
+      logic::rewrite(&d, fake).map_or_else(kept, |frame| {
          write(Level::Info, &format!("hc-fake-voice: others are shown {}", logic::sent(&frame)));
          SendVerdict::Replace(frame)
       })
    }
 
-   fn rewrite(_tag: u32, payload: &Payload) -> RewriteVerdict {
-      if game_in_presence()
-         && let Some(me) = current_user()
-      {
-         paint_presence(&payload.json(), &me.to_string());
+   fn rewrite(tag: u32, payload: &Payload) -> RewriteVerdict {
+      let Some(me) = current_user() else {
+         return RewriteVerdict::Keep;
+      };
+      let json = payload.json();
+      if tag == VOICE {
+         if json.get("user_id").and_then(|id| id.text()).as_deref() == Some(me.to_string().as_str()) {
+            let fake = STATE.with_borrow(|state| state.fake);
+            json.set(logic::STAMP_KEY, &logic::stamp(fake));
+         }
+      } else if game_in_presence() {
+         paint_presence(&json, &me.to_string());
       }
       RewriteVerdict::Keep
    }

@@ -1,5 +1,5 @@
 // @description Lets the HaloCord Stream Deck keys drive Discord: mute, deafen, camera, screen share, push to talk, leave, and the fake voice switches.
-// @version 1.1.0
+// @version 1.2.0
 // @author DavidHiFi
 // @platform windows
 // @permissions gateway discord http hooks
@@ -14,7 +14,7 @@
 // command runner takes the store lock a hook already holds.
 
 (() => {
-  const VERSION = "1.1.0";
+  const VERSION = "1.2.0";
 
   const settings = phoenix.settings.define({
     port: { type: "number", title: "Bridge port", description: "Where the Stream Deck plugin listens on this computer.", default: 47830 },
@@ -61,6 +61,49 @@
   let heldMuteBefore = null;
   let cutmicMuted = false;
 
+  // ---- one set of fake mute and deafen switches -----------------------------
+  // While the Fake Voice plugin runs, it owns fake mute and fake deafen: its
+  // panel buttons and these keys show and change the same two switches. It
+  // stamps your own incoming voice state with them (STAMP), and a key press
+  // rides to it on the next outgoing voice state (MARK), which it takes off
+  // before Discord sees the frame. Without Fake Voice the keys keep their own
+  // switches here, as before.
+  const STAMP = "hc_fake_voice";
+  const MARK = { mute: "hc_deck_fake_mute", deafen: "hc_deck_fake_deafen" };
+  let linked = store.get("fakeLinked") === true;
+  const pending = {};
+
+  function setLinked(on) {
+    if (linked === on) return;
+    linked = on;
+    store.set("fakeLinked", on);
+    dirty = true;
+    log.info(on ? "hc-deck: fake mute and deafen follow the Fake Voice plugin" : "hc-deck: Fake Voice is not running, the fake keys use their own switches");
+  }
+
+  /** Your own voice state as Discord echoes it: Fake Voice's stamp, or none. */
+  function heardVoice(d) {
+    if (!d || typeof d !== "object") return;
+    const stamp = d[STAMP];
+    if (stamp && typeof stamp === "object") {
+      setLinked(true);
+      let changed = false;
+      for (const kind of ["mute", "deafen"]) {
+        // A press still waiting to be sent is newer than this echo.
+        if (kind in pending || typeof stamp[kind] !== "boolean" || fake[kind] === stamp[kind]) continue;
+        fake[kind] = stamp[kind];
+        changed = true;
+      }
+      if (changed) { store.set("fake", fake); dirty = true; }
+      return;
+    }
+    if (!linked || me == null || String(d.user_id) !== me) return;
+    setLinked(false);
+    for (const kind of Object.keys(pending)) delete pending[kind];
+    // The keys' own switches take over: send them now if they show anything.
+    if (fake.enabled && real.inCall && (fake.mute || fake.deafen)) resend();
+  }
+
   // ---- outgoing gateway frames -------------------------------------------
 
   function rewriteVoice(d) {
@@ -74,11 +117,16 @@
     real.video = !!d.self_video;
     if (!real.inCall) { real.sharing = false; real.streamKey = null; real.screen = 0; }
     dirty = true;
-    if (!fake.enabled || !real.inCall) return d;
+    const asked = linked ? Object.keys(pending) : [];
+    if (!asked.length && (!fake.enabled || !real.inCall)) return d;
     const out = Object.assign({}, d);
+    for (const kind of asked) { out[MARK[kind]] = pending[kind]; delete pending[kind]; }
+    if (!fake.enabled || !real.inCall) return out;
     if (fake.cutmic) out.self_mute = false;
-    if (fake.mute) out.self_mute = true;
-    if (fake.deafen) { out.self_deaf = true; if (settings.fakeAutoMute !== false) out.self_mute = true; }
+    if (!linked) {
+      if (fake.mute) out.self_mute = true;
+      if (fake.deafen) { out.self_deaf = true; if (settings.fakeAutoMute !== false) out.self_mute = true; }
+    }
     if (fake.camera) out.self_video = true;
     return out;
   }
@@ -103,6 +151,8 @@
       dirty = true;
     });
     phoenix.gateway.onSend(19, () => { real.sharing = false; real.streamKey = null; real.screen = 0; dirty = true; });
+    if (phoenix.gateway.voiceStateUpdate) phoenix.on(phoenix.gateway.voiceStateUpdate, heardVoice);
+    else setLinked(false);
   } else {
     log.warn("hc-deck: no outgoing gateway hook on this client, fake keys are off");
     for (const kind of ["fake-mute", "fake-deafen", "fake-camera", "fake-cutmic", "fake-game"]) {
@@ -346,6 +396,9 @@
       support["fake-game"] = op3Sent > 0 ? true : "shows from Discord's next presence update";
       return { ok: true };
     }
+    // Fake Voice owns these two: ask it on the next voice state, and show the
+    // switch now; its stamp on the echo confirms or corrects it.
+    if (linked && (kind === "mute" || kind === "deafen")) pending[kind] = on;
     if (!real.inCall) return { ok: true, note: "applies when you join a call" };
     // Cut mic really mutes this client while the voice state tells others it is unmuted.
     const wantMuted = fake.enabled && fake.cutmic;
@@ -524,7 +577,7 @@
       inCall: real.inCall, mute: real.mute, deafen: real.deaf, camera: real.video, canFilm: real.inCall,
       sharing: real.sharing, canShare: real.inCall, pttMode: real.pttMode, talking: real.talking, muteHeld: real.muteHeld,
       fakeEnabled: fake.enabled, fakeMute: fake.mute, fakeDeafen: fake.deafen, fakeCamera: fake.camera,
-      fakeStream: fake.stream, fakeGame: fake.game, fakeCutmic: fake.cutmic,
+      fakeStream: fake.stream, fakeGame: fake.game, fakeCutmic: fake.cutmic, fakeLinked: linked,
       screens: [1, 2, 3, 4].map((slot) => ({ slot, present: !!screens[slot - 1], active: real.sharing && real.screen === slot })),
       support,
     };

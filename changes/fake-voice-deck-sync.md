@@ -1,0 +1,1 @@
+- **HaloCord Deck and Fake Voice:** fake mute and fake deafen now have one switch. A Stream Deck press turns on the Fake Voice button too, and a Fake Voice button press shows on the keys. Without Fake Voice the keys fake on their own as before.

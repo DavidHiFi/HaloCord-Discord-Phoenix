@@ -185,6 +185,82 @@ pub fn rewrite(d: &str, fake: Fake) -> Option<String> {
    changed.then_some(out)
 }
 
+/// The key Fake Voice adds to your own incoming voice state, so the Stream Deck plugin shows the same switches. Only this client sees it.
+pub const STAMP_KEY: &str = "hc_fake_voice";
+/// Keys the Stream Deck plugin adds to an outgoing voice state to switch fake mute or deafen here. They are taken off before Discord sees the frame.
+pub const DECK_MUTE: &str = "hc_deck_fake_mute";
+pub const DECK_DEAFEN: &str = "hc_deck_fake_deafen";
+
+/// What a Stream Deck key asked for: each switch set to on or off, or left alone.
+#[derive(Clone, Copy, Default, PartialEq, Eq, Debug)]
+pub struct DeckAsk {
+   pub mute:   Option<bool>,
+   pub deafen: Option<bool>,
+}
+
+impl DeckAsk {
+   #[must_use]
+   pub const fn any(self) -> bool {
+      self.mute.is_some() || self.deafen.is_some()
+   }
+}
+
+/// `d` without the Stream Deck's keys, and what they asked for.
+#[must_use]
+pub fn take_deck(d: &str) -> (String, DeckAsk) {
+   let mut out = d.to_owned();
+   let mut ask = DeckAsk::default();
+   for key in [DECK_MUTE, DECK_DEAFEN] {
+      let Some(on) = read(&out, key) else {
+         continue;
+      };
+      let Some(next) = remove(&out, key) else {
+         continue;
+      };
+      out = next;
+      if key == DECK_MUTE {
+         ask.mute = Some(on);
+      } else {
+         ask.deafen = Some(on);
+      }
+   }
+   (out, ask)
+}
+
+/// `fake` with a Stream Deck key's switches applied. Fake deafen follows auto-mute as the panel button does; a mute asked for in the same frame wins.
+#[must_use]
+pub const fn apply_deck(mut fake: Fake, ask: DeckAsk) -> Fake {
+   if let Some(on) = ask.deafen {
+      fake = deafen_switched(fake, on);
+   }
+   if let Some(on) = ask.mute {
+      fake.mute = on;
+   }
+   fake
+}
+
+/// The stamp's value: the fake mute and deafen switches as the panel shows them.
+#[must_use]
+pub fn stamp(fake: Fake) -> String {
+   format!(r#"{{"mute":{},"deafen":{}}}"#, fake.mute, fake.deaf)
+}
+
+/// `d` without `key` and its true, false or null value, or `None` when it is not there.
+fn remove(d: &str, key: &str) -> Option<String> {
+   let quoted = format!("\"{key}\"");
+   let start = d.find(&quoted)?;
+   let rest = value_at(d, key)?;
+   let old = ["true", "false", "null"].into_iter().find(|old| rest.starts_with(old))?;
+   let end = d.len() - rest.len() + old.len();
+   let after = skip_space(d, end);
+   if d[after..].starts_with(',') {
+      return Some(format!("{}{}", &d[..start], &d[skip_space(d, after + 1)..]));
+   }
+   let before = d[..start].trim_end();
+   let comma = before.strip_suffix(',')?;
+   Some(format!("{comma}{}", &d[end..]))
+}
+
 /// Watch Together's application.
 const WATCH_TOGETHER: &str = "880218394199220334";
 
@@ -341,6 +417,78 @@ mod tests {
       assert_eq!(out, FRAME.replace(r#""self_mute":false"#, r#""self_mute":true"#));
       // The resend flips the real mic shut for a moment and back, so it ends open.
       assert_eq!(nudge(false, false), Nudge::Mute);
+   }
+
+   const ALL: Fake = Fake { mute: true, deaf: true, video: false, stream: false, game: false, auto_mute: true, cut_mic: false };
+
+   #[test]
+   fn a_deck_key_is_taken_off_wherever_it_sits() {
+      let end = FRAME.replace('}', r#","hc_deck_fake_mute":true}"#);
+      assert_eq!(take_deck(&end), (FRAME.to_owned(), DeckAsk { mute: Some(true), deafen: None }));
+      let start = FRAME.replace('{', r#"{"hc_deck_fake_deafen":false,"#);
+      assert_eq!(take_deck(&start), (FRAME.to_owned(), DeckAsk { mute: None, deafen: Some(false) }));
+      let middle = FRAME.replace(r#""self_mute""#, r#""hc_deck_fake_mute" : false , "hc_deck_fake_deafen":true,"self_mute""#);
+      assert_eq!(take_deck(&middle), (FRAME.to_owned(), DeckAsk { mute: Some(false), deafen: Some(true) }));
+      let alone = r#"{"hc_deck_fake_mute":true}"#;
+      assert_eq!(take_deck(alone).0, "{}");
+   }
+
+   #[test]
+   fn a_frame_without_deck_keys_passes_as_it_is() {
+      let (out, ask) = take_deck(FRAME);
+      assert_eq!(out, FRAME);
+      assert!(!ask.any());
+   }
+
+   #[test]
+   fn deck_deafen_moves_mute_with_it_like_the_panel() {
+      let on = apply_deck(Fake { auto_mute: true, ..Fake::default() }, DeckAsk { mute: None, deafen: Some(true) });
+      assert_eq!(on, deafen_switched(Fake { auto_mute: true, ..Fake::default() }, true));
+      assert!(on.mute && on.deaf);
+      let off = apply_deck(on, DeckAsk { mute: None, deafen: Some(false) });
+      assert!(!off.mute && !off.deaf);
+      // Without auto-mute, deafen leaves fake mute where it was.
+      let alone = apply_deck(Fake::default(), DeckAsk { mute: None, deafen: Some(true) });
+      assert!(alone.deaf && !alone.mute);
+      // A mute asked for in the same frame wins over the one deafen carried.
+      let both = apply_deck(Fake { auto_mute: true, ..Fake::default() }, DeckAsk { mute: Some(false), deafen: Some(true) });
+      assert!(both.deaf && !both.mute);
+   }
+
+   #[test]
+   fn a_deck_press_reaches_the_call_without_its_key() {
+      let pressed = FRAME.replace('}', r#","hc_deck_fake_mute":true}"#);
+      let (frame, ask) = take_deck(&pressed);
+      let fake = apply_deck(Fake::default(), ask);
+      let out = rewrite(&frame, fake).unwrap();
+      assert!(!out.contains("hc_deck"));
+      assert_eq!(read(&out, "self_mute"), Some(true));
+      assert_eq!(read(&out, "self_deaf"), Some(false));
+   }
+
+   #[test]
+   fn a_deck_press_that_changes_nothing_still_loses_its_key() {
+      let pressed = FRAME.replace('}', r#","hc_deck_fake_mute":false}"#);
+      let (frame, ask) = take_deck(&pressed);
+      assert_eq!(rewrite(&frame, apply_deck(Fake::default(), ask)), None);
+      assert_eq!(frame, FRAME);
+   }
+
+   #[test]
+   fn the_stamp_shows_the_panel_switches() {
+      assert_eq!(stamp(ALL), r#"{"mute":true,"deafen":true}"#);
+      assert_eq!(stamp(Fake { deaf: true, ..Fake::default() }), r#"{"mute":false,"deafen":true}"#);
+      assert_eq!(stamp(Fake::default()), r#"{"mute":false,"deafen":false}"#);
+   }
+
+   #[test]
+   fn the_switch_over_keeps_others_seeing_muted_and_deafened() {
+      // The deck had fake mute and deafen on; the same two switches set here show the call the same frame.
+      let out = rewrite(FRAME, ALL).unwrap();
+      assert_eq!(read(&out, "self_mute"), Some(true));
+      assert_eq!(read(&out, "self_deaf"), Some(true));
+      // A deck key that repeats what is already on changes nothing.
+      assert_eq!(apply_deck(ALL, DeckAsk { mute: Some(true), deafen: Some(true) }), ALL);
    }
 
    #[test]
