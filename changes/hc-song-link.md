@@ -1,0 +1,1 @@
+- **Song Link:** your country setting now uses the original's name, so a saved country carries over.

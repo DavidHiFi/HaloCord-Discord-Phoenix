@@ -29,7 +29,7 @@ use sunbird_sdk::Slot;
 
 #[derive(Clone, Copy, PartialEq, Eq, sunbird_sdk::Choice)]
 enum Location {
-   #[choice(value = "account", label = "Next to Mute and Deafen")]
+   #[choice(value = "PANEL", label = "Next to Mute/Deafen")]
    Account,
    #[choice(value = "header", label = "Top right of the channel header")]
    Header,
@@ -169,7 +169,7 @@ struct SpotifyActivityToggle;
    settings: Options,
    grants: [discord_read, discord_write],
    description: "Adds a button that shows or hides your Spotify activity on your profile",
-   version: "0.1.1",
+   version: "0.1.2",
    author: "DavidHiFi",
    enabled: false,
 )]

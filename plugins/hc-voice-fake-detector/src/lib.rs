@@ -68,6 +68,13 @@ const GHOST: &str = concat!(
 #[derive(sunbird_sdk::Settings)]
 struct Options {
    #[setting(
+      key = "voiceRows",
+      title = "Show in voice channels",
+      description = "Show the indicator in voice channel user lists",
+      default = true
+   )]
+   voice_rows:  bool,
+   #[setting(
       key = "memberList",
       title = "Show in the member list",
       description = "Show the indicator next to names in the member list",
@@ -234,7 +241,7 @@ struct VoiceFakeDetector;
    settings: Options,
    grants: [voice, gateway, discord_read, discord_write],
    description: "Flags people in your voice channel who fake their voice state: shown as muted or deafened but still talking, or showing a camera icon without sending video. The mark clears when they leave or genuinely unmute.",
-   version: "0.3.0",
+   version: "0.3.1",
    author: "HaloCord (from TestCord's VoiceFakeDetector)",
    enabled: false,
 )]
@@ -260,6 +267,9 @@ impl Plugin for VoiceFakeDetector {
       STATE.with_borrow(|state| {
          if let Some(names) = &state.names {
             names.invalidate(None);
+         }
+         if let Some(rows) = &state.rows {
+            rows.invalidate(None);
          }
       });
    }
@@ -301,7 +311,7 @@ impl Plugin for VoiceFakeDetector {
    fn render(tag: u32, id: u64) -> Option<Rendered> {
       let wanted = match tag {
          NAMES => Options::load().member_list,
-         ROWS => true,
+         ROWS => Options::load().voice_rows,
          _ => false,
       };
       if !wanted {

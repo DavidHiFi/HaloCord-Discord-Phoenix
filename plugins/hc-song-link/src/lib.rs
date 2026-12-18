@@ -73,7 +73,7 @@ use sunbird_sdk::Decoration;
 const LABEL: &str = "label";
 const DOES: &str = "does";
 const FAVOURITE: &str = "favourite";
-const COUNTRY: &str = "country";
+const COUNTRY: &str = "userCountry";
 const METADATA: &str = "includeMetadata";
 const SHOW: &str = "show";
 const NATIVE: &str = "native";
@@ -304,7 +304,7 @@ struct SongLink;
    tags: Hook,
    grants: [http, gateway],
    description: "Adds streaming service links below song links, through song.link",
-   version: "0.2.0",
+   version: "0.2.1",
    author: "DavidHiFi",
 )]
 impl Plugin for SongLink {

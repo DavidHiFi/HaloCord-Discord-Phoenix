@@ -1,19 +1,29 @@
-//! Silent Typing (TestCord's SilentTypingEnhanced idea): Discord is never
-//! told you are typing while the switch is on, except in the chats you list
-//! when per-chat mode is on. A button by the message box (or in the header)
-//! and `/silenttype` flip it; the button flips one chat in per-chat mode.
+//! Silent Typing (HaloCord's SilentTyping): Discord is never told you are
+//! typing in the places your settings hide it. A button by the message box
+//! toggles typing for the chat, the server or everywhere, and
+//! `/silent-typing` changes the same settings.
 mod logic;
 
 use std::collections::HashMap;
 
-use exports::sunbird::plugin::discord_write_handler::RequestVerdict;
-use exports::sunbird::plugin::ui_handler;
-use logic::Press;
+use exports::sunbird::plugin::{
+   discord_write_handler::RequestVerdict,
+   rewrite_handler,
+   ui_handler,
+};
+use logic::Implicit;
 use sunbird::plugin::{
    commands::{
+      Choice as CommandChoice,
+      ChoiceValue,
       Command,
+      CommandOption,
+      CommandShape,
+      Invocation,
+      OptionKind,
+      OptionValue,
       Outcome,
-      register,
+      declare_command,
    },
    discord::{
       Interceptor,
@@ -29,6 +39,11 @@ use sunbird::plugin::{
       Subscription,
       subscribe,
    },
+   host::{
+      current_user,
+      now,
+      sleep,
+   },
    json::{
       Kind,
       Value,
@@ -37,6 +52,7 @@ use sunbird::plugin::{
       Level,
       write,
    },
+   rewrite::intercept,
    settings::{
       self,
       Value as SettingValue,
@@ -50,6 +66,7 @@ use sunbird::plugin::{
       Node,
       current_place,
       mount,
+      open_sunbird_settings,
       toast,
    },
 };
@@ -60,54 +77,134 @@ use sunbird_sdk::{
 };
 
 #[derive(Clone, Copy, PartialEq, Eq, sunbird_sdk::Choice)]
-enum Location {
-   #[choice(value = "chatbar", label = "Chat bar")]
-   ChatBar,
-   #[choice(value = "headerbar", label = "Header bar")]
-   HeaderBar,
-   #[choice(value = "channeltoolbar", label = "Channel toolbar")]
-   ChannelToolbar,
-   #[choice(value = "disabled", label = "Disabled")]
-   Disabled,
+enum ClickAction {
+   #[choice(value = "global", label = "Toggle Typing Globally")]
+   Global,
+   #[choice(value = "channel", label = "Toggle Typing in Channel")]
+   Channel,
+   #[choice(value = "guild", label = "Toggle Typing in Guild")]
+   Guild,
+   #[choice(value = "settings", label = "Open Plugin Settings")]
+   Settings,
 }
 
 #[derive(sunbird_sdk::Settings)]
 struct Options {
    #[setting(
-      key = "location",
-      title = "Button place",
-      description = "Where to show the button. Chat bar sits by the message box, header spots up top",
-      default = Location::ChatBar
-   )]
-   location: Location,
-   #[setting(
-      key = "showIcon",
-      title = "Show the button",
-      description = "Show a button for toggling silent typing",
+      key = "enabledGlobally",
+      title = "Enabled Globally",
+      description = "Toggle functionality of your own typing indicator globally.",
       default = true
    )]
-   show_icon: bool,
+   enabled_globally: bool,
    #[setting(
-      key = "isEnabled",
-      title = "Silent typing",
-      description = "Hide that you are typing. The button and /silenttype flip this too",
-      default = true
-   )]
-   enabled: bool,
-   #[setting(
-      key = "specificChats",
-      title = "Per-chat exceptions",
-      description = "The button then turns silent typing on or off for the open chat instead of everywhere. Chats on the list below still show you typing",
+      key = "hideChatBoxTypingIndicators",
+      title = "Hide Chat Box Typing Indicators",
+      description = "Hide other users' typing indicators from above the chat bar.",
       default = false
    )]
-   specific: bool,
+   hide_chat_box: bool,
    #[setting(
-      key = "disabledFor",
-      title = "Typing shows in these chats",
-      description = "Server or user ids, split by commas, where typing still shows (per-chat mode)",
+      key = "hideMembersListTypingIndicators",
+      title = "Hide Members List Typing Indicators",
+      description = "Hide other users' typing indicators from the members list.",
+      default = false
+   )]
+   hide_members_list: bool,
+   #[setting(
+      key = "chatIcon",
+      title = "Chat Icon",
+      description = "Show an icon in the chat bar for modifying the plugin on the go.",
+      default = true
+   )]
+   chat_icon: bool,
+   #[setting(
+      key = "chatIconLeftClickAction",
+      title = "Chat Icon Left Click Action",
+      description = "What to do when left clicking the chat icon.",
+      default = ClickAction::Channel
+   )]
+   left_click: ClickAction,
+   // Kept so saved values carry over; the host has no middle/right-click or chat textarea menu yet.
+   #[allow(dead_code)]
+   #[setting(
+      key = "chatIconMiddleClickAction",
+      title = "Chat Icon Middle Click Action",
+      description = "What to do when middle clicking the chat icon.",
+      default = ClickAction::Settings
+   )]
+   middle_click: ClickAction,
+   // Kept so saved values carry over; the host has no middle/right-click or chat textarea menu yet.
+   #[allow(dead_code)]
+   #[setting(
+      key = "chatIconRightClickAction",
+      title = "Chat Icon Right Click Action",
+      description = "What to do when right clicking the chat icon.",
+      default = ClickAction::Global
+   )]
+   right_click: ClickAction,
+   // Kept so saved values carry over; the host has no middle/right-click or chat textarea menu yet.
+   #[allow(dead_code)]
+   #[setting(
+      key = "chatContextMenu",
+      title = "Chat Context Menu",
+      description = "Show a dropdown in the chat context menu to modify plugin settings on the go.",
+      default = true
+   )]
+   chat_context_menu: bool,
+   #[setting(
+      key = "defaultHidden",
+      title = "Default Hidden",
+      description = "If enabled, the plugin will hide your typing from others in any DMs/channels/guilds not listed in \"Disabled Locations\" below. If disabled, the plugin will show your typing to others for any DMs/channels/guilds not listed in \"Enabled Locations\" below.",
+      default = true
+   )]
+   default_hidden: bool,
+   #[setting(
+      key = "alwaysEnableInActiveVoiceChat",
+      title = "Always Enable In Active Voice Chat",
+      description = "Always allow your typing indicator to show when typing in a voice channel you are connected to.",
+      default = false
+   )]
+   always_in_voice: bool,
+   #[setting(
+      key = "temporaryEnableThresholdServers",
+      title = "Temporary Enable Threshold Servers",
+      description = "Temporarily allow your typing indicator to show for this many seconds after sending a message in a server channel. If the typing indicator is already visible in the channel, this setting will have no effect.",
+      default = 0.0
+   )]
+   threshold_servers: f64,
+   #[setting(
+      key = "temporaryEnableThresholdDirectMessages",
+      title = "Temporary Enable Threshold Direct Messages",
+      description = "Temporarily allow your typing indicator to show for this many seconds after sending a message in a DM or Group DM. If the typing indicator is already visible in the channel, this setting will have no effect.",
+      default = 0.0
+   )]
+   threshold_dms: f64,
+   #[setting(
+      key = "enabledLocations",
+      title = "Enabled Locations",
+      description = "Enable functionality for these IDs. Accepts a comma separated list of DM IDs, channel IDs, and guild IDs. Only used if \"Default Hidden\" is disabled.",
       default = ""
    )]
-   disabled_for: String,
+   enabled_locations: String,
+   #[setting(
+      key = "disabledLocations",
+      title = "Disabled Locations",
+      description = "Disable functionality for these IDs. Accepts a comma separated list of DM IDs, channel IDs, and guild IDs. Only used if \"Default Hidden\" is enabled.",
+      default = ""
+   )]
+   disabled_locations: String,
+}
+
+impl Options {
+   /// The original's `getEffectiveList`: the list the default-hidden mode reads.
+   fn effective(&self) -> (&'static str, Vec<String>) {
+      if self.default_hidden {
+         ("disabledLocations", logic::list(&self.disabled_locations))
+      } else {
+         ("enabledLocations", logic::list(&self.enabled_locations))
+      }
+   }
 }
 
 const COMMAND: u32 = 0;
@@ -116,23 +213,53 @@ const READY: u32 = 2;
 const GUILD: u32 = 3;
 const CHANNEL: u32 = 4;
 const BUTTON: u32 = 5;
+const VOICE: u32 = 6;
+const SENT: u32 = 7;
+const OTHERS_TYPING: u32 = 8;
 
-const KEYS: &str = r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><path fill="currentColor" d="M528 448H48c-26.51 0-48-21.49-48-48V112c0-26.51 21.49-48 48-48h480c26.51 0 48 21.49 48 48v288c0 26.51-21.49 48-48 48zM128 180v-40c0-6.627-5.373-12-12-12H76c-6.627 0-12 5.373-12 12v40c0 6.627 5.373 12 12 12h40c6.627 0 12-5.373 12-12zm96 0v-40c0-6.627-5.373-12-12-12h-40c-6.627 0-12 5.373-12 12v40c0 6.627 5.373 12 12 12h40c6.627 0 12-5.373 12-12zm96 0v-40c0-6.627-5.373-12-12-12h-40c-6.627 0-12 5.373-12 12v40c0 6.627 5.373 12 12 12h40c6.627 0 12-5.373 12-12zm96 0v-40c0-6.627-5.373-12-12-12h-40c-6.627 0-12 5.373-12 12v40c0 6.627 5.373 12 12 12h40c6.627 0 12-5.373 12-12zm96 0v-40c0-6.627-5.373-12-12-12h-40c-6.627 0-12 5.373-12 12v40c0 6.627 5.373 12 12 12h40c6.627 0 12-5.373 12-12zm-336 96v-40c0-6.627-5.373-12-12-12h-40c-6.627 0-12 5.373-12 12v40c0 6.627 5.373 12 12 12h40c6.627 0 12-5.373 12-12zm96 0v-40c0-6.627-5.373-12-12-12h-40c-6.627 0-12 5.373-12 12v40c0 6.627 5.373 12 12 12h40c6.627 0 12-5.373 12-12zm96 0v-40c0-6.627-5.373-12-12-12h-40c-6.627 0-12 5.373-12 12v40c0 6.627 5.373 12 12 12h40c6.627 0 12-5.373 12-12zm96 0v-40c0-6.627-5.373-12-12-12h-40c-6.627 0-12 5.373-12 12v40c0 6.627 5.373 12 12 12h40c6.627 0 12-5.373 12-12zm-336 96v-40c0-6.627-5.373-12-12-12H76c-6.627 0-12 5.373-12 12v40c0 6.627 5.373 12 12 12h40c6.627 0 12-5.373 12-12zm288 0v-40c0-6.627-5.373-12-12-12H172c-6.627 0-12 5.373-12 12v40c0 6.627 5.373 12 12 12h232c6.627 0 12-5.373 12-12zm96 0v-40c0-6.627-5.373-12-12-12h-40c-6.627 0-12 5.373-12 12v40c0 6.627 5.373 12 12 12h40c6.627 0 12-5.373 12-12z"/></svg>"#;
-const KEYS_OFF: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><path fill="currentColor" d="M528 448H48c-26.51 0-48-21.49-48-48V112c0-26.51 21.49-48 48-48h480c26.51 0 48 21.49 48 48v288c0 26.51-21.49 48-48 48zM128 180v-40c0-6.627-5.373-12-12-12H76c-6.627 0-12 5.373-12 12v40c0 6.627 5.373 12 12 12h40c6.627 0 12-5.373 12-12zm96 0v-40c0-6.627-5.373-12-12-12h-40c-6.627 0-12 5.373-12 12v40c0 6.627 5.373 12 12 12h40c6.627 0 12-5.373 12-12zm96 0v-40c0-6.627-5.373-12-12-12h-40c-6.627 0-12 5.373-12 12v40c0 6.627 5.373 12 12 12h40c6.627 0 12-5.373 12-12zm96 0v-40c0-6.627-5.373-12-12-12h-40c-6.627 0-12 5.373-12 12v40c0 6.627 5.373 12 12 12h40c6.627 0 12-5.373 12-12zm96 0v-40c0-6.627-5.373-12-12-12h-40c-6.627 0-12 5.373-12 12v40c0 6.627 5.373 12 12 12h40c6.627 0 12-5.373 12-12zm-336 96v-40c0-6.627-5.373-12-12-12h-40c-6.627 0-12 5.373-12 12v40c0 6.627 5.373 12 12 12h40c6.627 0 12-5.373 12-12zm96 0v-40c0-6.627-5.373-12-12-12h-40c-6.627 0-12 5.373-12 12v40c0 6.627 5.373 12 12 12h40c6.627 0 12-5.373 12-12zm96 0v-40c0-6.627-5.373-12-12-12h-40c-6.627 0-12 5.373-12 12v40c0 6.627 5.373 12 12 12h40c6.627 0 12-5.373 12-12zm96 0v-40c0-6.627-5.373-12-12-12h-40c-6.627 0-12 5.373-12 12v40c0 6.627 5.373 12 12 12h40c6.627 0 12-5.373 12-12zm-336 96v-40c0-6.627-5.373-12-12-12H76c-6.627 0-12 5.373-12 12v40c0 6.627 5.373 12 12 12h40c6.627 0 12-5.373 12-12zm288 0v-40c0-6.627-5.373-12-12-12H172c-6.627 0-12 5.373-12 12v40c0 6.627 5.373 12 12 12h232c6.627 0 12-5.373 12-12zm96 0v-40c0-6.627-5.373-12-12-12h-40c-6.627 0-12 5.373-12 12v40c0 6.627 5.373 12 12 12h40c6.627 0 12-5.373 12-12z"/><path d="M13 432L590 48" stroke="#ed4245" stroke-width="72" stroke-linecap="round" fill="none"/></svg>"##;
+/// Own sends remembered for the temporary threshold, oldest dropped past this.
+const SENT_CAP: usize = 256;
+
+const KEYS_PATH: &str = "M18.333 15.556H1.667a1.667 1.667 0 0 1 -1.667 -1.667v-10a1.667 1.667 0 0 1 1.667 -1.667h16.667a1.667 1.667 0 0 1 1.667 1.667v10a1.667 1.667 0 0 1 -1.667 1.667M4.444 6.25V4.861a0.417 0.417 0 0 0 -0.417 -0.417H2.639a0.417 0.417 0 0 0 -0.417 0.417V6.25a0.417 0.417 0 0 0 0.417 0.417h1.389a0.417 0.417 0 0 0 0.417 -0.417m3.333 0V4.861a0.417 0.417 0 0 0 -0.417 -0.417H5.973a0.417 0.417 0 0 0 -0.417 0.417V6.25a0.417 0.417 0 0 0 0.417 0.417h1.389a0.417 0.417 0 0 0 0.417 -0.417m3.333 0V4.861a0.417 0.417 0 0 0 -0.417 -0.417h-1.389a0.417 0.417 0 0 0 -0.417 0.417V6.25a0.417 0.417 0 0 0 0.417 0.417h1.389a0.417 0.417 0 0 0 0.417 -0.417m3.333 0V4.861a0.417 0.417 0 0 0 -0.417 -0.417h-1.389a0.417 0.417 0 0 0 -0.417 0.417V6.25a0.417 0.417 0 0 0 0.417 0.417h1.389a0.417 0.417 0 0 0 0.417 -0.417m3.333 0V4.861a0.417 0.417 0 0 0 -0.417 -0.417h-1.389a0.417 0.417 0 0 0 -0.417 0.417V6.25a0.417 0.417 0 0 0 0.417 0.417h1.389a0.417 0.417 0 0 0 0.417 -0.417m-11.667 3.333V8.194a0.417 0.417 0 0 0 -0.417 -0.417H4.306a0.417 0.417 0 0 0 -0.417 0.417V9.583a0.417 0.417 0 0 0 0.417 0.417h1.389a0.417 0.417 0 0 0 0.417 -0.417m3.333 0V8.194a0.417 0.417 0 0 0 -0.417 -0.417H7.639a0.417 0.417 0 0 0 -0.417 0.417V9.583a0.417 0.417 0 0 0 0.417 0.417h1.389a0.417 0.417 0 0 0 0.417 -0.417m3.333 0V8.194a0.417 0.417 0 0 0 -0.417 -0.417h-1.389a0.417 0.417 0 0 0 -0.417 0.417V9.583a0.417 0.417 0 0 0 0.417 0.417h1.389a0.417 0.417 0 0 0 0.417 -0.417m3.333 0V8.194a0.417 0.417 0 0 0 -0.417 -0.417h-1.389a0.417 0.417 0 0 0 -0.417 0.417V9.583a0.417 0.417 0 0 0 0.417 0.417h1.389a0.417 0.417 0 0 0 0.417 -0.417m-11.667 3.333v-1.389a0.417 0.417 0 0 0 -0.417 -0.417H2.639a0.417 0.417 0 0 0 -0.417 0.417V12.917a0.417 0.417 0 0 0 0.417 0.417h1.389a0.417 0.417 0 0 0 0.417 -0.417m10 0v-1.389a0.417 0.417 0 0 0 -0.417 -0.417H5.973a0.417 0.417 0 0 0 -0.417 0.417V12.917a0.417 0.417 0 0 0 0.417 0.417h8.056a0.417 0.417 0 0 0 0.417 -0.417m3.333 0v-1.389a0.417 0.417 0 0 0 -0.417 -0.417h-1.389a0.417 0.417 0 0 0 -0.417 0.417V12.917a0.417 0.417 0 0 0 0.417 0.417h1.389a0.417 0.417 0 0 0 0.417 -0.417";
+
+/// The original's keyboard, with its red slash while typing is hidden here.
+fn icon(hidden: bool) -> String {
+   if hidden {
+      format!(
+         r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><defs><mask id="m"><path fill="#fff" d="M0 0h24v24H0Z"/><path stroke="#000" stroke-width="5.99068" d="M0 24 24 0" transform="translate(-2, -3)"/></mask></defs><path fill="currentColor" mask="url(#m)" d="{KEYS_PATH}" transform="translate(2, 3)"/><path fill="#ed4245" d="m21.178 1.70703 1.414 1.414L4.12103 21.593l-1.414-1.415L21.178 1.70703Z"/></svg>"##
+      )
+   } else {
+      format!(r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="currentColor" d="{KEYS_PATH}" transform="translate(2, 3)"/></svg>"#)
+   }
+}
 
 #[derive(Default)]
 struct State {
-   hooks:    Vec<Subscription>,
-   calls:    Vec<Interceptor>,
-   command:  Option<Command>,
-   button:   Option<(Node, Mounted)>,
+   hooks:   Vec<Subscription>,
+   /// Voice and own-message watches, held only while a setting needs them.
+   watches: Vec<Subscription>,
+   /// Drops other people's typing while both hide settings are on.
+   others:  Option<Subscription>,
+   calls:   Vec<Interceptor>,
+   command: Option<Command>,
+   button:  Option<(Node, Mounted)>,
+}
+
+/// What the plugin has learned from the gateway. Kept apart from `STATE`
+/// because drawing the button reads it while `STATE` is held.
+#[derive(Default)]
+struct Seen {
+   /// Channel id to its guild id, none for DMs.
+   guilds: HashMap<u64, Option<u64>>,
+   /// The voice channel you are connected to.
+   voice:  Option<u64>,
+   /// Channel id to when you last sent a message there, in ms.
+   sent:   HashMap<u64, u64>,
 }
 
 thread_local! {
    static STATE: std::cell::RefCell<State> = std::cell::RefCell::new(State::default());
-   /// Channel id to its guild id, none for DMs. Kept apart from `STATE`
-   /// because drawing the button reads it while `STATE` is held.
-   static GUILDS: std::cell::RefCell<HashMap<u64, Option<u64>>> = std::cell::RefCell::new(HashMap::new());
+   static SEEN: std::cell::RefCell<Seen> = std::cell::RefCell::new(Seen::default());
 }
 
 fn id(json: &Value, key: &str) -> Option<u64> {
@@ -146,15 +273,18 @@ fn items(json: &Value, key: &str) -> Vec<Value> {
 
 fn learn_guild(guild: &Value) {
    let Some(guild_id) = id(guild, "id") else { return };
-   GUILDS.with_borrow_mut(|guilds| {
-      for channel in items(guild, "channels") {
-         if let Some(channel) = id(&channel, "id") {
-            guilds.insert(channel, Some(guild_id));
+   let me = current_user();
+   SEEN.with_borrow_mut(|seen| {
+      for key in ["channels", "threads"] {
+         for channel in items(guild, key) {
+            if let Some(channel) = id(&channel, "id") {
+               seen.guilds.insert(channel, Some(guild_id));
+            }
          }
       }
-      for thread in items(guild, "threads") {
-         if let Some(thread) = id(&thread, "id") {
-            guilds.insert(thread, Some(guild_id));
+      for state in items(guild, "voice_states") {
+         if me.is_some() && id(&state, "user_id") == me {
+            seen.voice = id(&state, "channel_id");
          }
       }
    });
@@ -164,109 +294,160 @@ fn learn_ready(json: &Value) {
    for guild in items(json, "guilds") {
       learn_guild(&guild);
    }
-   GUILDS.with_borrow_mut(|guilds| {
+   SEEN.with_borrow_mut(|seen| {
       for channel in items(json, "private_channels") {
          if let Some(channel) = id(&channel, "id") {
-            guilds.insert(channel, None);
+            seen.guilds.insert(channel, None);
          }
       }
    });
 }
 
-/// The guild-or-channel id the original keyed its list on.
-fn chat_id(channel: u64) -> u64 {
-   GUILDS.with_borrow(|guilds| guilds.get(&channel).copied().flatten().unwrap_or(channel))
+fn guild_of(channel: u64) -> Option<u64> {
+   SEEN.with_borrow(|seen| seen.guilds.get(&channel).copied().flatten())
 }
 
-fn silent_here(channel: u64) -> bool {
-   let options = Options::load();
-   logic::silent(options.enabled, options.specific, &logic::list(&options.disabled_for), chat_id(channel))
+/// The original's verdict for a channel: hidden by the lists, and why it
+/// shows anyway if it does.
+fn judge(options: &Options, channel: u64) -> (bool, Implicit, &'static str) {
+   let guild = guild_of(channel).map(|guild| guild.to_string());
+   let channel_text = channel.to_string();
+   let (_, list) = options.effective();
+   let disallowed = logic::explicitly_disallowed(options.enabled_globally, options.default_hidden, &list, guild.as_deref(), &channel_text);
+   let threshold = if guild.is_some() { options.threshold_servers } else { options.threshold_dms };
+   let (in_voice, sent) = SEEN.with_borrow(|seen| (seen.voice == Some(channel), seen.sent.get(&channel).copied()));
+   let implicit = logic::implicitly_allowed(options.always_in_voice, in_voice, threshold, sent, now());
+   (disallowed, implicit, logic::location(&list, guild.as_deref(), &channel_text))
 }
 
 fn look() -> Component {
    let options = Options::load();
-   let header = matches!(options.location, Location::HeaderBar | Location::ChannelToolbar);
-   let here = current_place();
-   // The header button shows and flips the global switch, as it did before;
-   // the chat bar button speaks for the open chat.
-   let on = if header { options.enabled } else { here.channel.is_some_and(silent_here) };
-   let label = if header {
-      logic::header_label(on)
-   } else {
-      logic::chat_label(options.enabled, options.specific, on, here.guild.is_some())
+   let (label, hidden) = match current_place().channel {
+      Some(channel) => {
+         let (disallowed, implicit, location) = judge(&options, channel);
+         (logic::tooltip(options.enabled_globally, implicit, disallowed, location), disallowed && implicit == Implicit::No)
+      },
+      None => (logic::tooltip(options.enabled_globally, Implicit::No, false, "Global"), false),
    };
    Component::Button(Button {
-      label: label.to_owned(),
-      icon: Some(if header {
-         // The header bar draws only Discord's own icons.
-         sunbird::plugin::types::Icon::Mana("Keyboard".to_owned())
-      } else {
-         sunbird::plugin::types::Icon::Svg((if on { KEYS_OFF } else { KEYS }).to_owned())
-      }),
+      label,
+      icon: Some(sunbird::plugin::types::Icon::Svg(icon(hidden))),
       style: ButtonStyle::Icon,
-      active: on,
+      active: hidden,
       disabled: false,
    })
 }
 
-impl State {
-   fn refresh(&self) {
-      if let Some((node, _)) = &self.button {
+fn refresh() {
+   STATE.with_borrow(|state| {
+      if let Some((node, _)) = &state.button {
          let _ = node.update(&look());
       }
-   }
+   });
+}
 
+impl State {
    fn place_button(&mut self, options: &Options) {
       self.button = None;
-      if !options.show_icon || options.location == Location::Disabled {
+      if !options.chat_icon {
          return;
       }
-      let slot = match options.location {
-         Location::ChatBar => Slot::ComposerActions.name(),
-         Location::HeaderBar | Location::ChannelToolbar => Slot::HeaderActions.name(),
-         Location::Disabled => return,
-      };
-      match Node::create(BUTTON, &look()).and_then(|node| mount(slot, &node).map(|mounted| (node, mounted))) {
+      match Node::create(BUTTON, &look()).and_then(|node| mount(Slot::ComposerActions.name(), &node).map(|mounted| (node, mounted))) {
          Ok(held) => self.button = Some(held),
          Err(err) => write(Level::Info, &format!("silent-typing: no button: {}", err.name())),
       }
    }
+
+   /// Watches voice moves and your own messages only while a setting reads them.
+   fn watch(&mut self, options: &Options) {
+      self.watches.clear();
+      let me = current_user();
+      if options.always_in_voice {
+         let filter = Filter { channel: None, guild: None, author: None };
+         if let Ok(hook) = subscribe(VOICE, Event::VoiceStateUpdate.name(), filter) {
+            self.watches.push(hook);
+         }
+      }
+      if options.threshold_servers > 0.0 || options.threshold_dms > 0.0 {
+         let filter = Filter { channel: None, guild: None, author: me };
+         if let Ok(hook) = subscribe(SENT, Event::MessageCreate.name(), filter) {
+            self.watches.push(hook);
+         }
+      }
+      self.others = if options.hide_chat_box && options.hide_members_list {
+         let all = Filter { channel: None, guild: None, author: None };
+         intercept(OTHERS_TYPING, Event::TypingStart.name(), all)
+            .inspect_err(|err| write(Level::Info, &format!("silent-typing: typing hook: {err:?}")))
+            .ok()
+      } else {
+         None
+      };
+   }
 }
 
-/// Flips the global switch, or this chat's place on the list, as the
-/// button press would. Answers with the new state in words.
-fn flip(channel: Option<u64>) -> String {
+fn set_text(key: &str, value: String) {
+   let _ = settings::set(key, &SettingValue::Text(value));
+}
+
+fn set_switch(key: &str, on: bool) {
+   let _ = settings::set(key, &SettingValue::Switch(on));
+}
+
+/// The original's `performAction` for the chat the button sits in.
+fn perform(action: ClickAction, channel: Option<u64>) {
    let options = Options::load();
-   match channel.and_then(|channel| match logic::press(options.enabled, options.specific, chat_id(channel)) {
-      Press::Global => None,
-      Press::Chat(id) => Some(id),
-   }) {
-      Some(id) => {
-         let mut ids = logic::list(&options.disabled_for);
-         if ids.contains(&id) {
-            ids.retain(|known| *known != id);
-         } else {
-            ids.push(id);
-         }
-         let _ = settings::set("disabledFor", &SettingValue::Text(logic::render(&ids)));
-         STATE.with_borrow(|state| state.refresh());
-         if logic::silent(options.enabled, options.specific, &ids, id) {
-            "Silent typing is on in this chat.".to_owned()
-         } else {
-            "Typing will show in this chat.".to_owned()
+   match action {
+      ClickAction::Global => set_switch("enabledGlobally", !options.enabled_globally),
+      ClickAction::Channel => {
+         if let Some(channel) = channel {
+            let (key, list) = options.effective();
+            set_text(key, logic::toggle(&list.join(", "), &channel.to_string()));
          }
       },
-      None => {
-         let on = !options.enabled;
-         let _ = settings::set("isEnabled", &SettingValue::Switch(on));
-         STATE.with_borrow(|state| state.refresh());
-         if on {
-            "Silent typing enabled!".to_owned()
-         } else {
-            "Silent typing disabled!".to_owned()
+      ClickAction::Guild => {
+         if let Some(guild) = channel.and_then(guild_of) {
+            let (key, list) = options.effective();
+            set_text(key, logic::toggle(&list.join(", "), &guild.to_string()));
+         }
+      },
+      ClickAction::Settings => {
+         if open_sunbird_settings(Some("hc-silent-typing")).is_err() {
+            toast("Silent Typing: the settings did not open");
          }
       },
    }
+   refresh();
+}
+
+fn bool_option(name: &str, description: &str) -> CommandOption {
+   CommandOption {
+      name: name.to_owned(),
+      description: description.to_owned(),
+      kind: OptionKind::Boolean,
+      required: false,
+      ..Default::default()
+   }
+}
+
+fn declare() -> Result<Command, String> {
+   let choice = |name: &str, value: &str| CommandChoice { name: name.to_owned(), value: ChoiceValue::Text(value.to_owned()) };
+   let options = vec![
+      CommandOption {
+         name: "toggle".to_owned(),
+         description: "Toggle functionality globally, for the channel, or for the guild.".to_owned(),
+         kind: OptionKind::Text,
+         required: false,
+         choices: vec![choice("Global", "global"), choice("Channel", "channel"), choice("Guild", "guild")],
+         ..Default::default()
+      },
+      bool_option("chat-bar-indicators", "Hide other users' typing indicators from above the chat bar."),
+      bool_option("members-list-indicators", "Hide other users' typing indicators from the members list."),
+      bool_option("chat-icon", "Show an icon in the chat bar for toggling the plugin on the go."),
+      bool_option("chat-context-menu", "Show a dropdown in the chat context menu to toggle plugin settings on the go."),
+      bool_option("default-hidden", "Whether to hide typing in DMs/channels/guilds by default or not."),
+   ];
+   declare_command(COMMAND, "silent-typing", "Hide your typing indicator from chat.", None, &CommandShape::Options(options))
+      .map_err(|err| format!("/silent-typing: {err:?}"))
 }
 
 struct SilentTyping;
@@ -274,11 +455,11 @@ struct SilentTyping;
 #[sunbird_sdk::plugin(
    platform: "desktop",
    settings: Options,
-   grants: [gateway, discord_write],
+   grants: [gateway, rewrite, discord_write],
    enabled: false,
-   description: "Silent Typing: hides that you are typing, everywhere or in chats you pick",
-   version: "0.1.3",
-   author: "Halo (from TestCord's SilentTypingEnhanced)",
+   description: "Silent Typing: hide that you are typing",
+   version: "0.2.0",
+   author: "Halo (from HaloCord's SilentTyping)",
 )]
 impl Plugin for SilentTyping {
    async fn init() -> Result<(), String> {
@@ -294,13 +475,13 @@ impl Plugin for SilentTyping {
          endpoint: Api::Typing.into(),
       };
       let calls = vec![intercept_requests(TYPING, &route)];
-      let command = register(COMMAND, "silenttype", "Turn hiding that you are typing on or off", None)
-         .map_err(|err| format!("/silenttype: {err:?}"))?;
+      let command = declare()?;
       let options = Options::load();
       STATE.with_borrow_mut(|state| {
          state.hooks = hooks;
          state.calls = calls;
          state.command = Some(command);
+         state.watch(&options);
          state.place_button(&options);
       });
       Ok(())
@@ -308,9 +489,13 @@ impl Plugin for SilentTyping {
 
    async fn setting_changed(key: OptionsKey, options: Options) {
       STATE.with_borrow_mut(|state| match key {
-         OptionsKey::Location | OptionsKey::ShowIcon => state.place_button(&options),
-         OptionsKey::Enabled | OptionsKey::Specific | OptionsKey::DisabledFor => state.refresh(),
+         OptionsKey::ChatIcon => state.place_button(&options),
+         OptionsKey::AlwaysInVoice | OptionsKey::ThresholdServers | OptionsKey::ThresholdDms | OptionsKey::HideChatBox | OptionsKey::HideMembersList => {
+            state.watch(&options);
+         },
+         _ => {},
       });
+      refresh();
    }
 
    async fn gateway_event(tag: u32, payload: &Payload) {
@@ -321,46 +506,98 @@ impl Plugin for SilentTyping {
             let json = payload.json();
             if let Some(channel) = id(&json, "id") {
                let guild = id(&json, "guild_id");
-               GUILDS.with_borrow_mut(|guilds| {
-                  guilds.insert(channel, guild);
+               SEEN.with_borrow_mut(|seen| {
+                  seen.guilds.insert(channel, guild);
                });
+            }
+         },
+         VOICE => {
+            let json = payload.json();
+            if current_user().is_some() && id(&json, "user_id") == current_user() {
+               SEEN.with_borrow_mut(|seen| seen.voice = id(&json, "channel_id"));
+               refresh();
+            }
+         },
+         SENT => {
+            let json = payload.json();
+            let Some(channel) = id(&json, "channel_id") else { return };
+            let guild = id(&json, "guild_id");
+            SEEN.with_borrow_mut(|seen| {
+               if seen.sent.len() >= SENT_CAP
+                  && !seen.sent.contains_key(&channel)
+                  && let Some(oldest) = seen.sent.iter().min_by_key(|(_, at)| **at).map(|(channel, _)| *channel)
+               {
+                  seen.sent.remove(&oldest);
+               }
+               seen.sent.insert(channel, now());
+               if guild.is_some() {
+                  seen.guilds.insert(channel, guild);
+               }
+            });
+            let options = Options::load();
+            let threshold = if guild.is_some() { options.threshold_servers } else { options.threshold_dms };
+            if threshold > 0.0 {
+               refresh();
+               // Redraws once the window closes, as the original's timer did.
+               let wait = (threshold * 1000.0 + 25.0).min(3_600_000.0) as u32;
+               sleep(wait).await;
+               refresh();
             }
          },
          _ => {},
       }
    }
 
+   fn rewrite(_tag: u32, payload: &Payload) -> rewrite_handler::Verdict {
+      let json = payload.json();
+      if current_user().is_some() && id(&json, "user_id") == current_user() {
+         return rewrite_handler::Verdict::Keep;
+      }
+      rewrite_handler::Verdict::Drop
+   }
+
    fn discord_request(_tag: u32, request: Request, _body: &Body) -> RequestVerdict {
       let Some(channel) = request.channel else {
          return RequestVerdict::Keep;
       };
-      if silent_here(channel) {
-         RequestVerdict::Drop
-      } else {
-         RequestVerdict::Keep
-      }
+      let (disallowed, implicit, _) = judge(&Options::load(), channel);
+      if disallowed && implicit == Implicit::No { RequestVerdict::Drop } else { RequestVerdict::Keep }
    }
 
-   async fn command(_tag: u32, args: String, _place: Place) -> Outcome {
-      // The command always flips the global switch, like the original; only
-      // the button flips one chat in per-chat mode.
-      let on = logic::wanted(&args).unwrap_or_else(|| !Options::load().enabled);
-      let _ = settings::set("isEnabled", &SettingValue::Switch(on));
-      STATE.with_borrow(|state| state.refresh());
-      Outcome::Reply(if on {
-         "Silent typing enabled!".to_owned()
-      } else {
-         "Silent typing disabled!".to_owned()
-      })
+   async fn invoked(_tag: u32, invocation: Invocation, place: Place) -> Outcome {
+      let mut updated = false;
+      for argument in invocation.arguments {
+         match (argument.name.as_str(), argument.value) {
+            ("toggle", OptionValue::Text(location)) => {
+               updated = true;
+               match location.as_str() {
+                  "global" => perform(ClickAction::Global, place.channel),
+                  "guild" => perform(ClickAction::Guild, place.channel),
+                  _ => perform(ClickAction::Channel, place.channel),
+               }
+            },
+            ("chat-icon", OptionValue::Boolean(on)) => {
+               updated = true;
+               set_switch("chatIcon", on);
+            },
+            ("chat-context-menu", OptionValue::Boolean(on)) => {
+               updated = true;
+               set_switch("chatContextMenu", on);
+            },
+            ("default-hidden", OptionValue::Boolean(on)) => {
+               updated = true;
+               set_switch("defaultHidden", on);
+            },
+            _ => {},
+         }
+      }
+      refresh();
+      Outcome::Reply(if updated { "Silent typing settings updated." } else { "No changes made to silent typing settings." }.to_owned())
    }
 
    async fn ui_event(_tag: u32, event: ui_handler::Event, place: Place) {
       if let ui_handler::Event::Press = event {
-         let chat = (Options::load().location == Location::ChatBar)
-            .then(|| place.channel.or(current_place().channel))
-            .flatten();
-         let note = flip(chat);
-         toast(&note);
+         perform(Options::load().left_click, place.channel.or(current_place().channel));
       }
    }
 }

@@ -1,0 +1,1 @@
+- **Silent Typing:** now matches HaloCord's original: all its settings, the keyboard button by the chat box, the /silent-typing command, and typing still shows where you are in voice or just sent a message if you pick that.

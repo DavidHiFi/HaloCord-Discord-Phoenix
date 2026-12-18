@@ -1,0 +1,1 @@
+- **Toggle Video Bind:** the default key is now Ctrl+Shift+X under the original's key name, so a saved bind carries over.

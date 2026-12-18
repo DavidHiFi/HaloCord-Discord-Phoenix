@@ -1,0 +1,1 @@
+- **Volume Booster:** adds the original's Reset volume row to a person's menu, which puts their volume back to 100%.

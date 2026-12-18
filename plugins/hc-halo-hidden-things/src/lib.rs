@@ -100,9 +100,9 @@ struct Options {
    )]
    topics:         bool,
    #[setting(
-      key = "whoCanSee",
-      title = "Who can see it",
-      description = "Show the roles that can see each hidden channel",
+      key = "defaultAllowedUsersAndRolesDropdownState",
+      title = "Allowed users and roles",
+      description = "Whether the allowed users and roles list on hidden channels should be open by default",
       default = true
    )]
    who:            bool,
@@ -445,7 +445,7 @@ struct HiddenThings;
    grants: [gateway],
    enabled: false,
    description: "Show Hidden Things: \"Invites paused\" in server tooltips, and a page of the channels you can't see and the Server Guide's resource channels",
-   version: "0.1.0",
+   version: "0.1.1",
    author: "Halo",
 )]
 impl Plugin for HiddenThings {

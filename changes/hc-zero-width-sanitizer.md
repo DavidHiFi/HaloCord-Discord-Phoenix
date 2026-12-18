@@ -1,0 +1,1 @@
+- **Zero Width Sanitizer:** adds the original's Verbose logs switch.
