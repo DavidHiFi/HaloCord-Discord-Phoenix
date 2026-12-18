@@ -89,9 +89,9 @@ struct Options {
    mute_button:  bool,
    #[setting(key = "deafenButton", title = "Deafen button", description = "A fake deafen switch by your name at the bottom left", default = true)]
    deaf_button:  bool,
-   #[setting(key = "fakesButton", title = "Fakes button", description = "One button by your name that lists every fake, for switching them during a call", default = true)]
+   #[setting(key = "fakesButton", title = "Fakes button", description = "One button by your name that lists every fake, for switching them during a call", default = false)]
    fakes_button: bool,
-   #[setting(key = "callSigns", title = "Signs in calls", description = "Draw the muted, deafened, camera and sharing signs others see on your own row and tile", default = true)]
+   #[setting(key = "callSigns", title = "Signs in calls", description = "Also draw the fake signs as extra badges on your own row and tile. Discord itself shows your real state there", default = false)]
    signs:        bool,
    #[setting(key = "cameraButton", title = "Camera button", description = "A fake camera switch by your name at the bottom left", default = false)]
    video_button: bool,
@@ -169,7 +169,7 @@ impl Part {
    fn icon(self) -> Icon {
       match self {
          Self::Mute => Icon::Mana("MicrophoneSlash".to_owned()),
-         Self::Deaf => Icon::Svg(HEADSET.to_owned()),
+         Self::Deaf => Icon::Mana("HeadphonesSlash".to_owned()),
          Self::Video => Icon::Mana("Video".to_owned()),
          Self::Stream => Icon::Mana("ScreenArrow".to_owned()),
          Self::Game => Icon::Mana("GameController".to_owned()),
@@ -212,9 +212,6 @@ const TILE: u32 = 51;
 /// Discord's grey for the signs beside a name, and white on a tile's dark badge.
 const ROW_COLOR: u32 = 0xFF94_9BA4;
 const TILE_COLOR: u32 = 0xFFFF_FFFF;
-
-/// The headset of the old Fake Voice plugin.
-const HEADSET: &str = r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path fill="currentColor" d="M256 48C141.1 48 48 141.1 48 256v40c0 13.3-10.7 24-24 24s-24-10.7-24-24V256C0 114.6 114.6 0 256 0S512 114.6 512 256V400.1c0 48.6-39.4 88-88.1 88L313.6 488c-8.3 14.3-23.8 24-41.6 24H240c-26.5 0-48-21.5-48-48s21.5-48 48-48h32c17.8 0 33.3 9.7 41.6 24l110.4.1c22.1 0 40-17.9 40-40V256c0-114.9-93.1-208-208-208zM144 208h16c17.7 0 32 14.3 32 32V352c0 17.7-14.3 32-32 32H144c-35.3 0-64-28.7-64-64V272c0-35.3 28.7-64 64-64zm224 0c35.3 0 64 28.7 64 64v48c0 35.3-28.7 64-64 64H352c-17.7 0-32-14.3-32-32V240c0-17.7 14.3-32 32-32h16z"/></svg>"#;
 
 /// The signs drawn over your own avatar, in Discord's shapes: a slash over what is off.
 const MIC_OFF: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><mask id="m"><rect width="512" height="512" fill="#fff"/><path d="M40 472 472 40" stroke="#000" stroke-width="112" stroke-linecap="round"/></mask></defs><path mask="url(#m)" fill="currentColor" d="M256 24a88 88 0 0 0-88 88v128a88 88 0 0 0 176 0V112a88 88 0 0 0-88-88zM96 216a24 24 0 0 1 48 0v24a112 112 0 0 0 224 0v-24a24 24 0 0 1 48 0v24a160 160 0 0 1-136 158.2V440h56a24 24 0 0 1 0 48H176a24 24 0 0 1 0-48h56v-41.8A160 160 0 0 1 96 240z"/><path d="M40 472 472 40" fill="none" stroke="currentColor" stroke-width="48" stroke-linecap="round"/></svg>"##;
@@ -277,7 +274,8 @@ impl State {
       Component::Button(Button {
          label:    format!("Fake {}: {}", part.word(), if on { "on" } else { "off" }),
          icon:     Some(part.icon()),
-         style:    ButtonStyle::Icon,
+         // On, mute and deafen look like Discord's own muted mic and deafened headset beside them.
+         style:    if on && matches!(part, Part::Mute | Part::Deaf) { ButtonStyle::Danger } else { ButtonStyle::Icon },
          active:   on,
          disabled: false,
       })
