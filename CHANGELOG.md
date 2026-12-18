@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Ping Under Name:** the ping now sits under your name as plain text drawn by the client itself, so the readout no longer lands at the top-left of the sidebar. The signal icon beside Voice Connected now stays put: hiding it is a switch, off by default, since the hide did not hold on every redraw and made the icon come and go.
 - **Auto Theme Switcher:** a new Follow Windows light or dark mode setting switches with Windows instead of by the clock, checked every 30 seconds. Needs the newest HaloCord loader.
 - **Click To Unmute:** the toast now names the person you muted or unmuted, as the original did.
 - **Add Attachments:** an Add Attachments row on your own messages' right-click menu opens a file picker and adds the files, as the original's message button did. The picker needs the newest HaloCord loader; on older ones the row points you to /addfiles.

@@ -1,1 +1,0 @@
-- **Ping Under Name:** the ping now sits under your name as plain text drawn by the client itself, so the readout no longer lands at the top-left of the sidebar. The signal icon beside Voice Connected now stays put: hiding it is a switch, off by default, since the hide did not hold on every redraw and made the icon come and go.
