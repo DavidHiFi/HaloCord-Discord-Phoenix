@@ -1,1 +1,0 @@
-- **Panel Layout:** new plugin that moves, sizes, orders, hides and colours the account area's buttons, from TestCord's PanelLayout. Defaults are the owner's old settings.

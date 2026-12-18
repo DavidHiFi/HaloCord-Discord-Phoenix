@@ -60,7 +60,7 @@ Adding the repository once is all it takes. New plugins and updates come from th
 <!-- plugins:start (made by `cargo hcs readme` from each plugin's [package.metadata.hcs]; edit those, not this list) -->
 
 <details>
-<summary><b>Every plugin (455)</b></summary>
+<summary><b>Every plugin (456)</b></summary>
 
 <br>
 
@@ -549,6 +549,10 @@ These act as you on your account.
 **Stream Deck**
 
 - **Stream Deck Keys:** Mute, deafen, camera, screen share and push to talk keys for Stream Deck. [Setup guide](streamdeck/README.md).
+
+**Appearance**
+
+- **PanelLayout:** Moves, sizes, orders, hides and colours the buttons in the account area, with a panel colour and hover colour.
 
 </details>
 

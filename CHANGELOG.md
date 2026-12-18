@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Panel Layout:** new plugin that moves, sizes, orders, hides and colours the account area's buttons, from TestCord's PanelLayout. Defaults are the owner's old settings.
+- **Voice VU Meters:** The frame rate setting is now called Readings per second. It sets how often levels are read; with the new Sunbird build the bars move at your screen's refresh rate whatever it is set to.
 - **Custom User Colors:** a new Colour the name shape, now the default, colours the person's name above their messages in place of drawing a dot after it. The lists still draw a dot there. With Inside servers off, the colour now follows you as you move between DMs and servers.
 - **Event Logs:** new plugin from TestCord's EventLogs. Logs pings, edits (with the new text), deletions (who, where and when, never the deleted text), voice joins, leaves, moves, mutes, cameras and streams, friend adds, removes, requests and blocks, and member joins, leaves, bans and timeouts where Discord sends them. The viewer filters by kind and server, searches, pages 40 at a time, goes to the message, copies ids and saves the view as a text file. The title bar button counts unread pings and friend changes; opening a channel marks its entries read. Open Profile has no hook in this client yet.
 - **Force Role Color:** new plugin from TestCord's ForceRoleColor. Your name above your messages takes the colour you set, in place of your role colour, with a switch to keep it to DMs and group chats. It needs Sunbird's author name tint. The member list, member search and gradient colours have no hook in this client yet.
