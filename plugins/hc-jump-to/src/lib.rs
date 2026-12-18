@@ -89,9 +89,9 @@ async fn fetch(path: &str) -> Result<Value, String> {
    for attempt in 0..3 {
       let response = get(path.to_owned()).await.map_err(|err| format!("{err:?}"))?;
       match response.status {
-         200..300 => return Value::parse(&response.body).ok_or_else(|| "Discord's answer is not JSON".to_owned()),
          // 202 means Discord is still indexing the server for search.
          202 | 429 if attempt < 2 => sleep(logic::retry_after_ms(&response.body)).await,
+         200..300 => return Value::parse(&response.body).ok_or_else(|| "Discord's answer is not JSON".to_owned()),
          403 => return Err("you can't read this chat".to_owned()),
          404 => return Err("Discord can't find this chat".to_owned()),
          status => return Err(format!("Discord said {status}")),
