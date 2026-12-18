@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **HaloCord wording:** Halo Fake DMs, Halo Fake Friends, Better GIF Load, Fix Images Quality, GPU Binder, Image Zoom, Halo Calls, Halo Keybinds and GitHub Repos now say HaloCord instead of Sunbird or Phoenix in their settings, toasts and errors.
 - **Search Utility:** the engine, custom link and Urban Dictionary count settings now use the original's names and wording, so saved choices carry over.
 - **Self Destruct:** adds the original's Button location choice (chat bar, header bar or off) and remembers whether it is on.
 - **Share VC Ban:** adds the original's on/off switch, names the menu row Share Ban Permission, hides it on your own name and only shows notes when Say what happens is on.
