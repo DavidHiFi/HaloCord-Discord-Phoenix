@@ -1,6 +1,6 @@
 [package]
 name              = "hc-gif-transfer"
-version           = "0.1.1"
+version           = "0.2.0"
 edition.workspace = true
 license.workspace = true
 publish.workspace = true
@@ -14,6 +14,6 @@ sunbird-sdk = { workspace = true }
 
 [package.metadata.hcs]
 section = "Account tools"
-blurb   = '''**GIF Transfer:** Saves your favourite GIFs to a file and adds them back from one. Off at first.'''
+blurb   = '''**GIF Transfer:** Export, import and check your favourite GIFs as a file, from buttons in the GIF picker. Off at first.'''
 source    = "TestCord"
 developer = "soriita"

@@ -79,7 +79,7 @@ struct Options {
    mute:         bool,
    #[setting(key = "fakeDeafen", title = "Fake deafen", description = "Others see you deafened while you still hear them", default = false)]
    deaf:         bool,
-   #[setting(key = "fakeCamera", title = "Fake camera", description = "Others see your camera as on while it is off", default = false)]
+   #[setting(key = "fakeCam", title = "Fake camera", description = "Others see your camera as on while it is off", default = false)]
    video:        bool,
    #[setting(key = "autoMute", title = "Fake deafen mutes too", description = "Show you muted as well while fake deafen is on, as a real deafen does", default = true)]
    auto_mute:    bool,
@@ -95,9 +95,9 @@ struct Options {
    signs:        bool,
    #[setting(key = "cameraButton", title = "Camera button", description = "A fake camera switch by your name at the bottom left", default = false)]
    video_button: bool,
-   #[setting(key = "muteKeys", title = "Fake mute keys", description = "Like ctrl+j. Needs Ctrl or Alt. Empty turns the keys off", default = "ctrl+j")]
+   #[setting(key = "muteKeybind", title = "Fake mute keys", description = "Like ctrl+j. Needs Ctrl or Alt. Empty turns the keys off", default = "ctrl+j")]
    mute_keys:    String,
-   #[setting(key = "deafenKeys", title = "Fake deafen keys", description = "Like ctrl+l. Needs Ctrl or Alt. Empty turns the keys off", default = "ctrl+l")]
+   #[setting(key = "deafenKeybind", title = "Fake deafen keys", description = "Like ctrl+l. Needs Ctrl or Alt. Empty turns the keys off", default = "ctrl+l")]
    deaf_keys:    String,
    #[setting(key = "cameraKeys", title = "Fake camera keys", description = "Like ctrl+k. Needs Ctrl or Alt. Empty turns the keys off", default = "")]
    video_keys:   String,
@@ -113,7 +113,7 @@ struct Options {
    stream_keys:   String,
    #[setting(key = "gameKeys", title = "Fake activity keys", description = "Like ctrl+p. Needs Ctrl or Alt. Empty turns the keys off", default = "")]
    game_keys:     String,
-   #[setting(key = "commands", title = "Add the commands", description = "Add /fakemute, /fakedeafen, /fakedeafen_mute, /fakecamera, /fakestream and /fakegame", default = false)]
+   #[setting(key = "slashCommands", title = "Add the commands", description = "Add /fakemute, /fakedeafen, /fakedeafen_mute, /fakecamera, /fakestream and /fakegame", default = false)]
    commands:     bool,
    #[setting(key = "announce", title = "Say when it switches", description = "Show a short note when a button, key or command flips a switch", default = true)]
    announce:     bool,
@@ -140,7 +140,7 @@ impl Part {
       match self {
          Self::Mute => "fakeMute",
          Self::Deaf => "fakeDeafen",
-         Self::Video => "fakeCamera",
+         Self::Video => "fakeCam",
          Self::Stream => "fakeStream",
          Self::Game => "fakeGame",
       }
@@ -668,7 +668,7 @@ struct FakeVoice;
    enabled: false,
    warning: "Changes what others see about your mic, sound, camera, screen and activity",
    description: "Look muted, deafened, on camera, sharing or in an activity while you are not",
-   version: "0.4.0",
+   version: "0.4.1",
    author: "HaloCord (from TestCord's FakeMuteDeafen and FakeVoice)",
 )]
 impl Plugin for FakeVoice {
@@ -699,7 +699,7 @@ impl Plugin for FakeVoice {
       for (tag, place) in [(ROW, "voice-user"), (TILE, "call-tile")] {
          match decorate(tag, place, 0) {
             Ok(held) => places.push(held),
-            Err(err) => write(Level::Info, &format!("hc-fake-voice: no signs at {place}, which needs a newer Sunbird: {}", err.name())),
+            Err(err) => write(Level::Info, &format!("hc-fake-voice: no signs at {place}, which needs a newer HaloCord: {}", err.name())),
          }
       }
       STATE.with_borrow_mut(|state| {

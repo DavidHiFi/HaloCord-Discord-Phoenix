@@ -7,7 +7,7 @@ HaloCord Yapfast's GIF maker on Sunbird: pictures you pick become one looping GI
   the open chat as you, with the optional `text:`. Cancelling a picker or the question sends
   nothing. If you leave the chat (or switch account) while the GIF is made or uploaded, nothing is
   sent and the upload is thrown away.
-- The first picture sets the size (no wider than the Width setting); the rest are fitted inside it,
+- The first picture sets the size (shrunk to fit inside Max width by Max height, never grown); the rest are fitted inside it,
   centred on a clear background. PNG, JPEG, WebP and GIF pictures work (a GIF's first frame).
 - Sunbird reads each picked file up to 25 MB.
 
@@ -21,10 +21,11 @@ several files at once.
 
 ## Settings
 
-| Setting | Default (Yapfast's) |
+| Setting | Default (GifMaker's) |
 |---|---|
 | Time on each picture | 0.5 seconds |
-| Width | 480 |
+| Max width | 1024 |
+| Max height | 576 |
 | Ask before sending | on |
 
 Ships off. The GIF making is plain `image` code in `src/making.rs`,

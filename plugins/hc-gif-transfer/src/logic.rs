@@ -54,6 +54,39 @@ pub fn missing(have: &[Gif], wanted: &[Gif]) -> Vec<Gif> {
    wanted.iter().filter(|gif| !known.contains(gif.url.as_str())).cloned().collect()
 }
 
+/// Whether Discord's answer is a rate limit, like TestCord's check (429, or a `retry_after`).
+#[must_use]
+pub fn rate_limited(status: u16, body: &str) -> bool {
+   status == 429 || body.contains("retry_after") || body.contains("rate limit")
+}
+
+/// What Verify reports: how many of a file's GIFs are saved, the missing links and the repeats.
+#[derive(Debug, Default, PartialEq, Eq)]
+pub struct Report {
+   pub found:      usize,
+   pub missing:    Vec<String>,
+   pub duplicates: usize,
+}
+
+/// Compares an export file's GIFs with the saved ones, counting each line of the file.
+#[must_use]
+pub fn verify(have: &[Gif], file: &[Gif]) -> Report {
+   let known: std::collections::HashSet<&str> = have.iter().map(|gif| gif.url.as_str()).collect();
+   let mut seen = std::collections::HashSet::new();
+   let mut report = Report::default();
+   for gif in file {
+      if known.contains(gif.url.as_str()) {
+         report.found += 1;
+      } else {
+         report.missing.push(gif.url.clone());
+      }
+      if !seen.insert(gif.url.as_str()) {
+         report.duplicates += 1;
+      }
+   }
+   report
+}
+
 /// `bytes` as standard, padded base64.
 #[must_use]
 pub fn to_base64(bytes: &[u8]) -> String {
@@ -314,6 +347,25 @@ mod tests {
       assert_eq!(urls, ["d", "c"]);
       assert_eq!(added.iter().map(|gif| gif.order).collect::<Vec<_>>(), [10, 11]);
       assert_eq!(additions(&saved, &file, false).len(), 3);
+   }
+
+   #[test]
+   fn spots_rate_limits() {
+      assert!(rate_limited(429, ""));
+      assert!(rate_limited(400, "{\"retry_after\": 1.5}"));
+      assert!(!rate_limited(400, "{\"code\": 50035}"));
+      assert!(!rate_limited(200, ""));
+   }
+
+   #[test]
+   fn verifies_a_file() {
+      let gif = |url: &str| Gif { url: url.to_owned(), ..Gif::default() };
+      let have = [gif("a"), gif("b")];
+      let file = [gif("a"), gif("c"), gif("c"), gif("b")];
+      let report = verify(&have, &file);
+      assert_eq!(report.found, 2);
+      assert_eq!(report.missing, vec!["c".to_owned(), "c".to_owned()]);
+      assert_eq!(report.duplicates, 1);
    }
 
    #[test]
