@@ -1639,7 +1639,8 @@ fn quest_rows(list: &[Value], options: &Options, root: &Node, keep: &mut Vec<Nod
       if claimed(quest) || expired(quest) || rows.len() >= 100 {
          continue;
       }
-      let config = field(quest, &["config"]).unwrap_or_else(|| quest.clone());
+      let own_config = field(quest, &["config"]);
+      let config = own_config.as_ref().unwrap_or(quest);
       let plan = task_plan(quest, options);
       let quick = options.quicker
          && plan
@@ -1652,15 +1653,15 @@ fn quest_rows(list: &[Value], options: &Options, root: &Node, keep: &mut Vec<Nod
             plan.target
          }
       });
-      let (orbs, reward) = reward_of(&config);
+      let (orbs, reward) = reward_of(config);
       let line = plain(&Component::Row(stack(Space::Md, Align::Center)))?;
       let info = plain(&Component::Column(stack(Space::Xs, Align::Stretch)))?;
-      let name = plain(&words(&quest_name(&config), TextStyle::Label))?;
+      let name = plain(&words(&quest_name(config), TextStyle::Label))?;
       let subtitle = plain(&words("", TextStyle::Muted))?;
       info.insert(&name, None);
       info.insert(&subtitle, None);
       let bar_node = if plan.is_some() {
-         match Node::create_progress(Hook::Dialog.into(), &bar(0.0, &quest_name(&config))) {
+         match Node::create_progress(Hook::Dialog.into(), &bar(0.0, &quest_name(config))) {
             Ok(node) => {
                info.insert(&node, None);
                Some(node)
@@ -1678,7 +1679,7 @@ fn quest_rows(list: &[Value], options: &Options, root: &Node, keep: &mut Vec<Nod
       keep.extend([line, info, name]);
       rows.push(Row {
          id,
-         name: quest_name(&config),
+         name: quest_name(config),
          stored: plan.as_ref().map_or(0.0, |plan| plan.progress),
          enrolled: time_at(quest, &["user_status", "enrolled_at"]),
          completed: text(quest, &["user_status", "completed_at"]).is_some(),
