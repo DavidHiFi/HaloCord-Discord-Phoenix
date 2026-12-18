@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Quest Completer:** now matches the original Questify: a new-quest banner and sound, an excluded-quest banner and sound, the right-click style menu on the quest button (Show Quests, Mark All Ignored, Reset Ignored List, Queue All Quests, Clear Quest Queue, pause auto-enrollment or processing, Fetch Quests, Choose Counted Types), the quest button indicator setting, counted quest types, a quest list with live progress bars, resume after restart, and the original fetch rate limits.
 - **Halo Hidden Things:** the allowed users and roles setting now uses the original's name and wording.
 - **Silent Typing:** now matches HaloCord's original: all its settings, the keyboard button by the chat box, the /silent-typing command, and typing still shows where you are in voice or just sent a message if you pick that.
 - **Song Link:** your country setting now uses the original's name, so a saved country carries over.
