@@ -1,0 +1,1 @@
+- **Toast Notifications:** the DM, group, friend, ignore and always-notify settings now use the original's names, so saved choices carry over.

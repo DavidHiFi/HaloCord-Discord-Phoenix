@@ -15,6 +15,10 @@ use sunbird::plugin::{
    },
    discord_write::intercept_requests,
    entities::Body,
+   log::{
+      Level,
+      write,
+   },
    messages::{
       SendHook,
       hook_send,
@@ -60,6 +64,13 @@ struct Options {
       default = true
    )]
    toast:      bool,
+   #[setting(
+      key = "verboseLogs",
+      title = "Verbose logs",
+      description = "Show detailed logs in console",
+      default = false
+   )]
+   verbose:    bool,
 }
 
 #[derive(Clone, Copy, sunbird_sdk::Tag)]
@@ -80,7 +91,10 @@ fn rules(options: &Options) -> logic::Rules {
    }
 }
 
-fn cleaned(options: &Options) {
+fn cleaned(options: &Options, what: &str) {
+   if options.verbose {
+      write(Level::Info, &format!("[ZeroWidthSanitizer] Removed invisible characters from {what}"));
+   }
    if options.toast {
       toast("Took hidden characters out of your message");
    }
@@ -93,7 +107,7 @@ struct ZeroWidthSanitizer;
    tags: Hook,
    grants: [messages, discord_write],
    description: "Takes zero-width spaces, direction marks and other hidden characters out of messages you send or edit",
-   version: "0.1.0",
+   version: "0.1.1",
    author: "DavidHiFi",
    enabled: false,
 )]
@@ -114,7 +128,7 @@ impl Plugin for ZeroWidthSanitizer {
       }
       match logic::clean(&text, rules(&options)) {
          Some(clean) => {
-            cleaned(&options);
+            cleaned(&options, "outgoing message");
             Verdict::Replace(clean)
          },
          None => Verdict::Keep,
@@ -138,7 +152,7 @@ impl Plugin for ZeroWidthSanitizer {
       if !json.set("content", &logic::quote(&clean)) {
          return RequestVerdict::Keep;
       }
-      cleaned(&options);
+      cleaned(&options, "edited message");
       RequestVerdict::Replace(json.to_text())
    }
 }

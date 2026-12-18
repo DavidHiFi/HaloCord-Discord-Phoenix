@@ -82,7 +82,7 @@ struct Options {
       key = "autoRefreshSeconds",
       title = "Check every (seconds)",
       description = "How often the inbox is checked for new mail. 0 checks only when you ask",
-      default = 30.0
+      default = 15.0
    )]
    every:   f64,
    #[setting(
@@ -346,7 +346,7 @@ struct TempMail;
    tags: Hook,
    grants: [http],
    description: "Adds /tempmail: a throwaway email address from mail.tm or mail.gw, with its inbox",
-   version: "0.1.0",
+   version: "0.1.1",
    author: "DavidHiFi",
    enabled: false,
 )]

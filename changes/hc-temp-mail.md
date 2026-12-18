@@ -1,0 +1,1 @@
+- **Temp Mail:** checks for new mail every 15 seconds by default, as the original does.
