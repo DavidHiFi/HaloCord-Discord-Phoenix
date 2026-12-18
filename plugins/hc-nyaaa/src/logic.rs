@@ -415,9 +415,34 @@ pub fn shortcut(text: &str) -> Option<(String, bool, bool, bool)> {
    (ctrl || alt).then_some((key, ctrl, shift, alt))
 }
 
+/// A JSON string literal for `text`, for swapping an edit's content.
+#[must_use]
+pub fn quote(text: &str) -> String {
+   let mut out = String::with_capacity(text.len() + 2);
+   out.push('"');
+   for c in text.chars() {
+      match c {
+         '"' => out.push_str("\\\""),
+         '\\' => out.push_str("\\\\"),
+         '\n' => out.push_str("\\n"),
+         '\r' => out.push_str("\\r"),
+         '\t' => out.push_str("\\t"),
+         c if u32::from(c) < 0x20 => out.push_str(&format!("\\u{:04x}", u32::from(c))),
+         c => out.push(c),
+      }
+   }
+   out.push('"');
+   out
+}
+
 #[cfg(test)]
 mod tests {
    use super::*;
+
+   #[test]
+   fn quotes_json() {
+      assert_eq!(quote("a\"b\\c\nd\u{1}"), r#""a\"b\\c\nd\u0001""#);
+   }
 
    const PLAIN: Style = Style { faces: false, tildes: false, stutter: false };
 

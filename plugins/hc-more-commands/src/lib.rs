@@ -12,7 +12,10 @@ use std::cell::{
    RefCell,
 };
 
-use exports::sunbird::plugin::messages_handler::Verdict;
+use exports::sunbird::plugin::{
+   discord_write_handler::RequestVerdict,
+   messages_handler::Verdict,
+};
 use logic::{
    COMMANDS,
    Case,
@@ -38,6 +41,14 @@ use sunbird::plugin::{
       current_user,
       now,
    },
+   discord::{
+      Interceptor,
+      Method as RestMethod,
+      Request as RestRequest,
+      Route,
+   },
+   discord_write::intercept_requests,
+   entities::Body,
    http::{
       Method,
       Request,
@@ -129,7 +140,7 @@ struct Options {
    #[setting(
       key = "uwuEveryMessage",
       title = "uwuify every message",
-      description = "Run every message you send through /uwuify",
+      description = "Run every message you send or edit through /uwuify",
       default = false
    )]
    uwu_all:  bool,
@@ -138,6 +149,7 @@ struct Options {
 /// Command tags start here, one per entry in `COMMANDS`.
 const FIRST: u32 = 100;
 const SEND: u32 = 1;
+const EDIT: u32 = 2;
 
 const FRECENCY: &str = "SELECT hex(v) FROM user_settings_proto WHERE k = 'settings.frecency'";
 
@@ -145,6 +157,7 @@ const FRECENCY: &str = "SELECT hex(v) FROM user_settings_proto WHERE k = 'settin
 struct State {
    commands: Vec<Command>,
    hook:     Option<SendHook>,
+   edit:     Option<Interceptor>,
 }
 
 thread_local! {
@@ -264,16 +277,29 @@ fn declare() -> Result<(), String> {
    if failed.is_empty() { Ok(()) } else { Err(format!("could not add {}", failed.join(", "))) }
 }
 
-/// Adds or removes the send hook to match the setting.
+/// Adds or removes the send and edit hooks to match the setting.
 fn hook() {
    let want = Options::load().uwu_all;
    STATE.with_borrow_mut(|state| {
       if want && state.hook.is_none() {
          state.hook = Some(hook_send(SEND));
+         state.edit = Some(intercept_requests(EDIT, &Route {
+            method:   Some(RestMethod::Patch),
+            endpoint: sunbird_sdk::Api::Message.into(),
+         }));
       } else if !want {
          state.hook = None;
+         state.edit = None;
       }
    });
+}
+
+/// The uwuified text, or `None` when the setting is off or there is nothing to change.
+fn uwu(text: &str) -> Option<String> {
+   if !Options::load().uwu_all || text.trim().is_empty() || text.starts_with('/') {
+      return None;
+   }
+   Some(logic::uwuify(text, &mut rng()))
 }
 
 fn text_arg(invocation: &Invocation, name: &str) -> Option<String> {
@@ -430,9 +456,9 @@ struct MoreCommands;
 
 #[sunbird_sdk::plugin(
    settings: Options,
-   grants: [gateway, http, messages],
+   grants: [gateway, http, messages, discord_write],
    description: "Dice, coin flips, text changes, faces and pictures as slash commands",
-   version: "0.1.0",
+   version: "0.2.0",
    author: "DavidHiFi",
    enabled: false,
 )]
@@ -475,9 +501,22 @@ impl Plugin for MoreCommands {
    }
 
    fn send(_tag: u32, text: String, _place: Place) -> Verdict {
-      if !Options::load().uwu_all || text.trim().is_empty() || text.starts_with('/') {
-         return Verdict::Keep;
+      uwu(&text).map_or(Verdict::Keep, Verdict::Replace)
+   }
+
+   fn discord_request(_tag: u32, _request: RestRequest, body: &Body) -> RequestVerdict {
+      let Some(json) = body.json() else {
+         return RequestVerdict::Keep;
+      };
+      let Some(content) = json.get("content").and_then(|content| content.text()) else {
+         return RequestVerdict::Keep;
+      };
+      let Some(out) = uwu(&content) else {
+         return RequestVerdict::Keep;
+      };
+      if !json.set("content", &logic::quote(&out)) {
+         return RequestVerdict::Keep;
       }
-      Verdict::Replace(logic::uwuify(&text, &mut rng()))
+      RequestVerdict::Replace(json.to_text())
    }
 }
