@@ -20,6 +20,8 @@ use tables::Rule;
 
 #[derive(sunbird_sdk::Settings)]
 struct Options {
+   #[setting(key = "enable", title = "Autocorrect", description = "Enable autocorrect", default = true)]
+   enable:         bool,
    #[setting(key = "enableEnglish", title = "English", description = "Fix English messages", default = true)]
    english:        bool,
    #[setting(
@@ -157,7 +159,7 @@ struct State {
 impl State {
    fn correct(&self, text: &str) -> Option<String> {
       let options = &self.options;
-      if text.starts_with('/') || text.trim().is_empty() {
+      if !options.enable || text.starts_with('/') || text.trim().is_empty() {
          return None;
       }
       let italian = options.italian && logic::is_italian(text);
@@ -213,7 +215,7 @@ struct OpSec;
    settings: Options,
    grants: [messages],
    description: "Autocorrects the messages you send in English and Italian: contractions, common misspellings, punctuation, spaces, capitals and a closing full stop. Code, links, mentions and emoji are left alone",
-   version: "0.2.0",
+   version: "0.3.0",
    author: "DavidHiFi",
    enabled: false,
 )]
