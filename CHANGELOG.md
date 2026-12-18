@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Voice VU Meters:** reports its real version again, 0.4.2, where the plugin list showed 0.4.0.
 - **Calendar:** weeks start on Sunday, times use the 12-hour clock and notes have no reminder unless you set one, as in the original.
 - **Channel Gallery:** loads two pages at first, as in the original.
 - **ChatGPT:** uses the original instructions and tells you when the answer is ready.
