@@ -710,11 +710,22 @@ async fn server_seat(guild: u64, user: u64) -> Result<(bool, bool), String> {
 /// Your own (self mute, self deafen) as the server lists it, asked once when nothing has been
 /// heard yet, as after this plugin loads mid-call. Kept unless a voice state event got in first.
 async fn ask_listed(me: u64) -> Option<(bool, bool)> {
-   let guild = STATE.with_borrow(|state| state.my_guild)?;
-   let reply = get(format!("/guilds/{guild}/voice-states/{me}")).await.ok()?;
-   if reply.status != 200 {
-      return None;
-   }
+   // The row can be drawn before the seats are seeded, so the guild is asked for when not known.
+   let guild = match STATE.with_borrow(|state| state.my_guild) {
+      Some(guild) => guild,
+      None => voice::state().await.ok()?.guild?,
+   };
+   let reply = match get(format!("/guilds/{guild}/voice-states/{me}")).await {
+      Ok(reply) if reply.status == 200 => reply,
+      Ok(reply) => {
+         log(&format!("your voice state could not be read ({})", logic::refusal(reply.status)));
+         return None;
+      },
+      Err(err) => {
+         log(&format!("your voice state could not be read ({})", err.name()));
+         return None;
+      },
+   };
    let seat = Value::parse(&reply.body)?;
    let flag = |key: &str| seat.get(key).and_then(|on| on.boolean());
    let asked = flag("self_mute").zip(flag("self_deaf"))?;
@@ -864,7 +875,7 @@ struct VoiceButtons;
    enabled: false,
    warning: "The buttons act only when you press them. Server mute and deafen apply to everyone, if you may do that there.",
    description: "Voice Buttons: quickly DM, mute and deafen anyone from their row under a voice channel",
-   version: "0.3.1",
+   version: "0.3.2",
    author: "Halo (from Equicord's VoiceButtons)",
 )]
 impl Plugin for VoiceButtons {

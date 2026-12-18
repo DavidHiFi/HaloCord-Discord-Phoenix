@@ -1,2 +1,2 @@
 - **HaloCord Deck and Fake Voice:** fake mute and fake deafen now have one switch. A Stream Deck press turns on the Fake Voice button too, and a Fake Voice button press shows on the keys. Without Fake Voice the keys fake on their own as before.
-- **Voice Buttons 0.3.1:** your own row now shows how the server lists you, so fake mute and fake deafen stay red after a stream starts or stops. It used to repaint from this device's real mic and lose them.
+- **Voice Buttons 0.3.2:** your own row now shows how the server lists you, so fake mute and fake deafen stay red after a stream starts or stops. It used to repaint from this device's real mic and lose them.
