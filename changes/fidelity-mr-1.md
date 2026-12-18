@@ -1,3 +1,0 @@
-- **Nyaaa:** the Edits setting from the original is back, so edited messages turn into nya speak too (on by default, like TestCord).
-- **OpSec:** the original's Autocorrect master switch is back (on by default).
-- **More Commands:** uwuify every message now also covers edits, as in Equicord.

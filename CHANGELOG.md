@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Nyaaa:** the Edits setting from the original is back, so edited messages turn into nya speak too (on by default, like TestCord).
+- **OpSec:** the original's Autocorrect master switch is back (on by default).
+- **More Commands:** uwuify every message now also covers edits, as in Equicord.
 - **Anti Move:** works like the original AntiMoveDeco again: a button on your account panel turns the protection on while you are in a voice channel, and it starts off.
 - **Antilog Premium:** the delete methods use the original's names.
 - **Better GIF Load:** GIF quality is High, Low or Horrible like the original, and starts on High.
