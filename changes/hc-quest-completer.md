@@ -1,0 +1,1 @@
+- **Quest Completer:** video quests now move on every quarter second, as the original did, so the progress bar runs smoothly.

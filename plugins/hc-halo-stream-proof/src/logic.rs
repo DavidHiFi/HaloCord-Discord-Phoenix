@@ -3,6 +3,8 @@
 
 /// Sunbird's switch that keeps Discord's Streamer Mode on while a plugin holds it.
 pub const TWEAK: &str = "streamer-mode";
+/// Sunbird's switch that keeps Discord's windows out of screen captures while held.
+pub const BLACKOUT_TWEAK: &str = "hide-from-capture";
 /// The note after the shield turns Streamer Mode on.
 pub const TAKEN: &str = "StreamProof on: Streamer Mode on";
 /// The note after the shield lets Streamer Mode go.
@@ -39,6 +41,13 @@ pub fn refused(missing: bool, why: &str) -> String {
    }
 }
 
+/// Whether Discord's windows stay out of captures: only while the shield is on and the
+/// "Black out your stream" setting is on, as the original's content protection.
+#[must_use]
+pub const fn wants_blackout(shield_on: bool, setting: bool) -> bool {
+   shield_on && setting
+}
+
 /// Whether `method` and `path` are Discord's stream preview upload,
 /// `POST /streams/{key}/preview` (query left out; the key's colons may come percent-encoded).
 #[must_use]
@@ -61,6 +70,15 @@ pub const fn log_drop(count: u32) -> bool {
 #[cfg(test)]
 mod tests {
    use super::*;
+
+   #[test]
+   fn blackout_follows_the_shield_and_the_setting() {
+      assert!(wants_blackout(true, true));
+      assert!(!wants_blackout(true, false));
+      assert!(!wants_blackout(false, true));
+      assert!(!wants_blackout(false, false));
+      assert_eq!(BLACKOUT_TWEAK, "hide-from-capture");
+   }
 
    #[test]
    fn the_preview_upload_matches() {

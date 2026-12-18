@@ -58,6 +58,22 @@ pub struct Sent {
    pub attachments: Vec<u64>,
 }
 
+/// The message menu row's words, the original's button label.
+pub const ROW_LABEL: &str = "Add Attachments";
+
+/// What the row says when no file came back: a cancel, or a loader with no picker here.
+pub const NOTHING_PICKED: &str = "No files picked. If no file picker opened, use /addfiles.";
+
+/// Whether the row shows on a message by `author` for `me`: hidden only on a message known to
+/// be someone else's.
+#[must_use]
+pub fn row_shows(author: Option<u64>, me: Option<u64>) -> bool {
+   match (author, me) {
+      (Some(author), Some(me)) => author == me,
+      _ => true,
+   }
+}
+
 /// The newest of `messages` (Discord lists newest first) that `me` wrote.
 #[must_use]
 pub fn last_own(messages: &[Sent], me: u64) -> Option<&Sent> {
@@ -199,6 +215,14 @@ pub fn summary(message: &Sent, files: &[Picked]) -> String {
 #[cfg(test)]
 mod tests {
    use super::*;
+
+   #[test]
+   fn row_hides_only_on_someone_elses_message() {
+      assert!(row_shows(Some(7), Some(7)));
+      assert!(!row_shows(Some(8), Some(7)));
+      assert!(row_shows(None, Some(7)));
+      assert!(row_shows(Some(8), None));
+   }
 
    const ME: u64 = 42;
 

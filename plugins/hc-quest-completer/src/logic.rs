@@ -242,6 +242,9 @@ impl Video {
    }
 }
 
+/// How often a watched video moves on, as the original's 250 ms timer did.
+pub const VIDEO_TICK_MS: u32 = 250;
+
 /// Wait before the next play heartbeat: until the target plus a second, at most
 /// a minute.
 pub fn heartbeat_wait_ms(progress: f64, target: f64) -> u64 {
@@ -796,6 +799,25 @@ mod tests {
          assert!(gap >= 6.0 && gap < 16.0, "gap {gap}");
       }
       assert!(reports.iter().all(|&r| r <= 900.0));
+   }
+
+   #[test]
+   fn quarter_second_ticks_finish_on_time_and_report_as_seldom() {
+      let mut rng = Rng::new(7);
+      let mut video = Video::new(900.0, true, 0.0, 0.0);
+      assert_eq!(video.opening(&mut rng), Some(1.0));
+      let step = f64::from(VIDEO_TICK_MS) / 1000.0;
+      let mut reports = Vec::new();
+      let mut ticks = 0;
+      while !video.finished() {
+         reports.extend(video.tick(step, &mut rng));
+         ticks += 1;
+      }
+      assert_eq!(ticks, 875 * 4);
+      for pair in reports.windows(2) {
+         let gap = pair[1] - pair[0];
+         assert!(gap >= 6.0 && gap < 16.0, "gap {gap}");
+      }
    }
 
    #[test]

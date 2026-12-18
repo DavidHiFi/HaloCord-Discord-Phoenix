@@ -1,0 +1,1 @@
+- **Add Attachments:** an Add Attachments row on your own messages' right-click menu opens a file picker and adds the files, as the original's message button did. The picker needs the newest HaloCord loader; on older ones the row points you to /addfiles.

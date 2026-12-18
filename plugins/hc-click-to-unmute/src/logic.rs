@@ -22,9 +22,11 @@ pub fn rows(unmute: bool, mute: bool, unmute_label: &str, mute_label: &str) -> V
     rows
 }
 
-/// What to say after a change.
-pub const fn note(muted: bool) -> &'static str {
-    if muted { "Muted for you" } else { "Unmuted for you" }
+/// What to say after a change to `name`'s mute, as the original's "Unmuted Name locally."
+/// note; with no name known it says "user" as the original does.
+pub fn named_note(muted: bool, name: Option<&str>) -> String {
+    let name = name.map(str::trim).filter(|name| !name.is_empty()).unwrap_or("user");
+    if muted { format!("Muted {name} locally.") } else { format!("Unmuted {name} locally.") }
 }
 
 /// What to say when the voice engine refused.
@@ -59,9 +61,15 @@ mod tests {
 
     #[test]
     fn notes_name_the_change() {
-        assert_eq!(note(true), "Muted for you");
-        assert_eq!(note(false), "Unmuted for you");
         assert_eq!(failed(true), "Could not mute them");
         assert_eq!(failed(false), "Could not unmute them");
+    }
+
+    #[test]
+    fn named_notes_say_who() {
+        assert_eq!(named_note(false, Some("Biszare")), "Unmuted Biszare locally.");
+        assert_eq!(named_note(true, Some("Biszare")), "Muted Biszare locally.");
+        assert_eq!(named_note(false, None), "Unmuted user locally.");
+        assert_eq!(named_note(false, Some("  ")), "Unmuted user locally.");
     }
 }
