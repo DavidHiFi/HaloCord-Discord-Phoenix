@@ -75,8 +75,28 @@ function run(jobs, opts = {}) {
   return finished.then(() => ({ log, results, state }));
 }
 
-t("jumping screens stops the old share, waits out its late stop, then starts the new one", async () => {
-  const { log, results } = await run(["screen-1", "screen-2"]);
+t("jumping screens swaps the live share to the new screen without stopping it", async () => {
+  const { log, results, state } = await run(["screen-1", "screen-2"]);
+  assert.deepStrictEqual(results.map((r) => r.ok), [true, true]);
+  assert.deepStrictEqual(log.filter((l) => !l.startsWith("sleep")), [
+    'set_video_source {"id":"screen-handle:1","kind":"screen"}',
+    "start_stream {}",
+    'set_video_source {"id":"screen-handle:2","kind":"screen"}',
+    "start_stream {}",
+  ]);
+  assert.strictEqual(state.streaming, true);
+});
+
+t("a swap then the same key again stops the share", async () => {
+  const { log, results, state } = await run(["screen-1", "screen-4", "screen-4"], { silent: true });
+  assert.deepStrictEqual(results.map((r) => r.ok), [true, true, true]);
+  assert.strictEqual(log.filter((l) => l.startsWith("stop_stream")).length, 1);
+  assert.ok(log.at(-1).startsWith("stop_stream"));
+  assert.strictEqual(state.streaming, false);
+});
+
+t("with swapping off, jumping stops the old share, waits out its late stop, then starts the new one", async () => {
+  const { log, results } = await run(["screen-1", "screen-2"], { settings: { swapInPlace: false } });
   assert.deepStrictEqual(results.map((r) => r.ok), [true, true]);
   const jump = log.slice(log.indexOf('set_video_source {"id":"screen-handle:1","kind":"screen"}'));
   assert.deepStrictEqual(jump, [
@@ -100,16 +120,27 @@ t("pressing the screen already shared stops it", async () => {
 t("a jump the old stop ended is started again", async () => {
   const { log, results } = await run(["screen-1", "screen-2"], { settings: {} });
   assert.ok(results.every((r) => r.ok));
-  const second = await run(["screen-4"], { streaming: true, killNext: true });
+  const second = await run(["screen-4"], { streaming: true, killNext: true, settings: { swapInPlace: false } });
   assert.ok(second.results[0].ok);
   assert.strictEqual(second.log.filter((l) => l.startsWith("start_stream")).length, 2);
   assert.ok(log.length > 0);
 });
 
 t("a share started before the plugin loaded can still be stopped", async () => {
-  const { log, results } = await run(["screen-2"], { streaming: true });
+  const { log, results } = await run(["share"], { streaming: true });
   assert.ok(results[0].ok);
   assert.strictEqual(log.find((l) => !l.startsWith("sleep")), 'stop_stream {"stream_key":"guild:7:8:42"}');
+});
+
+t("a screen key during a share started before the plugin loaded moves it, and a second press stops it", async () => {
+  const { log, results, state } = await run(["screen-2", "screen-2"], { streaming: true });
+  assert.ok(results.every((r) => r.ok));
+  assert.deepStrictEqual(log.filter((l) => !l.startsWith("sleep")), [
+    'set_video_source {"id":"screen-handle:2","kind":"screen"}',
+    "start_stream {}",
+    'stop_stream {"stream_key":"guild:7:8:42"}',
+  ]);
+  assert.strictEqual(state.streaming, false);
 });
 
 t("when Discord's start and stop messages are not seen, a second press still stops", async () => {
@@ -121,7 +152,7 @@ t("when Discord's start and stop messages are not seen, a second press still sto
 });
 
 t("when Discord's start and stop messages are not seen, a jump still moves the share", async () => {
-  const { log, results, state } = await run(["screen-1", "screen-2"], { silent: true });
+  const { log, results, state } = await run(["screen-1", "screen-2"], { silent: true, settings: { swapInPlace: false } });
   assert.deepStrictEqual(results.map((r) => r.ok), [true, true]);
   assert.strictEqual(log.filter((l) => l.startsWith("start_stream")).length, 2);
   assert.strictEqual(log.filter((l) => l.startsWith("stop_stream")).length, 1);
