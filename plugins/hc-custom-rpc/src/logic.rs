@@ -122,9 +122,50 @@ pub fn activity(look: &Look) -> String {
    out
 }
 
+/// Milliseconds to wait before try number `tries` (counted from 1) after a
+/// failure: 2 s, doubling to a minute, so a closed socket costs one quiet try
+/// a minute instead of one every 2 s.
+#[must_use]
+pub fn retry_wait(tries: u32) -> u32 {
+   2_000u32.saturating_mul(1 << tries.saturating_sub(1).min(5)).min(60_000)
+}
+
+/// Failed tries before the one toast that says why.
+pub const TOAST_AFTER: u32 = 5;
+
+/// The toast for a failure `err` from the host, in words that name the cause.
+#[must_use]
+pub fn trouble(err: &str) -> &'static str {
+   let lower = err.to_ascii_lowercase();
+   if lower.contains("client id") || lower.contains("client_id") || lower.contains("application") {
+      "Custom RPC: Discord does not know that app ID. Check the App ID setting"
+   } else if lower.contains("refused") && !lower.contains("logout") {
+      "Custom RPC: Discord turned the activity down. Check the text and image settings"
+   } else {
+      "Custom RPC: Discord's activity link is closed for now. It keeps trying every minute"
+   }
+}
+
 #[cfg(test)]
 mod tests {
    use super::*;
+
+   #[test]
+   fn retries_back_off_to_a_minute() {
+      let waits: Vec<u32> = (1..=8).map(retry_wait).collect();
+      assert_eq!(waits, [2_000, 4_000, 8_000, 16_000, 32_000, 60_000, 60_000, 60_000]);
+      assert_eq!(retry_wait(0), 2_000);
+      assert_eq!(retry_wait(u32::MAX), 60_000);
+   }
+
+   #[test]
+   fn the_toast_names_the_cause() {
+      assert!(trouble("Discord refused: Invalid Client ID").contains("app ID"));
+      assert!(trouble("Discord refused: User logout").contains("keeps trying"));
+      assert!(trouble("the RPC socket: The pipe is being closed. (os error 232)").contains("keeps trying"));
+      assert!(trouble("this client's RPC socket is not open").contains("keeps trying"));
+      assert!(trouble("Discord refused: child \"activity\" fails").contains("text and image"));
+   }
 
    #[test]
    fn reads_app_ids() {
