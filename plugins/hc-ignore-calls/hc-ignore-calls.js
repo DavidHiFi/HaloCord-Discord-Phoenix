@@ -1,5 +1,5 @@
 // @description Stops calls from chosen people and group chats from ringing. The call still happens and you can join it from the chat. Only this device changes.
-// @version 0.1.0
+// @version 0.1.1
 // @author DavidHiFi
 // @permissions gateway
 
@@ -20,14 +20,14 @@
     enabled: { type: "switch", title: "Ignore calls", description: "Turn off to let every call ring again without losing the list.", default: true },
     everyone: { type: "switch", title: "Ignore every call", description: "No call rings at all, whoever it is from.", default: false },
     groups: { type: "switch", title: "Ignore group calls", description: "Calls in group chats never ring. Calls in one to one chats still follow the list.", default: false },
-    extra: {
+    permanentlyIgnoredUsers: {
       type: "text",
-      title: "More ids to ignore",
+      title: "Permanently ignored ids",
       description: "Person or chat ids, one per line or separated by spaces. Added to the list the menus keep.",
       default: "",
       multiline: true,
     },
-    menuRows: { type: "switch", title: "Rows on right click menus", description: "Ignore Calls and Stop Ignoring Calls rows on people and chats.", default: true, onChange: () => addRows() },
+    menuRows: { type: "switch", title: "Rows on right click menus", description: "Temporarily Ignore Calls and Permanently Ignore Calls rows on people and group chats.", default: true, onChange: () => addRows() },
     messageRow: { type: "switch", title: "Row on call messages", description: "A row on the menu of a call message in a chat that ignores or stops ignoring that chat.", default: true, onChange: () => addRows() },
     toast: { type: "switch", title: "Say when a call is ignored", description: "Show a short note when a call stops ringing because of this plugin.", default: false },
     clear: {
@@ -47,15 +47,29 @@
   }
 
   function typed() {
-    return String(settings.extra || "").match(ID) || [];
+    return String(settings.permanentlyIgnoredUsers || "").match(ID) || [];
   }
 
   function ignoredSet() {
     return new Set([...stored(), ...typed()]);
   }
 
+  /// Ignored until Discord restarts, like Vencord's "Temporarily Ignore Calls".
+  const temporary = new Set();
+
   function isIgnored(id) {
     return !!id && ignoredSet().has(String(id));
+  }
+
+  function toggleTemporary(id, name) {
+    if (!id) return;
+    id = String(id);
+    if (temporary.delete(id)) {
+      phoenix.ui.toast(`Ignore Calls: calls from ${name} ring again`);
+    } else {
+      temporary.add(id);
+      phoenix.ui.toast(`Ignore Calls: calls from ${name} won't ring until Discord restarts`);
+    }
   }
 
   function toggle(id, name) {
@@ -80,6 +94,7 @@
     if (!Array.isArray(call.ringing) || call.ringing.length === 0) return false;
     if (settings.everyone) return true;
     const ignored = ignoredSet();
+    for (const id of temporary) ignored.add(id);
     if (call.channel_id && ignored.has(String(call.channel_id))) return true;
     const states = Array.isArray(call.voice_states) ? call.voice_states : [];
     const inCall = states.map((s) => s && s.user_id).filter(Boolean).map(String);
@@ -105,8 +120,11 @@
       for (const target of ["user", "channel"]) {
         const idOf = (ctx) => (target === "user" ? ctx.userId || ctx.id : ctx.channelId || ctx.id);
         const name = target === "user" ? "this person" : "this chat";
-        removers.push(menu({ target, label: "Ignore Calls", visible: (ctx) => !!idOf(ctx) && !isIgnored(idOf(ctx)), onPress: (ctx) => toggle(idOf(ctx), name) }));
-        removers.push(menu({ target, label: "Stop Ignoring Calls", visible: (ctx) => isIgnored(idOf(ctx)), onPress: (ctx) => toggle(idOf(ctx), name) }));
+        const temp = (ctx) => temporary.has(String(idOf(ctx)));
+        removers.push(menu({ target, label: "Temporarily Ignore Calls", visible: (ctx) => !!idOf(ctx) && !temp(ctx), onPress: (ctx) => toggleTemporary(idOf(ctx), name) }));
+        removers.push(menu({ target, label: "Stop Temporarily Ignoring Calls", visible: (ctx) => !!idOf(ctx) && temp(ctx), onPress: (ctx) => toggleTemporary(idOf(ctx), name) }));
+        removers.push(menu({ target, label: "Permanently Ignore Calls", visible: (ctx) => !!idOf(ctx) && !isIgnored(idOf(ctx)), onPress: (ctx) => toggle(idOf(ctx), name) }));
+        removers.push(menu({ target, label: "Stop Permanently Ignoring Calls", visible: (ctx) => isIgnored(idOf(ctx)), onPress: (ctx) => toggle(idOf(ctx), name) }));
       }
     }
     if (settings.messageRow) {

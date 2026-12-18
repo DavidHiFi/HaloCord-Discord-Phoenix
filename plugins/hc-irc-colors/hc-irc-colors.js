@@ -1,5 +1,5 @@
 // @description Gives every person their own colour, worked out from their id like an IRC client does. Shows as a dot after their name, or colours their messages. Only this device changes.
-// @version 0.1.0
+// @version 0.1.1
 // @author DavidHiFi
 // @permissions gateway
 
@@ -105,7 +105,7 @@
     mode: {
       type: "select",
       title: "How the colour shows",
-      description: "A dot after each name, or the name and message text in the person's colour. Phoenix cannot colour only the name.",
+      description: "A dot after each name, or the name and message text in the person's colour. HaloCord cannot colour only the name.",
       options: [
         { value: "dot", label: "Dot after the name" },
         { value: "tint", label: "Name and message text" },
@@ -114,11 +114,11 @@
       default: "dot",
       onChange: () => setup(),
     },
-    lightness: { type: "number", title: "Lightness", description: "0 to 100. Raise it if the colours are too dark, lower it if too light.", default: 70, onChange: redraw },
+    lightness: { type: "number", title: "Lightness", description: "Lightness, in %. Change if the colours are too light or too dark.", default: 70, onChange: redraw },
     saturation: { type: "number", title: "Saturation", description: "0 to 100. Vencord used 100.", default: 100, onChange: redraw },
-    onlyDms: { type: "switch", title: "Only in DMs", description: "Colour messages only in direct and group messages, not in servers. The dot after names shows everywhere.", default: false, onChange: redraw },
+    applyColorOnlyInDms: { type: "switch", title: "Apply colour only in DMs", description: "Apply colours only in direct messages; do not apply colours in servers. The dot after names still shows everywhere.", default: false, onChange: redraw },
     dmContrast: { type: "switch", title: "Keep DM colours apart", description: "In a DM, flip the other person's colour when it sits too close to yours, as Vencord does.", default: true, onChange: redraw },
-    memberList: { type: "switch", title: "Dot in the member list", description: "A dot in each person's colour after their name in the member list and DM list.", default: true, onChange: () => setup() },
+    memberListColors: { type: "switch", title: "Member list colours", description: "Replace role colours in the member list with a dot in each person's colour, after their name in the member list and DM list.", default: true, onChange: () => setup() },
     skipSelf: { type: "switch", title: "Leave my own messages alone", description: "Your own name and messages keep Discord's colours.", default: false, onChange: redraw },
   });
 
@@ -169,7 +169,7 @@
     if (settings.skipSelf && ctx.currentUserId && id === ctx.currentUserId) return undefined;
     const channelId = (message && message.channel_id) || ctx.channelId;
     const privateChat = message.guild_id ? false : await isPrivate(channelId);
-    if (settings.onlyDms && privateChat !== true) return undefined;
+    if (settings.applyColorOnlyInDms && privateChat !== true) return undefined;
     return { tint: colourFor(id, privateChat === true, ctx.currentUserId) };
   }
 
@@ -189,7 +189,7 @@
         }),
       );
     }
-    if (settings.memberList && typeof phoenix.ui.addMemberDecoration === "function") {
+    if (settings.memberListColors && typeof phoenix.ui.addMemberDecoration === "function") {
       removers.push(phoenix.ui.addMemberDecoration({ render: (ctx) => (ctx.userId ? dot(ctx.userId) : undefined) }));
     }
   }

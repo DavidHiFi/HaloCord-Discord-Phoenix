@@ -19,9 +19,9 @@ Turn it on. Each name in chat gets a dot in that person's colour after it, and s
 | How the colour shows | Dot after the name | A dot after each name, the name and message text in the person's colour, or both. |
 | Lightness | 70 | 0 to 100. Raise it if the colours are too dark. |
 | Saturation | 100 | 0 to 100. Vencord always used 100. |
-| Only in DMs | off | Colours messages only in direct and group messages. The dots show everywhere. |
+| Apply colour only in DMs | off | Colours messages only in direct and group messages. The dots show everywhere. |
 | Keep DM colours apart | on | In a DM, flips the other person's colour when it sits too close to yours. |
-| Dot in the member list | on | A dot after each name in the member list and DM list. |
+| Member list colours | on | A dot after each name in the member list and DM list. |
 | Leave my own messages alone | off | Your own name and messages keep Discord's colours. |
 
 ## What differs from Vencord

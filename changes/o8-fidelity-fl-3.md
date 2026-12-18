@@ -1,0 +1,5 @@
+- **Ignore Calls:** Temporarily Ignore Calls (until Discord restarts) and Permanently Ignore Calls rows like the original, and the typed id list now uses the original's permanentlyIgnoredUsers name.
+- **IRC Colors:** Settings use the original's names (applyColorOnlyInDms, memberListColors) and wording.
+- **Ignore Activities:** The log setting says HaloCord console.
+- **Leave All Groups:** Original settings (confirmBeforeLeave, delayBetweenLeaves up to 2000 ms, showNotifications on at first, debugMode), a row on user menus too, and the original's messages.
+- **Keyboard Sounds:** The delete click now loads (it asked for a file name that does not exist).
