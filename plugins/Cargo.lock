@@ -774,7 +774,7 @@ dependencies = [
 
 [[package]]
 name = "hc-custom-user-colors"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -911,6 +911,14 @@ dependencies = [
 name = "hc-equitweaks"
 version = "0.1.0"
 dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
+name = "hc-event-logs"
+version = "0.1.0"
+dependencies = [
+ "hcs-logic",
  "sunbird-sdk",
 ]
 
@@ -1096,6 +1104,13 @@ dependencies = [
 
 [[package]]
 name = "hc-force-owner-crown"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
+name = "hc-force-role-color"
 version = "0.1.0"
 dependencies = [
  "sunbird-sdk",
@@ -1357,7 +1372,7 @@ dependencies = [
 
 [[package]]
 name = "hc-halo-gif-maker"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "image",
  "sunbird-sdk",

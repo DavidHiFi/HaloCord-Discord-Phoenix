@@ -1,0 +1,2 @@
+- **GIF Maker:** new Height setting (default 576) so tall pictures are scaled down too, like the original's auto-fit height. The width cap still applies.
+- **GIF Maker:** Width now also offers 1024, the original's largest default.
