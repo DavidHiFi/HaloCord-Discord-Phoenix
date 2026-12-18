@@ -125,6 +125,8 @@ struct Options {
       default = ClickAction::Channel
    )]
    left_click: ClickAction,
+   // Kept so saved values carry over; the host has no middle/right-click or chat textarea menu yet.
+   #[allow(dead_code)]
    #[setting(
       key = "chatIconMiddleClickAction",
       title = "Chat Icon Middle Click Action",
@@ -132,6 +134,8 @@ struct Options {
       default = ClickAction::Settings
    )]
    middle_click: ClickAction,
+   // Kept so saved values carry over; the host has no middle/right-click or chat textarea menu yet.
+   #[allow(dead_code)]
    #[setting(
       key = "chatIconRightClickAction",
       title = "Chat Icon Right Click Action",
@@ -139,6 +143,8 @@ struct Options {
       default = ClickAction::Global
    )]
    right_click: ClickAction,
+   // Kept so saved values carry over; the host has no middle/right-click or chat textarea menu yet.
+   #[allow(dead_code)]
    #[setting(
       key = "chatContextMenu",
       title = "Chat Context Menu",
@@ -517,10 +523,11 @@ impl Plugin for SilentTyping {
             let Some(channel) = id(&json, "channel_id") else { return };
             let guild = id(&json, "guild_id");
             SEEN.with_borrow_mut(|seen| {
-               if seen.sent.len() >= SENT_CAP && !seen.sent.contains_key(&channel) {
-                  if let Some(oldest) = seen.sent.iter().min_by_key(|(_, at)| **at).map(|(channel, _)| *channel) {
-                     seen.sent.remove(&oldest);
-                  }
+               if seen.sent.len() >= SENT_CAP
+                  && !seen.sent.contains_key(&channel)
+                  && let Some(oldest) = seen.sent.iter().min_by_key(|(_, at)| **at).map(|(channel, _)| *channel)
+               {
+                  seen.sent.remove(&oldest);
                }
                seen.sent.insert(channel, now());
                if guild.is_some() {
