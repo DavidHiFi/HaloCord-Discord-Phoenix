@@ -51,9 +51,9 @@ fn hold(name: &str) -> Option<Held> {
    take(name)
       .inspect_err(|err| {
          let why = match err {
-            UiError::NotFoundInThisBuild => "needs the newer Sunbird build".to_owned(),
+            UiError::NotFoundInThisBuild => "needs the newer HaloCord build".to_owned(),
             UiError::NotOnThisPlatform => "only works on Windows for now".to_owned(),
-            _ => format!("Sunbird refused it ({})", err.name()),
+            _ => format!("HaloCord refused it ({})", err.name()),
          };
          write(Level::Warn, &format!("image-zoom: no {name}: {why}"));
       })
@@ -74,7 +74,7 @@ struct ImageZoom;
    grants: [],
    enabled: false,
    description: "Image Zoom: the mouse wheel zooms an opened picture without holding Ctrl",
-   version: "0.2.0",
+   version: "0.2.1",
    author: "HaloCord (from Vencord's ImageZoom by Aria)",
 )]
 impl Plugin for ImageZoom {

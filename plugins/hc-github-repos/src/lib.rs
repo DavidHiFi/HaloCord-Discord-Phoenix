@@ -79,7 +79,7 @@ struct Options {
    #[setting(
       key = "showOnModal",
       title = "GitHub tab on profiles",
-      description = "A GitHub tab on full profiles. Desktop has no profile tabs, so Sunbird adds a message menu row that opens the author's repositories as a page",
+      description = "A GitHub tab on full profiles. Desktop has no profile tabs, so HaloCord adds a message menu row that opens the author's repositories as a page",
       default = true
    )]
    tab:       bool,
@@ -394,7 +394,7 @@ struct GitHubRepos;
    settings: Options,
    grants: [discord_read, http],
    description: "Displays a user's public GitHub repositories in their profile",
-   version: "0.1.0",
+   version: "0.1.1",
    author: "DavidHiFi",
    enabled: false,
    warning: "Asks api.github.com (free, no key) for a person's public repositories when you open them",

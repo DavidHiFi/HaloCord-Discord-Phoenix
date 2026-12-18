@@ -40,9 +40,9 @@ thread_local! {
 /// What a refused switch means for the person reading the log.
 fn why(err: UiError) -> String {
    match err {
-      UiError::NotFoundInThisBuild => "needs the newer Sunbird build".to_owned(),
+      UiError::NotFoundInThisBuild => "needs the newer HaloCord build".to_owned(),
       UiError::NotOnThisPlatform => "only works on Windows for now".to_owned(),
-      _ => format!("Sunbird refused it ({})", err.name()),
+      _ => format!("HaloCord refused it ({})", err.name()),
    }
 }
 
@@ -73,7 +73,7 @@ struct FixImagesQuality;
    grants: [],
    enabled: false,
    description: "Improves quality of images by loading them at full size instead of scaled down",
-   version: "0.1.1",
+   version: "0.1.2",
    author: "HaloCord (from Vencord's FixImagesQuality by Nuckyz)",
 )]
 impl Plugin for FixImagesQuality {

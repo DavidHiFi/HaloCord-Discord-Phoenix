@@ -195,7 +195,7 @@ fn load() {
    for fake in &mut fakes {
       fake.shown = mark_local(fake.channel, fake.id);
       if !fake.shown {
-         log("Sunbird refused to mark a fake message as local; it stays hidden");
+         log("HaloCord refused to mark a fake message as local; it stays hidden");
          take_off_screen(fake);
          fake.unhide = true;
       }
@@ -396,11 +396,11 @@ async fn add(invocation: Invocation, place: Place) -> Result<String, String> {
    }
    // Marked before it shows, so no request naming it can ever leave.
    if !mark_local(channel, id) {
-      return Err("Sunbird refused to mark it as local (too many marks)".to_owned());
+      return Err("HaloCord refused to mark it as local (too many marks)".to_owned());
    }
    if let Err(err) = enqueue(Event::MessageCreate.name(), &json) {
       unmark_local(id);
-      return Err(format!("Sunbird refused it ({})", err.name()));
+      return Err(format!("HaloCord refused it ({})", err.name()));
    }
    STATE.with_borrow_mut(|state| {
       state.fakes.push(Fake {
@@ -575,7 +575,7 @@ struct FakeDms;
    grants: [rewrite, discord_write, http],
    enabled: false,
    description: "/fakedm adds a message only you can see, as if someone sent it. Nothing is ever sent",
-   version: "0.1.3",
+   version: "0.1.4",
    author: "Halo",
 )]
 impl Plugin for FakeDms {

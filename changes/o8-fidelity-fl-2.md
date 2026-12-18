@@ -1,0 +1,1 @@
+- **HaloCord wording:** Halo Fake DMs, Halo Fake Friends, Better GIF Load, Fix Images Quality, GPU Binder, Image Zoom, Halo Calls, Halo Keybinds and GitHub Repos now say HaloCord instead of Sunbird or Phoenix in their settings, toasts and errors.
