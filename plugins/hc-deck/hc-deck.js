@@ -1,5 +1,5 @@
 // @description Lets the HaloCord Stream Deck keys drive Discord: mute, deafen, camera, screen share, push to talk, leave, and the fake voice switches.
-// @version 1.0.6
+// @version 1.0.9
 // @author DavidHiFi
 // @platform windows
 // @permissions gateway discord http hooks
@@ -14,7 +14,7 @@
 // command runner takes the store lock a hook already holds.
 
 (() => {
-  const VERSION = "1.0.6";
+  const VERSION = "1.0.9";
 
   const settings = phoenix.settings.define({
     port: { type: "number", title: "Bridge port", description: "Where the Stream Deck plugin listens on this computer.", default: 47830 },
@@ -28,6 +28,8 @@
     fakeAutoEnable: { type: "switch", title: "Fake keys switch fake voice on", description: "Pressing a fake key while fake voice is off turns it on.", default: true },
     fakeAutoMute: { type: "switch", title: "Fake deafen mutes too", description: "Show you muted as well while fake deafen is on, as a real deafen does", default: true },
     gameName: { type: "text", title: "Fake game name", description: "What others see you playing while Fake Game is on.", default: "Minecraft" },
+    jumpGap: { type: "number", title: "Screen jump gap (ms)", description: "After stopping one screen, wait this long before sharing the next, so Discord's late stop does not end the new share too.", default: 900 },
+    jumpCheck: { type: "number", title: "Screen jump check (ms)", description: "How long after a jump to check the new share is still up, and start it again if Discord ended it. 0 turns the check off.", default: 1500 },
     screenOrder: { type: "text", title: "Screen order", description: "auto, or four screen numbers from Discord's list for slots 1 to 4 (left, main, right, top), like 2,1,3,4.", default: "auto" },
     verbose: { type: "switch", title: "Log every press", description: "Write each key press and its result to the Sunbird console.", default: false },
     status: { type: "notice", title: "Status", description: "Starts with Discord. The Stream Deck plugin must be running." },
@@ -158,6 +160,14 @@
     return undefined;
   }
 
+  function syncSharing(state) {
+    const stream = find(state, ["self_stream", "streaming"]);
+    if (stream === undefined) return;
+    real.sharing = !!stream;
+    if (!stream) { real.screen = 0; real.streamKey = null; }
+    dirty = true;
+  }
+
   async function readVoiceState() {
     const state = await quiet("voice_state");
     if (state && !real.known) {
@@ -174,9 +184,11 @@
       if (deaf !== undefined) real.deaf = !!deaf;
       const video = find(state, ["self_video", "video"]);
       if (video !== undefined) real.video = !!video;
-      const stream = find(state, ["self_stream", "streaming"]);
-      if (stream !== undefined) real.sharing = !!stream;
     }
+    // Discord's own answer wins: the start and stop messages are not always
+    // seen (a reload, a share started elsewhere), and a stale flag turns a
+    // press on the live screen into a restart instead of a stop.
+    syncSharing(state);
     const mode = await quiet("voice_input_mode");
     if (mode != null) {
       const text = JSON.stringify(mode).toLowerCase();
@@ -375,10 +387,26 @@
       else if (typeof support[routeKey] === "string" && support.share !== true) support.share = support[routeKey];
       return done;
     };
-    const stopShare = () => attempt("stop-share", [
-      ...(real.streamKey ? [["stop_stream", { stream_key: real.streamKey }]] : []),
-      ["stop_stream", {}],
-    ]);
+    // The stream key comes from our own start message. A share started
+    // before this plugin loaded has none, so build it from the call Discord
+    // reports: stop_stream needs the key.
+    const currentStreamKey = async () => {
+      if (real.streamKey) return real.streamKey;
+      const state = await quiet("voice_state");
+      const guild = find(state, ["guild_id"]);
+      const channel = find(state, ["channel_id"]);
+      if (!channel || !me) return null;
+      return guild ? `guild:${guild}:${channel}:${me}` : `call:${channel}:${me}`;
+    };
+    const stopShare = async () => {
+      const key = await currentStreamKey();
+      const done = await attempt("stop-share", [
+        ...(key ? [["stop_stream", { stream_key: key }]] : []),
+        ["stop_stream", {}],
+      ]);
+      if (done.ok) { real.sharing = false; real.screen = 0; real.streamKey = null; dirty = true; }
+      return done;
+    };
     switch (action) {
       case "mute": return attempt("mute", [["toggle_self_mute", {}]]);
       case "deafen": return attempt("deafen", [["toggle_self_deaf", {}]]);
@@ -431,6 +459,7 @@
         const slot = Number(action.slice(-1));
         const target = screens[slot - 1];
         if (!target) return { ok: false, error: `no screen in slot ${slot}` };
+        syncSharing(await quiet("voice_state"));
         if (real.sharing && real.screen === slot) return stopShare();
         if (real.sharing) {
           const stopped = await stopShare();
@@ -438,9 +467,29 @@
           // Discord reports the stop a moment later; starting before that
           // would let the late stop clear the new share's state.
           for (let waited = 0; real.sharing && waited < 2000; waited += 50) await phoenix.sleep(50);
+          // Discord drops its own share at once, but the server's delete for
+          // the old share lands a few hundred ms later. The new share has the
+          // same stream key, so a start before that delete is ended by it.
+          await phoenix.sleep(Math.max(0, Math.min(5000, Number(settings.jumpGap) || 0)));
+          const done = await startShare(target, slot);
+          if (!done.ok) return done;
+          real.sharing = true;
+          real.screen = slot;
+          const check = Math.max(0, Math.min(5000, Number(settings.jumpCheck) || 0));
+          if (check > 0) {
+            await phoenix.sleep(check);
+            const stream = find(await quiet("voice_state"), ["self_stream", "streaming"]);
+            if (stream === false && real.screen === slot) {
+              log.info(`hc-deck: screen ${slot} share was ended by the old share's stop, starting it again`);
+              const again = await startShare(target, slot);
+              if (again.ok) { real.sharing = true; real.screen = slot; }
+              return again;
+            }
+          }
+          return done;
         }
         const done = await startShare(target, slot);
-        if (done.ok) real.screen = slot;
+        if (done.ok) { real.sharing = true; real.screen = slot; }
         return done;
       }
       case "fake-enabled": return setFake("enabled", !fake.enabled);
