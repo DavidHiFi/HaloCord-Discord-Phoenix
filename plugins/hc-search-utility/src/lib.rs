@@ -53,23 +53,23 @@ enum Engine {
    Startpage,
    #[choice(value = "searx", label = "searX")]
    Searx,
-   #[choice(value = "custom", label = "My own link")]
+   #[choice(value = "custom", label = "Custom")]
    Custom,
 }
 
 #[derive(sunbird_sdk::Settings)]
 struct Options {
    #[setting(
-      key = "defaultEngine",
+      key = "defaultSearchEngine",
       title = "Search engine",
       description = "Used by the search command and by the message menu when you skip the list",
       default = Engine::Google
    )]
    engine:      Engine,
    #[setting(
-      key = "customEngine",
+      key = "customSearchEngine",
       title = "My own search link",
-      description = "Used when the engine is My own link. {query} marks where the words go",
+      description = "Custom search URL. Use {query} to control where the query is inserted.",
       default = "https://google.com/search?q={query}"
    )]
    custom:      String,
@@ -102,9 +102,9 @@ struct Options {
    )]
    urban_name:  String,
    #[setting(
-      key = "urbanResults",
+      key = "urbanResultsAmount",
       title = "Urban Dictionary answers to weigh",
-      description = "The best liked of this many answers is shown",
+      description = "Amount of Urban Dictionary results to fetch before picking the best one.",
       default = 10.0
    )]
    urban_look:  f64,
@@ -162,7 +162,7 @@ fn row(label: &str) -> Choice {
 
 fn place_actions(options: &Options) {
    let mut web_rows: Vec<Choice> = logic::ENGINES.iter().map(|(name, _)| row(name)).collect();
-   web_rows.push(row("My own link"));
+   web_rows.push(row("Custom"));
    let web = options.web.then(|| {
       let action = MessageAction {
          row:         row("Search the web"),
@@ -305,7 +305,7 @@ struct SearchUtility;
    tags: Hook,
    grants: [http],
    description: "Search the web or reverse-search a picture from a message's menu, /search the web and /urban a word on Urban Dictionary",
-   version: "0.1.0",
+   version: "0.1.1",
    author: "DavidHiFi",
    enabled: false,
 )]

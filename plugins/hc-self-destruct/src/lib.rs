@@ -38,6 +38,7 @@ use sunbird::plugin::{
       SendHook,
       hook_send,
    },
+   settings,
    types::{
       Icon,
       Place,
@@ -66,15 +67,34 @@ use sunbird_sdk::{
    Slot,
 };
 
+#[derive(Clone, Copy, PartialEq, Eq, sunbird_sdk::Choice)]
+enum Location {
+   #[choice(value = "chatbar", label = "Chat bar")]
+   Chatbar,
+   #[choice(value = "headerbar", label = "Header bar")]
+   Headerbar,
+   #[choice(value = "channeltoolbar", label = "Channel toolbar")]
+   Channeltoolbar,
+   #[choice(value = "disabled", label = "Disabled")]
+   Disabled,
+}
+
 #[derive(sunbird_sdk::Settings)]
 struct Options {
    #[setting(
-      key = "showButton",
-      title = "Show the button",
-      description = "Put the self destruct toggle next to the message box",
-      default = true
+      key = "location",
+      title = "Button location",
+      description = "Where to show the button",
+      default = Location::Chatbar
    )]
-   show_button: bool,
+   location:    Location,
+   #[setting(
+      key = "active",
+      title = "Self destruct on",
+      description = "SelfDestruct active (toggle in chat bar)",
+      default = false
+   )]
+   active:      bool,
    #[setting(
       key = "delay",
       title = "Delete after (seconds)",
@@ -160,16 +180,16 @@ impl State {
       }
    }
 
-   fn show(&mut self, wanted: bool) {
-      if !wanted {
-         self.button = None;
-         return;
-      }
-      if self.button.is_some() {
-         return;
-      }
+   fn show(&mut self, location: Location) {
+      self.button = None;
+      // Phoenix has one channel header, so the header bar and channel toolbar both land there.
+      let slot = match location {
+         Location::Disabled => return,
+         Location::Chatbar => Slot::ComposerActions,
+         Location::Headerbar | Location::Channeltoolbar => Slot::HeaderActions,
+      };
       match Node::create(Hook::Button.into(), &look(self.on)) {
-         Ok(node) => match mount(Slot::ComposerActions.name(), &node) {
+         Ok(node) => match mount(slot.name(), &node) {
             Ok(mounted) => self.button = Some((node, mounted)),
             Err(err) => write(Level::Info, &format!("no composer button: {}", err.name())),
          },
@@ -232,7 +252,7 @@ struct SelfDestruct;
    enabled: false,
    warning: "Deletes your own messages after the wait you set while its button is on",
    description: "A button that deletes each message you send after a wait, with a countdown",
-   version: "0.1.0",
+   version: "0.2.0",
    author: "DavidHiFi",
 )]
 impl Plugin for SelfDestruct {
@@ -247,7 +267,8 @@ impl Plugin for SelfDestruct {
          state.hooks = vec![hook];
          state.line = Some(line);
          state.send = Some(hook_send(Hook::Send.into()));
-         state.show(options.show_button);
+         state.on = options.active;
+         state.show(options.location);
          state.keep_row(options.keep_action);
       });
       Ok(())
@@ -255,7 +276,8 @@ impl Plugin for SelfDestruct {
 
    async fn setting_changed(key: OptionsKey, options: Options) {
       STATE.with_borrow_mut(|state| match key {
-         OptionsKey::ShowButton => state.show(options.show_button),
+         OptionsKey::Location => state.show(options.location),
+         OptionsKey::Active => state.set(options.active),
          OptionsKey::KeepAction => state.keep_row(options.keep_action),
          OptionsKey::ShowTimer | OptionsKey::Color => state.redraw(None),
          OptionsKey::Delay => {},
@@ -269,6 +291,7 @@ impl Plugin for SelfDestruct {
             state.set(on);
             on
          });
+         settings::set("active", &settings::Value::Switch(on));
          toast(if on { "Self destruct on" } else { "Self destruct off" });
       }
    }

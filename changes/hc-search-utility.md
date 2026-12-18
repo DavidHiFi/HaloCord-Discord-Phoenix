@@ -1,0 +1,1 @@
+- **Search Utility:** the engine, custom link and Urban Dictionary count settings now use the original's names and wording, so saved choices carry over.
