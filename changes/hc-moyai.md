@@ -1,0 +1,1 @@
+- **Moyai:** asks for a HaloCord loader new enough to have the background check, so a slightly older one no longer fails to load it.

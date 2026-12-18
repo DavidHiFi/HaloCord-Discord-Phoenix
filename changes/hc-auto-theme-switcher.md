@@ -1,0 +1,1 @@
+- **Auto Theme Switcher:** asks for a HaloCord loader new enough to read Windows light or dark mode, so a slightly older one no longer fails to load it.
