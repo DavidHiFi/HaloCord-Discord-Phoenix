@@ -26,10 +26,19 @@ use sunbird::plugin::{
    },
    ui::{
       current_place,
+      host_state,
       play_sound,
    },
 };
 use sunbird_sdk::Event;
+
+#[derive(Clone, Copy, PartialEq, Eq, sunbird_sdk::Choice)]
+enum Quality {
+   #[choice(value = "Normal", label = "Normal")]
+   Normal,
+   #[choice(value = "HD", label = "HD")]
+   Hd,
+}
 
 #[derive(sunbird_sdk::Settings)]
 struct Options {
@@ -39,19 +48,29 @@ struct Options {
    ignore_bots:    bool,
    #[setting(key = "ignoreBlocked", title = "Ignore blocked people", description = "Stay silent for people you blocked", default = true)]
    ignore_blocked: bool,
+   #[setting(key = "quality", title = "Quality", description = "Normal plays the MP3, HD the larger WAV", default = Quality::Normal)]
+   quality:        Quality,
+   #[setting(
+      key = "triggerWhenUnfocused",
+      title = "Boom while Discord is in the background",
+      description = "Play the boom even when another window is in front",
+      default = true
+   )]
+   trigger_when_unfocused: bool,
 }
 
 const MESSAGE: u32 = 100;
 const REACTION: u32 = 101;
 const VOICE_EFFECT: u32 = 102;
 const RELATIONSHIP: u32 = 103;
+const MP3: &str = "https://github.com/Equicord/Equibored/raw/main/sounds/moyai/moyai.mp3";
 const WAV: &str = "https://github.com/Equicord/Equibored/raw/main/sounds/moyai/moyai.wav";
 /// Discord relationship type for blocked.
 const BLOCKED: u64 = 2;
 
 struct State {
    hooks:   Vec<Subscription>,
-   sound:   Option<Vec<u8>>,
+   sound:   Option<(&'static str, Vec<u8>)>,
    blocked: Vec<u64>,
    bots:    Vec<(u64, bool)>,
 }
@@ -99,15 +118,19 @@ async fn user_is_bot(id: u64) -> bool {
    bot
 }
 
-/// Loads the boom WAV on first use.
-async fn load_sound() -> Option<Vec<u8>> {
-   if let Some(sound) = STATE.with_borrow(|state| state.sound.clone()) {
+/// Loads the boom for `quality` on first use, keeping the last one loaded.
+async fn load_sound(quality: Quality) -> Option<Vec<u8>> {
+   let url = match quality {
+      Quality::Normal => MP3,
+      Quality::Hd => WAV,
+   };
+   if let Some(sound) = STATE.with_borrow(|state| state.sound.as_ref().filter(|(held, _)| *held == url).map(|(_, sound)| sound.clone())) {
       return Some(sound);
    }
-   let request = Request { method: Method::Get, url: WAV.to_owned(), headers: Vec::new(), body: None };
+   let request = Request { method: Method::Get, url: url.to_owned(), headers: Vec::new(), body: None };
    match fetch(request).await {
       Ok(reply) if (200..300).contains(&reply.status) => {
-         STATE.with_borrow_mut(|state| state.sound = Some(reply.body.clone()));
+         STATE.with_borrow_mut(|state| state.sound = Some((url, reply.body.clone())));
          Some(reply.body)
       },
       Ok(reply) => {
@@ -123,10 +146,15 @@ async fn load_sound() -> Option<Vec<u8>> {
 
 /// Booms `count` times, spaced as the original spaces them.
 async fn boom(count: usize) {
-   let Some(sound) = load_sound().await else {
+   let options = Options::load();
+   let focused = host_state(logic::FOCUS_STATE).ok().flatten();
+   if logic::stays_quiet(options.trigger_when_unfocused, focused.as_deref()) {
+      return;
+   }
+   let Some(sound) = load_sound(options.quality).await else {
       return;
    };
-   let volume = Options::load().volume.clamp(0.0, 1.0);
+   let volume = options.volume.clamp(0.0, 1.0);
    #[expect(clippy::cast_possible_truncation, clippy::cast_sign_loss, reason = "clamped to 100")]
    let percent = (volume * 100.0).round() as u8;
    for at in 0..count {
@@ -160,7 +188,8 @@ struct Moyai;
    settings: Options,
    grants: [gateway, http, discord_read],
    description: "Plays a moyai boom when a moyai emoji is sent, reacted with, or used as a voice effect in the channel open on screen",
-   version: "0.1.0",
+   version: "0.2.0",
+   min_sunbird: "2026.12.18.0517",
    author: "HaloCord (from Equicord's Moyai by Megu and Nuckyz)",
    enabled: false,
 )]

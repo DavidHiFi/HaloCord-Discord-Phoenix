@@ -86,6 +86,8 @@ struct Options {
    messages:    bool,
    #[setting(key = "memberList", title = "In the member list", description = "After names in the member list", default = true)]
    member_list: bool,
+   #[setting(key = "showInVoice", title = "In voice channels", description = "After names of people in voice channels", default = true)]
+   show_in_voice: bool,
    #[setting(key = "skipBots", title = "Skip bots", description = "No tag on bots", default = false)]
    skip_bots:   bool,
    #[setting(key = "webhook", title = "Webhook", description = "Messages sent by webhooks", default = true)]
@@ -166,6 +168,7 @@ enum Hook {
    Roles,
    Author,
    Member,
+   Voice,
 }
 
 #[derive(Default)]
@@ -183,6 +186,7 @@ struct State {
    bots:    HashSet<u64>,
    author:  Option<Decorator>,
    member:  Option<Decorator>,
+   voice:   Option<Decorator>,
    hooks:   Vec<Subscription>,
 }
 
@@ -199,7 +203,7 @@ fn ids(list: Option<Value>) -> Vec<u64> {
 }
 
 fn redraw(state: &State, user: Option<u64>) {
-   for decorator in [&state.author, &state.member].into_iter().flatten() {
+   for decorator in [&state.author, &state.member, &state.voice].into_iter().flatten() {
       decorator.invalidate(user);
    }
 }
@@ -349,8 +353,8 @@ struct MoreUserTags;
    settings: Options,
    grants: [gateway],
    enabled: false,
-   description: "More user tags: Webhook, Owner, Admin, Staff, Mod, VC Mod or Chat Mod after names, by what each member may do in the server",
-   version: "0.2.0",
+   description: "More user tags: Webhook, Owner, Admin, Staff, Mod, VC Mod or Chat Mod after names in chat, the member list and voice channels, by what each member may do in the server",
+   version: "0.3.0",
    author: "Halo",
 )]
 impl Plugin for MoreUserTags {
@@ -366,11 +370,16 @@ impl Plugin for MoreUserTags {
          .map_err(|err| format!("author-name: {}", err.name()))?;
       let member = decorate(Hook::Member.into(), Decoration::MemberName.name(), 0)
          .map_err(|err| format!("member-name: {}", err.name()))?;
+      // A build without the voice list decoration only misses those tags.
+      let voice = decorate(Hook::Voice.into(), Decoration::VoiceUser.name(), 0)
+         .inspect_err(|err| write(Level::Info, &format!("hc-halo-more-user-tags: no voice tags: {}", err.name())))
+         .ok();
       STATE.with_borrow_mut(|state| {
          state.options = Some(Options::load());
          state.hooks = hooks;
          state.author = Some(author);
          state.member = Some(member);
+         state.voice = voice;
       });
       follow(false).await;
       Ok(())
@@ -444,7 +453,12 @@ impl Plugin for MoreUserTags {
       STATE.with_borrow(|state| {
          let options = state.options.as_ref()?;
          let on_message = tag == Hook::Author;
-         if if on_message { !options.messages } else { !options.member_list } {
+         let shown = match tag {
+            Hook::Author => options.messages,
+            Hook::Voice => options.show_in_voice,
+            _ => options.member_list,
+         };
+         if !shown {
             return None;
          }
          let guild = state.guild?;
@@ -462,7 +476,7 @@ impl Plugin for MoreUserTags {
             logic::tag(user, guild, state.owner, member_roles, &state.roles, &state.rules, wanted)
          }?;
          // Discord's member list crowns the owner itself.
-         if found == Kind::Owner && !on_message {
+         if found == Kind::Owner && tag == Hook::Member {
             return None;
          }
          Some(Rendered {

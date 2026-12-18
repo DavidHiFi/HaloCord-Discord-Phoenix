@@ -1,0 +1,1 @@
+- **Auto Theme Switcher:** a new Follow Windows light or dark mode setting switches with Windows instead of by the clock, checked every 30 seconds. Needs the newest HaloCord loader.

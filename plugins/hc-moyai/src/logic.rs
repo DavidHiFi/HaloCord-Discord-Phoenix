@@ -6,6 +6,16 @@ pub const MOST: usize = 10;
 /// Milliseconds between booms from one message.
 pub const SPACING_MS: u32 = 300;
 
+/// The loader state that says whether Discord's window is in front.
+pub const FOCUS_STATE: &str = "window-focused";
+
+/// Whether to skip a boom: only when booms in the background are off and the loader says the
+/// window is not in front. An unknown answer still booms.
+#[must_use]
+pub fn stays_quiet(trigger_when_unfocused: bool, focused: Option<&str>) -> bool {
+   !trigger_when_unfocused && focused == Some("false")
+}
+
 /// Whether an emoji name asks for a boom: the moai emoji, or a name holding
 /// moyai or moai, any case.
 #[must_use]
@@ -64,6 +74,14 @@ fn custom_at(text: &str) -> Option<usize> {
 #[cfg(test)]
 mod tests {
    use super::*;
+
+   #[test]
+   fn booms_in_the_background_unless_turned_off() {
+      assert!(!stays_quiet(true, Some("false")));
+      assert!(stays_quiet(false, Some("false")));
+      assert!(!stays_quiet(false, Some("true")));
+      assert!(!stays_quiet(false, None));
+   }
 
    #[test]
    fn names() {
