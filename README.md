@@ -169,7 +169,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Invite Size Filter:** Hides invites to big servers so invites to small ones stand out. *(off)*
 - **JS Text Replace:** Rewrites what you send with your own find and replace rules, plain or regex. *(off)*
 - **Jump to Start:** A button or `/jumptostart` takes you to the first message in a chat.
-- **Jump To:** Right-click a channel, a person or a message to jump to the first or the latest message there.
+- **Jump To:** Right-click a channel or a person to jump to the first or last message there, or a message to jump to that person's first or last message in the channel.
 - **Keep Current Channel:** Opens the channel you were in when Discord starts again or you switch accounts, each account its own. *(off)*
 - **Keyboard Sounds:** Plays a click as you type in the message box. Off at first. Windows only.
 - **Last Active:** Right-click someone or a channel to jump to the last message they or you sent there.

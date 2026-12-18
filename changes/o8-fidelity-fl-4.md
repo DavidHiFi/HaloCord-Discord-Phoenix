@@ -1,2 +1,0 @@
-- **Jump To:** On a server message, the rows now jump to that person's first or last message in the channel, like the original. Rows read Jump To, First Message and Last Message.
-- **Last Active:** Rows read Your Last Message and User's Last Message, and the no-result message matches the original.
