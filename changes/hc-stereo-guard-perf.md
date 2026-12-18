@@ -1,1 +1,0 @@
-- **Stereo Guard:** asks the voice engine who owns each stream far less often in calls with a screen share, backing off to once a minute for the same people, and reads its settings once instead of several times a second. Lower CPU use in voice.

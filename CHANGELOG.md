@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Stereo Guard:** asks the voice engine who owns each stream far less often in calls with a screen share, backing off to once a minute for the same people, and reads its settings once instead of several times a second. Lower CPU use in voice.
 - **Custom RPC:** a closed activity socket no longer logs every 2 seconds or gives up after a minute. Tries back off to once a minute, each reason is logged once, the activity comes back by itself, and the toast names the real cause.
 - **DM Read Receipt, Message Fetch Timer, New User Indicator, Plain Folder Icon, Pin Icon, Unread Count Badge, Custom User Colors:** default colours are Catppuccin Mocha instead of Discord's stock colours, and their settings say colour.
 - **Nyaaa:** the Edits setting from the original is back, so edited messages turn into nya speak too (on by default, like TestCord).
