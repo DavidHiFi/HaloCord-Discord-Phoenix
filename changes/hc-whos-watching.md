@@ -1,0 +1,1 @@
+- **Who's Watching:** the stream card now shows the people watching as a row of round profile pictures under the count, the first 12 and then a +N chip, like the viewer list in Discord. A new switch turns the pictures off. Needs the HaloCord loader with the picture row.

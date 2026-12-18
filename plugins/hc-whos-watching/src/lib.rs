@@ -52,6 +52,13 @@ struct Options {
    )]
    panel:  bool,
    #[setting(
+      key = "showFaces",
+      title = "Show their pictures",
+      description = "Draw a row of the viewers' profile pictures in the panel, as Discord's viewer list does",
+      default = true
+   )]
+   faces:  bool,
+   #[setting(
       key = "maxShown",
       title = "Names shown",
       description = "How many viewers the panel names before it says how many more",
@@ -96,6 +103,8 @@ struct State {
    me:       u64,
    watchers: Watchers,
    names:    HashMap<u64, String>,
+   /// Each viewer's picture URL, from the gateway or the client's cache.
+   faces:    HashMap<u64, String>,
    /// Notices still to show: (user, started watching).
    pending:  Vec<(u64, bool)>,
    panel:    Option<UserPanel>,
@@ -115,7 +124,8 @@ fn text(json: &Value, key: &str) -> Option<String> {
    json.get(key)?.text().filter(|text| !text.is_empty())
 }
 
-/// Remembers a name from a voice state's member: the server nickname, else the display name.
+/// Remembers a name and picture from a voice state's member: the server nickname, else the
+/// display name, and the server picture, else the account's.
 fn learn(state: &mut State, json: &Value) {
    let Some(member) = json.get("member") else {
       return;
@@ -126,9 +136,40 @@ fn learn(state: &mut State, json: &Value) {
    let name = text(&member, "nick")
       .or_else(|| text(&user, "global_name"))
       .or_else(|| text(&user, "username"));
-   if let (Some(id), Some(name)) = (id(&user, "id"), name) {
-      state.names.insert(id, name);
+   let Some(user_id) = id(&user, "id") else {
+      return;
+   };
+   if let Some(name) = name {
+      state.names.insert(user_id, name);
    }
+   let face = logic::avatar_url(
+      user_id,
+      id(json, "guild_id"),
+      text(&user, "avatar").as_deref(),
+      text(&member, "avatar").as_deref(),
+   );
+   state.faces.insert(user_id, face);
+}
+
+/// Someone's picture from the gateway, else the client's cache of users, else the default one.
+async fn face_of(user: u64) -> String {
+   if let Some(face) = STATE.with_borrow(|state| state.faces.get(&user).cloned()) {
+      return face;
+   }
+   let hash = sql(
+      "SELECT json_extract(CAST(v AS TEXT), '$.avatar') FROM users WHERE k = ? LIMIT 1".to_owned(),
+      vec![format!("{user:020}")],
+   )
+   .await
+   .ok()
+   .and_then(|rows| rows.rows.into_iter().next()?.into_iter().next());
+   let hash = match hash {
+      Some(Cell::Text(hash)) => Some(hash),
+      _ => None,
+   };
+   let face = logic::avatar_url(user, None, hash.as_deref(), None);
+   STATE.with_borrow_mut(|state| state.faces.insert(user, face.clone()));
+   face
 }
 
 /// Someone's name from the gateway, else the client's cache of users and members.
@@ -198,11 +239,21 @@ async fn refresh() {
    #[expect(clippy::cast_possible_truncation, clippy::cast_sign_loss, reason = "clamped")]
    let most = options.most.clamp(1.0, 20.0) as usize;
    let (title, subtitle) = logic::panel(&viewer_names().await, most);
+   let mut faces = Vec::new();
+   if options.faces {
+      let viewers = STATE.with_borrow(|state| state.watchers.viewers().to_vec());
+      for user in viewers {
+         faces.push(face_of(user).await);
+      }
+   }
    let panel = Panel { image: None, title, subtitle, progress: None, buttons: Vec::new() };
    STATE.with_borrow_mut(|state| {
       match &state.panel {
          Some(shown) => shown.update(Some(&panel)),
          None => state.panel = add_user_panel(Some(&panel)).ok(),
+      }
+      if let Some(shown) = &state.panel {
+         shown.faces(&faces, 0);
       }
    });
 }
@@ -215,7 +266,7 @@ struct WhosWatching;
    tags: Hook,
    grants: [gateway],
    description: "Shows who is watching your stream in a panel above your account, adds /watching, and tells you when someone starts watching",
-   version: "0.1.0",
+   version: "0.2.0",
    author: "DavidHiFi",
    enabled: false,
 )]
