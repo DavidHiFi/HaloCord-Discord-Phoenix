@@ -110,7 +110,7 @@ struct Options {
       key = "presets",
       title = "Quick colours",
       description = "Hex colours offered on the menu, split by commas. Up to 10",
-      default = "#f04747, #faa61a, #fee75c, #43b581, #00b0f4, #5865f2, #b16cf0, #eb459e, #ffffff"
+      default = "#f38ba8, #fab387, #f9e2af, #a6e3a1, #89dceb, #89b4fa, #cba6f7, #f5c2e7, #cdd6f4"
    )]
    presets: String,
    #[setting(
@@ -314,7 +314,7 @@ struct CustomUserColors;
    settings: Options,
    grants: [],
    description: "Gives anyone a colour of your choice from their right-click menu: their name above messages takes it, and the lists mark it after their name. Only you see it",
-   version: "0.1.1",
+   version: "0.1.2",
    author: "HaloCord (from Equicord's CustomUserColors)",
    tags: Hook,
 )]

@@ -74,7 +74,7 @@ struct Options {
    show_icon:  bool,
    #[setting(key = "showMs", title = "Show milliseconds", description = "Show milliseconds in timing", default = true)]
    show_ms:    bool,
-   #[setting(key = "iconColor", title = "Icon color", description = "Hex colour of the time beside a channel's name, like #00d166", default = "#00d166")]
+   #[setting(key = "iconColor", title = "Icon colour", description = "Hex colour of the time beside a channel's name, like #a6e3a1", default = "#a6e3a1")]
    icon_color: String,
 }
 
@@ -181,7 +181,7 @@ struct MessageFetchTimer;
    tags: Hook,
    grants: [discord_write],
    description: "Shows how long a channel's messages took to load, in the chat bar, the header or beside the channel's name. Only watches; it never changes or sends a request",
-   version: "0.2.0",
+   version: "0.2.1",
    author: "DavidHiFi",
 )]
 impl Plugin for MessageFetchTimer {

@@ -57,9 +57,9 @@ struct Options {
    icon:     bool,
    #[setting(
       key = "color",
-      title = "Color",
-      description = "Hex color of the mark, like #57F287",
-      default = "#57F287"
+      title = "Colour",
+      description = "Hex colour of the mark, like #a6e3a1",
+      default = "#a6e3a1"
    )]
    color:    String,
    #[setting(
@@ -140,7 +140,7 @@ struct NewUserIndicator;
    settings: Options,
    grants: [gateway],
    description: "Marks accounts made in the last few days beside their name in chat and in member lists",
-   version: "0.2.0",
+   version: "0.2.1",
    author: "DavidHiFi",
    tags: Hook,
 )]

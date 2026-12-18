@@ -67,8 +67,8 @@ struct Options {
    #[setting(
       key = "badgeColor",
       title = "Badge colour",
-      description = "Hex colour of the badge. Discord's brand colour is #5865f2",
-      default = "#5865f2"
+      description = "Hex colour of the badge, like #89b4fa",
+      default = "#89b4fa"
    )]
    badge_color:              String,
    #[setting(
@@ -394,7 +394,7 @@ struct UnreadCountBadge;
    tags: Hook,
    grants: [gateway, discord_read],
    description: "Shows unread message count badges on channels in the channel list",
-   version: "0.1.0",
+   version: "0.1.1",
    author: "DavidHiFi",
 )]
 impl Plugin for UnreadCountBadge {

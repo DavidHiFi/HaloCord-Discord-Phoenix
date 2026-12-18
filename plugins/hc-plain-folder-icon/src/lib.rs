@@ -31,7 +31,7 @@ const PICTURE: &str = "https://api.iconify.design/mdi/folder.svg?color=%23{color
 struct Options {
    #[setting(key = "pictureUrl", title = "Folder picture", description = "Web link of the picture drawn in place of the small server icons. {color} becomes the folder's colour as six hex digits", default = "https://api.iconify.design/mdi/folder.svg?color=%23{color}")]
    picture:  String,
-   #[setting(key = "defaultColor", title = "Colour for folders without one", description = "Used for {color} when a folder has no colour set", default = "#5865f2")]
+   #[setting(key = "defaultColor", title = "Colour for folders without one", description = "Used for {color} when a folder has no colour set", default = "#89b4fa")]
    fallback: String,
 }
 
@@ -108,7 +108,7 @@ struct PlainFolderIcon;
    settings: Options,
    grants: [gateway, http],
    description: "Shows a plain folder picture on server folders in place of the small server icons",
-   version: "0.1.1",
+   version: "0.1.2",
    author: "DavidHiFi",
    tags: Hook,
 )]
