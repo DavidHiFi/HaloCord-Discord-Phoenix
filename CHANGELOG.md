@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **Search Utility:** the engine, custom link and Urban Dictionary count settings now use the original's names and wording, so saved choices carry over.
+- **Self Destruct:** adds the original's Button location choice (chat bar, header bar or off) and remembers whether it is on.
+- **Share VC Ban:** adds the original's on/off switch, names the menu row Share Ban Permission, hides it on your own name and only shows notes when Say what happens is on.
+- **GIF Maker:** Max width and Max height are now free numbers (1024 by 576 at first), like the original's settings.
+- **GIF Transfer:** Export, Import and Verify buttons in the GIF picker, a /gifverify check, a wait between imports and automatic slow-down on rate limits, like the original.
+- **Fake Voice:** Setting names now match the original (fakeCam, muteKeybind, deafenKeybind, slashCommands).
+- **Force Mono:** Show button setting, like the original, so the button next to mute and deafen can be hidden.
 - **Voice VU Meters:** reports its real version again, 0.4.2, where the plugin list showed 0.4.0.
 - **Calendar:** weeks start on Sunday, times use the 12-hour clock and notes have no reminder unless you set one, as in the original.
 - **Channel Gallery:** loads two pages at first, as in the original.

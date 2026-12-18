@@ -476,7 +476,7 @@ These act as you on your account.
 - **Gateway Logger:** Writes every gateway event to the Sunbird log, keeping login data out. *(off)*
 - **Gensokyo Radio RPC:** Shows the song Gensokyo Radio is playing now as your Listening to status. *(off)*
 - **Ghost Typing:** Keeps "is typing" showing under your name until you turn it off. *(off)*
-- **GIF Transfer:** Saves your favourite GIFs to a file and adds them back from one. *(off)*
+- **GIF Transfer:** Export, import and check your favourite GIFs as a file, from buttons in the GIF picker. *(off)*
 - **Husk:** Reacts with the husk emoji in one click. *(off)*
 - **Idle Auto Restart:** Restarts Discord after a stretch with no mouse or keyboard use, but never while you are in voice. *(off)*
 - **Ignore Activities:** Hides the games, music and streams you pick from your status. [How to add it](plugins/hc-ignore-activities/README.md).

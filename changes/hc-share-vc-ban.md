@@ -1,1 +1,0 @@
-- **Share VC Ban:** adds the original's on/off switch, names the menu row Share Ban Permission, hides it on your own name and only shows notes when Say what happens is on.

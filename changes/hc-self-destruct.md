@@ -1,1 +1,0 @@
-- **Self Destruct:** adds the original's Button location choice (chat bar, header bar or off) and remembers whether it is on.
