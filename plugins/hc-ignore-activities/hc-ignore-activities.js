@@ -1,5 +1,5 @@
 // @description Hides chosen games, streams, music and other activities from your status. Only what others see changes.
-// @version 0.1.0
+// @version 0.1.1
 // @author DavidHiFi
 // @platform windows
 // @permissions hooks
@@ -30,7 +30,7 @@
     ignoreListening: { type: "switch", title: "Hide all music", description: "Listening activities, usually Spotify.", default: false },
     ignoreWatching: { type: "switch", title: "Hide all watching", description: "Watching activities.", default: false },
     ignoreCompeting: { type: "switch", title: "Hide all competing", description: "Competing activities.", default: false },
-    log: { type: "switch", title: "Log what is hidden", description: "Write each hidden activity's name to the Sunbird console.", default: false },
+    log: { type: "switch", title: "Log what is hidden", description: "Write each hidden activity's name to the HaloCord console.", default: false },
     about: { type: "notice", title: "When it applies", description: "Your custom status is never touched. A change shows the next time Discord sends your presence." },
   });
 

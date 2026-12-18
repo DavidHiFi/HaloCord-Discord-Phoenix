@@ -1,7 +1,7 @@
 //! Keyboard Sounds (Equicord's KeyboardSounds): a click as you type.
 //!
 //! The original heard every key press in Discord and played the OperaGX or osu!
-//! pack. A Sunbird plugin cannot hear raw keys, so this one listens to the
+//! pack. A HaloCord plugin cannot hear raw keys, so this one listens to the
 //! message box instead: typing clicks, deleting clicks lower, and sending plays
 //! a click too. The OperaGX sounds are WAV files fetched once at start, which is
 //! the only kind the sound call plays, so the osu! pack (MP3) cannot be offered.
@@ -106,7 +106,7 @@ struct KeyboardSounds;
    grants: [messages, http],
    enabled: false,
    description: "Keyboard Sounds: OperaGX clicks as you type in the message box",
-   version: "0.1.0",
+   version: "0.1.1",
    author: "HaloCord (from Equicord's KeyboardSounds by HypedDomi and Etorix)",
 )]
 impl Plugin for KeyboardSounds {
@@ -119,7 +119,7 @@ impl Plugin for KeyboardSounds {
             None => write(Level::Warn, &format!("keyboard-sounds: no sound for {name}")),
          }
       }
-      let back = wav("back_space.wav").await;
+      let back = wav("backspace.wav").await;
       STATE.with_borrow_mut(|state| {
          state.clicks = clicks;
          state.back_space = back.into_iter().collect();

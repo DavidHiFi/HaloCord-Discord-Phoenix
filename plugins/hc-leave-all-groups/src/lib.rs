@@ -31,6 +31,10 @@ use sunbird::plugin::{
       sleep,
    },
    json::Value,
+   log::{
+      Level,
+      write,
+   },
    types::{
       Icon,
       Place,
@@ -55,8 +59,13 @@ enum Hook {
 
 #[derive(sunbird_sdk::Settings)]
 struct Options {
-   #[setting(key = "confirm", title = "Ask first", description = "Ask before leaving, with the groups named", default = true)]
-   confirm:    bool,
+   #[setting(
+      key = "confirmBeforeLeave",
+      title = "Ask before leaving",
+      description = "Ask for confirmation before leaving all groups, with the groups named",
+      default = true
+   )]
+   confirm_before_leave: bool,
    #[setting(
       key = "silent",
       title = "Leave quietly",
@@ -74,23 +83,25 @@ struct Options {
    )]
    keep:       String,
    #[setting(
-      key = "delay",
-      title = "Gap between groups (ms)",
-      description = "Wait between each group so Discord doesn't slow you down. 50 to 5000",
+      key = "delayBetweenLeaves",
+      title = "Delay between leaves (ms)",
+      description = "Delay in milliseconds between each group leave (to avoid rate limiting). 50 to 2000",
       default = 200.0
    )]
-   delay:      f64,
+   delay_between_leaves: f64,
    #[setting(
-      key = "notify",
-      title = "Notice when done",
-      description = "Show a notice with the result as well as a toast",
-      default = false
+      key = "showNotifications",
+      title = "Show notifications",
+      description = "Show notifications during actions",
+      default = true
    )]
-   notify:     bool,
+   show_notifications: bool,
+   #[setting(key = "debugMode", title = "Debug mode", description = "Debug mode (detailed logs)", default = false)]
+   debug_mode: bool,
    #[setting(
       key = "menu",
-      title = "Server menu row",
-      description = "Add Leave all group DMs to a server's right-click menu",
+      title = "Menu rows",
+      description = "Add Leave all groups to server and user right-click menus",
       default = true
    )]
    menu:       bool,
@@ -100,7 +111,7 @@ struct Options {
 
 #[derive(Default)]
 struct Held {
-   _menu:     Option<Action>,
+   _menu:     Vec<Action>,
    _commands: Vec<Command>,
 }
 
@@ -179,12 +190,12 @@ async fn leave_all() -> String {
    let chosen = pick(all, current_user(), options.keep_owned, &ids(&options.keep));
    if chosen.is_empty() {
       return if found == 0 {
-         "You're not in any group DMs".to_owned()
+         "No groups to leave".to_owned()
       } else {
          format!("All {} are on your keep list", plural(found, "group"))
       };
    }
-   if options.confirm {
+   if options.confirm_before_leave {
       let picked = choose(
          Some(format!("Leave {}?", plural(chosen.len(), "group DM"))),
          Some(format!("{}. You'd need an invite to get back in.", preview(&chosen, 5))),
@@ -195,25 +206,34 @@ async fn leave_all() -> String {
          return "Stayed in every group".to_owned();
       }
    }
-   #[expect(clippy::cast_possible_truncation, clippy::cast_sign_loss, reason = "clamped to 50..=5000")]
-   let gap = options.delay.clamp(50.0, 5000.0) as u32;
-   toast(&format!("Leaving {}...", plural(chosen.len(), "group")));
+   #[expect(clippy::cast_possible_truncation, clippy::cast_sign_loss, reason = "clamped to 50..=2000")]
+   let gap = if options.delay_between_leaves.is_finite() { options.delay_between_leaves.clamp(50.0, 2000.0) as u32 } else { 200 };
+   let start = format!("Leaving {}...", plural(chosen.len(), "group"));
+   if options.show_notifications {
+      notify("Leave all groups", Some(&start), false);
+   }
+   toast(&start);
    let mut left = 0;
    for (index, group) in chosen.iter().enumerate() {
       if index > 0 {
          sleep(gap).await;
       }
-      if leave(group.id, options.silent).await {
+      let done = leave(group.id, options.silent).await;
+      if done {
          left += 1;
+      }
+      if options.debug_mode {
+         let name = if group.name.is_empty() { format!("Group {}", group.id) } else { group.name.clone() };
+         write(Level::Info, &format!("hc-leave-all-groups: {} {name} ({})", if done { "left" } else { "failed" }, group.id));
       }
    }
    let failed = chosen.len() - left;
    let text = if failed == 0 {
-      format!("Left {}", plural(left, "group"))
+      format!("{} left successfully", plural(left, "group"))
    } else {
-      format!("Left {left} of {}. {failed} wouldn't let go", plural(chosen.len(), "group"))
+      format!("{} left, {failed} failures", plural(left, "group"))
    };
-   if options.notify {
+   if options.show_notifications {
       notify("Leave all groups", Some(&text), false);
    }
    text
@@ -229,18 +249,20 @@ async fn run() -> String {
 }
 
 fn rebuild(options: &Options) -> Held {
-   let menu = options
-      .menu
-      .then(|| {
-         let menu = MenuAction {
-            row:         row("Leave all group DMs", None, true),
-            priority:    -10,
-            conditional: false,
-            children:    Vec::new(),
-         };
-         add_menu_action(Hook::Menu.into(), MenuTarget::Guild, &menu).ok()
-      })
-      .flatten();
+   let menu = if options.menu {
+      let menu = MenuAction {
+         row:         row("Leave all groups", None, true),
+         priority:    -10,
+         conditional: false,
+         children:    Vec::new(),
+      };
+      [MenuTarget::Guild, MenuTarget::User]
+         .into_iter()
+         .filter_map(|target| add_menu_action(Hook::Menu.into(), target, &menu).ok())
+         .collect()
+   } else {
+      Vec::new()
+   };
    let commands = if options.commands {
       declare(Hook::Leave.into(), "leavegroups", "Leaves your group DMs, keeping the ones you chose", None, &[])
          .ok()
@@ -262,7 +284,7 @@ struct LeaveAllGroups;
    settings: Options,
    grants: [discord_read, discord_write],
    description: "Leaves all your group DMs at once, quietly, keeping the ones you own or list",
-   version: "0.2.0",
+   version: "0.3.0",
    author: "DavidHiFi",
    enabled: false,
 )]
@@ -280,7 +302,7 @@ impl Plugin for LeaveAllGroups {
    }
 
    fn menu_action_visible(_tag: Hook, target: MenuTarget, _id: u64) -> bool {
-      target == MenuTarget::Guild
+      matches!(target, MenuTarget::Guild | MenuTarget::User)
    }
 
    async fn menu_action(_tag: Hook, _child: Option<u32>, _target: MenuTarget, _id: u64) {
