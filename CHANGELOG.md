@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **HaloCord Deck and Fake Voice:** fake mute and fake deafen now have one switch. A Stream Deck press turns on the Fake Voice button too, and a Fake Voice button press shows on the keys. Without Fake Voice the keys fake on their own as before.
+- **Voice Buttons 0.3.3:** your own row now shows how the server lists you, so fake mute and fake deafen stay red after a stream starts or stops. It used to repaint from this device's real mic and lose them. It no longer asks Discord for your own voice state, which Discord only answers for bots.
 - **Auto Theme Switcher:** asks for a HaloCord loader new enough to read Windows light or dark mode, so a slightly older one no longer fails to load it.
 - **Moyai:** asks for a HaloCord loader new enough to have the background check, so a slightly older one no longer fails to load it.
 - **Ping Under Name:** the ping now sits under your name as plain text drawn by the client itself, so the readout no longer lands at the top-left of the sidebar. The signal icon beside Voice Connected now stays put: hiding it is a switch, off by default, since the hide did not hold on every redraw and made the icon come and go.
