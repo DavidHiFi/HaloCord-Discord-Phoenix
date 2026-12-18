@@ -57,9 +57,9 @@ fn tweak(preference: Preference) -> &'static str {
 fn bind(preference: Preference) -> Result<(), String> {
    HELD.set(None);
    let held = take(tweak(preference)).map_err(|err| match err {
-      UiError::NotFoundInThisBuild => "needs the newer Sunbird build".to_owned(),
+      UiError::NotFoundInThisBuild => "needs the newer HaloCord build".to_owned(),
       UiError::NotOnThisPlatform => "only works on Windows".to_owned(),
-      _ => format!("Sunbird refused it ({})", err.name()),
+      _ => format!("HaloCord refused it ({})", err.name()),
    })?;
    HELD.set(Some(held));
    Ok(())
@@ -73,7 +73,7 @@ struct GpuBinder;
    grants: [],
    enabled: false,
    description: "Forces Discord to stay bound to a specific GPU even after updates by managing Windows Registry keys.",
-   version: "0.1.0",
+   version: "0.1.1",
    author: "HaloCord (from TestCord's GpuBinder by unclide)",
 )]
 impl Plugin for GpuBinder {

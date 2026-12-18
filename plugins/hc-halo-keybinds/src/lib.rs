@@ -119,7 +119,7 @@ fn sync_keys(options: &Options) {
             problems.push(match err {
                UiError::Failed => format!("{what}: {label} is taken by another program"),
                UiError::NotFoundInThisBuild | UiError::Invalid => {
-                  format!("{what}: {label} is not a key Sunbird can use")
+                  format!("{what}: {label} is not a key HaloCord can use")
                },
                UiError::NotOnThisPlatform | UiError::Refused | UiError::WrongKind => {
                   format!("{what}: global keys don't work on this Discord")
@@ -195,7 +195,7 @@ struct HaloKeybinds;
    settings: Options,
    grants: [voice],
    description: "Mute, deafen and leave keys that work while another program is in front",
-   version: "0.1.0",
+   version: "0.1.1",
    author: "Biszare (from HaloCord's HaloKeybinds)",
 )]
 impl Plugin for HaloKeybinds {

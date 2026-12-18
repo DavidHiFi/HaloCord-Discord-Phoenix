@@ -201,7 +201,7 @@ fn show(fake: &Fake) -> bool {
    match enqueue(Event::RelationshipAdd.name(), &fake.json()) {
       Ok(()) => true,
       Err(err) => {
-         log(&format!("Sunbird refused a fake: {}", err.name()));
+         log(&format!("HaloCord refused a fake: {}", err.name()));
          false
       },
    }
@@ -327,7 +327,7 @@ async fn add_user(who: u64, request: bool) -> Result<String, String> {
       return Err("the list changed meanwhile; try again".to_owned());
    }
    if !show(&fake) {
-      return Err("Sunbird refused to show it".to_owned());
+      return Err("HaloCord refused to show it".to_owned());
    }
    let name = fake.name();
    STATE.with_borrow_mut(|state| state.fakes.push(fake));
@@ -488,7 +488,7 @@ struct FakeFriends;
    grants: [gateway, rewrite, discord_read, discord_write],
    enabled: false,
    description: "/fakefriend shows people as your friends or friend requests on your screen only. Nothing is ever sent",
-   version: "0.2.0",
+   version: "0.2.1",
    author: "Halo",
 )]
 impl Plugin for FakeFriends {

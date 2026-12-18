@@ -66,9 +66,9 @@ fn hold(size: Size) {
       Ok(held) => HELD.set(Some(held)),
       Err(err) => {
          let why = match err {
-            UiError::NotFoundInThisBuild => "needs the newer Sunbird build".to_owned(),
+            UiError::NotFoundInThisBuild => "needs the newer HaloCord build".to_owned(),
             UiError::NotOnThisPlatform => "only works on Windows for now".to_owned(),
-            _ => format!("Sunbird refused it ({})", err.name()),
+            _ => format!("HaloCord refused it ({})", err.name()),
          };
          write(
             Level::Warn,
@@ -86,7 +86,7 @@ struct BetterGifLoad;
    grants: [],
    enabled: false,
    description: "Change the quality of GIFs in the GIF picker. Improves performance and lowers internet usage.",
-   version: "0.1.1",
+   version: "0.1.2",
    author: "HaloCord (from TestCord's BetterGifLoad by Leon135 and nexpid)",
 )]
 impl Plugin for BetterGifLoad {

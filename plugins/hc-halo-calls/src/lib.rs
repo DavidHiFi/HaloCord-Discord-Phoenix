@@ -140,7 +140,7 @@ struct Options {
    #[setting(
       key = "preferBanners",
       title = "Banners over USRBG",
-      description = "Shows the profile banner even when the person has a USRBG background. Sunbird draws no USRBG backgrounds yet, so banners always show",
+      description = "Shows the profile banner even when the person has a USRBG background. HaloCord draws no USRBG backgrounds yet, so banners always show",
       default = false
    )]
    #[expect(dead_code, reason = "Sunbird draws no USRBG backgrounds, so the banner always wins")]
@@ -319,7 +319,7 @@ struct HaloCalls;
    settings: Options,
    grants: [gateway, discord_read, voice],
    description: "Fills voice call tiles with full-size profile pictures and banners, rounded, with a speaking glow",
-   version: "0.1.0",
+   version: "0.1.1",
    author: "DavidHiFi",
 )]
 impl Plugin for HaloCalls {
@@ -327,7 +327,7 @@ impl Plugin for HaloCalls {
       let mut placed = Vec::with_capacity(PLACES.len());
       for (tag, place) in PLACES {
          placed.push(decorate(tag, place, 0).map_err(|err| {
-            format!("Halo Calls needs a newer Sunbird: no {place} place ({})", err.name())
+            format!("Halo Calls needs a newer HaloCord: no {place} place ({})", err.name())
          })?);
       }
       PLACED.set(placed);
