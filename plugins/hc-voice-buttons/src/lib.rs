@@ -240,6 +240,8 @@ struct State {
    icons:       Option<Decorator>,
    /// How each person drawn so far stands, by user id.
    looks:       HashMap<u64, Look>,
+   /// Your own (self mute, self deafen) as the server last listed it, which is what others see.
+   my_listed:   Option<(bool, bool)>,
    /// Servers that said no to a server mute, where the buttons work on this device instead.
    refused:     HashSet<u64>,
 }
@@ -384,10 +386,17 @@ fn redraw(user: u64) {
 /// Asks the voice engine how `user` stands on this device.
 async fn look_at(user: u64) {
    if Some(user) == current_user() {
-      if let Ok(now) = voice::state().await {
+      // Discord answers a user's voice state lookup with "only bots", so the listing comes from
+      // your own voice state events alone.
+      let listed = STATE.with_borrow(|state| state.my_listed);
+      let local = match listed {
+         Some(_) => None,
+         None => voice::state().await.ok().map(|now| (now.self_mute, now.self_deaf)),
+      };
+      if let Some((self_mute, self_deaf)) = logic::own_standing(listed, local) {
          relook(user, |look| {
-            look.self_mute = now.self_mute;
-            look.self_deaf = now.self_deaf;
+            look.self_mute = self_mute;
+            look.self_deaf = self_deaf;
          });
       }
       return;
@@ -742,10 +751,17 @@ fn apply_voice_entry(entry: &Value) {
    let seat = snowflake(entry.get("channel_id"))
       .map(|channel| Seat { channel, guild: snowflake(entry.get("guild_id")) });
    let me = Some(user) == current_user();
+   let flag = |key: &str| entry.get(key).and_then(|on| on.boolean());
    STATE.with_borrow_mut(|state| {
       if me {
          state.my_channel = seat.map(|seat| seat.channel);
          state.my_guild = seat.and_then(|seat| seat.guild);
+         state.my_listed = logic::listed_after(
+            state.my_listed,
+            seat.is_some(),
+            flag("self_mute"),
+            flag("self_deaf"),
+         );
       }
       match seat {
          Some(seat) => {
@@ -761,7 +777,6 @@ fn apply_voice_entry(entry: &Value) {
    if seat.is_none() || !STATE.with_borrow(|state| state.looks.contains_key(&user)) {
       return;
    }
-   let flag = |key: &str| entry.get(key).and_then(|on| on.boolean());
    relook(user, |look| {
       look.server = flag("mute").zip(flag("deaf"));
       look.self_mute = flag("self_mute").unwrap_or(look.self_mute);
@@ -834,7 +849,7 @@ struct VoiceButtons;
    enabled: false,
    warning: "The buttons act only when you press them. Server mute and deafen apply to everyone, if you may do that there.",
    description: "Voice Buttons: quickly DM, mute and deafen anyone from their row under a voice channel",
-   version: "0.3.0",
+   version: "0.3.3",
    author: "Halo (from Equicord's VoiceButtons)",
 )]
 impl Plugin for VoiceButtons {
@@ -947,6 +962,7 @@ impl Plugin for VoiceButtons {
          state.my_guild = None;
          state.known.clear();
          state.looks.clear();
+         state.my_listed = None;
          state.refused.clear();
       });
       seed_seats().await;

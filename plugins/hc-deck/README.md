@@ -13,6 +13,17 @@ This one plugin is JavaScript, not Rust. Sunbird's script plugins can send Disco
 5. Fake game adds a game to your presence (gateway op 3). It shows the next time Discord sends your presence.
 6. Fake stream shows N/A: Phoenix gives plugins no way to announce a stream without really sharing a screen.
 
+## Fake mute and fake deafen with Fake Voice
+
+When the Fake Voice plugin (`hc-fake-voice` 0.4.3 or newer) is on, it owns fake mute and fake deafen, so the keys and the Fake Voice buttons always agree:
+
+- A fake mute or fake deafen key press rides on the next voice state Discord sends, as a marker Fake Voice reads and removes before the frame leaves. Fake Voice switches its own setting, so its buttons light up too.
+- Fake Voice marks your own voice state echo with its switches, and the keys copy them. A press on the Fake Voice buttons reaches the keys the same way.
+- While linked, this plugin no longer forces mute or deafen itself; Fake Voice does. Fake camera, cut mic and fake game work as before.
+- If your own voice state comes back without Fake Voice's mark (it was turned off or removed), the keys unlink and go back to faking on their own.
+
+Limits: outside a call a key press waits for the next join to reach Fake Voice, and the keys see a Fake Voice button press on the next voice state Discord sends for you.
+
 At start it asks Discord for its list of commands and hands the bridge a copy, so a key whose command is missing shows N/A with the reason.
 
 ## Install
