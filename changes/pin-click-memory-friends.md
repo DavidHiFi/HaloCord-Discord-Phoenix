@@ -1,1 +1,0 @@
-- **Sunbird pin:** the plugins now build against fork `18754d80` (main's `5969573` plus these hooks), which adds the message click hook, Jump buttons on banners, Discord's memory use, the no-mosaic picture layout and hiding the DM list's Friends row.
