@@ -1,28 +1,30 @@
 # Ping Under Name
 
-Moves the call ping readout from underneath the call timer to directly
-underneath your name in the bottom left corner, and hides the original
-readout in the voice panel.
+Shows the call ping directly underneath your name in the bottom left
+corner. Discord's signal icon beside "Voice Connected" stays where it is
+unless you turn on the switch that hides it.
 
 ## Why a script plugin
 
 Hiding a named Discord view exists only on the JavaScript side
 (`phoenix.ui.patchView`). The Rust plugin interface cannot hide Discord's
 own ping view. Drawing the reading underneath the account row is done by
-Sunbird's own user panel instead: rows drawn around
+the client's own user panel instead: rows drawn around
 `discord_desktop::ui::user_panel_view::PanelView` land at that view's root
-(top-left of the sidebar), not under the name, so this plugin only hides
-the chip and the client draws the text.
+(top-left of the sidebar), not under the name, so the client draws the
+text and this plugin only handles the icon.
 
 ## How it works
 
-- Hides Discord's ping chip (`PingChip`) with a view patch.
-- Sunbird's user panel polls the client's own `voice_state` command and
-  draws `Ping <n> ms` as plain text under the account row while you are in
-  a call. Outside a call there is no row.
+- The client's user panel polls its own `voice_state` command and draws
+  `Ping <n> ms` as plain text under the account row while you are in a
+  call. Outside a call there is no row.
+- With the switch on, hides Discord's ping chip (`PingChip`, the signal
+  icon in the call panel) with a view patch.
 
 ## Settings
 
-- **Move the ping under your name** (on): hides the original ping chip.
-  Turning it off brings the original chip back (the row under your name
-  stays, as it is drawn by Sunbird itself).
+- **Hide the signal icon in the call panel** (off): hides the voice
+  connection icon beside "Voice Connected". The ping under your name shows
+  either way. It was on before 1.2.0, and the hide did not hold on
+  every redraw, so the icon came and went.
