@@ -9,6 +9,9 @@ Equicord's VoiceButtons on Sunbird: quick buttons for the people in your call.
   - **Deafen** mutes them and, with that setting on, hides their camera, for you only. On
     your own row it is your own deafen.
 - The mute and deafen icons turn red with a line through them while they are on.
+- Your own row shows what everyone else sees, as the server lists you, so fake mute and fake
+  deafen from HaloCord Fake Voice or the Stream Deck stay red on it, through a stream starting
+  or stopping too.
 - With **Use server mute and deafen** on, mute and deafen change it for everyone where you
   have the permission, and work on this device where you don't. Your own row only does that
   with **Use server mute and deafen on yourself** on as well.

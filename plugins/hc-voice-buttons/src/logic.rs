@@ -284,6 +284,34 @@ pub fn dm_body(user: u64) -> String {
    format!("{{\"recipient_id\":\"{user}\"}}")
 }
 
+/// Your own (self mute, self deafen) for your row. The server's listing wins over this device's
+/// voice engine: it is what everyone else sees, and it keeps fake mute and fake deafen (set
+/// by HaloCord Fake Voice and the Stream Deck) on your row after a stream starts or stops.
+/// The engine is only used before the server has listed you.
+#[must_use]
+pub fn own_standing(listed: Option<(bool, bool)>, local: Option<(bool, bool)>) -> Option<(bool, bool)> {
+   listed.or(local)
+}
+
+/// What the server lists for you after one of your voice state events: forgotten when you
+/// leave the call, kept when the event leaves a flag out.
+#[must_use]
+pub fn listed_after(
+   before: Option<(bool, bool)>,
+   in_call: bool,
+   self_mute: Option<bool>,
+   self_deaf: Option<bool>,
+) -> Option<(bool, bool)> {
+   if !in_call {
+      return None;
+   }
+   match (self_mute, self_deaf, before) {
+      (Some(mute), Some(deaf), _) => Some((mute, deaf)),
+      (mute, deaf, Some((was_mute, was_deaf))) => Some((mute.unwrap_or(was_mute), deaf.unwrap_or(was_deaf))),
+      _ => None,
+   }
+}
+
 #[cfg(test)]
 mod tests {
    use super::*;
@@ -403,5 +431,41 @@ mod tests {
       assert_eq!(title(3), "In your call (3 people)");
       assert_eq!(placeholder(7), "User 7");
       assert_eq!(dm_body(5), "{\"recipient_id\":\"5\"}");
+   }
+
+   #[test]
+   fn own_row_keeps_the_listed_fake_mute_over_the_engine() {
+      // Fake mute on: the server lists you muted while this device's engine is live.
+      assert_eq!(own_standing(Some((true, true)), Some((false, false))), Some((true, true)));
+   }
+
+   #[test]
+   fn own_row_uses_the_engine_before_any_listing() {
+      assert_eq!(own_standing(None, Some((true, false))), Some((true, false)));
+      assert_eq!(own_standing(None, None), None);
+   }
+
+   #[test]
+   fn stream_stop_echo_keeps_fake_mute() {
+      // A stream stop sends a full voice state with the faked flags still on.
+      let now = listed_after(Some((true, true)), true, Some(true), Some(true));
+      assert_eq!(now, Some((true, true)));
+      assert_eq!(own_standing(now, Some((false, false))), Some((true, true)));
+   }
+
+   #[test]
+   fn real_unmute_from_the_server_is_followed() {
+      assert_eq!(listed_after(Some((true, true)), true, Some(false), Some(false)), Some((false, false)));
+   }
+
+   #[test]
+   fn missing_flags_keep_what_was_listed() {
+      assert_eq!(listed_after(Some((true, true)), true, None, Some(false)), Some((true, false)));
+      assert_eq!(listed_after(None, true, Some(true), None), None);
+   }
+
+   #[test]
+   fn leaving_the_call_forgets_the_listing() {
+      assert_eq!(listed_after(Some((true, true)), false, Some(true), Some(true)), None);
    }
 }
