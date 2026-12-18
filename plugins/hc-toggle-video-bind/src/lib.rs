@@ -29,7 +29,7 @@ struct Options {
       title = "Toggle key",
       description = "The key that toggles your camera when pressed, like KeyX or ctrl+shift+x. \
                      Only the key name is used; Ctrl, Shift and Alt come from the switches below",
-      default = "ctrl+shift+x"
+      default = "KeyX"
    )]
    key_bind: String,
    #[setting(
@@ -118,7 +118,7 @@ struct ToggleVideoBind;
    settings: Options,
    grants: [voice],
    description: "A key that toggles your camera while you are in a call",
-   version: "0.1.0",
+   version: "0.1.1",
    author: "DavidHiFi",
 )]
 impl Plugin for ToggleVideoBind {

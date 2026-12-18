@@ -25,9 +25,9 @@ use sunbird::plugin::{
 
 #[derive(sunbird_sdk::Settings)]
 struct Options {
-   #[setting(key = "onPeople", title = "On people", description = "Add Last message on a person's right-click menu", default = true)]
+   #[setting(key = "onPeople", title = "On people", description = "Add User's Last Message on a person's right-click menu", default = true)]
    on_people:   bool,
-   #[setting(key = "onChannels", title = "On channels", description = "Add Your last message on a channel's right-click menu", default = true)]
+   #[setting(key = "onChannels", title = "On channels", description = "Add Your Last Message on a channel's right-click menu", default = true)]
    on_channels: bool,
 }
 
@@ -61,10 +61,10 @@ fn sync(options: &Options) {
    ROWS.set(Vec::new());
    let mut rows = Vec::new();
    if options.on_people {
-      rows.extend(row(PERSON, MenuTarget::User, "Last message", vec![choice("In this channel"), choice("In this server")]));
+      rows.extend(row(PERSON, MenuTarget::User, "User's Last Message", vec![choice("In this channel"), choice("In this server")]));
    }
    if options.on_channels {
-      rows.extend(row(CHANNEL, MenuTarget::Channel, "Your last message here", Vec::new()));
+      rows.extend(row(CHANNEL, MenuTarget::Channel, "Your Last Message", Vec::new()));
    }
    ROWS.set(rows);
 }
@@ -126,7 +126,7 @@ async fn jump(scope: Scope, author: u64) -> Result<(), String> {
       })
       .unwrap_or_default();
    let Some((channel, message)) = logic::newest(&hits) else {
-      return Err("no messages found".to_owned());
+      return Err("couldn't find any recent messages from this user".to_owned());
    };
    let guild = match scope {
       Scope::Channel { guild, .. } => guild,
@@ -160,7 +160,7 @@ struct LastActive;
    settings: Options,
    grants: [discord_read],
    description: "Jumps to the last message someone, or you, sent in a channel or server",
-   version: "0.1.0",
+   version: "0.1.1",
    author: "DavidHiFi",
 )]
 impl Plugin for LastActive {

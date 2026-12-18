@@ -169,7 +169,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Invite Size Filter:** Hides invites to big servers so invites to small ones stand out. *(off)*
 - **JS Text Replace:** Rewrites what you send with your own find and replace rules, plain or regex. *(off)*
 - **Jump to Start:** A button or `/jumptostart` takes you to the first message in a chat.
-- **Jump To:** Right-click a channel, a person or a message to jump to the first or the latest message there.
+- **Jump To:** Right-click a channel or a person to jump to the first or last message there, or a message to jump to that person's first or last message in the channel.
 - **Keep Current Channel:** Opens the channel you were in when Discord starts again or you switch accounts, each account its own. *(off)*
 - **Keyboard Sounds:** Plays a click as you type in the message box. Off at first. Windows only.
 - **Last Active:** Right-click someone or a channel to jump to the last message they or you sent there.
@@ -233,7 +233,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Show Roles In Chat:** Shows each person's top role, in its colour, on their messages. [How to add it](plugins/hc-show-roles-in-chat/README.md).
 - **Show Timeout Duration:** Shows how much longer someone's timeout lasts, next to the timeout icon by their name.
 - **Silent Edit:** Edit a message without the "(edited)" tag. *(off)*
-- **Silent Typing:** Hides that you are typing, everywhere or in chats you pick. *(off)*
+- **Silent Typing:** Hides that you are typing, everywhere or in chats you pick, with a keyboard button by the chat box and a /silent-typing command. *(off)*
 - **Silly Kitten:** Turns your messages into cute kitten talk :3 *(off)*
 - **Slowmode Queue:** Holds messages during slowmode and sends them when the wait is over. *(off)*
 - **Small Caps:** `/smallcaps` writes your message in small capitals. *(off)*
@@ -336,7 +336,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Voice Spam Ban:** Bans people who keep rejoining a voice channel by posting your ban command. *(off)*
 - **Voice Stats:** Shows how long you've spent in voice with each person.
 - **Voice VU Meters:** Adds live left and right voice meters to everyone in your voice channel and to call tiles.
-- **Volume Booster:** Lets the User Volume slider in a person's menu go to 400%. Off at first, because loud voices clip.
+- **Volume Booster:** Lets the User Volume slider in a person's menu go to 400%, and adds a Reset volume row to a person's menu. Off at first, because loud voices clip.
 - **Wait for Slot:** Join the queue for a full voice channel, and get in when a spot opens. *(off)*
 - **Webcam Start Notifier:** Tells you when someone in your call turns their camera on or off. *(off)*
 - **Who's Watching:** Shows who is watching your stream and tells you when someone joins. *(off)*

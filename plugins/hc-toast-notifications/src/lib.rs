@@ -171,10 +171,10 @@ fn define() {
          "Do not show notifications when your status is Do Not Disturb",
          on(false),
       ),
-      spec("dms", "Direct messages", "Show notifications for direct messages", on(true)),
-      spec("groups", "Group messages", "Show notifications for group messages", on(true)),
+      spec("directMessages", "Direct messages", "Show notifications for direct messages", on(true)),
+      spec("groupMessages", "Group messages", "Show notifications for group messages", on(true)),
       spec(
-         "friends",
+         "friendServerNotifications",
          "Friends in servers",
          "Show notifications when friends send messages in servers they share with you",
          on(true),
@@ -186,13 +186,13 @@ fn define() {
          on(true),
       ),
       spec(
-         "ignoredUsers",
+         "ignoreUsers",
          "Ignored people",
-         "A list of user IDs (separate by commas) to ignore notifications from",
+         "A list of user IDs (separate by commas) to ignore displaying notifications for",
          Kind::Text(String::new()),
       ),
       spec(
-         "alwaysChannels",
+         "notifyFor",
          "Always these channels",
          "A list of channel IDs (separate by commas) to always receive notifications from",
          Kind::Text(String::new()),
@@ -409,7 +409,7 @@ struct ToastNotifications;
    platform: "desktop",
    grants: [gateway],
    description: "Shows a toast notification whenever you receive a direct message, or a message your server settings would tell you about",
-   version: "0.2.0",
+   version: "0.2.1",
    author: "DavidHiFi",
 )]
 impl Plugin for ToastNotifications {
@@ -525,11 +525,11 @@ async fn message(json: &Value) {
       open: current_place().channel == Some(channel),
    };
    let rules = Rules {
-      dms:            switch("dms", true),
-      groups:         switch("groups", true),
+      dms:            switch("directMessages", true),
+      groups:         switch("groupMessages", true),
       ignore_bots:    switch("ignoreBots", false),
-      ignored_users:  logic::ids(&written("ignoredUsers")),
-      always_channel: logic::ids(&written("alwaysChannels")),
+      ignored_users:  logic::ids(&written("ignoreUsers")),
+      always_channel: logic::ids(&written("notifyFor")),
    };
    let verdict = logic::verdict(&seen, &rules);
    let content = text(json, "content").unwrap_or_default();
@@ -539,7 +539,7 @@ async fn message(json: &Value) {
       Verdict::Show => true,
       Verdict::UnlessMuted => !heard(0, channel).await.muted,
       Verdict::AsServer => {
-         if switch("friends", true) && is_friend(author_id).await {
+         if switch("friendServerNotifications", true) && is_friend(author_id).await {
             true
          } else {
             let heard = heard(server, channel).await;
