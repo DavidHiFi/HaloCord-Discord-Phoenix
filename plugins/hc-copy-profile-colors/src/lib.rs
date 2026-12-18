@@ -61,24 +61,35 @@ struct Options {
 }
 
 thread_local! {
-   static ROW: RefCell<Option<Action>> = const { RefCell::new(None) };
+   static ROWS: RefCell<Vec<Action>> = const { RefCell::new(Vec::new()) };
 }
 
-fn add_row(label: String) -> Result<(), String> {
-   ROW.set(None);
-   let row = MenuAction {
-      row:         Choice {
-         label,
-         icon: None,
-         danger: false,
-      },
-      priority:    0,
-      conditional: false,
-      children:    Vec::new(),
-   };
-   let action =
-      add_menu_action(0, MenuTarget::User, &row).map_err(|err| format!("menu row: {}", err.name()))?;
-   ROW.set(Some(action));
+/// The row that copies the person's own profile colours.
+const PROFILE: u32 = 0;
+/// The row that copies their server profile colours, shown in a server like the original.
+const SERVER: u32 = 1;
+
+fn add_rows(label: String) -> Result<(), String> {
+   ROWS.set(Vec::new());
+   let mut rows = Vec::new();
+   for (tag, label, conditional) in
+      [(PROFILE, label, false), (SERVER, "Copy Server Profile Colors".to_owned(), true)]
+   {
+      let row = MenuAction {
+         row: Choice {
+            label,
+            icon: None,
+            danger: false,
+         },
+         priority: 0,
+         conditional,
+         children: Vec::new(),
+      };
+      let action = add_menu_action(tag, MenuTarget::User, &row)
+         .map_err(|err| format!("menu row: {}", err.name()))?;
+      rows.push(action);
+   }
+   ROWS.set(rows);
    Ok(())
 }
 
@@ -102,23 +113,27 @@ struct CopyProfileColors;
    settings: Options,
    grants: [discord_read],
    description: "Adds Copy Profile Colors to a person's right-click menu, copying the two colours of their profile theme",
-   version: "0.1.0",
+   version: "0.1.1",
    author: "DavidHiFi",
 )]
 impl Plugin for CopyProfileColors {
    async fn init() -> Result<(), String> {
-      add_row(Options::load().label)
+      add_rows(Options::load().label)
    }
 
    async fn setting_changed(key: OptionsKey, settings: Options) {
       if matches!(key, OptionsKey::Label) {
-         let _ = add_row(settings.label);
+         let _ = add_rows(settings.label);
       }
    }
 
-   async fn menu_action(_tag: u32, _child: Option<u32>, _target: MenuTarget, id: u64) {
+   fn menu_action_visible(tag: u32, _target: MenuTarget, _id: u64) -> bool {
+      tag != SERVER || current_place().guild.is_some()
+   }
+
+   async fn menu_action(tag: u32, _child: Option<u32>, _target: MenuTarget, id: u64) {
       let options = Options::load();
-      let guild = options.server.then(|| current_place().guild).flatten();
+      let guild = (tag == SERVER || options.server).then(|| current_place().guild).flatten();
       // The same read Discord makes when a profile opens.
       let path = match guild {
          Some(guild) => format!("/users/{id}/profile?guild_id={guild}"),
@@ -127,23 +142,23 @@ impl Plugin for CopyProfileColors {
       let profile = match get(path).await {
          Ok(response) if response.status == 200 => Value::parse(&response.body),
          Ok(response) => {
-            say(&format!("Could not read the profile (HTTP {})", response.status));
+            say(&format!("Error copying profile colors! (HTTP {})", response.status));
             return;
          },
          Err(err) => {
-            say(&format!("Could not read the profile: {}", err.name()));
+            say(&format!("Error copying profile colors! ({})", err.name()));
             return;
          },
       };
       let Some(profile) = profile else {
-         say("Could not read the profile");
+         say("Error copying profile colors!");
          return;
       };
-      let found = guild
-         .and_then(|_| colors(&profile, "guild_member_profile"))
-         .or_else(|| colors(&profile, "user_profile"));
+      let server = guild.and_then(|_| colors(&profile, "guild_member_profile"));
+      // The server row copies only the server profile, as the original does.
+      let found = if tag == SERVER { server } else { server.or_else(|| colors(&profile, "user_profile")) };
       let Some((primary, secondary)) = found else {
-         say("No profile colours found");
+         say("No profile colors found!");
          return;
       };
       let format = match options.format {
@@ -152,6 +167,6 @@ impl Plugin for CopyProfileColors {
          Style::Rgb => Format::Rgb,
       };
       copy(&logic::text(primary, secondary, format));
-      say("Profile colours copied");
+      say("Profile colors copied to clipboard!");
    }
 }

@@ -74,11 +74,13 @@ pub fn refusal(message: &Sent, me: u64, adding: usize) -> Option<String> {
       return Some("pick at least one file".to_owned());
    }
    let room = MAX_FILES.saturating_sub(message.attachments.len());
+   // The original's words, as full sentences the reply shows as they are.
+   if room == 0 {
+      return Some("You cannot add more attachments to this message.".to_owned());
+   }
    if adding > room {
-      return Some(format!(
-         "a message holds {MAX_FILES} files and this one has {}, so {room} more fit",
-         message.attachments.len()
-      ));
+      let ending = if room == 1 { "" } else { "s" };
+      return Some(format!("You can only add {room} more attachment{ending} to this message."));
    }
    None
 }
@@ -259,7 +261,11 @@ mod tests {
       assert!(refusal(&sent(1, ME, 0), ME, 0).is_some());
       assert_eq!(refusal(&sent(1, ME, 9), ME, 1), None);
       let full = refusal(&sent(1, ME, 9), ME, 2).expect("refused");
-      assert!(full.contains("so 1 more fit"), "{full}");
+      assert_eq!(full, "You can only add 1 more attachment to this message.");
+      assert_eq!(
+         refusal(&sent(1, ME, 10), ME, 1).as_deref(),
+         Some("You cannot add more attachments to this message.")
+      );
       assert_eq!(refusal(&sent(1, ME, 0), ME, 10), None);
    }
 

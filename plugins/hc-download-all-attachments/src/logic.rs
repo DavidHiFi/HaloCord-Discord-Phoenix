@@ -1,6 +1,8 @@
 //! Which attachments of a message count and the words around them, with no Sunbird calls, so it
 //! tests on the host.
 
+use std::collections::HashMap;
+
 const MEDIA: [&str; 3] = ["image/", "video/", "audio/"];
 const MEDIA_ENDINGS: [&str; 16] = [
    "png", "jpg", "jpeg", "gif", "webp", "avif", "bmp", "mp4", "webm", "mov", "mkv", "mp3", "ogg",
@@ -49,6 +51,54 @@ pub fn links(files: &[File], all_types: bool, proxy: bool) -> Vec<String> {
       .filter_map(|file| file.link(proxy))
       .map(str::to_owned)
       .collect()
+}
+
+/// One file to save: its name, kept apart from the others with the same name, and the links to
+/// try in turn.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Save {
+   pub name:    String,
+   pub sources: Vec<String>,
+}
+
+/// The files to save from `files`, as the original does: the preferred link first, and the other
+/// link as a second try when `all_types` is set. Media only unless `all_types` is set.
+#[must_use]
+pub fn saves(files: &[File], all_types: bool, proxy: bool) -> Vec<Save> {
+   let mut used = HashMap::new();
+   files
+      .iter()
+      .filter(|file| all_types || file.media())
+      .filter_map(|file| {
+         let (first, second) = if proxy { (&file.proxy, &file.url) } else { (&file.url, &file.proxy) };
+         let mut sources: Vec<String> = Vec::new();
+         for link in [first.as_deref(), if all_types || first.is_none() { second.as_deref() } else { None }]
+            .into_iter()
+            .flatten()
+            .filter(|link| !link.is_empty())
+         {
+            sources.push(link.to_owned());
+         }
+         (!sources.is_empty()).then(|| Save {
+            name: unique_name(&mut used, if file.name.is_empty() { "attachment" } else { &file.name }),
+            sources,
+         })
+      })
+      .collect()
+}
+
+/// `original`, or `name_1.ext`, `name_2.ext` and so on when the same name came before.
+pub fn unique_name(used: &mut HashMap<String, usize>, original: &str) -> String {
+   let count = used.entry(original.to_owned()).or_insert(0);
+   let seen = *count;
+   *count += 1;
+   if seen == 0 {
+      return original.to_owned();
+   }
+   match original.rfind('.') {
+      Some(dot) => format!("{}_{seen}{}", &original[..dot], &original[dot..]),
+      None => format!("{original}_{seen}"),
+   }
 }
 
 /// The pause between opening links, from the setting, kept between 0 and 5 seconds.
@@ -106,6 +156,25 @@ mod tests {
       };
       assert_eq!(only_proxy.link(false), Some("p"));
       assert_eq!(File::default().link(true), None);
+   }
+
+   #[test]
+   fn saves_keep_names_apart() {
+      let files = [file("a.png", None), file("a.png", None), file("b", Some("image/gif")), file("b", Some("image/gif"))];
+      let names: Vec<String> = saves(&files, false, true).into_iter().map(|save| save.name).collect();
+      assert_eq!(names, ["a.png", "a_1.png", "b", "b_1"]);
+   }
+
+   #[test]
+   fn saves_try_the_original_file_only_for_all_types() {
+      let files = [file("a.png", None), file("b.zip", None)];
+      let media = saves(&files, false, true);
+      assert_eq!(media.len(), 1);
+      assert_eq!(media[0].sources, ["https://media.discordapp.net/a.png"]);
+      let all = saves(&files, true, true);
+      assert_eq!(all[1].sources, ["https://media.discordapp.net/b.zip", "https://cdn.discordapp.com/b.zip"]);
+      let missing = File { name: String::new(), kind: None, url: Some("u".to_owned()), proxy: None };
+      assert_eq!(saves(&[missing], true, true)[0], Save { name: "attachment".to_owned(), sources: vec!["u".to_owned()] });
    }
 
    #[test]

@@ -2,8 +2,9 @@
 //! data and memory.
 //!
 //! It holds Sunbird's `gif-quality-N` switch while it runs. Sunbird then asks Discord's GIF search
-//! for the smaller kind of each GIF: `tiny` at level 1, `nano` at level 2. The setting picks the
-//! level, and a change takes effect on the next search. A Sunbird without that switch answers
+//! for the smaller kind of each GIF: `tiny` at level 1 (Low), `nano` at level 2 (Horrible). High,
+//! the original's default, holds nothing, so Discord's own GIFs load. The original's Reasonable
+//! (360 pixels) has no Sunbird level yet. A change takes effect on the next search. A Sunbird without that switch answers
 //! `not-found-in-this-build`, and the plugin says it needs the newer Sunbird build instead of
 //! failing. The switch is Windows only for now.
 
@@ -22,19 +23,22 @@ use sunbird::plugin::{
 };
 
 /// Sunbird's switch name, spelled out so this builds against an SDK that does not list it yet.
-fn tweak(size: Size) -> String {
+fn tweak(size: Size) -> Option<String> {
    let level = match size {
+      Size::High => return None,
       Size::Small => 1,
       Size::Smallest => 2,
    };
-   format!("gif-quality-{level}")
+   Some(format!("gif-quality-{level}"))
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, sunbird_sdk::Choice)]
 enum Size {
-   #[choice(value = "small", label = "Small")]
+   #[choice(value = "high", label = "High")]
+   High,
+   #[choice(value = "small", label = "Low")]
    Small,
-   #[choice(value = "smallest", label = "Smallest")]
+   #[choice(value = "smallest", label = "Horrible")]
    Smallest,
 }
 
@@ -42,9 +46,9 @@ enum Size {
 struct Options {
    #[setting(
       key = "gifQuality",
-      title = "GIF size",
-      description = "Smallest uses the least data but looks blurry",
-      default = Size::Small
+      title = "GIF quality",
+      description = "Lower quality uses less data but looks blurry",
+      default = Size::High
    )]
    size: Size,
 }
@@ -55,7 +59,10 @@ thread_local! {
 
 fn hold(size: Size) {
    HELD.set(None);
-   match take(&tweak(size)) {
+   let Some(tweak) = tweak(size) else {
+      return;
+   };
+   match take(&tweak) {
       Ok(held) => HELD.set(Some(held)),
       Err(err) => {
          let why = match err {
@@ -78,8 +85,8 @@ struct BetterGifLoad;
    settings: Options,
    grants: [],
    enabled: false,
-   description: "Better GIF Load: the GIF picker loads smaller GIFs",
-   version: "0.1.0",
+   description: "Change the quality of GIFs in the GIF picker. Improves performance and lowers internet usage.",
+   version: "0.1.1",
    author: "HaloCord (from TestCord's BetterGifLoad by Leon135 and nexpid)",
 )]
 impl Plugin for BetterGifLoad {

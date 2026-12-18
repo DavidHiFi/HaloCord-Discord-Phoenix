@@ -9,6 +9,12 @@ use logic::{
 use sunbird::plugin::{
    entities::Message,
    host::sleep,
+   http::{
+      FetchError,
+      Method,
+      Request,
+      fetch,
+   },
    log::{
       Level,
       write,
@@ -20,12 +26,15 @@ use sunbird::plugin::{
       add_message_action,
       copy,
       open_url,
+      save_file,
       toast,
    },
 };
 
 #[derive(Clone, Copy, PartialEq, Eq, sunbird_sdk::Choice)]
 enum Mode {
+   #[choice(value = "save", label = "Save each one")]
+   Save,
    #[choice(value = "open", label = "Open each one (your browser saves or shows it)")]
    Open,
    #[choice(value = "copy", label = "Copy all the links")]
@@ -44,16 +53,16 @@ struct Options {
    #[setting(
       key = "mode",
       title = "What the row does",
-      description = "Sunbird can't save files itself yet, so it hands them to your browser or \
+      description = "Save asks where to put each file. Open hands them to your browser. Copy \
                      copies the links",
-      default = Mode::Open
+      default = Mode::Save
    )]
    mode:      Mode,
    #[setting(
       key = "downloadAllFileTypes",
       title = "All file types",
-      description = "Also take files that aren't pictures, videos or sounds. Only turn this on \
-                     if you trust what people send you",
+      description = "Also download non-media attachments. Only enable this if you trust what \
+                     people send you.",
       default = false
    )]
    all_types: bool,
@@ -111,14 +120,58 @@ fn found(message: &Message, options: &Options) -> Vec<String> {
    logic::links(&files(message), options.all_types, options.proxy)
 }
 
+/// The first of `sources` that answers, as the file's bytes.
+async fn download(sources: &[String]) -> Result<Vec<u8>, String> {
+   let mut last = String::from("no link");
+   for source in sources {
+      let request = Request {
+         method:  Method::Get,
+         url:     source.clone(),
+         headers: Vec::new(),
+         body:    None,
+      };
+      match fetch(request).await {
+         Ok(response) if (200..300).contains(&response.status) => return Ok(response.body),
+         Ok(response) => last = format!("HTTP {}", response.status),
+         Err(FetchError::TooLarge) => last = "too large".to_owned(),
+         Err(FetchError::Timeout) => last = "timed out".to_owned(),
+         Err(FetchError::BadUrl) => last = "bad link".to_owned(),
+         Err(FetchError::Network(why)) => last = why,
+      }
+   }
+   Err(last)
+}
+
+/// Downloads each file and asks where to save it, like the original's download links.
+async fn save_all(options: &Options, message: &Message) {
+   let saves = logic::saves(&files(message), options.all_types, options.proxy);
+   let total = saves.len();
+   let mut failed = 0;
+   for save in saves {
+      let result = match download(&save.sources).await {
+         Ok(body) => save_file(save.name, body).await.map(|_| ()).map_err(|err| err.name().to_owned()),
+         Err(err) => Err(err),
+      };
+      if let Err(err) = result {
+         write(Level::Warn, &format!("hc-download-all-attachments: save: {err}"));
+         failed += 1;
+      }
+   }
+   if failed == 0 {
+      toast(&format!("Downloaded {}.", plural(total, "attachment")));
+   } else {
+      toast(&format!("Downloaded {} of {total} attachments. {failed} failed.", total - failed));
+   }
+}
+
 struct DownloadAllAttachments;
 
 #[sunbird_sdk::plugin(
    platform: "desktop",
    settings: Options,
-   grants: [],
-   description: "Adds Download All Attachments to messages with files, handing each to your browser",
-   version: "0.1.0",
+   grants: [http],
+   description: "Adds a button to download all attachments in a message at once",
+   version: "0.1.1",
    author: "DavidHiFi",
 )]
 impl Plugin for DownloadAllAttachments {
@@ -141,6 +194,10 @@ impl Plugin for DownloadAllAttachments {
       let links = found(message, &options);
       if links.is_empty() {
          toast("This message has no attachments to download");
+         return;
+      }
+      if options.mode == Mode::Save {
+         save_all(&options, message).await;
          return;
       }
       if options.mode == Mode::Copy {

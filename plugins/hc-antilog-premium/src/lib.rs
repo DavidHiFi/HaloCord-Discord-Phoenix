@@ -58,11 +58,11 @@ use sunbird::plugin::{
 
 #[derive(Clone, Copy, PartialEq, Eq, sunbird_sdk::Choice)]
 enum Style {
-   #[choice(value = "ghostEdit", label = "Edit, then delete")]
+   #[choice(value = "ghostEdit", label = "Ghost Edit (Edit to placeholder then delete + purge locally)")]
    GhostEdit,
-   #[choice(value = "direct", label = "Delete at once")]
+   #[choice(value = "direct", label = "Direct Delete (Instant server delete + purge locally)")]
    Direct,
-   #[choice(value = "nonce", label = "Swap with a stand-in, then delete both")]
+   #[choice(value = "nonce", label = "Nonce Overwrite (Send replacement with nonce then delete)")]
    Nonce,
 }
 
@@ -348,7 +348,7 @@ struct AntilogPremium;
    enabled: false,
    warning: "Edits and deletes your messages when you use it",
    description: "Adds AntiLog Delete to your own messages and /silentpurgeenhanced, which delete so message loggers keep only a stand-in",
-   version: "0.1.1",
+   version: "0.1.2",
    author: "DavidHiFi",
 )]
 impl Plugin for AntilogPremium {

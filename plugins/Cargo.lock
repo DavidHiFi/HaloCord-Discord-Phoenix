@@ -196,7 +196,7 @@ dependencies = [
 
 [[package]]
 name = "hc-anti-move"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "hcs-logic",
  "sunbird-sdk",
@@ -225,7 +225,7 @@ dependencies = [
 
 [[package]]
 name = "hc-antilog-premium"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -374,7 +374,7 @@ dependencies = [
 
 [[package]]
 name = "hc-better-gif-load"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -458,7 +458,7 @@ dependencies = [
 
 [[package]]
 name = "hc-boost-counts"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -655,7 +655,7 @@ dependencies = [
 
 [[package]]
 name = "hc-copy-profile-colors"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -859,7 +859,7 @@ dependencies = [
 
 [[package]]
 name = "hc-download-all-attachments"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -1281,7 +1281,7 @@ dependencies = [
 
 [[package]]
 name = "hc-halo-add-attachments"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "sunbird-sdk",
 ]

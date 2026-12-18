@@ -245,7 +245,7 @@ fn show(guild_name: Option<String>, people: Vec<Booster>) {
    let opened = build(&people, &options).and_then(|(root, footer)| {
       open_dialog(
          &Dialog {
-            title:    "Server Boosters".to_owned(),
+            title:    "Boosters".to_owned(),
             subtitle: guild_name,
             size:     DialogSize::Small,
          },
@@ -277,7 +277,7 @@ struct BoostCounts;
    settings: Options,
    grants: [discord_read],
    description: "Adds View Boosters to a server's right-click menu, listing who boosts it and how many times",
-   version: "0.1.0",
+   version: "0.1.1",
    author: "DavidHiFi",
 )]
 impl Plugin for BoostCounts {
