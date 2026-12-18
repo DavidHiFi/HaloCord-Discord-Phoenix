@@ -262,7 +262,7 @@ impl Hooks {
             .any(|api| unsafe { (api.hook)(api.context, target as *mut c_void, detour, original.as_ptr()) } == 0);
          if !placed {
             self.remove();
-            return Err("Sunbird could not hook the voice engine".to_owned());
+            return Err("HaloCord could not hook the voice engine".to_owned());
          }
       }
       Ok(())

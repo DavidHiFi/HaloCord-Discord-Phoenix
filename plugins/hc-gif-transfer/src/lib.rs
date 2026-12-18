@@ -9,6 +9,7 @@ use hcs_logic::{
    json,
    local::iso_time,
 };
+use exports::sunbird::plugin::ui_handler::Event as UiEvent;
 use logic::Gif;
 use sunbird::plugin::{
    commands::{
@@ -20,6 +21,7 @@ use sunbird::plugin::{
       OptionValue,
       Outcome,
       declare_command,
+      pick_files,
    },
    discord::get,
    discord_write::{
@@ -34,8 +36,17 @@ use sunbird::plugin::{
    },
    json::Value,
    types::Place,
-   ui::save_file,
+   ui::{
+      Button,
+      ButtonStyle,
+      Mounted,
+      Node,
+      mount,
+      save_file,
+      toast,
+   },
 };
+use sunbird_sdk::Slot;
 
 #[derive(sunbird_sdk::Settings)]
 struct Options {
@@ -60,6 +71,20 @@ struct Options {
       default = 500.0
    )]
    max_import:      f64,
+   #[setting(
+      key = "delayBetweenImports",
+      title = "Wait between imports (ms)",
+      description = "Wait between each GIF write when importing (ms). Prevents Discord rate-limits.",
+      default = 800.0
+   )]
+   delay:           f64,
+   #[setting(
+      key = "autoIncreaseDelay",
+      title = "Slow down on rate limits",
+      description = "Automatically increase delay when hitting rate limits. Prevents 429 errors.",
+      default = true
+   )]
+   auto_delay:      bool,
    #[setting(
       key = "ensureCompleteImport",
       title = "Check the import",
@@ -122,17 +147,29 @@ enum Hook {
    Export,
    Import,
    Settle,
+   Verify,
+   ExportButton,
+   ImportButton,
+   VerifyButton,
 }
 
 const SETTINGS: &str = "/users/@me/settings-proto/2";
 /// Looks spread over the watch after an import.
 const SETTLE_LOOKS: u32 = 3;
 const UNEXPECTED: &str = "Discord sent an unexpected answer";
+/// TestCord's GifTransfer doubles its wait on a rate limit up to this, and retries a write 3 times.
+const MOST_DELAY: u32 = 5_000;
+const RATE_RETRIES: u32 = 3;
 
 thread_local! {
    static COMMANDS: RefCell<Vec<Command>> = const { RefCell::new(Vec::new()) };
    static BUSY: Cell<bool> = const { Cell::new(false) };
    static WATCHED: RefCell<Vec<Gif>> = const { RefCell::new(Vec::new()) };
+   /// The wait between writes for this run, raised by rate limits.
+   static PACE: Cell<u32> = const { Cell::new(800) };
+   /// When the last write went out, so the next waits out the pace.
+   static LAST_WRITE: Cell<Option<u64>> = const { Cell::new(None) };
+   static BUTTONS: RefCell<Vec<Mounted>> = const { RefCell::new(Vec::new()) };
 }
 
 async fn saved() -> Result<Vec<Gif>, String> {
@@ -241,22 +278,53 @@ async fn export() -> String {
    }
 }
 
-/// Saves `have` with `added` on the end.
+/// Starts a run's pacing at the "Wait between imports" setting.
+fn start_pace(options: &Options) {
+   PACE.set(whole(options.delay, 800, 60_000));
+   LAST_WRITE.set(None);
+}
+
+/// Waits until the pace has passed since the last write.
+async fn wait_pace() {
+   let pace = u64::from(PACE.get());
+   if let Some(last) = LAST_WRITE.get() {
+      let gone = now().saturating_sub(last);
+      if gone < pace {
+         sleep(u32::try_from(pace - gone).unwrap_or(u32::MAX)).await;
+      }
+   }
+}
+
+/// Saves `have` with `added` on the end. A rate limit doubles the wait (up to 5 s), waits twice
+/// that and tries again, up to 3 times, when "Slow down on rate limits" is on.
 async fn store(have: &[Gif], added: &[Gif]) -> Result<(), String> {
    let mut all: Vec<Gif> =
       have.iter().filter(|gif| !added.iter().any(|new| new.url == gif.url)).cloned().collect();
    all.extend(added.iter().cloned());
    let body = json::object([("settings", json::string(&logic::to_base64(&logic::encode(&all))))]);
-   let sent = send(Write {
-      method: WriteMethod::Patch,
-      path:   SETTINGS.to_owned(),
-      body:   Some(body),
-   })
-   .await;
-   match sent {
-      Ok(response) if (200..300).contains(&response.status) => Ok(()),
-      Ok(response) => Err(format!("Discord said no (HTTP {})", response.status)),
-      Err(err) => Err(format!("Could not reach Discord ({})", err.name())),
+   let auto = Options::load().auto_delay;
+   let mut retries = 0;
+   loop {
+      wait_pace().await;
+      let sent = send(Write {
+         method: WriteMethod::Patch,
+         path:   SETTINGS.to_owned(),
+         body:   Some(body.clone()),
+      })
+      .await;
+      LAST_WRITE.set(Some(now()));
+      match sent {
+         Ok(response) if (200..300).contains(&response.status) => return Ok(()),
+         Ok(response) if logic::rate_limited(response.status, &response.body) && auto && retries < RATE_RETRIES => {
+            retries += 1;
+            let pace = PACE.get().saturating_mul(2).clamp(1, MOST_DELAY);
+            PACE.set(pace);
+            toast(&format!("Rate limited. Increased delay to {pace}ms. Retrying..."));
+            sleep(pace.saturating_mul(2)).await;
+         },
+         Ok(response) => return Err(format!("Discord said no (HTTP {})", response.status)),
+         Err(err) => return Err(format!("Could not reach Discord ({})", err.name())),
+      }
    }
 }
 
@@ -280,6 +348,7 @@ async fn import(bytes: &[u8]) -> String {
       return "That file has no GIFs in it.".to_owned();
    }
    let options = Options::load();
+   start_pace(&options);
    let have = match saved().await {
       Ok(gifs) => gifs,
       Err(note) => return format!("Import failed. {note}."),
@@ -320,6 +389,65 @@ async fn import(bytes: &[u8]) -> String {
    note
 }
 
+/// TestCord's Verify: which GIFs from a file are missing from your favourites.
+async fn verify(bytes: &[u8]) -> String {
+   let Some(file) = read_file(bytes) else {
+      return "Invalid file format.".to_owned();
+   };
+   let have = match saved().await {
+      Ok(gifs) => gifs,
+      Err(note) => return format!("Verify failed. {note}."),
+   };
+   let report = logic::verify(&have, &file);
+   if report.missing.is_empty() {
+      return format!("All {} GIFs verified! No missing GIFs. \u{2705}", report.found);
+   }
+   let mut note = format!(
+      "=== GIF Verification Report ===\nTotal in file: {}\nFound in favorites: {}\nMissing from favorites: {}\nDuplicate URLs in file: {}\n\nMissing GIFs:\n{}",
+      file.len(),
+      report.found,
+      report.missing.len(),
+      report.duplicates,
+      report.missing.iter().take(10).cloned().collect::<Vec<_>>().join("\n"),
+   );
+   if report.missing.len() > 10 {
+      note.push_str(&format!("\n...and {} more", report.missing.len() - 10));
+   }
+   note.push_str("\n\nRun /gifimport again to retry.");
+   note
+}
+
+/// The Import and Verify buttons ask for the file with the system picker.
+async fn picked() -> Option<Vec<u8>> {
+   let files = pick_files().await?;
+   files.into_iter().next().map(|file| file.bytes)
+}
+
+fn place_buttons() {
+   let made: Result<Vec<Mounted>, String> = [
+      (Hook::ExportButton, "Export"),
+      (Hook::ImportButton, "Import"),
+      (Hook::VerifyButton, "Verify"),
+   ]
+   .into_iter()
+   .map(|(tag, label)| {
+      Node::create(tag.into(), &sunbird::plugin::ui::Component::Button(Button {
+         label:    label.to_owned(),
+         icon:     None,
+         style:    ButtonStyle::Secondary,
+         active:   false,
+         disabled: false,
+      }))
+      .and_then(|node| mount(Slot::GifPicker.name(), &node))
+      .map_err(|err| err.name().to_owned())
+   })
+   .collect();
+   match made {
+      Ok(mounted) => BUTTONS.set(mounted),
+      Err(err) => toast(&format!("GIF Transfer: no room for buttons in the GIF picker ({err})")),
+   }
+}
+
 fn attachment(invocation: &Invocation) -> Option<&[u8]> {
    invocation.arguments.iter().find_map(|argument| {
       match &argument.value {
@@ -346,9 +474,9 @@ struct GifTransfer;
    tags: Hook,
    settings: Options,
    grants: [discord_read, discord_write],
-   description: "Adds /gifexport and /gifimport, which save your favourite GIFs to a file and add them back from one",
+   description: "Export, import and verify your favorite GIFs as a JSON file, from the GIF picker or /gifexport, /gifimport and /gifverify",
    warning: "/gifimport adds GIFs to your favourites list",
-   version: "0.1.1",
+   version: "0.2.0",
    author: "HaloCord (from TestCord's GifTransfer)",
    enabled: false,
 )]
@@ -376,7 +504,22 @@ impl Plugin for GifTransfer {
          }]),
       )
       .map_err(|err| format!("/gifimport: {err:?}"))?;
-      COMMANDS.set(vec![export, import]);
+      let verify = declare_command(
+         Hook::Verify.into(),
+         "gifverify",
+         "Check which GIFs from a file are missing from your favorites",
+         None,
+         &CommandShape::Options(vec![CommandOption {
+            name: "file".to_owned(),
+            description: "A .json file from /gifexport or TestCord's GifTransfer".to_owned(),
+            kind: OptionKind::Attachment,
+            required: true,
+            ..Default::default()
+         }]),
+      )
+      .map_err(|err| format!("/gifverify: {err:?}"))?;
+      COMMANDS.set(vec![export, import, verify]);
+      place_buttons();
       Ok(())
    }
 
@@ -386,6 +529,7 @@ impl Plugin for GifTransfer {
       }
       let wanted = WATCHED.take();
       let options = Options::load();
+      start_pace(&options);
       let step = whole(options.settle_ms, 15_000, 120_000) / SETTLE_LOOKS;
       for _ in 0..SETTLE_LOOKS {
          sleep(step).await;
@@ -397,13 +541,43 @@ impl Plugin for GifTransfer {
 
    async fn invoked(tag: Hook, invocation: Invocation, _place: Place) -> Outcome {
       match tag {
-         Hook::Export | Hook::Settle => guarded(export()).await,
          Hook::Import => {
             let Some(bytes) = attachment(&invocation).map(<[u8]>::to_vec) else {
                return Outcome::Reply("Pick the export file to import.".to_owned());
             };
             guarded(async move { import(&bytes).await }).await
          },
+         Hook::Verify => {
+            let Some(bytes) = attachment(&invocation).map(<[u8]>::to_vec) else {
+               return Outcome::Reply("Pick the export file to check.".to_owned());
+            };
+            guarded(async move { verify(&bytes).await }).await
+         },
+         _ => guarded(export()).await,
+      }
+   }
+
+   async fn ui_event(tag: Hook, event: UiEvent, _place: Place) {
+      if !matches!(event, UiEvent::Press) {
+         return;
+      }
+      let note = match tag {
+         Hook::ExportButton => guarded(export()).await,
+         Hook::ImportButton | Hook::VerifyButton => {
+            let Some(bytes) = picked().await else {
+               toast("No file picked. If no picker opened, use /gifimport or /gifverify with the file.");
+               return;
+            };
+            if matches!(tag, Hook::ImportButton) {
+               guarded(async move { import(&bytes).await }).await
+            } else {
+               guarded(async move { verify(&bytes).await }).await
+            }
+         },
+         _ => return,
+      };
+      if let Outcome::Reply(text) = note {
+         toast(&text);
       }
    }
 }

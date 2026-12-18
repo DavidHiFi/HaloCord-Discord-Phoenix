@@ -80,8 +80,15 @@ const OFF: &str = concat!(
 
 #[derive(sunbird_sdk::Settings)]
 struct Options {
-   #[setting(key = "forceMono", title = "Force mono", description = "Force all incoming audio to mono", default = false)]
-   force_mono: bool,
+   #[setting(key = "forceMono", title = "Force mono", description = "Play everyone's incoming voice in mono.", default = false)]
+   force_mono:  bool,
+   #[setting(
+      key = "showButton",
+      title = "Show button",
+      description = "Show a Force Mono button next to your mute and deafen buttons.",
+      default = true
+   )]
+   show_button: bool,
 }
 
 struct Shown {
@@ -106,7 +113,11 @@ fn look(on: bool) -> Component {
    })
 }
 
-fn place_button(on: bool) {
+fn place_button(on: bool, shown: bool) {
+   if !shown {
+      SHOWN.set(None);
+      return;
+   }
    let updated = SHOWN.with_borrow(|shown| {
       shown.as_ref().map(|shown| {
          let _ = shown.node.update(&look(on));
@@ -151,23 +162,26 @@ struct ForceMono;
    settings: Options,
    grants: [native],
    enabled: false,
-   description: "forces mono audio on audio",
-   version: "0.1.0",
+   description: "Plays everyone's incoming voice in mono, with an optional button next to mute and deafen.",
+   version: "0.1.1",
    author: "deracul (from TestCord's Force Mono)",
 )]
 impl Plugin for ForceMono {
    async fn init() -> Result<(), String> {
-      let on = Options::load().force_mono;
-      place_button(on);
+      let options = Options::load();
+      let on = options.force_mono;
+      place_button(on, options.show_button);
       if on {
          apply(true);
       }
       Ok(())
    }
 
-   async fn setting_changed(_key: OptionsKey, options: Options) {
-      place_button(options.force_mono);
-      apply(options.force_mono);
+   async fn setting_changed(key: OptionsKey, options: Options) {
+      place_button(options.force_mono, options.show_button);
+      if matches!(key, OptionsKey::ForceMono) {
+         apply(options.force_mono);
+      }
    }
 
    async fn deferred(_tag: u32, run: u64) {

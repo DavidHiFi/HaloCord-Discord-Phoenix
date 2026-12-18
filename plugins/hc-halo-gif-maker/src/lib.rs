@@ -59,36 +59,6 @@ enum Speed {
    Two,
 }
 
-#[derive(Clone, Copy, PartialEq, Eq, sunbird_sdk::Choice)]
-enum Width {
-   #[choice(value = "240", label = "240")]
-   W240,
-   #[choice(value = "360", label = "360")]
-   W360,
-   #[choice(value = "480", label = "480")]
-   W480,
-   #[choice(value = "640", label = "640")]
-   W640,
-   #[choice(value = "800", label = "800")]
-   W800,
-   #[choice(value = "1024", label = "1024")]
-   W1024,
-}
-
-#[derive(Clone, Copy, PartialEq, Eq, sunbird_sdk::Choice)]
-enum Height {
-   #[choice(value = "240", label = "240")]
-   H240,
-   #[choice(value = "360", label = "360")]
-   H360,
-   #[choice(value = "480", label = "480")]
-   H480,
-   #[choice(value = "576", label = "576")]
-   H576,
-   #[choice(value = "720", label = "720")]
-   H720,
-}
-
 #[derive(sunbird_sdk::Settings)]
 struct Options {
    #[setting(
@@ -97,28 +67,28 @@ struct Options {
       description = "How long each picture stays before the next",
       default = Speed::Half
    )]
-   speed:     Speed,
+   speed:      Speed,
    #[setting(
-      key = "width",
-      title = "Width",
-      description = "The GIF is no wider than this, in pixels. Smaller makes a lighter file",
-      default = Width::W480
+      key = "maxWidth",
+      title = "Max width",
+      description = "Maximum auto-fit width.",
+      default = 1024.0
    )]
-   width:     Width,
+   max_width:  f64,
    #[setting(
-      key = "height",
-      title = "Height",
-      description = "The GIF is no taller than this, in pixels, so tall pictures stay small too",
-      default = Height::H576
+      key = "maxHeight",
+      title = "Max height",
+      description = "Maximum auto-fit height.",
+      default = 576.0
    )]
-   height:    Height,
+   max_height: f64,
    #[setting(
       key = "askFirst",
       title = "Ask before sending",
       description = "Show a yes or no box with the GIF's size before it is sent here",
       default = true
    )]
-   ask_first: bool,
+   ask_first:  bool,
 }
 
 const FILENAME: &str = "gif-maker.gif";
@@ -142,25 +112,14 @@ fn delay(speed: Speed) -> u32 {
    }
 }
 
-fn width(width: Width) -> u32 {
-   match width {
-      Width::W240 => 240,
-      Width::W360 => 360,
-      Width::W480 => 480,
-      Width::W640 => 640,
-      Width::W800 => 800,
-      Width::W1024 => 1024,
+/// A size setting as whole pixels, kept between 16 and 4096 so a typo can't make a huge GIF.
+fn pixels(value: f64, fallback: u32) -> u32 {
+   if !value.is_finite() || value < 1.0 {
+      return fallback;
    }
-}
-
-fn height(height: Height) -> u32 {
-   match height {
-      Height::H240 => 240,
-      Height::H360 => 360,
-      Height::H480 => 480,
-      Height::H576 => 576,
-      Height::H720 => 720,
-   }
+   #[expect(clippy::cast_possible_truncation, clippy::cast_sign_loss, reason = "clamped first")]
+   let whole = value.round().clamp(16.0, 4096.0) as u32;
+   whole
 }
 
 fn declare() -> Result<(), String> {
@@ -300,7 +259,11 @@ async fn make(invocation: Invocation, place: Place) -> Result<String, String> {
    }
    let options = Options::load();
    toast("Making the GIF...");
-   let mut maker = making::Maker::new(width(options.width), height(options.height), delay(options.speed));
+   let mut maker = making::Maker::new(
+      pixels(options.max_width, 1024),
+      pixels(options.max_height, 576),
+      delay(options.speed),
+   );
    for (at, bytes) in pictures.into_iter().enumerate() {
       let picture = making::decode(&bytes, at)?;
       drop(bytes);
@@ -356,7 +319,7 @@ struct GifMaker;
    enabled: false,
    warning: "/gifmaker sends the GIF it makes to the open chat as you, after asking",
    description: "GIF maker: /gifmaker turns pictures you pick into one looping GIF and sends it here",
-   version: "0.1.1",
+   version: "0.1.2",
    author: "Halo",
 )]
 impl Plugin for GifMaker {
