@@ -39,6 +39,7 @@ use sunbird::plugin::{
    ui::{
       Choice,
       choose,
+      toast,
    },
 };
 
@@ -259,6 +260,7 @@ async fn add(invocation: Invocation, place: Place) -> Result<String, String> {
    if !confirm(&message, &picked).await {
       return Ok("Nothing was added.".to_owned());
    }
+   toast("Uploading, this can take a while...");
    let uploaded = upload(channel, &files).await?;
    // Read the message again, so files added meanwhile from another device are kept too.
    let now = match find(channel, Some(message.id), me).await {
@@ -280,7 +282,7 @@ async fn add(invocation: Invocation, place: Place) -> Result<String, String> {
    match send(edit).await {
       Ok(response) if (200..300).contains(&response.status) => {
          let count = uploaded.len();
-         Ok(format!("Added {count} file{} to your message.", if count == 1 { "" } else { "s" }))
+         Ok(format!("{} added successfully!", if count == 1 { "Attachment" } else { "Attachments" }))
       },
       Ok(response) => {
          discard(&uploaded).await;
@@ -302,7 +304,7 @@ struct AddAttachments;
    enabled: false,
    warning: "Edits your own messages to add files, after asking",
    description: "/addfiles adds a file to a message you already sent, keeping the ones on it",
-   version: "0.1.0",
+   version: "0.1.1",
    author: "Halo",
 )]
 impl Plugin for AddAttachments {
@@ -320,7 +322,12 @@ impl Plugin for AddAttachments {
          Ok(done) => Outcome::Reply(done),
          Err(reason) => {
             log(&reason);
-            Outcome::Reply(format!("Couldn't add the files: {reason}"))
+            // A full sentence (the original's words) shows as it is.
+            if reason.ends_with('.') {
+               Outcome::Reply(reason)
+            } else {
+               Outcome::Reply(format!("Couldn't add the files: {reason}"))
+            }
          },
       }
    }
