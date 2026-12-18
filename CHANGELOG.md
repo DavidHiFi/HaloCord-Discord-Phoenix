@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Ignore Calls:** Temporarily Ignore Calls (until Discord restarts) and Permanently Ignore Calls rows like the original, and the typed id list now uses the original's permanentlyIgnoredUsers name.
+- **IRC Colors:** Settings use the original's names (applyColorOnlyInDms, memberListColors) and wording.
+- **Ignore Activities:** The log setting says HaloCord console.
+- **Leave All Groups:** Original settings (confirmBeforeLeave, delayBetweenLeaves up to 2000 ms, showNotifications on at first, debugMode), a row on user menus too, and the original's messages.
+- **Keyboard Sounds:** The delete click now loads (it asked for a file name that does not exist).
 - **HaloCord wording:** Halo Fake DMs, Halo Fake Friends, Better GIF Load, Fix Images Quality, GPU Binder, Image Zoom, Halo Calls, Halo Keybinds and GitHub Repos now say HaloCord instead of Sunbird or Phoenix in their settings, toasts and errors.
 - **Search Utility:** the engine, custom link and Urban Dictionary count settings now use the original's names and wording, so saved choices carry over.
 - **Self Destruct:** adds the original's Button location choice (chat bar, header bar or off) and remembers whether it is on.
