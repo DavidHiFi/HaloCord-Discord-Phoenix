@@ -1,1 +1,0 @@
-- **Calendar:** weeks start on Sunday, times use the 12-hour clock and notes have no reminder unless you set one, as in the original.
