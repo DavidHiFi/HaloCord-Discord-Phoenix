@@ -1,5 +1,5 @@
 // @description Lets the HaloCord Stream Deck keys drive Discord: mute, deafen, camera, screen share, push to talk, leave, and the fake voice switches.
-// @version 1.0.9
+// @version 1.1.0
 // @author DavidHiFi
 // @platform windows
 // @permissions gateway discord http hooks
@@ -14,7 +14,7 @@
 // command runner takes the store lock a hook already holds.
 
 (() => {
-  const VERSION = "1.0.9";
+  const VERSION = "1.1.0";
 
   const settings = phoenix.settings.define({
     port: { type: "number", title: "Bridge port", description: "Where the Stream Deck plugin listens on this computer.", default: 47830 },
@@ -28,7 +28,8 @@
     fakeAutoEnable: { type: "switch", title: "Fake keys switch fake voice on", description: "Pressing a fake key while fake voice is off turns it on.", default: true },
     fakeAutoMute: { type: "switch", title: "Fake deafen mutes too", description: "Show you muted as well while fake deafen is on, as a real deafen does", default: true },
     gameName: { type: "text", title: "Fake game name", description: "What others see you playing while Fake Game is on.", default: "Minecraft" },
-    jumpGap: { type: "number", title: "Screen jump gap (ms)", description: "After stopping one screen, wait this long before sharing the next, so Discord's late stop does not end the new share too.", default: 900 },
+    swapInPlace: { type: "switch", title: "Swap screens without stopping", description: "While sharing, a screen key moves the live share to that screen without ending it. Off: stop the old share and start a new one.", default: true },
+    jumpGap: { type: "number", title: "Screen jump gap (ms)", description: "When swapping is off or fails: after stopping one screen, wait this long before sharing the next, so Discord's late stop does not end the new share too.", default: 900 },
     jumpCheck: { type: "number", title: "Screen jump check (ms)", description: "How long after a jump to check the new share is still up, and start it again if Discord ended it. 0 turns the check off.", default: 1500 },
     screenOrder: { type: "text", title: "Screen order", description: "auto, or four screen numbers from Discord's list for slots 1 to 4 (left, main, right, top), like 2,1,3,4.", default: "auto" },
     verbose: { type: "switch", title: "Log every press", description: "Write each key press and its result to the Sunbird console.", default: false },
@@ -461,6 +462,19 @@
         if (!target) return { ok: false, error: `no screen in slot ${slot}` };
         syncSharing(await quiet("voice_state"));
         if (real.sharing && real.screen === slot) return stopShare();
+        if (real.sharing && settings.swapInPlace !== false) {
+          // A start while sharing re-aims the live share at the newly set
+          // screen: Discord switches the capture and the share never ends,
+          // so viewers just see the other screen appear.
+          const swapped = await startShare(target, slot);
+          if (swapped.ok) {
+            real.sharing = true;
+            real.screen = slot;
+            dirty = true;
+            return swapped;
+          }
+          log.info(`hc-deck: swapping to screen ${slot} failed (${swapped.error}), stopping and starting instead`);
+        }
         if (real.sharing) {
           const stopped = await stopShare();
           if (!stopped.ok) return stopped;
