@@ -1,0 +1,1 @@
+- **Chinese Whispers:** goes through as many languages as it can by default, like the original.

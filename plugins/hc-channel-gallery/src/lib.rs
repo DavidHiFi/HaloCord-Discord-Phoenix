@@ -94,7 +94,7 @@ struct Options {
       key = "preloadPages",
       title = "Pages loaded at first",
       description = "1 to 5. More finds older pictures before you press Load more",
-      default = 1.0
+      default = 2.0
    )]
    preload:  f64,
    #[setting(key = "columns", title = "Columns", description = "1 to 6", default = 3.0)]
@@ -412,7 +412,7 @@ struct ChannelGallery;
    settings: Options,
    grants: [discord_read],
    description: "Shows every picture in the open channel or DM as a gallery, from a header button or /gallery",
-   version: "0.1.1",
+   version: "0.1.2",
    author: "DavidHiFi",
 )]
 impl Plugin for ChannelGallery {

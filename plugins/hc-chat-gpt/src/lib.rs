@@ -65,7 +65,7 @@ struct Options {
       key = "systemPrompt",
       title = "Instructions",
       description = "Told to the model before each question. Empty sends none",
-      default = "You are a helpful assistant inside a Discord chat. Keep answers short.",
+      default = "You are a helpful and friendly assistant. Respond concisely and clearly.",
       multiline
    )]
    system:      String,
@@ -80,7 +80,7 @@ struct Options {
       key = "enableNotifications",
       title = "Notify when the answer is ready",
       description = "Show a banner when the answer arrives",
-      default = false
+      default = true
    )]
    notify:      bool,
 }
@@ -140,7 +140,7 @@ struct ChatGpt;
    settings: Options,
    grants: [http],
    description: "Adds /chatgpt, which asks an OpenAI-style chat service with your own key. The key starts empty",
-   version: "0.1.0",
+   version: "0.1.1",
    author: "DavidHiFi",
 )]
 impl Plugin for ChatGpt {

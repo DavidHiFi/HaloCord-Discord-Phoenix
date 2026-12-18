@@ -500,7 +500,7 @@ dependencies = [
 
 [[package]]
 name = "hc-calendar"
-version = "0.1.2"
+version = "0.1.3"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -528,7 +528,7 @@ dependencies = [
 
 [[package]]
 name = "hc-channel-gallery"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -549,7 +549,7 @@ dependencies = [
 
 [[package]]
 name = "hc-chat-gpt"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -563,7 +563,7 @@ dependencies = [
 
 [[package]]
 name = "hc-chinese-whispers"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "sunbird-sdk",
 ]
