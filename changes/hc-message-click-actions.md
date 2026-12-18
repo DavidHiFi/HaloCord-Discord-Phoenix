@@ -1,0 +1,1 @@
+- **Message Click Actions:** single, double and triple clicks, each with its own action and key, plus reactions, quotes, pins, threads and the timing settings from the original. Needs the new Sunbird loader.

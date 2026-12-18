@@ -1,0 +1,1 @@
+- **Message Notifier:** new plugin. Picks people by id; a banner with a Jump button shows when one of them sends a message in a channel you are not reading. Needs the new Sunbird loader for the Jump button.
