@@ -60,7 +60,7 @@ Adding the repository once is all it takes. New plugins and updates come from th
 <!-- plugins:start (made by `cargo hcs readme` from each plugin's [package.metadata.hcs]; edit those, not this list) -->
 
 <details>
-<summary><b>Every plugin (453)</b></summary>
+<summary><b>Every plugin (455)</b></summary>
 
 <br>
 
@@ -346,6 +346,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **AntiSnitch:** Plays an alarm and shows a notice when a person you pick joins your voice channel or starts typing where you are.
 - **Break Reminder:** Reminds you to take a break after a while on Discord.
 - **Calendar:** A monthly calendar with notes and reminders for each day.
+- **Event Logs:** One searchable log of pings, edited and deleted messages, voice joins and mutes, friend changes and server joins, bans and timeouts, from a title bar button that counts what is new.
 - **Friend joins note:** Tells you when a friend joins a voice channel.
 - **Ghost Ping:** Tells you when someone pings you and then deletes the message.
 - **Home Typing:** Shows typing dots under Home when someone is typing to you in your DMs. *(off)*
@@ -524,8 +525,9 @@ These act as you on your account.
 - **Clean Channel Name:** Takes emoji and decoration out of channel names in the list, just for you.
 - **Custom App Icons:** Changes Discord's taskbar icon on Windows to a PNG of your own, with up to 10 kept to switch between.
 - **Custom Profile:** Your own name, about me, colours and badges on your profile, on your screen only. *(off)*
-- **Custom User Colors:** Marks anyone with a colour you pick from their menu, after their name in lists and chat.
+- **Custom User Colors:** Gives anyone a colour you pick from their menu: their name above messages takes it, and lists mark it after their name.
 - **Declutter:** Less profile flair and fewer shop rows: decorations, nameplates, effects, frames, clan tags, styled names and the server boost bar go, and the Shop, Quests, Gift and Orbs items can be hidden. On at first.
+- **Force Role Color:** Your name above your messages in a colour you pick, in every server and DM, or only in DMs. Only you see it.
 - **GPU Binder:** Tells Windows which graphics card Discord should use, and sets it again if an update forgets. Windows only. *(off)*
 - **HaloCord Toolbox:** A wrench in the title bar that opens the plugin list, the theme picker or the themes folder.
 - **Hide Sidebar Tabs:** Hides the Friends, Nitro, Shop and Quests rows above your DMs. A title bar button shows them again. Friends comes back while you have friend requests. *(off)*

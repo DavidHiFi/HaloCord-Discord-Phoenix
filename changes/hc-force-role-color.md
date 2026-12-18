@@ -1,1 +1,0 @@
-- **Force Role Color:** new plugin from TestCord's ForceRoleColor. Your name above your messages takes the colour you set, in place of your role colour, with a switch to keep it to DMs and group chats. It needs Sunbird's author name tint. The member list, member search and gradient colours have no hook in this client yet.

@@ -1,1 +1,0 @@
-- **Custom User Colors:** a new Colour the name shape, now the default, colours the person's name above their messages in place of drawing a dot after it. The lists still draw a dot there. With Inside servers off, the colour now follows you as you move between DMs and servers.

@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Custom User Colors:** a new Colour the name shape, now the default, colours the person's name above their messages in place of drawing a dot after it. The lists still draw a dot there. With Inside servers off, the colour now follows you as you move between DMs and servers.
+- **Event Logs:** new plugin from TestCord's EventLogs. Logs pings, edits (with the new text), deletions (who, where and when, never the deleted text), voice joins, leaves, moves, mutes, cameras and streams, friend adds, removes, requests and blocks, and member joins, leaves, bans and timeouts where Discord sends them. The viewer filters by kind and server, searches, pages 40 at a time, goes to the message, copies ids and saves the view as a text file. The title bar button counts unread pings and friend changes; opening a channel marks its entries read. Open Profile has no hook in this client yet.
+- **Force Role Color:** new plugin from TestCord's ForceRoleColor. Your name above your messages takes the colour you set, in place of your role colour, with a switch to keep it to DMs and group chats. It needs Sunbird's author name tint. The member list, member search and gradient colours have no hook in this client yet.
+- **GIF Maker:** new Height setting (default 576) so tall pictures are scaled down too, like the original's auto-fit height. The width cap still applies.
+- **GIF Maker:** Width now also offers 1024, the original's largest default.
 - **Better GIF Alt Text:** new plugin from Vencord's BetterGifAltText. GIF attachments and GIF embeds with no description get one from the file name, as "GIF - happy cat dance", in new messages and in loaded history, search and pins. Only this device sees it.
 - **Better Gif Picker:** new plugin that opens the GIF picker on your favourites.
 - **Block Krisp:** new plugin that stops Discord loading Krisp (applies at the next start).
