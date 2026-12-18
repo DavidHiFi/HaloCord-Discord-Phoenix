@@ -8,6 +8,10 @@
 //!   Streamer Mode goes back off unless something else still holds it or it was changed by hand
 //!   since. A Sunbird without that switch answers `not-found-in-this-build`, and the shield says it
 //!   needs the newer build instead of failing.
+//! - While the shield is on and "Black out your stream" is on, it also holds Sunbird's
+//!   `hide-from-capture` switch, so Discord's windows show black in screen shares, recordings and
+//!   screenshots (the original's Native Content Protection). An older Sunbird without that switch
+//!   only logs it once.
 
 mod logic;
 
@@ -77,6 +81,15 @@ struct Options {
       default = true
    )]
    header_shield: bool,
+   #[setting(
+      key = "blackoutStream",
+      title = "Black out your stream",
+      description = "While the shield is on, Discord's windows show black in your screen share, \
+                     recordings and screenshots, so nothing in Discord leaks if you share a whole \
+                     screen. Windows 10 2004 or later",
+      default = true
+   )]
+   blackout_stream: bool,
 }
 
 const SHIELD: u32 = 1;
@@ -91,10 +104,37 @@ thread_local! {
    static DROPPED: Cell<u32> = const { Cell::new(0) };
    static SHOWN: RefCell<Option<Shown>> = const { RefCell::new(None) };
    static HELD: RefCell<Option<Held>> = const { RefCell::new(None) };
+   static BLACKOUT: RefCell<Option<Held>> = const { RefCell::new(None) };
+   static BLACKOUT_REFUSED: Cell<bool> = const { Cell::new(false) };
 }
 
 fn holding() -> bool {
    HELD.with_borrow(Option::is_some)
+}
+
+/// Holds or lets go of `hide-from-capture` to match the shield and the setting.
+fn sync_blackout(setting: bool) {
+   let want = logic::wants_blackout(holding(), setting);
+   if !want {
+      if BLACKOUT.take().is_some() {
+         write(Level::Info, "stream-proof: Discord shows in captures again");
+      }
+      return;
+   }
+   if BLACKOUT.with_borrow(Option::is_some) {
+      return;
+   }
+   match take(logic::BLACKOUT_TWEAK) {
+      Ok(held) => {
+         BLACKOUT.set(Some(held));
+         write(Level::Info, "stream-proof: Discord blacked out in captures");
+      },
+      Err(err) => {
+         if !BLACKOUT_REFUSED.replace(true) {
+            write(Level::Warn, &format!("stream-proof: no blackout: {}", err.name()));
+         }
+      },
+   }
 }
 
 fn look(on: bool) -> Component {
@@ -123,6 +163,7 @@ fn show(on: bool) {
       if HELD.take().is_some() {
          write(Level::Info, "stream-proof: shield removed, Streamer Mode let go");
       }
+      BLACKOUT.set(None);
       return;
    }
    let placed = Node::create(SHIELD, &look(holding()))
@@ -156,6 +197,7 @@ fn press() {
          },
       },
    }
+   sync_blackout(Options::load().blackout_stream);
    redraw();
 }
 
@@ -165,8 +207,8 @@ struct StreamProof;
    platform: "desktop",
    settings: Options,
    grants: [discord_write],
-   description: "StreamProof: hides your Go Live preview from others, and a shield in the title bar turns Streamer Mode on and off",
-   version: "0.2.2",
+   description: "StreamProof: hides your Go Live preview from others, and a shield in the title bar turns Streamer Mode on and blacks Discord out of captures",
+   version: "0.3.0",
    author: "Halo",
 )]
 impl Plugin for StreamProof {
@@ -184,8 +226,10 @@ impl Plugin for StreamProof {
    }
 
    async fn setting_changed(key: OptionsKey, settings: Options) {
-      if matches!(key, OptionsKey::HeaderShield) {
-         show(settings.header_shield);
+      match key {
+         OptionsKey::HeaderShield => show(settings.header_shield),
+         OptionsKey::BlackoutStream => sync_blackout(settings.blackout_stream),
+         _ => {},
       }
    }
 

@@ -1,0 +1,1 @@
+- **Stream Proof:** a new Black out your stream setting (on by default) keeps HaloCord out of screenshots and screen shares while the shield is up.
