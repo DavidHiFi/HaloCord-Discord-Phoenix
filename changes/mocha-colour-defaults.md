@@ -1,1 +1,0 @@
-- **DM Read Receipt, Message Fetch Timer, New User Indicator, Plain Folder Icon, Pin Icon, Unread Count Badge, Custom User Colors:** default colours are Catppuccin Mocha instead of Discord's stock colours, and their settings say colour.

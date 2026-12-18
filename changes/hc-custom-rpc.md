@@ -1,1 +1,0 @@
-- **Custom RPC:** a closed activity socket no longer logs every 2 seconds or gives up after a minute. Tries back off to once a minute, each reason is logged once, the activity comes back by itself, and the toast names the real cause.

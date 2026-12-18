@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Custom RPC:** a closed activity socket no longer logs every 2 seconds or gives up after a minute. Tries back off to once a minute, each reason is logged once, the activity comes back by itself, and the toast names the real cause.
+- **DM Read Receipt, Message Fetch Timer, New User Indicator, Plain Folder Icon, Pin Icon, Unread Count Badge, Custom User Colors:** default colours are Catppuccin Mocha instead of Discord's stock colours, and their settings say colour.
 - **Nyaaa:** the Edits setting from the original is back, so edited messages turn into nya speak too (on by default, like TestCord).
 - **OpSec:** the original's Autocorrect master switch is back (on by default).
 - **More Commands:** uwuify every message now also covers edits, as in Equicord.
