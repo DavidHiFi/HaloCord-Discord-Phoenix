@@ -257,8 +257,11 @@ fn remove(d: &str, key: &str) -> Option<String> {
       return Some(format!("{}{}", &d[..start], &d[skip_space(d, after + 1)..]));
    }
    let before = d[..start].trim_end();
-   let comma = before.strip_suffix(',')?;
-   Some(format!("{comma}{}", &d[end..]))
+   if let Some(comma) = before.strip_suffix(',') {
+      return Some(format!("{comma}{}", &d[end..]));
+   }
+   // The only member: `{"key":true}` becomes `{}`.
+   before.ends_with('{').then(|| format!("{before}{}", &d[after..]))
 }
 
 /// Watch Together's application.
