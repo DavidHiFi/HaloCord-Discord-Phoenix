@@ -1,0 +1,1 @@
+- **Voice VU Meters:** The frame rate setting is now called Readings per second. It sets how often levels are read; with the new Sunbird build the bars move at your screen's refresh rate whatever it is set to.

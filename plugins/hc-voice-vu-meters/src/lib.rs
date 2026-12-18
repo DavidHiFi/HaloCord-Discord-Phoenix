@@ -144,8 +144,8 @@ struct Options {
    floor:         f64,
    #[setting(
       key = "frameRate",
-      title = "Meter frame rate",
-      description = "How often the meters redraw. Higher looks smoother and costs a little more while meters are on screen",
+      title = "Readings per second",
+      description = "How often levels are read. Bars move at your screen's refresh rate either way. Higher reacts sooner and costs a little more while meters are on screen",
       default = Rate::Smooth
    )]
    rate:          Rate,
