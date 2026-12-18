@@ -459,7 +459,7 @@ impl TryFrom<u32> for Hook {
          6 => Self::Close,
          7 => Self::Dialog,
          at if (ROW_BASE..TYPE_BASE).contains(&at) => Self::Row(at - ROW_BASE),
-         at if at >= TYPE_BASE && at < TYPE_BASE + 100 => Self::Type(at - TYPE_BASE),
+         at if (TYPE_BASE..TYPE_BASE + 100).contains(&at) => Self::Type(at - TYPE_BASE),
          other => return Err(other),
       })
    }
