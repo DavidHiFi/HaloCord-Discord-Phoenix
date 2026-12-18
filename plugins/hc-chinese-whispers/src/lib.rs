@@ -29,7 +29,7 @@ struct Options {
       key = "intensity",
       title = "Languages to pass through",
       description = "How many languages the message goes through before coming home, 1 to 20",
-      default = 5.0
+      default = 20.0
    )]
    intensity: f64,
    #[setting(
@@ -90,7 +90,7 @@ struct ChineseWhispers;
    settings: Options,
    grants: [http],
    description: "Adds /whisper, which runs a message through several languages with Google's free translator and back, for a garbled result",
-   version: "0.1.0",
+   version: "0.1.1",
    author: "DavidHiFi",
 )]
 impl Plugin for ChineseWhispers {

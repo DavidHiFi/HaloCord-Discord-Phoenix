@@ -102,7 +102,7 @@ struct Options {
       key = "weekStartsOnMonday",
       title = "Weeks start on Monday",
       description = "Start each week on Monday instead of Sunday",
-      default = true
+      default = false
    )]
    monday:     bool,
    #[setting(
@@ -116,14 +116,14 @@ struct Options {
       key = "use24h",
       title = "24-hour clock",
       description = "Show times like 14:30 instead of 2:30 pm",
-      default = true
+      default = false
    )]
    use_24h:    bool,
    #[setting(
       key = "defaultRemind",
       title = "Remind me before",
       description = "Minutes before a note's time to remind you, 0 to 1440. Below 0 turns reminders off",
-      default = 10.0
+      default = -1.0
    )]
    remind:     f64,
    #[setting(
@@ -473,7 +473,7 @@ struct Calendar;
    settings: Options,
    grants: [],
    description: "A month calendar with notes per day, reminders and Discord timestamps, from a title bar button or /calendar",
-   version: "0.1.2",
+   version: "0.1.3",
    author: "DavidHiFi",
 )]
 impl Plugin for Calendar {

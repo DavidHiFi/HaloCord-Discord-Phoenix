@@ -1,0 +1,1 @@
+- **Channel Gallery:** loads two pages at first, as in the original.
