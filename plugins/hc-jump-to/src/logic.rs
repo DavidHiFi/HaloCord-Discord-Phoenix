@@ -28,6 +28,17 @@ pub fn end_path(channel: u64, end: End) -> String {
    }
 }
 
+/// The search path for `author`'s first or last message in `channel` of `guild`, oldest first for
+/// [`End::First`] like the original's message menu.
+#[must_use]
+pub fn author_path(guild: u64, channel: u64, author: u64, end: End) -> String {
+   let order = match end {
+      End::First => "asc",
+      End::Latest => "desc",
+   };
+   format!("/guilds/{guild}/messages/search?author_id={author}&channel_id={channel}&sort_by=timestamp&sort_order={order}")
+}
+
 /// The message at `end` among the ids Discord sent, in case it ever sends more than one.
 #[must_use]
 pub fn pick(ids: &[u64], end: End) -> Option<u64> {
@@ -55,6 +66,15 @@ pub fn retry_after_ms(body: &str) -> u32 {
 #[cfg(test)]
 mod tests {
    use super::*;
+
+   #[test]
+   fn author_search() {
+      assert_eq!(
+         author_path(1, 2, 3, End::First),
+         "/guilds/1/messages/search?author_id=3&channel_id=2&sort_by=timestamp&sort_order=asc"
+      );
+      assert!(author_path(1, 2, 3, End::Latest).ends_with("sort_order=desc"));
+   }
 
    #[test]
    fn rows() {
