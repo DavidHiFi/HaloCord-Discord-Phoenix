@@ -114,7 +114,8 @@ pub const ASK_MOST_MS: u64 = 60_000;
 /// people wait twice as long each time. Anyone new resets the wait.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Asking {
-   asked: u64,
+   /// When the last ask was, if there was one.
+   asked: Option<u64>,
    gap:   u64,
    /// Who the last ask was about, sorted.
    about: Vec<u64>,
@@ -129,14 +130,14 @@ impl Asking {
          return false;
       }
       let gap = if unknown == self.about { self.gap.max(ASK_MS) } else { ASK_MS };
-      now.saturating_sub(self.asked) >= gap
+      self.asked.is_none_or(|asked| now.saturating_sub(asked) >= gap)
    }
 
    /// An ask at `now` about `unknown`.
    pub fn asked(&mut self, unknown: Vec<u64>, now: u64) {
       self.gap = if unknown == self.about { self.gap.saturating_mul(2).clamp(ASK_MS, ASK_MOST_MS) } else { ASK_MS };
       self.about = unknown;
-      self.asked = now;
+      self.asked = Some(now);
    }
 }
 
