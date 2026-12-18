@@ -300,7 +300,7 @@ struct VoiceVuMeters;
    settings: Options,
    grants: [],
    description: "Adds live left and right voice meters to everyone in your voice channel and to call tiles",
-   version: "0.4.0",
+   version: "0.4.2",
    author: "Kurtzon",
 )]
 impl Plugin for VoiceVuMeters {

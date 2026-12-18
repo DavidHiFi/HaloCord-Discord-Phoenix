@@ -1,0 +1,1 @@
+- **Voice VU Meters:** reports its real version again, 0.4.2, where the plugin list showed 0.4.0.
