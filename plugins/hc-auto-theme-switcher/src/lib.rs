@@ -31,7 +31,10 @@ use sunbird::plugin::{
       fetch,
    },
    types::Place,
-   ui::toast,
+   ui::{
+      host_state,
+      toast,
+   },
 };
 
 /// How often the clock is checked.
@@ -90,6 +93,13 @@ struct Options {
       default = false
    )]
    notify:      bool,
+   #[setting(
+      key = "changeBasedOnSystemAppearance",
+      title = "Follow Windows light or dark mode",
+      description = "Use the light or dark theme that matches Windows, in place of the times above",
+      default = false
+   )]
+   follow_system: bool,
 }
 
 #[derive(Default)]
@@ -106,6 +116,11 @@ thread_local! {
 }
 
 fn current_mode(options: &Options) -> Mode {
+   if options.follow_system
+      && let Some(mode) = host_state(logic::SYSTEM_STATE).ok().flatten().as_deref().and_then(logic::system_mode)
+   {
+      return mode;
+   }
    let at = now();
    let minutes = logic::local_minutes(at, local_offset(at).unwrap_or(0));
    let light = logic::clock(&options.light_start).unwrap_or(7 * 60);
@@ -184,8 +199,9 @@ struct AutoThemeSwitcher;
    platform: "desktop",
    settings: Options,
    grants: [http],
-   description: "Switches between a light and a dark theme by the time of day, from your themes folder or online links",
-   version: "0.1.0",
+   description: "Switches between a light and a dark theme by the time of day or with Windows, from your themes folder or online links",
+   version: "0.2.0",
+   min_sunbird: "2026.12.18.0517",
    author: "DavidHiFi",
 )]
 impl Plugin for AutoThemeSwitcher {
