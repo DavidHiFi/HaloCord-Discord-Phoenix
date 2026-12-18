@@ -188,8 +188,8 @@ struct Moyai;
    settings: Options,
    grants: [gateway, http, discord_read],
    description: "Plays a moyai boom when a moyai emoji is sent, reacted with, or used as a voice effect in the channel open on screen",
-   version: "0.2.0",
-   min_sunbird: "2026.12.18.0517",
+   version: "0.2.1",
+   min_sunbird: "2026.12.18.0700",
    author: "HaloCord (from Equicord's Moyai by Megu and Nuckyz)",
    enabled: false,
 )]

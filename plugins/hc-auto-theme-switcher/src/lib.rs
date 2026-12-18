@@ -200,8 +200,8 @@ struct AutoThemeSwitcher;
    settings: Options,
    grants: [http],
    description: "Switches between a light and a dark theme by the time of day or with Windows, from your themes folder or online links",
-   version: "0.2.0",
-   min_sunbird: "2026.12.18.0517",
+   version: "0.2.1",
+   min_sunbird: "2026.12.18.0700",
    author: "DavidHiFi",
 )]
 impl Plugin for AutoThemeSwitcher {
