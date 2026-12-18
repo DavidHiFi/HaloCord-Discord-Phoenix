@@ -385,19 +385,6 @@ pub fn id_text(ids: &[u64]) -> String {
    ids.iter().map(u64::to_string).collect::<Vec<_>>().join(",")
 }
 
-/// The number the server-list button shows: quests running now, else quests
-/// still waiting to be finished. Empty draws the icon alone.
-#[must_use]
-pub fn button_label(running: usize, waiting: usize) -> String {
-   if running > 0 {
-      running.to_string()
-   } else if waiting > 0 {
-      waiting.to_string()
-   } else {
-      String::new()
-   }
-}
-
 /// Quests a press on the server-list button should start, as (id, already
 /// accepted): completable ones only, each once, in list order.
 #[must_use]
@@ -424,6 +411,270 @@ pub fn manual_summary(started: usize, accepted: usize) -> String {
       format!("Quest Completer: finishing {started} {noun}")
    }
 }
+
+/// The original's indicator on the quest button: the count of quests worth a
+/// look as the label, and the pill as the button lit up. Gives the label and
+/// whether to light it.
+#[must_use]
+pub fn indicator(badge: bool, pill: bool, count: usize) -> (String, bool) {
+   let label = if badge && count > 0 {
+      count.to_string()
+   } else {
+      String::new()
+   };
+   (label, pill && count > 0)
+}
+
+/// Reward types as Discord numbers them, with the original's option names.
+pub const REWARD_TYPES: [(u8, &str, &str); 5] = [
+   (4, "orbs", "Orbs"),
+   (5, "nitro", "Nitro Codes"),
+   (1, "reward-codes", "Reward Codes"),
+   (2, "in-game", "In Game Items"),
+   (3, "collectibles", "Profile Collectibles"),
+];
+
+/// Task types with the original's option names.
+pub const TASK_TYPES: [(&str, &str); 10] = [
+   ("WATCH_VIDEO", "Watch Video"),
+   ("WATCH_VIDEO_ON_MOBILE", "Watch Video on Mobile"),
+   ("ACHIEVEMENT_IN_ACTIVITY", "Achievement in Activity"),
+   ("ACHIEVEMENT_IN_GAME", "Achievement in Game"),
+   ("PLAY_ACTIVITY", "Play Activity"),
+   ("PLAY_ON_DESKTOP", "Play on Desktop"),
+   ("PLAY_ON_DESKTOP_V2", "Play on Desktop V2"),
+   ("STREAM_ON_DESKTOP", "Stream on Desktop"),
+   ("PLAY_ON_PLAYSTATION", "Play on PlayStation"),
+   ("PLAY_ON_XBOX", "Play on Xbox"),
+];
+
+/// Every type counted, the original's default.
+pub const ALL_TYPES: &str = "orbs, nitro, reward-codes, in-game, collectibles, WATCH_VIDEO, \
+                             WATCH_VIDEO_ON_MOBILE, ACHIEVEMENT_IN_ACTIVITY, \
+                             ACHIEVEMENT_IN_GAME, PLAY_ACTIVITY, PLAY_ON_DESKTOP, \
+                             PLAY_ON_DESKTOP_V2, STREAM_ON_DESKTOP, PLAY_ON_PLAYSTATION, \
+                             PLAY_ON_XBOX";
+
+/// Whether the comma-separated `text` names `key`.
+#[must_use]
+pub fn type_on(text: &str, key: &str) -> bool {
+   text
+      .split(',')
+      .any(|word| word.trim().eq_ignore_ascii_case(key))
+}
+
+/// `text` with `key` added or taken out.
+#[must_use]
+pub fn set_type(text: &str, key: &str, on: bool) -> String {
+   let mut words: Vec<&str> = text
+      .split(',')
+      .map(str::trim)
+      .filter(|word| !word.is_empty() && !word.eq_ignore_ascii_case(key))
+      .collect();
+   if on {
+      words.push(key);
+   }
+   words.join(", ")
+}
+
+/// The original's included-type match: one of the quest's rewards and one of
+/// its tasks must both be counted.
+#[must_use]
+pub fn included(text: &str, rewards: &[u8], tasks: &[&str]) -> bool {
+   let reward = rewards.iter().any(|kind| {
+      REWARD_TYPES
+         .iter()
+         .any(|(number, key, _)| number == kind && type_on(text, key))
+   });
+   reward && tasks.iter().any(|task| type_on(text, task))
+}
+
+/// The quest name as the original's notices print it: upper case, without a
+/// trailing "QUEST".
+#[must_use]
+pub fn normalize_name(name: &str) -> String {
+   let upper = name.trim().to_uppercase();
+   upper
+      .strip_suffix("QUEST")
+      .map_or(upper.clone(), |rest| rest.trim().to_owned())
+}
+
+/// The original's new-quest banner, for `count` quests, the first named
+/// `name` with id `id`.
+#[must_use]
+pub fn new_quest_text(count: usize, name: &str, id: u64, excluded: bool) -> (String, String) {
+   let name = normalize_name(name);
+   match (count, excluded) {
+      (1, false) => (
+         "New Quest Detected!".to_owned(),
+         format!("The {name} Quest is now available."),
+      ),
+      (1, true) => (
+         "New Excluded Quest Detected!".to_owned(),
+         format!("The excluded {name} Quest was detected. ID: {id}"),
+      ),
+      (count, false) => (
+         "New Quests Detected!".to_owned(),
+         format!("{count} new Quests are now available."),
+      ),
+      (count, true) => (
+         "New Excluded Quests Detected!".to_owned(),
+         format!("{count} new excluded Quests were detected. Check the log for their Quest IDs."),
+      ),
+   }
+}
+
+/// The original's completion banner.
+#[must_use]
+pub fn done_text(name: &str) -> (String, String) {
+   (
+      "Quest Completed!".to_owned(),
+      format!("The {} Quest has completed.", normalize_name(name)),
+   )
+}
+
+/// The original's toast when accepting a quest fails.
+#[must_use]
+pub fn enroll_failed_text(name: &str, rate_limited: bool) -> String {
+   let why = if rate_limited { " due to rate limits" } else { "" };
+   format!("Enrollment in {} Quest failed{why}.", normalize_name(name))
+}
+
+/// How long a rate limit blocks accepting, from Discord's `retry_after` in
+/// seconds: at least a second, at most ten minutes.
+#[must_use]
+pub fn rate_limit_ms(retry_after: Option<f64>) -> u64 {
+   #[expect(
+      clippy::cast_possible_truncation,
+      clippy::cast_sign_loss,
+      reason = "clamped to 1..=600 seconds"
+   )]
+   let ms = (retry_after.unwrap_or(60.0).clamp(1.0, 600.0) * 1000.0) as u64;
+   ms
+}
+
+/// Seconds between quest checks, held to the original's half hour to twelve
+/// hours.
+#[must_use]
+pub fn fetch_seconds(setting: f64) -> u32 {
+   #[expect(
+      clippy::cast_possible_truncation,
+      clippy::cast_sign_loss,
+      reason = "clamped to 1800..=43200"
+   )]
+   let seconds = setting.clamp(1800.0, 43_200.0) as u32;
+   seconds
+}
+
+/// How long an interrupted run stays worth resuming, as in the original.
+pub const RESUME_MS: u64 = 60 * 60 * 1000;
+
+/// Whether quests left running at `saved_ms` should be picked up at `now_ms`.
+/// Nothing saved, or a save from before this rule, counts as too old.
+#[must_use]
+pub fn resume_fresh(saved_ms: Option<u64>, now_ms: u64) -> bool {
+   saved_ms.is_some_and(|saved| now_ms.saturating_sub(saved) <= RESUME_MS)
+}
+
+/// The original's mm:ss, or "Xm Ys" / "Ys" when `spoken`.
+#[must_use]
+pub fn quest_time(seconds: f64, spoken: bool) -> String {
+   #[expect(
+      clippy::cast_possible_truncation,
+      clippy::cast_sign_loss,
+      reason = "floored and at least 0"
+   )]
+   let whole = seconds.max(0.0).floor() as u64;
+   let (minutes, rest) = (whole / 60, whole % 60);
+   if spoken {
+      if whole >= 60 {
+         format!("{minutes}m {rest}s")
+      } else {
+         format!("{rest}s")
+      }
+   } else {
+      format!("{minutes:02}:{rest:02}")
+   }
+}
+
+/// Where one quest stands, as the original's tile button reads it.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Stage {
+   Running,
+   Queued(usize),
+   Resuming,
+   Accepted,
+   NotAccepted,
+}
+
+/// The original's tile button text. `progress` and `target` are in seconds,
+/// `target` already shortened for quicker videos. Achievement quests finish
+/// at once.
+#[must_use]
+pub fn stage_label(stage: Stage, progress: f64, target: f64, achievement: bool, spoken: bool) -> String {
+   let progress = progress.clamp(0.0, target.max(0.0));
+   let left = (target - progress).max(0.0);
+   let immediate = achievement || left <= 1.0;
+   match stage {
+      Stage::Running if immediate => "Completing...".to_owned(),
+      Stage::Running if spoken => format!("Completing in {}", quest_time(left, true)),
+      Stage::Running => format!("Completing ({})", quest_time(left, false)),
+      Stage::Queued(at) => format!("Queued ({at})"),
+      Stage::Resuming => "Resuming...".to_owned(),
+      Stage::Accepted if immediate => "Complete Now".to_owned(),
+      Stage::Accepted => {
+         let verb = if progress >= 1.0 { "Resume" } else { "Complete" };
+         format!("{verb} ({})", quest_time(left, false))
+      },
+      Stage::NotAccepted if immediate => "Complete Now".to_owned(),
+      Stage::NotAccepted => format!("Complete ({})", quest_time(target, false)),
+   }
+}
+
+/// The original's panel line under a quest: its status and its reward.
+#[must_use]
+pub fn reward_line(status: &str, orbs: Option<u64>, reward: Option<&str>) -> String {
+   match (orbs.filter(|&orbs| orbs > 0), reward.filter(|name| !name.is_empty())) {
+      (Some(orbs), _) => format!("{status} for {orbs} Orbs."),
+      (None, Some(name)) => format!("{status} for {name}."),
+      (None, None) => format!("{status} for an unrecognized reward."),
+   }
+}
+
+/// The original's per-quest choice: whether to accept a quest and whether to
+/// finish it. `manual` is a press on the quest's own button.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct Process {
+   pub manual:         bool,
+   pub enrolled:       bool,
+   pub finishable:     bool,
+   pub counted:        bool,
+   pub ignored:        bool,
+   pub running:        bool,
+   pub stopped:        bool,
+   pub all_accepted:   bool,
+   pub pause_complete: bool,
+   pub auto_enroll:    bool,
+   pub pause_enroll:   bool,
+}
+
+/// Gives (accept, finish) as the original's `getQuestProcessingAction` does.
+#[must_use]
+pub fn process(quest: Process) -> (bool, bool) {
+   if !quest.finishable || (!quest.manual && (!quest.counted || quest.ignored)) {
+      return (false, false);
+   }
+   let finish = (quest.manual || (quest.all_accepted && !quest.pause_complete))
+      && !quest.running
+      && (quest.manual || !quest.stopped);
+   let accept = !quest.enrolled
+      && (finish || (!quest.manual && quest.auto_enroll && !quest.pause_enroll));
+   (accept, finish)
+}
+
+/// Accepting stops for this round after this many failures that were not
+/// rate limits.
+pub const MAX_ENROLL_FAILURES: usize = 3;
 
 #[cfg(test)]
 mod tests {
@@ -598,13 +849,6 @@ mod tests {
    }
 
    #[test]
-   fn button_shows_running_then_waiting() {
-      assert_eq!(button_label(0, 0), "");
-      assert_eq!(button_label(0, 3), "3");
-      assert_eq!(button_label(2, 3), "2");
-   }
-
-   #[test]
    fn a_press_starts_completable_quests_once() {
       let starts =
          manual_starts(&[(1, true, true), (2, false, true), (3, true, false), (2, false, true)]);
@@ -617,5 +861,139 @@ mod tests {
       assert_eq!(manual_summary(0, 0), "Quest Completer: no quests to finish right now");
       assert_eq!(manual_summary(1, 0), "Quest Completer: finishing 1 quest");
       assert_eq!(manual_summary(3, 1), "Quest Completer: finishing 3 quests, 1 just accepted");
+   }
+
+   #[test]
+   fn indicator_follows_mode_and_count() {
+      assert_eq!(indicator(true, true, 0), (String::new(), false));
+      assert_eq!(indicator(true, true, 3), ("3".to_owned(), true));
+      assert_eq!(indicator(true, false, 2), ("2".to_owned(), false));
+      assert_eq!(indicator(false, true, 2), (String::new(), true));
+      assert_eq!(indicator(false, false, 9), (String::new(), false));
+   }
+
+   #[test]
+   fn included_needs_a_counted_reward_and_task() {
+      assert!(included(ALL_TYPES, &[4], &["WATCH_VIDEO"]));
+      assert!(!included(ALL_TYPES, &[], &["WATCH_VIDEO"]));
+      assert!(!included(ALL_TYPES, &[9], &["WATCH_VIDEO"]));
+      assert!(!included("orbs", &[4], &["WATCH_VIDEO"]));
+      assert!(included("orbs, watch_video", &[4], &["WATCH_VIDEO"]));
+      assert!(!included("nitro, WATCH_VIDEO", &[4], &["WATCH_VIDEO"]));
+      for (number, key, _) in REWARD_TYPES {
+         assert!(type_on(ALL_TYPES, key), "{key} {number}");
+      }
+      for (task, _) in TASK_TYPES {
+         assert!(type_on(ALL_TYPES, task), "{task}");
+      }
+   }
+
+   #[test]
+   fn set_type_adds_and_removes_once() {
+      assert_eq!(set_type("orbs, nitro", "nitro", false), "orbs");
+      assert_eq!(set_type("orbs", "nitro", true), "orbs, nitro");
+      assert_eq!(set_type("orbs, NITRO", "nitro", true), "orbs, nitro");
+      assert_eq!(set_type("", "orbs", true), "orbs");
+   }
+
+   #[test]
+   fn notices_read_like_the_original() {
+      assert_eq!(normalize_name(" Marvel Rivals Quest "), "MARVEL RIVALS");
+      assert_eq!(normalize_name("Fortnite"), "FORTNITE");
+      assert_eq!(
+         new_quest_text(1, "Fortnite Quest", 7, false),
+         ("New Quest Detected!".to_owned(), "The FORTNITE Quest is now available.".to_owned())
+      );
+      assert_eq!(
+         new_quest_text(1, "Fortnite", 7, true),
+         (
+            "New Excluded Quest Detected!".to_owned(),
+            "The excluded FORTNITE Quest was detected. ID: 7".to_owned()
+         )
+      );
+      assert_eq!(new_quest_text(3, "x", 7, false).1, "3 new Quests are now available.");
+      assert_eq!(new_quest_text(2, "x", 7, true).0, "New Excluded Quests Detected!");
+      assert_eq!(
+         done_text("Halo Quest"),
+         ("Quest Completed!".to_owned(), "The HALO Quest has completed.".to_owned())
+      );
+      assert_eq!(enroll_failed_text("Halo", true), "Enrollment in HALO Quest failed due to rate limits.");
+      assert_eq!(enroll_failed_text("Halo", false), "Enrollment in HALO Quest failed.");
+   }
+
+   #[test]
+   fn limits_and_fetch_clamp() {
+      assert_eq!(rate_limit_ms(Some(0.2)), 1000);
+      assert_eq!(rate_limit_ms(Some(12.5)), 12_500);
+      assert_eq!(rate_limit_ms(Some(9999.0)), 600_000);
+      assert_eq!(rate_limit_ms(None), 60_000);
+      assert_eq!(fetch_seconds(60.0), 1800);
+      assert_eq!(fetch_seconds(2700.0), 2700);
+      assert_eq!(fetch_seconds(1e9), 43_200);
+   }
+
+   #[test]
+   fn resume_lasts_an_hour() {
+      assert!(!resume_fresh(None, 10));
+      assert!(resume_fresh(Some(1_000), 1_000 + RESUME_MS));
+      assert!(!resume_fresh(Some(1_000), 1_001 + RESUME_MS));
+      assert!(resume_fresh(Some(5_000), 4_000));
+   }
+
+   #[test]
+   fn times_and_stage_labels() {
+      assert_eq!(quest_time(0.0, false), "00:00");
+      assert_eq!(quest_time(65.9, false), "01:05");
+      assert_eq!(quest_time(900.0, false), "15:00");
+      assert_eq!(quest_time(65.0, true), "1m 5s");
+      assert_eq!(quest_time(59.0, true), "59s");
+      assert_eq!(quest_time(-3.0, true), "0s");
+      assert_eq!(stage_label(Stage::Running, 30.0, 90.0, false, false), "Completing (01:00)");
+      assert_eq!(stage_label(Stage::Running, 30.0, 90.0, false, true), "Completing in 1m 0s");
+      assert_eq!(stage_label(Stage::Running, 89.5, 90.0, false, false), "Completing...");
+      assert_eq!(stage_label(Stage::Running, 0.0, 90.0, true, false), "Completing...");
+      assert_eq!(stage_label(Stage::Queued(2), 0.0, 90.0, false, false), "Queued (2)");
+      assert_eq!(stage_label(Stage::Resuming, 0.0, 90.0, false, false), "Resuming...");
+      assert_eq!(stage_label(Stage::Accepted, 0.5, 90.0, false, false), "Complete (01:29)");
+      assert_eq!(stage_label(Stage::Accepted, 30.0, 90.0, false, false), "Resume (01:00)");
+      assert_eq!(stage_label(Stage::Accepted, 0.0, 0.5, false, false), "Complete Now");
+      assert_eq!(stage_label(Stage::NotAccepted, 0.0, 900.0, false, false), "Complete (15:00)");
+      assert_eq!(
+         reward_line("Completing in 5s", Some(700), Some("a Decoration")),
+         "Completing in 5s for 700 Orbs."
+      );
+      assert_eq!(reward_line("Completed", Some(0), Some("a Decoration")), "Completed for a Decoration.");
+      assert_eq!(reward_line("Completed", None, None), "Completed for an unrecognized reward.");
+   }
+
+   #[test]
+   fn process_matches_the_original() {
+      let auto = Process {
+         finishable: true,
+         counted: true,
+         ..Process::default()
+      };
+      assert_eq!(process(auto), (false, false));
+      assert_eq!(process(Process { auto_enroll: true, ..auto }), (true, false));
+      assert_eq!(process(Process { auto_enroll: true, pause_enroll: true, ..auto }), (false, false));
+      assert_eq!(process(Process { all_accepted: true, ..auto }), (true, true));
+      assert_eq!(process(Process { all_accepted: true, enrolled: true, ..auto }), (false, true));
+      assert_eq!(process(Process { all_accepted: true, pause_complete: true, enrolled: true, ..auto }), (false, false));
+      assert_eq!(process(Process { all_accepted: true, stopped: true, enrolled: true, ..auto }), (false, false));
+      assert_eq!(process(Process { all_accepted: true, running: true, enrolled: true, ..auto }), (false, false));
+      assert_eq!(process(Process { all_accepted: true, ignored: true, ..auto }), (false, false));
+      assert_eq!(process(Process { auto_enroll: true, counted: false, ..auto }), (false, false));
+      assert_eq!(process(Process { finishable: false, all_accepted: true, ..auto }), (false, false));
+      let manual = Process {
+         manual: true,
+         finishable: true,
+         stopped: true,
+         ignored: true,
+         pause_complete: true,
+         ..Process::default()
+      };
+      assert_eq!(process(manual), (true, true));
+      assert_eq!(process(Process { enrolled: true, ..manual }), (false, true));
+      assert_eq!(process(Process { running: true, enrolled: true, ..manual }), (false, false));
    }
 }
