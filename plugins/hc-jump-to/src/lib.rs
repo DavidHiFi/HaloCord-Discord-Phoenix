@@ -26,11 +26,11 @@ use sunbird::plugin::{
 
 #[derive(sunbird_sdk::Settings)]
 struct Options {
-   #[setting(key = "onChannels", title = "On channels", description = "Add Jump to on a channel's right-click menu", default = true)]
+   #[setting(key = "onChannels", title = "On channels", description = "Add Jump To on a channel's right-click menu", default = true)]
    on_channels: bool,
-   #[setting(key = "onPeople", title = "On people", description = "Add Jump to on a person's right-click menu, for your DM with them", default = true)]
+   #[setting(key = "onPeople", title = "On people", description = "Add Jump To on a person's right-click menu, for your DM with them", default = true)]
    on_people:   bool,
-   #[setting(key = "onMessages", title = "On messages", description = "Add Jump to on a message's menu, for the chat it is in", default = true)]
+   #[setting(key = "onMessages", title = "On messages", description = "Add Jump To on a message's menu, for that person's first or last message in this channel", default = true)]
    on_messages: bool,
 }
 
@@ -50,10 +50,10 @@ fn choice(label: &str) -> Choice {
 
 fn shape() -> MessageAction {
    MessageAction {
-      row:         choice("Jump to"),
+      row:         choice("Jump To"),
       priority:    0,
       conditional: false,
-      children:    vec![choice("First message"), choice("Latest message")],
+      children:    vec![choice("First Message"), choice("Last Message")],
    }
 }
 
@@ -90,7 +90,8 @@ async fn fetch(path: &str) -> Result<Value, String> {
       let response = get(path.to_owned()).await.map_err(|err| format!("{err:?}"))?;
       match response.status {
          200..300 => return Value::parse(&response.body).ok_or_else(|| "Discord's answer is not JSON".to_owned()),
-         429 if attempt < 2 => sleep(logic::retry_after_ms(&response.body)).await,
+         // 202 means Discord is still indexing the server for search.
+         202 | 429 if attempt < 2 => sleep(logic::retry_after_ms(&response.body)).await,
          403 => return Err("you can't read this chat".to_owned()),
          404 => return Err("Discord can't find this chat".to_owned()),
          status => return Err(format!("Discord said {status}")),
@@ -127,6 +128,20 @@ async fn jump(guild: Option<u64>, channel: u64, end: End) -> Result<(), String> 
    navigate(guild, channel, Some(message)).map_err(|err| format!("could not jump there ({})", err.name()))
 }
 
+/// The original's message menu: `author`'s first or last message in this channel, found by search.
+async fn jump_author(guild: u64, channel: u64, author: u64, end: End) -> Result<(), String> {
+   let found = fetch(&logic::author_path(guild, channel, author, end)).await?;
+   let message = found
+      .get("messages")
+      .and_then(|groups| groups.items().into_iter().next())
+      .and_then(|group| group.items().into_iter().next())
+      .and_then(|hit| hit.get("id").as_ref().and_then(snowflake));
+   let Some(message) = message else {
+      return Err("no messages found from this user in this channel".to_owned());
+   };
+   navigate(Some(guild), channel, Some(message)).map_err(|err| format!("could not jump there ({})", err.name()))
+}
+
 fn report(result: Result<(), String>) {
    if let Err(problem) = result {
       toast(&format!("Jump To: {problem}."));
@@ -139,8 +154,8 @@ struct JumpTo;
    platform: "desktop",
    settings: Options,
    grants: [discord_read],
-   description: "Adds Jump to rows on channels, people and messages that show the first or the latest message there",
-   version: "0.1.0",
+   description: "Adds Jump To rows on channels and people for the first or last message there, and on messages for that person's first or last message in the channel",
+   version: "0.1.1",
    author: "DavidHiFi",
 )]
 impl Plugin for JumpTo {
@@ -179,6 +194,12 @@ impl Plugin for JumpTo {
       let Some(channel) = message.channel() else {
          return;
       };
-      report(jump(message.guild(), channel, end).await);
+      let author = message.author().and_then(|user| user.id());
+      let result = match (message.guild(), author) {
+         (Some(guild), Some(author)) => jump_author(guild, channel, author, end).await,
+         // DMs have no server search, so these rows keep showing the chat's ends.
+         _ => jump(message.guild(), channel, end).await,
+      };
+      report(result);
    }
 }
