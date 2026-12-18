@@ -124,6 +124,25 @@ pub fn reply(streaming: bool, names: &[String]) -> String {
    }
 }
 
+const CDN: &str = "https://cdn.discordapp.com";
+
+/// The picture Discord shows for `user`, as its viewer row does at 80 pixels: the server picture
+/// set in `guild` (`member_hash`), else the account's (`user_hash`), else the default one the id
+/// picks.
+#[must_use]
+pub fn avatar_url(user: u64, guild: Option<u64>, user_hash: Option<&str>, member_hash: Option<&str>) -> String {
+   fn usable(hash: Option<&str>) -> Option<&str> {
+      hash.filter(|hash| !hash.is_empty() && hash.bytes().all(|byte| byte.is_ascii_alphanumeric() || byte == b'_'))
+   }
+   if let (Some(guild), Some(hash)) = (guild, usable(member_hash)) {
+      return format!("{CDN}/guilds/{guild}/users/{user}/avatars/{hash}.png?size=80");
+   }
+   if let Some(hash) = usable(user_hash) {
+      return format!("{CDN}/avatars/{user}/{hash}.png?size=80");
+   }
+   format!("{CDN}/embed/avatars/{}.png", (user >> 22) % 6)
+}
+
 #[cfg(test)]
 mod tests {
    use super::*;
@@ -226,6 +245,24 @@ mod tests {
       let one = panel(&names(&["A"]), 3);
       assert_eq!(one, ("1 person is watching your stream".to_owned(), "A".to_owned()));
       assert_eq!(panel(&names(&["A", "B"]), 3).0, "2 people are watching your stream");
+   }
+
+   #[test]
+   fn avatars() {
+      let user = 80_351_110_224_678_912;
+      assert_eq!(
+         avatar_url(user, Some(5), Some("abc"), Some("a_def")),
+         "https://cdn.discordapp.com/guilds/5/users/80351110224678912/avatars/a_def.png?size=80"
+      );
+      assert_eq!(
+         avatar_url(user, None, Some("abc"), Some("def")),
+         "https://cdn.discordapp.com/avatars/80351110224678912/abc.png?size=80"
+      );
+      assert_eq!(
+         avatar_url(user, Some(5), Some(""), None),
+         format!("https://cdn.discordapp.com/embed/avatars/{}.png", (user >> 22) % 6)
+      );
+      assert!(avatar_url(user, None, Some("../x"), None).contains("/embed/avatars/"));
    }
 
    #[test]

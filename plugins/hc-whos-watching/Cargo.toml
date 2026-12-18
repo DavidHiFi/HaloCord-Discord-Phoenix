@@ -1,6 +1,6 @@
 [package]
 name              = "hc-whos-watching"
-version           = "0.1.0"
+version           = "0.2.0"
 edition.workspace = true
 license.workspace = true
 publish.workspace = true
@@ -9,7 +9,7 @@ publish.workspace = true
 crate-type = [ "cdylib" ]
 
 [dependencies]
-sunbird-sdk = { workspace = true }
+sunbird-sdk = { git = "https://github.com/DavidHiFi/sunbird", rev = "0bbc14502e4400951be19360f6e50b77537fe11a" }
 
 [package.metadata.hcs]
 section = "Voice"
