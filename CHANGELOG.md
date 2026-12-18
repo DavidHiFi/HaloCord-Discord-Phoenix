@@ -2,6 +2,49 @@
 
 ## Unreleased
 
+- **Panel Layout:** new plugin that moves, sizes, orders, hides and colours the account area's buttons, from TestCord's PanelLayout. Defaults are the owner's old settings.
+- **Voice VU Meters:** The frame rate setting is now called Readings per second. It sets how often levels are read; with the new Sunbird build the bars move at your screen's refresh rate whatever it is set to.
+- **Custom User Colors:** a new Colour the name shape, now the default, colours the person's name above their messages in place of drawing a dot after it. The lists still draw a dot there. With Inside servers off, the colour now follows you as you move between DMs and servers.
+- **Event Logs:** new plugin from TestCord's EventLogs. Logs pings, edits (with the new text), deletions (who, where and when, never the deleted text), voice joins, leaves, moves, mutes, cameras and streams, friend adds, removes, requests and blocks, and member joins, leaves, bans and timeouts where Discord sends them. The viewer filters by kind and server, searches, pages 40 at a time, goes to the message, copies ids and saves the view as a text file. The title bar button counts unread pings and friend changes; opening a channel marks its entries read. Open Profile has no hook in this client yet.
+- **Force Role Color:** new plugin from TestCord's ForceRoleColor. Your name above your messages takes the colour you set, in place of your role colour, with a switch to keep it to DMs and group chats. It needs Sunbird's author name tint. The member list, member search and gradient colours have no hook in this client yet.
+- **GIF Maker:** new Height setting (default 576) so tall pictures are scaled down too, like the original's auto-fit height. The width cap still applies.
+- **GIF Maker:** Width now also offers 1024, the original's largest default.
+- **Better GIF Alt Text:** new plugin from Vencord's BetterGifAltText. GIF attachments and GIF embeds with no description get one from the file name, as "GIF - happy cat dance", in new messages and in loaded history, search and pins. Only this device sees it.
+- **Better Gif Picker:** new plugin that opens the GIF picker on your favourites.
+- **Block Krisp:** new plugin that stops Discord loading Krisp (applies at the next start).
+- **Camera Sounds:** new plugin, back from HaloCord for Yapfast. Plays its own rising chime for a camera turning on and a falling one for off, with a volume, DM and server switches, and a switch to skip your own camera. Discord's own stream sounds cannot be played from a plugin.
+- **Copy Emoji Markdown:** new plugin that copies a message's custom emojis as markdown.
+- **Custom Idle:** new plugin that sets the idle timeout and can hold you idle until you come back.
+- **Custom Send Warnings:** new plugin from TestCord's CustomSendWarnings. Each rule is a line of words or a /pattern/ and an optional warning. A matching message is held and a box asks before it goes. Send anyway posts it as plain text; Cancel copies it so nothing is lost. This client has no @everyone or token warning of its own, so the switches that turned those off are not needed.
+- **Custom Status Timeouts:** new plugin with more status timeout choices, from a clock button by mute and deafen.
+- **Declutter:** new plugin from Equicord's Declutter. Profile flair is taken out of user data on this device as it arrives and as messages, search, pins and profiles load, each with its own switch, plus a Keep mine switch. The boost bar above the channel list is switched off. Shop, Quests, Gift, Orbs and tooltips use the client's hide switch. Library, Family Center, billing settings, emoji picker categories, the Mute menus, popout badges, the invisible warning and always showing usernames have no hook in this client yet.
+- **Draft Navigator:** new plugin that lists and searches your unsent drafts.
+- **Edit Users:** new plugin from Vencord's EditUsers. Names show at once through the local rename. Pronouns, banner colour, the App, Official, Server or no tag, and the nickname, avatar and banner switches are rewritten on this device as user data arrives and as messages, search, pins and profiles load. The edits are kept as one line per person, which doubles as a backup. Avatar and banner pictures from a link, decorations and the Original Poster tag have no hook in this client yet; username colour is Custom User Colors.
+- **Exit Sounds:** new plugin from Equicord's ExitSounds. `/leavevoice` sends the sound while you are still in the channel, then leaves; no sound while deafened, and every path still leaves. The disconnect button leaves without a sound: holding it safely needs a send-later hook Sunbird lacks.
+- **Fast Ping:** new plugin that turns a selected user ID in the chat box into a mention.
+- **Friends In Voice:** new plugin listing friends in voice with one-press Join.
+- **Gateway Logger:** new plugin that logs gateway events to the Sunbird log.
+- **Questify:** new plugin. Sort, colour, hide and ignore quests on the Quests page, and turn off quest promos. Off at first.
+- **Hide Messages:** new plugin. A Hide row on a message's menu removes it from your screen until Discord restarts. Nothing is sent to Discord. The hover bar button and Hide DM are not ported: Phoenix has no hover bar slot or DM list filter for plugins.
+- **Purge Messages:** new plugin. `/purge amount [channel] [delay]` deletes your own last messages in a channel, newest first, with a 1500 ms pause between deletes like the original. It reads history from Discord, so it also finds messages that were not loaded.
+- **USRBG:** 0.2.1 stops failing at start: the banner list stays one value looked up per person instead of tens of thousands of copies, which ran out of host handles.
+- **Quiet Hours:** new plugin. Silences Discord's sounds during a time window you set (23:00 to 08:00 by default). Pop-up notifications still show.
+- **Server Pinner:** new plugin. Pin or unpin a server from its right-click menu. The list is kept for the server category the original planned.
+- **Silent Call:** new plugin. Starts DM and group DM calls without ringing anyone. A phone button in the chat bar, a person menu row and /silentcall switch it.
+- **Time Delete:** new plugin. Deletes the messages you send after a delay you set (5 seconds by default). A clock button in the header turns it on or off.
+- **VCOwnerDetector:** new plugin. Finds who owns the voice channel from the permissions a voice bot gives its owner. Right-click a voice channel and pick Check VC Owner, or join one. Alt+V opens the list of servers and the permissions to look for.
+- **Hide Sidebar Tabs:** new plugin. Hides the Friends, Nitro, Shop and Quests rows above your DMs. A title bar button shows them again. Friends comes back while you have friend requests.
+- **Idle Auto Restart:** new plugin. Restarts Discord after a stretch with no mouse or keyboard use, but never while you are in voice.
+- **Idle Page:** new plugin. Shows a blank page with your own text when you go idle, or when you type /idlepage.
+- **JS Text Replace:** new plugin. Rewrites what you send with your own find and replace rules, plain or regex.
+- **Jumpscare:** new plugin. Gives a small chance of a jumpscare picture and sound whenever you open a channel, one in a thousand at first.
+- **Leave All Servers:** new plugin. Lists your servers, all ticked, and leaves the ones you keep ticked after asking you first.
+- **Leave When They Join:** new plugin. Leaves the voice call when one of the people you list joins it. Someone already there when you arrive does not count.
+- **Mute Alert:** new plugin. Beeps when you talk while muted in a voice call, at most once every two minutes. A button beside your mic pauses it.
+- **Mute When Server Muted:** new plugin. When a moderator server mutes you, mutes your own mic too, so you are not suddenly live when they lift it.
+- **No Mosaic:** new plugin. Shows each picture in a message at its own size, one under the other, in place of the packed grid.
+- **One Ping Per DM:** new plugin. Several unread messages in a row in one DM make one sound. Reading the DM starts it over.
+- **Open In Mpv:** new plugin. Right-click a message with a video and play it in mpv.
 - **Toast Notifications:** works as the original: pick the corner, time, opacity and how many show, follow each server's notification settings and mutes, skip the open channel, and click a banner to open its message. Has an example button. Friends in servers is now on at first.
 - **Voice Buttons:** chat, mute and deafen icons on every person's row under a voice channel, red while on, like the original. The server setting flips the server mute straight away and works on this device where you lack the permission, and the setting for yourself only changes your own row.
 - **Voice Fake Detector:** the mark also sits on the person's row under the voice channel, like the original.

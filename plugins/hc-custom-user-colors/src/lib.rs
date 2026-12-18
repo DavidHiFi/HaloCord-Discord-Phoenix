@@ -61,12 +61,15 @@ enum ShapeChoice {
    Square,
    #[choice(value = "bar", label = "Bar")]
    Bar,
+   #[choice(value = "name", label = "Colour the name")]
+   Name,
 }
 
 impl ShapeChoice {
+   /// What is drawn after a name where the name itself takes no colour: the member and DM lists.
    fn shape(self) -> Shape {
       match self {
-         Self::Dot => Shape::Dot,
+         Self::Dot | Self::Name => Shape::Dot,
          Self::Square => Shape::Square,
          Self::Bar => Shape::Bar,
       }
@@ -85,7 +88,7 @@ struct Options {
    #[setting(
       key = "inChat",
       title = "In chat",
-      description = "Draw the colour after names above messages",
+      description = "Colour names above messages, or draw the shape after them",
       default = true
    )]
    chat:    bool,
@@ -96,7 +99,12 @@ struct Options {
       default = true
    )]
    servers: bool,
-   #[setting(key = "shape", title = "Shape", description = "What is drawn after the name", default = ShapeChoice::Dot)]
+   #[setting(
+      key = "shape",
+      title = "Shape",
+      description = "What marks the person. Colour the name colours their name above messages, and draws a dot in the lists",
+      default = ShapeChoice::Name
+   )]
    shape:   ShapeChoice,
    #[setting(
       key = "presets",
@@ -261,7 +269,7 @@ fn button(label: &str, style: ButtonStyle, disabled: bool) -> Component {
 
 fn preview(typed: &str) -> Component {
    match logic::parse_hex(typed) {
-      Some(rgb) => line(&format!("Their name will be marked in {}", logic::hex(rgb)), TextStyle::Body, Some(rgb)),
+      Some(rgb) => line(&format!("Their name will show in {}", logic::hex(rgb)), TextStyle::Body, Some(rgb)),
       None => line("Type a hex colour like #ff8800 or #f80", TextStyle::Muted, None),
    }
 }
@@ -305,8 +313,8 @@ struct CustomUserColors;
    platform: "desktop",
    settings: Options,
    grants: [],
-   description: "Gives anyone a colour of your choice from their right-click menu, drawn after their name in the lists and in chat. Only you see it",
-   version: "0.1.0",
+   description: "Gives anyone a colour of your choice from their right-click menu: their name above messages takes it, and the lists mark it after their name. Only you see it",
+   version: "0.1.1",
    author: "HaloCord (from Equicord's CustomUserColors)",
    tags: Hook,
 )]
@@ -331,13 +339,24 @@ impl Plugin for CustomUserColors {
       }
    }
 
-   fn render(_tag: Hook, user: u64) -> Option<Rendered> {
+   async fn place_changed(_place: Place) {
+      // Decorations are kept per person, so ones that hang on the chat being a DM are asked again.
+      if !Options::load().servers {
+         STATE.with_borrow(|state| state.redraw(None));
+      }
+   }
+
+   fn render(tag: Hook, user: u64) -> Option<Rendered> {
       let rgb = STATE.with_borrow(|state| state.colors.get(&user).copied())?;
       let options = Options::load();
       if !options.servers && current_place().guild.is_some() {
          return None;
       }
       let color = logic::argb(rgb);
+      if tag == Hook::DrawChat && options.shape == ShapeChoice::Name {
+         // Sunbird colours the name with an author-name tint; nothing is drawn after it.
+         return Some(Rendered { pieces: Vec::new(), tint: Some(color) });
+      }
       let art = GlyphArt::Svg(logic::shape_svg(options.shape.shape()).to_owned());
       let icon = Glyph { art, color: Some(color), uri: None };
       Some(Rendered { pieces: vec![Piece { text: String::new(), color: Some(color), icons: vec![icon] }], tint: None })
