@@ -44,6 +44,13 @@ use sunbird_sdk::Event;
 #[derive(sunbird_sdk::Settings)]
 struct Options {
    #[setting(
+      key = "isEnabled",
+      title = "Turned on",
+      description = "Enable ShareBanPerm plugin",
+      default = true
+   )]
+   enabled:       bool,
+   #[setting(
       key = "commandPrefix",
       title = "Command prefix",
       description = "The short word trusted people start a voice ban with, like !vb",
@@ -171,12 +178,12 @@ fn place_row() {
       MenuTarget::User,
       &MenuAction {
          row:         Choice {
-            label:  "Toggle voice ban permission".to_owned(),
+            label:  "Share Ban Permission".to_owned(),
             icon:   None,
             danger: false,
          },
          priority:    0,
-         conditional: false,
+         conditional: true,
          children:    Vec::new(),
       },
    )
@@ -191,7 +198,7 @@ struct ShareVcBan;
    settings: Options,
    grants: [gateway, discord_write],
    description: "Lets people you trust post a voice ban command with one short message",
-   version: "0.1.0",
+   version: "0.2.0",
    author: "SirPhantom89",
    enabled: false,
    warning: "Posts a ban command on your account for each trusted person's command",
@@ -213,6 +220,9 @@ impl Plugin for ShareVcBan {
 
    async fn gateway_event(_tag: u32, payload: &Payload) {
       let options = Options::load();
+      if !options.enabled {
+         return;
+      }
       let me = current_user();
       let json = payload.json();
       let Some(author) = json.get("author").and_then(|one| field(&one, "id")) else {
@@ -266,8 +276,8 @@ impl Plugin for ShareVcBan {
       drain(&options).await;
    }
 
-   fn menu_action_visible(_tag: u32, target: MenuTarget, _id: u64) -> bool {
-      target == MenuTarget::User
+   fn menu_action_visible(_tag: u32, target: MenuTarget, id: u64) -> bool {
+      target == MenuTarget::User && Options::load().enabled && current_user().is_some_and(|me| me != id)
    }
 
    fn menu_children(_tag: u32, _target: MenuTarget, _id: u64) -> Vec<Choice> {
@@ -275,19 +285,14 @@ impl Plugin for ShareVcBan {
    }
 
    async fn menu_action(_tag: u32, _child: Option<u32>, target: MenuTarget, id: u64) {
-      if target != MenuTarget::User {
-         return;
-      }
-      if Some(id) == current_user() {
-         toast("Share VC Ban: you cannot trust yourself, you already run it");
+      if target != MenuTarget::User || current_user().is_none_or(|me| me == id) {
          return;
       }
       let now_trusted = STATE.with_borrow_mut(|state| state.allowed.toggle(id));
       save();
-      toast(if now_trusted {
-         "Share VC Ban: this person can post voice ban commands now"
-      } else {
-         "Share VC Ban: this person can no longer post voice ban commands"
-      });
+      say(
+         Options::load().status,
+         if now_trusted { "Granted voice ban permission" } else { "Removed voice ban permission" },
+      );
    }
 }
