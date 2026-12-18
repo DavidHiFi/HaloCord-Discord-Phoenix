@@ -1,1 +1,0 @@
-- **Message Reminders:** new plugin. A Remind me submenu on every message (30 minutes, 1 hour, 3 hours, this evening, tomorrow morning), a banner with a Jump button when it is due, and /reminders to list, jump to or cancel them. The original opened its list from the Toolbox; here it is /reminders. Needs the new Sunbird loader for the Jump button.

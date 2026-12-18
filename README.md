@@ -60,7 +60,7 @@ Adding the repository once is all it takes. New plugins and updates come from th
 <!-- plugins:start (made by `cargo hcs readme` from each plugin's [package.metadata.hcs]; edit those, not this list) -->
 
 <details>
-<summary><b>Every plugin (456)</b></summary>
+<summary><b>Every plugin (458)</b></summary>
 
 <br>
 
@@ -178,10 +178,11 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Long Message to File:** A message too long for Discord goes out as a .txt file instead. *(off)*
 - **Markdown Tables:** Lines a message's table up neatly under it, since Discord shows it as plain text.
 - **Message Cleaner:** Deletes your own messages in a channel, newest first. *(off)*
-- **Message Click Actions:** Double-click a message to reply to it, or your own to edit it.
+- **Message Click Actions:** Single, double and triple clicks on a message edit, reply, delete, react, copy, quote or pin.
 - **Message Colors:** Shows a colour swatch next to colour codes like #FF0042.
 - **Message Link Embeds:** Shows a preview of the message a Discord message link points to.
 - **Message Load Timer:** Shows how long a channel took to load.
+- **Message Reminders:** Pick Remind me on a message for a banner later that brings you right back to it. /reminders lists them. *(off)*
 - **Message Statistics:** `/mystats` shows how many messages you send each day, week and year.
 - **Message Tags:** Put private labels on messages and find them later with `/tags`.
 - **Mimic Troll:** Copies a person's messages into chat as you, after a delay. *(off)*
@@ -352,6 +353,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Home Typing:** Shows typing dots under Home when someone is typing to you in your DMs. *(off)*
 - **Ignore Calls:** Stops calls from people you pick from ringing. You can still join from the chat. [How to add it](plugins/hc-ignore-calls/README.md).
 - **Last Online:** Shows how long ago someone went offline, in your DM list.
+- **Message Notifier:** A banner with a Jump button when the people you pick send a message somewhere you are not looking. *(off)*
 - **Mod alert:** Tells you when an admin or moderator joins your voice channel, with an alarm, and can turn your camera off when they do.
 - **Mute Unmute Servers:** Mutes or unmutes every server or DM at once. *(off)*
 - **Notify User Changes:** Tells you when someone changes their status, moves in voice or sends a message.

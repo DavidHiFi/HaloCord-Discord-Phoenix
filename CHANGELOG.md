@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Message Click Actions:** single, double and triple clicks, each with its own action and key, plus reactions, quotes, pins, threads and the timing settings from the original. Needs the new Sunbird loader.
+- **Message Notifier:** new plugin. Picks people by id; a banner with a Jump button shows when one of them sends a message in a channel you are not reading. Needs the new Sunbird loader for the Jump button.
+- **Message Reminders:** new plugin. A Remind me submenu on every message (30 minutes, 1 hour, 3 hours, this evening, tomorrow morning), a banner with a Jump button when it is due, and /reminders to list, jump to or cancel them. The original opened its list from the Toolbox; here it is /reminders. Needs the new Sunbird loader for the Jump button.
 - **Panel Layout:** new plugin that moves, sizes, orders, hides and colours the account area's buttons, from TestCord's PanelLayout. Defaults are the owner's old settings.
 - **Voice VU Meters:** The frame rate setting is now called Readings per second. It sets how often levels are read; with the new Sunbird build the bars move at your screen's refresh rate whatever it is set to.
 - **Custom User Colors:** a new Colour the name shape, now the default, colours the person's name above their messages in place of drawing a dot after it. The lists still draw a dot there. With Inside servers off, the colour now follows you as you move between DMs and servers.
