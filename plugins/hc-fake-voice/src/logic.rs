@@ -335,6 +335,15 @@ mod tests {
    const FRAME: &str = r#"{"guild_id":"1","channel_id":"2","self_mute":false,"self_deaf":false,"self_video":false,"flags":2}"#;
 
    #[test]
+   fn fake_mute_shows_muted_while_the_mic_stays_open() {
+      // The client sends its real state, mic open; the call is told muted, and nothing else changes.
+      let out = rewrite(FRAME, Fake { mute: true, ..Fake::default() }).unwrap();
+      assert_eq!(out, FRAME.replace(r#""self_mute":false"#, r#""self_mute":true"#));
+      // The resend flips the real mic shut for a moment and back, so it ends open.
+      assert_eq!(nudge(false, false), Nudge::Mute);
+   }
+
+   #[test]
    fn nothing_on_keeps_the_frame() {
       assert_eq!(rewrite(FRAME, Fake::default()), None);
       assert!(!Fake::default().any());
