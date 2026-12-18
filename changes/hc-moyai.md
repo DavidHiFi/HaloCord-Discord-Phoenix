@@ -1,1 +1,0 @@
-- **Moyai:** two settings from the original are back. Quality picks the Normal MP3 boom (the default) or the HD WAV. Boom while Discord is in the background (on by default) can keep it quiet when another window is in front. Needs the newest HaloCord loader.

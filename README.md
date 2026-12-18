@@ -89,7 +89,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 **Chat**
 
 - **7TV Emotes:** Use 7TV emotes in your messages. *(off)*
-- **Add Attachments:** `/addfiles` adds a file to a message you already sent. *(off)*
+- **Add Attachments:** Adds files to a message you already sent, from its right-click menu (a file picker) or `/addfiles`. *(off)*
 - **AI Chat:** `/ai` chats with an AI, using your own key. Only you see the answers. *(off)*
 - **AI Translate:** Rewrites your messages in another language before they send, with free OpenCode Zen models. *(off)*
 - **Always Trust:** Opens links without the "Leaving Discord" popup and the suspicious file popup. Off at first. Windows only.
@@ -410,7 +410,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **In Role:** See who has a role, with `/inrole`, a person's menu or a click on a role.
 - **Invite Defaults:** The invite dialog's first link never expires and has no use limit. *(off)*
 - **Leave All Groups:** Leaves all your group DMs at once, after asking first. *(off)*
-- **More User Tags:** Owner, Admin, Staff, Mod, VC Mod or Chat Mod after member names. *(off)*
+- **More User Tags:** Owner, Admin, Staff, Mod, VC Mod or Chat Mod after member names and in voice channels. *(off)*
 - **Mutual Group DMs:** Shows the group chats you share with someone.
 - **Mutual Server Members:** Lists everyone who is in both of two servers you pick.
 - **Mutual Servers:** Right-click someone to see the servers you share, with their join date and top roles.
@@ -451,7 +451,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 
 - **Shy Typing:** Only shows you typing where you've spoken lately, so you can lurk quietly. *(off)*
 - **Streamer Mode on Go Live:** Turns Streamer Mode on while you stream and back off after. *(off)*
-- **StreamProof:** A shield button for Streamer Mode, and stops Discord uploading a still of your Go Live.
+- **StreamProof:** A shield button for Streamer Mode that also blacks Discord out of screen shares, and stops Discord uploading a still of your Go Live.
 - **Temp Mail:** `/tempmail` makes a throwaway email address and shows its inbox. *(off)*
 
 **Account tools**

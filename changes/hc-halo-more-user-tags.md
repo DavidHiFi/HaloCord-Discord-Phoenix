@@ -1,1 +1,0 @@
-- **More User Tags:** tags now show in voice channels too, with an In voice channels setting to turn them off there.
