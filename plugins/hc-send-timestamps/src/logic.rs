@@ -152,11 +152,34 @@ pub fn typed(text: &str) -> Option<i64> {
    Some(since * DAY + i64::try_from(minutes(hour, minute, half)?).ok()? * 60)
 }
 
-/// The original picker shows the rounded current instant until a date is picked.
-pub fn picker_time(local: Option<i64>, now_ms: u64, offset: impl Fn(i64) -> i64) -> i64 {
-   local.map(|local| utc(local, offset))
-      .filter(|&at| at != 0)
-      .unwrap_or_else(|| i64::try_from(now_ms.saturating_add(500) / 1_000).unwrap_or(0))
+/// An empty field follows the current clock. An entered date must be valid.
+pub fn picker_time(text: &str, now_ms: u64, offset: impl Fn(i64) -> i64) -> Option<i64> {
+   if text.trim().is_empty() {
+      i64::try_from(now_ms.saturating_add(500) / 1_000).ok()
+   } else {
+      typed(text).map(|local| utc(local, offset))
+   }
+}
+
+pub struct PickerDisplay {
+   pub labels: [String; FORMATS.len()],
+   pub preview: String,
+   pub insert_disabled: bool,
+}
+
+pub fn picker_display(at: Option<i64>, format: &str, now_ms: u64, offset: impl Fn(i64) -> i64) -> PickerDisplay {
+   let now = i64::try_from(now_ms / 1_000).unwrap_or(0);
+   let example = at.unwrap_or(now);
+   let local = example + offset(example);
+   let away = example - now;
+   PickerDisplay {
+      labels: FORMATS.map(|format| shown(local, away, format)),
+      preview: match at {
+         Some(at) => format!("{} ({})", shown(local, away, format), tag(at, format)),
+         None => "Enter a valid date and time, for example 2026-12-18 1:37 pm.".to_owned(),
+      },
+      insert_disabled: at.is_none(),
+   }
 }
 
 fn relative(seconds: i64) -> String {
@@ -180,18 +203,22 @@ pub fn shown(local: i64, away: i64, format: &str) -> String {
    let (year, month, day) = date(since);
    let second = local.rem_euclid(86_400);
    let (hour, minute, second) = (second / 3_600, second / 60 % 60, second % 60);
+   let hour_12 = (hour + 11) % 12 + 1;
+   let period = if hour < 12 { "am" } else { "pm" };
+   let time = || format!("{hour_12}:{minute:02} {period}");
+   let time_with_seconds = || format!("{hour_12}:{minute:02}:{second:02} {period}");
    let month_name = usize::try_from(month - 1).ok().and_then(|at| MONTHS.get(at)).copied().unwrap_or_default();
    let weekday = usize::try_from(since.rem_euclid(7)).ok().and_then(|at| DAYS.get(at)).copied().unwrap_or_default();
    match format {
-      "t" => format!("{hour:02}:{minute:02}"),
-      "T" => format!("{hour:02}:{minute:02}:{second:02}"),
+      "t" => time(),
+      "T" => time_with_seconds(),
       "d" => format!("{day:02}/{month:02}/{year}"),
       "D" => format!("{day} {month_name} {year}"),
-      "F" => format!("{weekday}, {day} {month_name} {year} at {hour:02}:{minute:02}"),
-      "s" => format!("{day:02}/{month:02}/{year}, {hour:02}:{minute:02}"),
-      "S" => format!("{day:02}/{month:02}/{year}, {hour:02}:{minute:02}:{second:02}"),
+      "F" => format!("{weekday}, {day} {month_name} {year} at {}", time()),
+      "s" => format!("{day:02}/{month:02}/{year}, {}", time()),
+      "S" => format!("{day:02}/{month:02}/{year}, {}", time_with_seconds()),
       "R" => relative(away),
-      _ => format!("{day} {month_name} {year} at {hour:02}:{minute:02}"),
+      _ => format!("{day} {month_name} {year} at {}", time()),
    }
 }
 
@@ -221,14 +248,22 @@ mod tests {
    }
 
    #[test]
-   fn every_format_reads_like_discord() {
+   fn every_format_previews_in_halocord_style() {
       let local = typed("2026-12-18 13:37").unwrap() + 5;
-      assert_eq!(shown(local, 0, ""), "18 December 2026 at 13:37");
-      assert_eq!(shown(local, 0, "f"), "18 December 2026 at 13:37");
-      assert_eq!(shown(local, 0, "F"), "Friday, 18 December 2026 at 13:37");
-      assert_eq!(shown(local, 0, "T"), "13:37:05");
-      assert_eq!(shown(local, 0, "d"), "18/12/2026");
-      assert_eq!(shown(local, 0, "S"), "18/12/2026, 13:37:05");
+      assert_eq!(FORMATS.map(|format| shown(local, 0, format)), [
+         "18 December 2026 at 1:37 pm",
+         "1:37 pm",
+         "1:37:05 pm",
+         "18/12/2026",
+         "18 December 2026",
+         "18 December 2026 at 1:37 pm",
+         "Friday, 18 December 2026 at 1:37 pm",
+         "18/12/2026, 1:37 pm",
+         "18/12/2026, 1:37:05 pm",
+         "in 0 seconds",
+      ]);
+      assert_eq!(shown(0, 0, "t"), "12:00 am");
+      assert_eq!(shown(43_200, 0, "T"), "12:00:00 pm");
       assert_eq!(shown(local, 7_300, "R"), "in 2 hours");
       assert_eq!(shown(local, -60, "R"), "1 minute ago");
    }

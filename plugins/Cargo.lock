@@ -314,7 +314,7 @@ dependencies = [
 
 [[package]]
 name = "hc-better-formatting"
-version = "0.2.3"
+version = "0.3.0"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -476,7 +476,7 @@ dependencies = [
 
 [[package]]
 name = "hc-character-counter"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -581,7 +581,7 @@ dependencies = [
 
 [[package]]
 name = "hc-copy-media-link"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "hcs-logic",
  "sunbird-sdk",
@@ -611,7 +611,7 @@ dependencies = [
 
 [[package]]
 name = "hc-copy-sticker-link"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "hcs-logic",
  "sunbird-sdk",
@@ -1312,7 +1312,7 @@ dependencies = [
 
 [[package]]
 name = "hc-halo-pin-dms"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -2050,6 +2050,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "hc-quest-completer"
+version = "0.5.2"
+dependencies = [
+ "hcs-logic",
+ "sunbird-sdk",
+]
+
+[[package]]
 name = "hc-questify"
 version = "0.1.0"
 dependencies = [
@@ -2059,7 +2067,7 @@ dependencies = [
 
 [[package]]
 name = "hc-quick-mention"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "hcs-logic",
  "sunbird-sdk",
@@ -2257,7 +2265,7 @@ dependencies = [
 
 [[package]]
 name = "hc-send-timestamps"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "sunbird-sdk",
 ]

@@ -1,0 +1,19 @@
+[package]
+name              = "hc-quest-completer"
+version           = "0.5.2"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+hcs-logic   = { workspace = true }
+sunbird-sdk = { workspace = true }
+
+[package.metadata.hcs]
+section   = "Account tools"
+blurb     = '''**Quest Completer:** Check quest requirements and progress, and open Discord to accept quests or claim rewards. Off at first.'''
+source    = "HaloCord"
+developer = "DavidHiFi"

@@ -1,8 +1,12 @@
-use std::cell::RefCell;
+mod logic;
 
-use hcs_logic::{Separator, StickerFormat};
+use logic::{picture_size, sticker_link};
+use std::{cell::RefCell, collections::HashSet};
+
+use hcs_logic::StickerFormat;
 use sunbird::plugin::{
    entities::{Message, StickerFormat as Format, StickerItem},
+   types::Icon,
    ui::{Action, Choice, MessageAction, add_message_action, choose, copy, open_url, toast},
 };
 
@@ -18,7 +22,7 @@ struct Options {
    #[setting(
       key = "size",
       title = "Picture size",
-      description = "Pixels across, rounded to 16, 32, 64 up to 4096. 0 copies the plain link",
+      description = "Round picture width up to a supported size from 16 to 4096 pixels. Use 0 for a plain link",
       default = 512.0
    )]
    size: f64,
@@ -50,7 +54,7 @@ fn add_row(tag: u32, label: String) -> Result<Action, String> {
    let row = MessageAction {
       row: Choice {
          label,
-         icon: None,
+         icon: Some(Icon::Mana("link".to_owned())),
          danger: false,
       },
       priority: 0,
@@ -71,18 +75,12 @@ const fn format(format: Format) -> StickerFormat {
 
 fn message_stickers(message: &Message) -> Vec<StickerItem> {
    let mut stickers = message.sticker_items();
-   if let Some(snapshot) = message.snapshots().into_iter().next() {
+   for snapshot in message.snapshots() {
       stickers.extend(snapshot.sticker_items());
    }
+   let mut seen = HashSet::new();
+   stickers.retain(|sticker| seen.insert(sticker.id));
    stickers
-}
-
-fn sticker_link(id: u64, kind: StickerFormat, size: Option<u32>) -> String {
-   let mut url = hcs_logic::sticker_url(id, kind, size);
-   if size.is_some() && !matches!(kind, StickerFormat::Lottie) {
-      url.push_str("&lossless=true&animated=true");
-   }
-   url
 }
 
 async fn pick_sticker(stickers: &[StickerItem]) -> Option<&StickerItem> {
@@ -108,7 +106,7 @@ struct CopyStickerLink;
    settings: Options,
    grants: [],
    description: "Copies and opens sticker links from messages",
-   version: "0.1.1",
+   version: "0.1.2",
    author: "DavidHiFi",
 )]
 impl Plugin for CopyStickerLink {
@@ -145,65 +143,36 @@ impl Plugin for CopyStickerLink {
    }
 
    fn action_visible(_tag: u32, message: &Message) -> bool {
-      !message_stickers(message).is_empty()
+      !message.sticker_items().is_empty()
+         || message
+            .snapshots()
+            .into_iter()
+            .any(|snapshot| !snapshot.sticker_items().is_empty())
    }
 
    async fn message_action(tag: u32, _child: Option<u32>, message: &Message) {
       let options = Options::load();
-      #[expect(clippy::cast_possible_truncation, clippy::cast_sign_loss, reason = "clamped")]
-      let size = (options.size >= 1.0).then(|| options.size.min(4096.0) as u32);
-      let stickers = message_stickers(message);
-      if tag == OPEN {
-         if let Some(sticker) = pick_sticker(&stickers).await {
-            let url = sticker_link(sticker.id, format(sticker.format), size);
-            if open_url(&url).is_err() {
-               toast("Couldn't open the sticker link");
-            }
-         }
+      if !matches!(tag, COPY | OPEN) || (tag == OPEN && !options.open) {
          return;
       }
-      let links = stickers
-         .into_iter()
-         .map(|sticker| sticker_link(sticker.id, format(sticker.format), size));
-      match hcs_logic::join_links(links, Separator::NewLine) {
-         Some(text) => {
-            copy(&text);
-            if options.toast {
-               toast("Sticker link copied");
-            }
+      let stickers = message_stickers(message);
+      let Some(sticker) = pick_sticker(&stickers).await else {
+         return;
+      };
+      let url = sticker_link(
+         sticker.id,
+         format(sticker.format),
+         picture_size(options.size),
+      );
+      if tag == OPEN {
+         if open_url(&url).is_err() {
+            toast("Couldn't open the sticker link");
          }
-         None => toast("This message has no stickers"),
+      } else {
+         copy(&url);
+         if options.toast {
+            toast("Link copied!");
+         }
       }
-   }
-}
-
-#[cfg(test)]
-mod tests {
-   use super::*;
-
-   #[test]
-   fn sized_picture_links_keep_animation_and_use_lossless_media() {
-      for (kind, ext) in [
-         (StickerFormat::Png, "png"),
-         (StickerFormat::Apng, "png"),
-         (StickerFormat::Gif, "gif"),
-      ] {
-         assert_eq!(
-            sticker_link(42, kind, Some(320)),
-            format!("https://media.discordapp.net/stickers/42.{ext}?size=512&lossless=true&animated=true"),
-         );
-      }
-   }
-
-   #[test]
-   fn plain_picture_links_and_lottie_keep_their_canonical_urls() {
-      assert_eq!(
-         sticker_link(42, StickerFormat::Gif, None),
-         "https://media.discordapp.net/stickers/42.gif"
-      );
-      assert_eq!(
-         sticker_link(42, StickerFormat::Lottie, Some(512)),
-         "https://discord.com/stickers/42.json"
-      );
    }
 }

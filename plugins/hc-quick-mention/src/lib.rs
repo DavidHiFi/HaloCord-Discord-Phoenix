@@ -2,15 +2,20 @@ use std::cell::RefCell;
 
 use sunbird::plugin::{
    entities::Message,
+   types::Icon,
    ui::{
       Action,
       Choice,
       MessageAction,
       add_message_action,
+      composer,
+      current_place,
       insert_composer,
       toast,
    },
 };
+
+mod logic;
 
 #[derive(sunbird_sdk::Settings)]
 struct Options {
@@ -46,7 +51,7 @@ fn add_row(label: String) -> Result<(), String> {
    let row = MessageAction {
       row:         Choice {
          label,
-         icon: None,
+         icon: Some(Icon::Mana("At".to_owned())),
          danger: false,
       },
       priority:    0,
@@ -58,6 +63,19 @@ fn add_row(label: String) -> Result<(), String> {
    Ok(())
 }
 
+fn mention_target(message: &Message, include_bots: bool) -> Option<u64> {
+   let author = message.author()?;
+   let id = logic::mention_target(
+      message.channel(),
+      current_place().channel,
+      author.id(),
+      author.bot(),
+      include_bots,
+   )?;
+   // Search and other panels can offer menus outside the open message box.
+   composer().map(|_| id)
+}
+
 struct QuickMention;
 
 #[sunbird_sdk::plugin(
@@ -65,7 +83,7 @@ struct QuickMention;
    settings: Options,
    grants: [],
    description: "Adds Quick Mention to messages, typing the author's mention into your message box",
-   version: "0.1.0",
+   version: "0.1.1",
    author: "DavidHiFi",
 )]
 impl Plugin for QuickMention {
@@ -80,17 +98,16 @@ impl Plugin for QuickMention {
    }
 
    fn action_visible(_tag: u32, message: &Message) -> bool {
-      message
-         .author()
-         .is_some_and(|author| author.id().is_some() && (Options::load().bots || !author.bot()))
+      mention_target(message, Options::load().bots).is_some()
    }
 
    async fn message_action(_tag: u32, _child: Option<u32>, message: &Message) {
-      let Some(id) = message.author().and_then(|author| author.id()) else {
-         toast("No author on this message");
+      let options = Options::load();
+      let Some(id) = mention_target(message, options.bots) else {
+         toast("Quick Mention isn't available for this message");
          return;
       };
-      let text = hcs_logic::mention_insert(id, Options::load().space);
+      let text = hcs_logic::mention_insert(id, options.space);
       if let Err(err) = insert_composer(&text) {
          toast(&format!("Quick Mention: {}", err.name()));
       }

@@ -1,6 +1,45 @@
 //! How Character Counter counts the message box and words its label, with no
 //! Sunbird calls, so it tests on the host.
 
+pub const STANDARD: usize = 2000;
+pub const NITRO: usize = 4000;
+
+/// A cached account limit, with one request in flight and a cooldown after failure.
+#[derive(Default)]
+pub struct AccountLimit {
+   has_nitro:  bool,
+   pending:    bool,
+   refresh_at: u64,
+}
+
+impl AccountLimit {
+   #[must_use]
+   pub fn max(&self) -> usize {
+      if self.has_nitro { NITRO } else { STANDARD }
+   }
+
+   pub fn start_refresh(&mut self, now: u64) -> bool {
+      if self.pending || now < self.refresh_at {
+         return false;
+      }
+      self.pending = true;
+      true
+   }
+
+   /// Records the reply and reports whether the limit changed.
+   pub fn finish_refresh(&mut self, now: u64, has_nitro: Option<bool>) -> bool {
+      let previous = self.has_nitro;
+      self.pending = false;
+      self.refresh_at = now.saturating_add(if let Some(has_nitro) = has_nitro {
+         self.has_nitro = has_nitro;
+         5 * 60 * 1000
+      } else {
+         30 * 1000
+      });
+      previous != self.has_nitro
+   }
+}
+
 /// How full the message is, which picks the counter's look.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Tier {
@@ -149,6 +188,27 @@ mod tests {
 
       assert_eq!(label(used, selected, 2000, FULL), "2/2002/2000");
       assert_eq!(tier(used, 2000, 75.0, 90.0), Tier::Full);
+   }
+
+   #[test]
+   fn account_limit_deduplicates_requests_and_keeps_the_last_good_limit() {
+      let mut account = AccountLimit::default();
+      assert_eq!(account.max(), STANDARD);
+      assert!(account.start_refresh(0));
+      assert!(!account.start_refresh(1));
+      assert!(account.finish_refresh(1, Some(true)));
+      assert_eq!(account.max(), NITRO);
+      assert_eq!(AccountLimit::default().max(), STANDARD);
+      assert!(!account.start_refresh(300_000));
+      assert!(account.start_refresh(300_001));
+      assert!(!account.finish_refresh(300_002, None));
+      assert_eq!(account.max(), NITRO);
+      assert!(!account.start_refresh(330_001));
+      assert!(account.start_refresh(330_002));
+      assert!(account.finish_refresh(330_003, Some(false)));
+      assert_eq!(account.max(), STANDARD);
+      assert!(account.start_refresh(630_003));
+      assert!(!account.finish_refresh(630_004, Some(false)));
    }
 
    #[test]

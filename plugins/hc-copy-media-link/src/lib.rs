@@ -3,9 +3,10 @@ mod logic;
 use std::cell::RefCell;
 
 use hcs_logic::Separator;
-use logic::standalone_link;
+use logic::{push_media_link, standalone_link};
 use sunbird::plugin::{
    entities::Message,
+   types::Icon,
    ui::{
       Action,
       Choice,
@@ -84,7 +85,7 @@ fn add_row(tag: u32, label: String) -> Result<Action, String> {
    let row = MessageAction {
       row:         Choice {
          label,
-         icon: None,
+         icon: Some(Icon::Mana("link".to_owned())),
          danger: false,
       },
       priority:    0,
@@ -97,22 +98,12 @@ fn add_row(tag: u32, label: String) -> Result<Action, String> {
 fn links(message: &Message, options: &Options) -> Vec<String> {
    let mut links = Vec::new();
    for attachment in message.attachments() {
-      let link = if options.proxy {
-         attachment.proxy_url().or_else(|| attachment.url())
-      } else {
-         attachment.url().or_else(|| attachment.proxy_url())
-      };
-      links.extend(link);
+      push_media_link(&mut links, options.proxy, || attachment.url(), || attachment.proxy_url());
    }
    if options.embeds {
       for embed in message.embeds() {
          for media in [embed.image(), embed.video(), embed.thumbnail()].into_iter().flatten() {
-            let link = if options.proxy {
-               media.proxy_url().or_else(|| media.url())
-            } else {
-               media.url().or_else(|| media.proxy_url())
-            };
-            links.extend(link);
+            push_media_link(&mut links, options.proxy, || media.url(), || media.proxy_url());
          }
       }
    }
@@ -126,7 +117,7 @@ struct CopyMediaLink;
    settings: Options,
    grants: [],
    description: "Copies media links and standalone web links from messages",
-   version: "0.1.1",
+   version: "0.1.2",
    author: "DavidHiFi",
 )]
 impl Plugin for CopyMediaLink {

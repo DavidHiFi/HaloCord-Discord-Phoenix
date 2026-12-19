@@ -1,14 +1,24 @@
 mod logic;
 
-use std::cell::RefCell;
+use std::{
+   cell::RefCell,
+   collections::HashMap,
+};
 
 use exports::sunbird::plugin::ui_handler;
 use logic::{
+   AccountLimit,
+   NITRO,
+   STANDARD,
    Shape,
    Tier,
 };
 use sunbird::plugin::{
    discord::get,
+   host::{
+      current_user,
+      now,
+   },
    json::Value,
    log::{
       Level,
@@ -35,10 +45,6 @@ use sunbird::plugin::{
 };
 use sunbird_sdk::Slot;
 
-/// Discord's limit without Nitro, and with full Nitro.
-const STANDARD: usize = 2000;
-const NITRO: usize = 4000;
-
 #[derive(Clone, Copy, PartialEq, Eq, sunbird_sdk::Choice)]
 enum Limit {
    #[choice(value = "auto", label = "Match my account (4000 with Nitro)")]
@@ -47,6 +53,12 @@ enum Limit {
    Standard,
    #[choice(value = "4000", label = "4000")]
    Nitro,
+}
+
+impl Limit {
+   fn account(self) -> Option<u64> {
+      if self == Self::Auto { current_user() } else { None }
+   }
 }
 
 #[derive(sunbird_sdk::Settings)]
@@ -128,88 +140,139 @@ impl Options {
 
 #[derive(Default)]
 struct State {
-   _hook: Option<ComposerHook>,
-   shown: Option<(Node, Mounted)>,
-   last:  Option<ComposerText>,
-   nitro: Option<bool>,
+   _hook:  Option<ComposerHook>,
+   shown:  Option<(Node, Mounted, Display)>,
+   limits: HashMap<u64, AccountLimit>,
+}
+
+#[derive(PartialEq, Eq)]
+struct Display {
+   label: String,
+   tier:  Tier,
 }
 
 thread_local! {
    static STATE: RefCell<State> = RefCell::new(State::default());
 }
 
-async fn has_nitro() -> bool {
-   if let Some(known) = STATE.with_borrow(|state| state.nitro) {
-      return known;
+async fn fetch_nitro(user: u64) -> Option<bool> {
+   let response = get("/users/@me".to_owned()).await.ok()?;
+   if !(200..300).contains(&response.status) {
+      return None;
    }
-   let nitro = match get("/users/@me".to_owned()).await {
-      Ok(response) if (200..300).contains(&response.status) => Value::parse(&response.body)
-         .and_then(|me| me.get("premium_type")?.unsigned())
-         .is_some_and(|kind| kind == 2),
-      _ => return false,
-   };
-   STATE.with_borrow_mut(|state| state.nitro = Some(nitro));
-   nitro
+   let me = Value::parse(&response.body)?;
+   if me.get("id")?.unsigned()? != user {
+      return None;
+   }
+   match me.get("premium_type") {
+      Some(kind) => Some(kind.unsigned()? == 2),
+      None => Some(false),
+   }
 }
 
-async fn max(options: &Options) -> usize {
+fn max(options: &Options, user: Option<u64>) -> usize {
    match options.limit {
       Limit::Standard => STANDARD,
       Limit::Nitro => NITRO,
-      Limit::Auto if has_nitro().await => NITRO,
-      Limit::Auto => STANDARD,
+      Limit::Auto => STATE.with_borrow(|state| {
+         user.and_then(|user| state.limits.get(&user))
+            .map_or(STANDARD, AccountLimit::max)
+      }),
    }
 }
 
-/// Draws the counter for `box_text`, or takes it away when there is nothing to show.
-async fn show(box_text: Option<ComposerText>) {
+async fn refresh() {
    let options = Options::load();
-   let text = box_text.as_ref().map_or("", |shown| shown.text.as_str());
-   let count = logic::count(text);
-   if count == 0 && options.hide_when_empty {
-      STATE.with_borrow_mut(|state| state.shown = None);
+   let box_text = composer();
+   let user = options.limit.account();
+   show(box_text.as_ref(), &options, max(&options, user));
+
+   let visible = box_text.as_ref().is_some_and(|draft| {
+      !draft.text.is_empty() || !options.hide_when_empty
+   });
+   let Some(user) = user.filter(|_| visible) else {
+      return;
+   };
+   let request_due = STATE.with_borrow_mut(|state| {
+      state.limits.entry(user).or_default().start_refresh(now())
+   });
+   if !request_due {
       return;
    }
-   let max = max(&options).await;
-   let selected = box_text
-      .as_ref()
-      .map_or(0, |shown| logic::selected(&shown.text, shown.start, shown.end));
+
+   let has_nitro = fetch_nitro(user).await;
+   let needs_redraw = STATE.with_borrow_mut(|state| {
+      let limit_changed = state.limits.entry(user).or_default().finish_refresh(now(), has_nitro);
+      limit_changed || state.shown.is_none()
+   });
+   if needs_redraw && current_user() == Some(user) {
+      // Typing, navigation and settings can all change while the request is in flight.
+      let options = Options::load();
+      if options.limit == Limit::Auto {
+         show(composer().as_ref(), &options, max(&options, Some(user)));
+      }
+   }
+}
+
+fn show(box_text: Option<&ComposerText>, options: &Options, max: usize) {
+   let Some(box_text) = box_text.filter(|text| !text.text.is_empty() || !options.hide_when_empty)
+   else {
+      STATE.with_borrow_mut(|state| state.shown = None);
+      return;
+   };
+   let count = logic::count(&box_text.text);
+   let selected = if options.show_selected {
+      logic::selected(&box_text.text, box_text.start, box_text.end)
+   } else {
+      0
+   };
    let tier = if options.color_effects {
       logic::tier(count, max, options.near_at, options.full_at)
    } else {
       Tier::Calm
    };
-   let button = Component::Button(Button {
-      label:    logic::label(count, selected, max, options.shape()),
-      icon:     None,
-      style:    if tier == Tier::Full {
-         ButtonStyle::Danger
-      } else {
-         ButtonStyle::Ghost
-      },
-      active:   tier == Tier::Near,
-      disabled: false,
-   });
+   let display = Display {
+      label: logic::label(count, selected, max, options.shape()),
+      tier,
+   };
    STATE.with_borrow_mut(|state| {
-      if let Some((node, _)) = &state.shown {
-         let _ = node.update(&button);
+      if state.shown.as_ref().is_some_and(|(_, _, current)| current == &display) {
          return;
+      }
+      let button = Component::Button(Button {
+         label:    display.label.clone(),
+         icon:     None,
+         style:    if tier == Tier::Full {
+            ButtonStyle::Danger
+         } else {
+            ButtonStyle::Ghost
+         },
+         active:   tier == Tier::Near,
+         disabled: false,
+      });
+      if let Some((node, _, current)) = &mut state.shown {
+         if node.update(&button).is_ok() {
+            *current = display;
+            return;
+         }
+         state.shown = None;
       }
       let made = Node::create(0, &button).and_then(|node| {
          let mounted = mount(Slot::ComposerActions.name(), &node)?;
          Ok((node, mounted))
       });
       match made {
-         Ok(shown) => state.shown = Some(shown),
+         Ok((node, mounted)) => state.shown = Some((node, mounted, display)),
          Err(err) => write(Level::Info, &format!("hc-character-counter: no counter: {}", err.name())),
       }
    });
 }
 
-async fn details() {
-   let options = Options::load();
-   let max = max(&options).await;
-   let text = composer().map(|shown| shown.text).unwrap_or_default();
+fn details(options: &Options) {
+   let Some(ComposerText { text, .. }) = composer() else {
+      return;
+   };
+   let max = max(options, options.limit.account());
    let count = logic::count(&text);
    let words = logic::words(&text);
    let room = if count > max {
@@ -227,33 +290,35 @@ struct CharacterCounter;
    settings: Options,
    grants: [messages, discord_read],
    description: "Shows how many characters the message has beside the message box, coloured as it nears the limit",
-   version: "0.1.1",
+   version: "0.1.2",
    author: "DavidHiFi",
 )]
 impl Plugin for CharacterCounter {
    async fn init() -> Result<(), String> {
-      let initial = composer();
-      STATE.with_borrow_mut(|state| {
-         state._hook = Some(hook_composer_changes(0));
-         state.last = initial.clone();
-      });
-      show(initial).await;
+      STATE.with_borrow_mut(|state| state._hook = Some(hook_composer_changes(0)));
+      refresh().await;
       Ok(())
    }
 
-   async fn composer_changed(_tag: u32, composer: ComposerText, _place: Place) {
-      STATE.with_borrow_mut(|state| state.last = Some(composer.clone()));
-      show(Some(composer)).await;
+   async fn composer_changed(_tag: u32, _draft: ComposerText, _place: Place) {
+      // The draw snapshot can be queued behind newer edits or a channel switch.
+      refresh().await;
+   }
+
+   async fn account_switched(_user: u64) {
+      refresh().await;
    }
 
    async fn ui_event(_tag: u32, event: ui_handler::Event, _place: Place) {
-      if matches!(event, ui_handler::Event::Press) && Options::load().press_for_details {
-         details().await;
+      if matches!(event, ui_handler::Event::Press) {
+         let options = Options::load();
+         if options.press_for_details {
+            details(&options);
+         }
       }
    }
 
    async fn setting_changed(_key: OptionsKey, _options: Options) {
-      let last = STATE.with_borrow(|state| state.last.clone());
-      show(last).await;
+      refresh().await;
    }
 }

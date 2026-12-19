@@ -1,16 +1,18 @@
 # Pin DMs (hc-halo-pin-dms)
 
-PinDms for Discord Phoenix. **Pin DM** and **Unpin DM** in a person's menu, a pin after a pinned
-person's name in the DM list (and in member lists), and `/pinned` for links that open each pinned DM.
+**Pin DM** and **Unpin DM** appear in a person's menu. Once you have several pins, use
+**Move pinned DM up** or **Move pinned DM down** to change their order in `/pinned`. The pin
+mark appears after a pinned person's name in the DM list and in member lists.
 
-Phoenix orders its DM list by each DM's last message and has no hook to put DMs first, and changing
-a DM's last message id would mark it unread and ack the wrong message, so pinned DMs are marked and
-listed rather than moved.
+In a DM or group DM, run `/pinned` with `action` set to `pin`, `unpin`, `up` or `down` to change
+that chat's pin. Run `/pinned` without an action to get links to all your pinned chats in order.
+
+The main DM list still follows its usual last-message order. The original plugin's categories and
+sidebar controls require a hook into that list.
 
 ## HaloCord builds and what is proven
 
-Works on stock Sunbird. Loads and runs on Sunbird 0.8.1 with Discord Phoenix
-2.0.100825 on Linux with no plugin errors. Not yet used by a person.
+The initial port loaded on Linux. The new menu and slash-command controls still need a client check.
 
 ## Tests
 

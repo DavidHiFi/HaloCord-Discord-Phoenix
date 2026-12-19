@@ -1,9 +1,8 @@
-//! Pin DMs: Pin DM and Unpin DM in a person's menu, a pin after a pinned person's name in the
-//! DM list, and `/pinned` for links that open each pinned DM.
+//! Pin DMs: pin, unpin and reorder DMs in a person's menu. `/pinned` lists the links in pin
+//! order and can change the pin for the open DM or group DM.
 //!
-//! Phoenix orders its DM list by each DM's last message and has no hook to put DMs first, and
-//! changing a DM's last message id would mark it unread and ack the wrong message, so pinned DMs
-//! are marked and listed rather than moved.
+//! The main DM list follows Discord's last-message order. The plugin stores its own pin order
+//! and leaves channel read state intact.
 mod logic;
 
 use std::{
@@ -11,12 +10,18 @@ use std::{
    collections::HashMap,
 };
 
-use logic::Entry;
+use logic::{
+   Entry,
+   PinAction,
+};
 use sunbird::plugin::{
    commands::{
       Argument,
       Command,
       Outcome,
+      Parameter,
+      ParameterKind,
+      Value,
       declare,
    },
    gateway::{
@@ -73,7 +78,7 @@ struct Options {
    #[setting(
       key = "pinnedCommand",
       title = "/pinned command",
-      description = "/pinned lists your pinned DMs with a link that opens each one",
+      description = "/pinned lists links and lets you pin, unpin or reorder DMs and group DMs",
       default = true
    )]
    command: bool,
@@ -84,11 +89,24 @@ const UNPIN: u32 = 2;
 const DRAW: u32 = 3;
 const PINNED: u32 = 4;
 const CHANNELS: u32 = 5;
+const MOVE_UP: u32 = 6;
+const MOVE_DOWN: u32 = 7;
+
+const MENU_ROWS: [(u32, &str, PinAction); 4] = [
+   (PIN, "Pin DM", PinAction::Pin),
+   (UNPIN, "Unpin DM", PinAction::Unpin),
+   (MOVE_UP, "Move pinned DM up", PinAction::Up),
+   (MOVE_DOWN, "Move pinned DM down", PinAction::Down),
+];
+
+fn action_for_menu_tag(tag: u32) -> Option<PinAction> {
+   MENU_ROWS.iter().find_map(|&(id, _, action)| (id == tag).then_some(action))
+}
 
 #[derive(Default)]
 struct State {
    account:   Option<u64>,
-   /// Pinned DM channel ids, first pinned first.
+   /// Pinned DM channel IDs in the order shown by `/pinned`.
    pins:      Vec<u64>,
    /// The one-to-one DM channel with each person, from Discord's cache.
    dm_of:     HashMap<u64, u64>,
@@ -138,20 +156,12 @@ fn load_pins(account: Option<u64>) -> Vec<u64> {
       .unwrap_or_default()
 }
 
-fn save_pins() {
-   let saved = STATE.with_borrow(|state| {
-      let account = state.account?;
-      Some(storage::set(&logic::key(account), &logic::pins_json(&state.pins)))
-   });
-   if let Some(Err(err)) = saved {
-      log(&format!("could not save the pins: {err:?}"));
-      toast("Could not save your pins");
-   }
-}
-
 async fn reload() {
    let account = current_user();
    let dm_of = cached_dms().await;
+   if current_user() != account {
+      return;
+   }
    STATE.with_borrow_mut(|state| {
       state.account = account;
       state.pins = load_pins(account);
@@ -185,7 +195,7 @@ fn sync(options: &Options) {
       state.command = None;
    });
    let mut rows = Vec::new();
-   for (tag, label) in [(PIN, "Pin DM"), (UNPIN, "Unpin DM")] {
+   for (tag, label, _) in MENU_ROWS {
       match add_menu_action(tag, MenuTarget::User, &row(label)) {
          Ok(action) => rows.push(action),
          Err(err) => log(&format!("{label}: {}", err.name())),
@@ -195,9 +205,17 @@ fn sync(options: &Options) {
       decorate(DRAW, Decoration::MemberName.name(), 0).map_err(|err| log(&format!("mark: {}", err.name()))).ok()
    });
    let command = options.command.then(|| {
-      declare(PINNED, "pinned", "Lists your pinned DMs with a link to each", None, &[])
-         .map_err(|err| log(&format!("/pinned: {err:?}")))
-         .ok()
+      let action = Parameter {
+         name: "action".to_owned(),
+         description: "Pin, unpin, up or down for this DM. Leave blank to list pins.".to_owned(),
+         kind: ParameterKind::Text,
+         required: false,
+      };
+      declare(
+         PINNED, "pinned", "Lists your pinned DMs or changes the pin for this DM", None, &[action],
+      )
+      .map_err(|err| log(&format!("/pinned: {err:?}")))
+      .ok()
    });
    STATE.with_borrow_mut(|state| {
       state.rows = rows;
@@ -207,32 +225,66 @@ fn sync(options: &Options) {
 }
 
 /// The DM channel with `user`, looking in Discord's cache again when it was not known.
-async fn dm_with(user: u64) -> Option<u64> {
+async fn dm_with(user: u64, account: u64) -> Option<u64> {
    if let Some(channel) = STATE.with_borrow(|state| state.dm_of.get(&user).copied()) {
       return Some(channel);
    }
    let dm_of = cached_dms().await;
+   if current_user() != Some(account) {
+      return None;
+   }
    let channel = dm_of.get(&user).copied();
    STATE.with_borrow_mut(|state| state.dm_of = dm_of);
    channel
 }
 
-async fn set_pinned(user: u64, pinned: bool) {
-   let Some(channel) = dm_with(user).await else {
-      toast("You have no DM with them to pin");
-      return;
+/// Writes a new order before publishing it to the menus and decorator.
+fn change_pin(account: u64, channel: u64, user: Option<u64>, action: PinAction) -> &'static str {
+   let Some(mut pins) = STATE.with_borrow(|state| {
+      (state.account == Some(account) && current_user() == Some(account)).then(|| state.pins.clone())
+   }) else {
+      return "Your account changed. Try again.";
    };
-   let changed = STATE.with_borrow_mut(|state| {
-      if state.account.is_none() {
-         state.account = current_user();
-      }
-      if pinned { logic::pin(&mut state.pins, channel) } else { logic::unpin(&mut state.pins, channel) }
-   });
-   if changed {
-      save_pins();
-      redraw(Some(user));
-      toast(if pinned { "DM pinned" } else { "DM unpinned" });
+   if !action.apply(&mut pins, channel) {
+      return match action {
+         PinAction::Pin => "This DM is already pinned.",
+         PinAction::Unpin => "This DM is already unpinned.",
+         PinAction::Up | PinAction::Down => "This DM cannot move any further in that direction.",
+      };
    }
+   if let Err(err) = storage::set(&logic::key(account), &logic::pins_json(&pins)) {
+      log(&format!("could not save the pins: {err:?}"));
+      return "Could not save your pins.";
+   }
+   STATE.with_borrow_mut(|state| state.pins = pins);
+   if matches!(action, PinAction::Pin | PinAction::Unpin) && user.is_some() {
+      redraw(user);
+   }
+   match action {
+      PinAction::Pin => "DM pinned",
+      PinAction::Unpin => "DM unpinned",
+      PinAction::Up => "Pinned DM moved up",
+      PinAction::Down => "Pinned DM moved down",
+   }
+}
+
+/// A group DM has no single recipient to look up in the user's menu.
+async fn change_open_dm(place: Place, action: PinAction) -> &'static str {
+   let Some(account) = current_user() else { return "Sign in to change your pins." };
+   let Some(channel) = place.channel else { return "Open a DM or group DM to change its pin." };
+   let query = "SELECT json_extract(CAST(v AS TEXT), '$.type'), \
+                CAST(json_extract(CAST(v AS TEXT), '$.recipient_ids[0]') AS TEXT) \
+                FROM channels WHERE k = ?1";
+   let Ok(result) = sql(query.to_owned(), vec![format!("{channel:020}")]).await else {
+      return "Could not look up this DM.";
+   };
+   let row = result.rows.first();
+   let kind = cell_u64(row.and_then(|row| row.first()));
+   if !logic::is_dm(kind) {
+      return "Open a DM or group DM to change its pin.";
+   }
+   let user = if kind == Some(1) { cell_u64(row.and_then(|row| row.get(1))) } else { None };
+   change_pin(account, channel, user, action)
 }
 
 /// Pinned DMs with who or what each is, for `/pinned`.
@@ -242,7 +294,7 @@ async fn entries() -> Vec<Entry> {
    let query = "SELECT json_extract(CAST(v AS TEXT), '$.id'), json_extract(CAST(v AS TEXT), '$.type'), \
                 CAST(json_extract(CAST(v AS TEXT), '$.recipient_ids[0]') AS TEXT), \
                 json_extract(CAST(v AS TEXT), '$.name') FROM channels \
-                WHERE json_extract(CAST(v AS TEXT), '$.id') IN (SELECT value FROM json_each(?1))";
+                WHERE CAST(json_extract(CAST(v AS TEXT), '$.id') AS TEXT) IN (SELECT value FROM json_each(?1))";
    let rows = sql(query.to_owned(), vec![list]).await.map(|rows| rows.rows).unwrap_or_default();
    pins
       .into_iter()
@@ -264,8 +316,8 @@ struct PinDms;
    platform: "desktop",
    settings: Options,
    grants: [gateway],
-   description: "Pin DM and Unpin DM in a person's menu, a pin after pinned DMs' names, and /pinned to open them",
-   version: "0.1.0",
+   description: "Pin and reorder DMs and group DMs, and use /pinned to open them",
+   version: "0.2.0",
    author: "Halo",
 )]
 impl Plugin for PinDms {
@@ -310,18 +362,36 @@ impl Plugin for PinDms {
    }
 
    fn menu_action_visible(tag: u32, _target: MenuTarget, user: u64) -> bool {
+      let Some(action) = action_for_menu_tag(tag) else { return false };
       STATE.with_borrow(|state| {
          let Some(channel) = state.dm_of.get(&user) else { return false };
-         let pinned = state.pins.contains(channel);
-         if tag == PIN { !pinned } else { pinned }
+         action.available(&state.pins, *channel)
       })
    }
 
    async fn menu_action(tag: u32, _child: Option<u32>, _target: MenuTarget, user: u64) {
-      set_pinned(user, tag == PIN).await;
+      let (Some(action), Some(account)) = (action_for_menu_tag(tag), current_user()) else { return };
+      let Some(channel) = dm_with(user, account).await else {
+         toast("You have no DM with them to pin");
+         return;
+      };
+      toast(change_pin(account, channel, Some(user), action));
    }
 
-   async fn command_with(_tag: u32, _arguments: Vec<Argument>, _place: Place) -> Outcome {
-      Outcome::Reply(logic::reply(&entries().await))
+   async fn command_with(_tag: u32, arguments: Vec<Argument>, place: Place) -> Outcome {
+      let result = match arguments.first() {
+         None => logic::reply(&entries().await),
+         Some(argument) => {
+            let action = match &argument.value {
+               Value::Text(action) => PinAction::parse(action),
+               _ => None,
+            };
+            match action {
+               Some(action) => change_open_dm(place, action).await.to_owned(),
+               None => "Choose pin, unpin, up or down. Leave action blank to list pins.".to_owned(),
+            }
+         },
+      };
+      Outcome::Reply(result)
    }
 }

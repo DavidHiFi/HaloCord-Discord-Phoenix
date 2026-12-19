@@ -48,6 +48,56 @@ pub fn unpin(pins: &mut Vec<u64>, channel: u64) -> bool {
    pins.len() != before
 }
 
+#[derive(Clone, Copy)]
+pub enum PinAction {
+   Pin,
+   Unpin,
+   Up,
+   Down,
+}
+
+impl PinAction {
+   #[must_use]
+   pub fn parse(action: &str) -> Option<Self> {
+      match action.trim().to_ascii_lowercase().as_str() {
+         "pin" => Some(Self::Pin),
+         "unpin" => Some(Self::Unpin),
+         "up" => Some(Self::Up),
+         "down" => Some(Self::Down),
+         _ => None,
+      }
+   }
+
+   #[must_use]
+   pub fn available(self, pins: &[u64], channel: u64) -> bool {
+      let index = pins.iter().position(|&id| id == channel);
+      match self {
+         Self::Pin => index.is_none(),
+         Self::Unpin => index.is_some(),
+         Self::Up => index.is_some_and(|index| index > 0),
+         Self::Down => index.is_some_and(|index| index + 1 < pins.len()),
+      }
+   }
+
+   pub fn apply(self, pins: &mut Vec<u64>, channel: u64) -> bool {
+      let direction = match self {
+         Self::Pin => return pin(pins, channel),
+         Self::Unpin => return unpin(pins, channel),
+         Self::Up => -1,
+         Self::Down => 1,
+      };
+      let Some(index) = pins.iter().position(|&id| id == channel) else { return false };
+      let Some(next) = index.checked_add_signed(direction).filter(|&next| next < pins.len()) else { return false };
+      pins.swap(index, next);
+      true
+   }
+}
+
+#[must_use]
+pub fn is_dm(kind: Option<u64>) -> bool {
+   matches!(kind, Some(1 | 3))
+}
+
 /// What `/pinned` knows of one pinned DM.
 pub struct Entry {
    pub channel: u64,
@@ -99,6 +149,43 @@ mod tests {
       assert!(unpin(&mut pins, 2));
       assert!(!unpin(&mut pins, 9));
       assert_eq!(pins, vec![1, 3]);
+   }
+
+   #[test]
+   fn manual_order_moves_one_place_and_persists() {
+      let mut pins = vec![11, 22, 33];
+      assert!(!PinAction::Up.available(&pins, 11));
+      assert!(!PinAction::Up.apply(&mut pins, 11));
+      assert!(!PinAction::Down.available(&pins, 33));
+      assert!(!PinAction::Down.apply(&mut pins, 33));
+      assert!(!PinAction::Up.apply(&mut pins, 44));
+      assert!(PinAction::Up.available(&pins, 22));
+      assert!(PinAction::Up.apply(&mut pins, 22));
+      assert_eq!(pins, vec![22, 11, 33]);
+      assert!(PinAction::Down.available(&pins, 11));
+      assert!(PinAction::Down.apply(&mut pins, 11));
+      assert_eq!(parse_pins(&pins_json(&pins)), vec![22, 33, 11]);
+   }
+
+   #[test]
+   fn command_can_pin_and_unpin_a_group_dm() {
+      assert!(is_dm(Some(1)));
+      assert!(is_dm(Some(3)));
+      assert!(!is_dm(Some(0)));
+      assert!(!is_dm(Some(2)));
+      assert!(!is_dm(None));
+
+      let mut pins = vec![11];
+      let pin_group = PinAction::parse(" Pin ").unwrap();
+      assert!(pin_group.available(&pins, 22));
+      assert!(pin_group.apply(&mut pins, 22));
+      assert!(!pin_group.available(&pins, 22));
+      assert!(!pin_group.apply(&mut pins, 22));
+      let unpin_group = PinAction::parse("unpin").unwrap();
+      assert!(unpin_group.available(&pins, 22));
+      assert!(unpin_group.apply(&mut pins, 22));
+      assert_eq!(pins, vec![11]);
+      assert!(PinAction::parse("remove").is_none());
    }
 
    #[test]
