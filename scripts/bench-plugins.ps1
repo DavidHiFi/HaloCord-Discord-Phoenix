@@ -16,6 +16,8 @@ timings include settling the plugin work. Send measures the synchronous hook.
 Run both revisions under the same load, toolchain, Cargo profile and catalogue.
 Use -IncludeCachedDm to repeat the plugin workload with a synthetic private
 channel and notification settings tables. No real Discord data is read.
+Use -IncludeWarmStart to time another process after the initial compile.
+Only the Wasm code cache from that run is carried across.
 .EXAMPLE
 python 'H:/System Configuration/agent-tools/LoadGate/heavy.py' run --wait 60 --reason 'HaloCord plugin benchmark' -- pwsh -NoProfile -File '.\scripts\bench-plugins.ps1'
 #>
@@ -34,7 +36,8 @@ param(
     [ValidateRange(101, 5000)] [int] $PluginCount = 5000,
     [string] $ExcludePlugins = '',
     [switch] $RequireCleanLoad,
-    [switch] $IncludeCachedDm
+    [switch] $IncludeCachedDm,
+    [switch] $IncludeWarmStart
 )
 
 $ErrorActionPreference = 'Stop'
@@ -115,6 +118,9 @@ $harness = Join-Path $source 'crates/plugin-harness/src'
 $sessionPath = Join-Path $harness 'session.rs'
 $session = Get-Content -LiteralPath $sessionPath -Raw -Encoding utf8
 $session = $session.Replace("`r`n", "`n")
+$sessionRoot = 'let files = env::temp_dir().join(format!("halocord-harness-{}", std::process::id()));'
+if (!$session.Contains($sessionRoot)) { throw 'Cannot locate the disposable session directory.' }
+$session = $session.Replace($sessionRoot, 'let files = env::temp_dir().join("benchmark");')
 $header = '   fn open(paths: &Paths, host: Host, bundled: Vec<(String, Vec<u8>)>) -> Result<Self, Error> {'
 $cache = '      fs::write(store.join("cache.sqlite"), []).map_err(made)?;'
 $toggle = '      session.turn(true)?;'
@@ -210,6 +216,7 @@ $profileDirectory = if ($Profile -eq 'dev') { 'debug' } else { $Profile }
 $exe = Join-Path $target "$profileDirectory/hc-plugin-bench.exe"
 $provenance.benchmark_exe_sha256 = (Get-FileHash -LiteralPath $exe).Hash
 $workloads = @('empty', 'plugins')
+if ($IncludeWarmStart) { $workloads += 'plugins-warm' }
 if ($IncludeCachedDm) { $workloads += 'plugins-cached-dm' }
 for ($run = 1; $run -le $Runs; $run++) {
     foreach ($workload in $workloads) {
@@ -220,8 +227,18 @@ for ($run = 1; $run -le $Runs; $run++) {
         $start.WorkingDirectory = $OutputDirectory
         $start.RedirectStandardOutput = $true
         $start.RedirectStandardError = $true
-        $start.Environment['TEMP'] = $profiles
-        $start.Environment['TMP'] = $profiles
+        $profileRoot = Join-Path $profiles "$run-$workload"
+        $null = New-Item -ItemType Directory -Path $profileRoot
+        if ($workload -eq 'plugins-warm') {
+            $compiled = Join-Path $profiles "$run-plugins/benchmark/halocord/cache/wasm"
+            if (!(Get-ChildItem -LiteralPath $compiled -File -Recurse | Select-Object -First 1)) {
+                throw 'The preceding run produced no compiled plugins.'
+            }
+            $destination = New-Item -ItemType Directory -Path "$profileRoot/benchmark/halocord/cache"
+            Copy-Item -LiteralPath $compiled -Destination $destination.FullName -Recurse
+        }
+        $start.Environment['TEMP'] = $profileRoot
+        $start.Environment['TMP'] = $profileRoot
         [void]$start.Environment.Remove('HC_BENCH_DM')
         if ($workload -eq 'plugins-cached-dm') { $start.Environment['HC_BENCH_DM'] = '1' }
         foreach ($value in $dllAsset, $eventAsset, $argument, [string]$Samples) {
