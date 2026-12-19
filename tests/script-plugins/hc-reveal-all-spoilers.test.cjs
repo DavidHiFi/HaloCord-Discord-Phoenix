@@ -116,3 +116,62 @@ t("double-click is opt-in, targets only its row, respects the attachment setting
   schema.doubleClick.onChange();
   assert.strictEqual(taps.size, 0);
 });
+
+
+t("Ctrl-click shortcuts are independent and opt-in, and only act on a message with spoilers", async () => {
+  const handlers = new Map();
+  const updates = [];
+  const queried = [];
+  let schema;
+  let values;
+  const phoenix = {
+    gateway: {},
+    settings: { define(spec) {
+      schema = spec;
+      values = Object.fromEntries(Object.entries(spec).map(([key, entry]) => [key, entry.default]));
+      return values;
+    } },
+    ui: {
+      addMessageAction: () => () => {},
+      toast: () => {},
+      onEvent(name, handler) {
+        assert.strictEqual(handlers.has(name), false);
+        handlers.set(name, handler);
+        return () => handlers.delete(name);
+      },
+    },
+    messages: { updateLocal: (patch) => { updates.push(patch); return true; } },
+    discord: { onResponse: () => {} },
+    stores: { sql: async (_, ...keys) => {
+      queried.push(keys);
+      return [{ v: JSON.stringify(hidden) }, { v: JSON.stringify({ ...hidden, id: "4", channel_id: "8" }) }];
+    } },
+  };
+  vm.runInNewContext(fs.readFileSync(FILE, "utf8"), { phoenix });
+  assert.strictEqual(handlers.size, 0);
+  values.ctrlClickSpoiler = true;
+  schema.ctrlClickSpoiler.onChange();
+  schema.ctrlClickSpoiler.onChange();
+  assert.deepStrictEqual([...handlers.keys()], ["spoilerCtrlClick"]);
+
+  const exact = handlers.get("spoilerCtrlClick");
+  assert.strictEqual(exact({ message: plain, shiftKey: true }), false);
+  assert.strictEqual(exact({ message: hidden, shiftKey: false }), true);
+  assert.deepStrictEqual(updates.map(({ id }) => id), ["1"]);
+  assert.deepStrictEqual(queried, []);
+
+  values.ctrlClickRow = true;
+  schema.ctrlClickRow.onChange();
+  values.ctrlClickSpoiler = false;
+  schema.ctrlClickSpoiler.onChange();
+  assert.deepStrictEqual([...handlers.keys()], ["rowCtrlClick"]);
+  const row = handlers.get("rowCtrlClick");
+  assert.strictEqual(row({ message: null }), false);
+  assert.strictEqual(row({ message: hidden, shiftKey: true }), true);
+  await new Promise(setImmediate);
+  assert.deepStrictEqual(queried, [["00000000000000000009:", "00000000000000000009;"]]);
+  assert.deepStrictEqual(updates.map(({ id }) => id), ["1", "1"]);
+  values.ctrlClickRow = false;
+  schema.ctrlClickRow.onChange();
+  assert.strictEqual(handlers.size, 0);
+});

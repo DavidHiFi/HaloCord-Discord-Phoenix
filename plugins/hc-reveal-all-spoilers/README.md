@@ -12,7 +12,7 @@ Copy `hc-reveal-all-spoilers.js` into HaloCord's plugin folder (`%LOCALAPPDATA%\
 
 Open a message's menu and pick Reveal Spoilers to uncover that message. Reveal Spoilers in Chat is available from any message in the chat and checks its newest 500 cached messages.
 
-On desktop, turn on the double-click shortcut to reveal spoilers by double-clicking a message.
+The desktop shortcuts start off. Ctrl-click a supported add-on's hidden spoiler to reveal the message's spoilers. For regular Discord messages, turn on the row shortcut and Ctrl-click anywhere on a message with spoilers. Add Shift to reveal spoilers in the chat. The modifier is Command on macOS.
 
 ## Settings
 
@@ -21,10 +21,12 @@ On desktop, turn on the double-click shortcut to reveal spoilers by double-click
 | Menu row name | Reveal Spoilers | What the row on the message menu says. |
 | Reveal images and files too | on | Also uncovers attachments marked as spoilers. |
 | Reveal all spoilers automatically | off | Reveal spoilers as chat messages load, arrive or are edited. Reopen a chat already on screen. |
+| Ctrl-click a spoiler to reveal more | off | Starts on hidden text spoilers drawn by supported add-ons. |
+| Ctrl-click anywhere on a message with spoilers | off | Starts on the desktop message row, including regular Discord messages. |
 | Double-click a message to reveal spoilers | off | Reveal that message's spoilers on desktop. |
 
 Nothing is sent to Discord. Reloading the channel brings the spoilers back.
 
 ## What differs from Vencord
 
-The original Ctrl-click and Ctrl+Shift-click gestures require a spoiler-specific click event with modifier keys. The HaloCord script host exposes a desktop message double-click without those details. Automatic reveal covers chat messages. Spoilers in profiles and popouts are outside the message hooks.
+The Ctrl-click shortcuts require a HaloCord build with the new desktop click events. Regular Discord spoiler elements and attachments use the row shortcut. Automatic reveal covers chat messages. Spoilers in profiles and popouts are outside the message hooks.

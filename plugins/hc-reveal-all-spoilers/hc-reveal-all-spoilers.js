@@ -1,10 +1,9 @@
-// @description Reveal spoilers from the message menu, with an optional double-click shortcut and automatic reveal. Only this device changes.
-// @version 0.3.1
+// @description Reveal spoilers from the message menu, with optional click shortcuts and automatic reveal. Only this device changes.
+// @version 0.3.2
 // @author DavidHiFi
 // @permissions gateway messages discord
 
-// Ported from Vencord's RevealAllSpoilers. The script host exposes message
-// double-clicks without a spoiler target or modifier keys.
+// Ported from Vencord's RevealAllSpoilers.
 
 (() => {
   "use strict";
@@ -27,6 +26,20 @@
       title: "Reveal all spoilers automatically",
       description: "Reveal spoilers as chat messages load, arrive or are edited. Reopen a chat that is already on screen.",
       default: false,
+    },
+    ctrlClickSpoiler: {
+      type: "switch",
+      title: "Ctrl-click a spoiler to reveal more",
+      description: "Works on spoilers drawn by supported message add-ons. Hold Shift too to reveal spoilers in the chat.",
+      default: false,
+      onChange: () => syncCtrlClick(),
+    },
+    ctrlClickRow: {
+      type: "switch",
+      title: "Ctrl-click anywhere on a message with spoilers",
+      description: "Works on desktop message rows. Hold Shift too to reveal spoilers in the chat.",
+      default: false,
+      onChange: () => syncCtrlClick(),
     },
     doubleClick: {
       type: "switch",
@@ -83,11 +96,39 @@
 
   let removeRow = null;
   let removeDoubleClick = null;
+  let removeSpoilerCtrlClick = null;
+  let removeRowCtrlClick = null;
 
   function revealMessage(message) {
     const shown = revealPatch(message);
-    if (shown && !phoenix.messages.updateLocal(shown)) {
-      phoenix.ui.toast("Reveal All Spoilers: this Discord build cannot redraw messages");
+    if (!shown) return false;
+    if (phoenix.messages.updateLocal(shown)) return true;
+    phoenix.ui.toast("Reveal All Spoilers: this Discord build cannot redraw messages");
+    return false;
+  }
+
+  function handleCtrlClick(ctx) {
+    if (!hasSpoiler(ctx.message)) return false;
+    if (!ctx.shiftKey) return revealMessage(ctx.message);
+    const channel = channelFor(ctx);
+    if (!channel || !phoenix.stores) return false;
+    void revealChat(channel);
+    return true;
+  }
+
+  function syncCtrlClick() {
+    if (typeof phoenix.ui.onEvent !== "function") return;
+    if (settings.ctrlClickSpoiler && !removeSpoilerCtrlClick) {
+      removeSpoilerCtrlClick = phoenix.ui.onEvent("spoilerCtrlClick", handleCtrlClick);
+    } else if (!settings.ctrlClickSpoiler && removeSpoilerCtrlClick) {
+      removeSpoilerCtrlClick();
+      removeSpoilerCtrlClick = null;
+    }
+    if (settings.ctrlClickRow && !removeRowCtrlClick) {
+      removeRowCtrlClick = phoenix.ui.onEvent("rowCtrlClick", handleCtrlClick);
+    } else if (!settings.ctrlClickRow && removeRowCtrlClick) {
+      removeRowCtrlClick();
+      removeRowCtrlClick = null;
     }
   }
 
@@ -158,6 +199,7 @@
 
   addRow();
   syncDoubleClick();
+  syncCtrlClick();
   phoenix.ui.addMessageAction({
     label: "Reveal Spoilers in Chat",
     visible: (ctx) => !!phoenix.stores && !!channelFor(ctx),
