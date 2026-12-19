@@ -1,0 +1,218 @@
+#Requires -Version 7.2
+<#
+.SYNOPSIS
+Benchmarks real HaloCord Wasm plugins in one offline Windows test host.
+.DESCRIPTION
+Supply an existing Phoenix source tree with crates/plugin-harness, a trusted
+stand-in DLL and its Windows events fixture, and trusted Wasm plus index.json
+from the same catalogue build. Building requires Rust, MSVC and clang-cl.
+Cargo uses the local cache in offline mode. Use -TargetDirectory to reuse
+an existing private build cache across benchmark runs.
+Pass a comma-separated list to -ExcludePlugins for a fixed workload.
+Each run starts a fresh process and profile. The Windows file cache is warm.
+Startup is timed in-process through readiness, including Wasm reads and
+compilation. Each event discards 20 warm-up samples. Gateway and composer
+timings include settling the plugin work. Send measures the synchronous hook.
+Run both revisions under the same load, toolchain, Cargo profile and catalogue.
+.EXAMPLE
+python 'H:/System Configuration/agent-tools/LoadGate/heavy.py' run --wait 60 --reason 'HaloCord plugin benchmark' -- pwsh -NoProfile -File '.\scripts\bench-plugins.ps1'
+#>
+[CmdletBinding()]
+param(
+    [string] $HarnessSource = (Join-Path $env:TEMP 'hc-functional-1219/latest'),
+    [string] $StandIn = (Join-Path $env:TEMP 'hc-devflow20/Check/stand_in.dll'),
+    [string] $Events = (Join-Path $env:TEMP 'hc-devflow20/Check/windows.events'),
+    [string] $Plugins = (Join-Path $env:TEMP 'hc-devflow20/ports2'),
+    [string] $OutputDirectory = (Join-Path $env:TEMP ('hc-plugins-' + [guid]::NewGuid())),
+    [string] $TargetDirectory,
+    [ValidateSet('dev', 'dev-fast', 'release')] [string] $Profile = 'dev-fast',
+    [ValidateRange(1, 20)] [int] $Runs = 3,
+    [ValidateRange(1, 5000)] [int] $Samples = 200,
+    [ValidateRange(101, 5000)] [int] $PluginCount = 5000,
+    [string] $ExcludePlugins = '',
+    [switch] $RequireCleanLoad
+)
+
+$ErrorActionPreference = 'Stop'
+if (!$IsWindows) { throw 'The benchmark uses the Windows test host.' }
+$HarnessSource = (Resolve-Path -LiteralPath $HarnessSource).ProviderPath
+$StandIn = (Resolve-Path -LiteralPath $StandIn).ProviderPath
+$Events = (Resolve-Path -LiteralPath $Events).ProviderPath
+$Plugins = (Resolve-Path -LiteralPath $Plugins).ProviderPath
+$OutputDirectory = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($OutputDirectory)
+if (Test-Path -LiteralPath $OutputDirectory) { throw 'Choose a new output directory.' }
+if ($OutputDirectory.StartsWith($HarnessSource.TrimEnd('\') + '\', [StringComparison]::OrdinalIgnoreCase)) {
+    throw 'Place the output outside the harness source.'
+}
+$llvm = Join-Path $env:ProgramFiles 'LLVM/bin'
+if (!(Get-Command clang-cl -CommandType Application -ErrorAction SilentlyContinue) -and
+    !(Test-Path -LiteralPath (Join-Path $llvm 'clang-cl.exe') -PathType Leaf)) {
+    throw 'Install LLVM or put clang-cl on PATH to build the Windows test host.'
+}
+$indexPath = Join-Path $Plugins 'index.json'
+$index = Get-Content -LiteralPath $indexPath -Raw -Encoding utf8 | ConvertFrom-Json
+$entries = @($index | Where-Object format -EQ wasm | Sort-Object name)
+$seen = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+$selected = [Collections.Generic.List[object]]::new()
+$excluded = [Collections.Generic.List[string]]::new()
+$requestedExclusions = $ExcludePlugins.Split(',', ([StringSplitOptions]::RemoveEmptyEntries -bor [StringSplitOptions]::TrimEntries))
+foreach ($entry in $entries) {
+    if ($entry.name -cnotmatch '^hc-[a-z0-9]+(?:-[a-z0-9]+)*$' -or !$seen.Add($entry.name)) {
+        throw "Invalid or repeated catalogue name: $($entry.name)"
+    }
+    $path = Join-Path $Plugins "$($entry.name).wasm"
+    $file = Get-Item -LiteralPath $path
+    if ($file.Attributes -band [IO.FileAttributes]::ReparsePoint) { throw "Linked plugin: $($entry.name)" }
+    $bytes = [IO.File]::ReadAllBytes($file.FullName)
+    $sha = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($bytes))
+    if ($sha -ne $entry.sha256) { throw "Catalogue hash mismatch: $($entry.name)" }
+    # HTTP and Discord API calls use the harness recorder. Exclude plugins
+    # that import native code or a direct socket outside that recorder.
+    if ([Text.Encoding]::Latin1.GetString($bytes) -cmatch 'sunbird:plugin/native|websocket-connect') {
+        $excluded.Add($entry.name)
+    } elseif ($entry.name -notin $requestedExclusions -and $selected.Count -lt $PluginCount) {
+        $selected.Add(@{ name = $entry.name; sha256 = $sha; bytes = $bytes })
+    }
+}
+foreach ($name in $requestedExclusions) {
+    if (!$seen.Contains($name)) { throw "Unknown excluded plugin: $name" }
+}
+if ($selected.Count -le 100) { throw "Found only $($selected.Count) eligible Wasm plugins." }
+
+$source = Join-Path $OutputDirectory 'source'
+$staged = Join-Path $OutputDirectory 'plugins'
+$empty = Join-Path $OutputDirectory 'empty'
+$profiles = Join-Path $OutputDirectory 'profiles'
+$fixtures = Join-Path $OutputDirectory 'fixtures'
+$null = New-Item -ItemType Directory -Path $source, $staged, $empty, $profiles, $fixtures
+foreach ($entry in $selected) {
+    [IO.File]::WriteAllBytes((Join-Path $staged "$($entry.name).wasm"), $entry.bytes)
+}
+$dllAsset = Join-Path $fixtures 'stand_in.dll'
+$eventAsset = Join-Path $fixtures 'windows.events'
+Copy-Item -LiteralPath $StandIn -Destination $dllAsset
+Copy-Item -LiteralPath $Events -Destination $eventAsset
+# Copy the relevant source, never the original target directory or profile.
+foreach ($part in '.cargo', 'crates', 'wit', 'web', 'Cargo.toml', 'Cargo.lock', 'LICENSE', 'README.md') {
+    Copy-Item -LiteralPath (Join-Path $HarnessSource $part) -Destination $source -Recurse
+}
+$harness = Join-Path $source 'crates/plugin-harness/src'
+$sessionPath = Join-Path $harness 'session.rs'
+$session = Get-Content -LiteralPath $sessionPath -Raw -Encoding utf8
+$session = $session.Replace("`r`n", "`n")
+$header = '   fn open(paths: &Paths, host: Host, bundled: Vec<(String, Vec<u8>)>) -> Result<Self, Error> {'
+$cache = '      fs::write(store.join("cache.sqlite"), []).map_err(made)?;'
+$toggle = '      session.turn(true)?;'
+foreach ($anchor in $header, $cache, $toggle) {
+    if (!$session.Contains($anchor)) { throw 'This harness source needs a benchmark adapter update.' }
+}
+$prepare = @'
+      fs::create_dir_all(&home).map_err(made)?;
+      let enabled: Vec<_> = bundled.iter().map(|(name, _)| name).collect();
+      let choices = serde_json::json!({ "enabled": enabled });
+      fs::write(home.join("plugins.json"), choices.to_string()).map_err(made)?;
+'@
+# Seed settings once so startup measures enabled plugins from a saved profile,
+# without rewriting the choices file for every plugin switch.
+$session = $session.Replace($header, $header.Replace('fn open', 'pub(crate) fn open'))
+$session = $session.Replace($cache, "$cache`n$prepare")
+$session = $session.Replace("$toggle`n", '')
+$receive = '      let taken = unsafe { (self.receive)(frame.as_ptr(), frame.len()) };'
+if (!$session.Contains($receive)) { throw 'This harness source needs a dispatch benchmark adapter update.' }
+$session = $session.Replace($receive, '      let taken = self.bench_dispatch(frame);')
+$dispatch = @'
+   pub(crate) fn bench_dispatch(&self, frame: &str) -> bool {
+      // SAFETY: the stand-in reads frame.len() bytes and keeps none.
+      unsafe { (self.receive)(frame.as_ptr(), frame.len()) }
+   }
+
+'@
+$session = $session.Replace('   /// The oldest payload', "$dispatch`n   /// The oldest payload")
+Set-Content -LiteralPath $sessionPath -Value $session -Encoding utf8
+Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'bench-plugins.rs') -Destination (Join-Path $harness 'bench_plugins.rs')
+Add-Content -LiteralPath (Join-Path $harness 'lib.rs') -Value "`npub mod bench_plugins;" -Encoding utf8
+$bin = Join-Path $harness 'bin'
+$null = New-Item -ItemType Directory -Force -Path $bin
+Set-Content -LiteralPath (Join-Path $bin 'hc-plugin-bench.rs') -Encoding utf8 -Value @'
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+   plugin_harness::bench_plugins::run()
+}
+'@
+
+$target = if ($TargetDirectory) {
+    $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($TargetDirectory)
+} else {
+    Join-Path $OutputDirectory 'target'
+}
+$provenance = [ordered]@{
+    rust = (& rustc --version)
+    cargo_profile = $Profile
+    cargo_lock_sha256 = (Get-FileHash -LiteralPath (Join-Path $source 'Cargo.lock')).Hash
+    runtime_source_sha256 = (Get-FileHash -LiteralPath (Join-Path $source 'crates/runtime/src/lib.rs')).Hash
+    stand_in_sha256 = (Get-FileHash -LiteralPath $dllAsset).Hash
+    events_sha256 = (Get-FileHash -LiteralPath $eventAsset).Hash
+    index_sha256 = (Get-FileHash -LiteralPath $indexPath).Hash
+    selected = @($selected | ForEach-Object { @{ name = $_.name; sha256 = $_.sha256 } })
+    excluded_direct_imports = $excluded.ToArray()
+    excluded_by_request = $requestedExclusions
+}
+$resultPath = Join-Path $OutputDirectory 'results.json'
+$report = [ordered]@{ inputs = $provenance; runs = @() }
+$report | ConvertTo-Json -Depth 10 | Set-Content -LiteralPath $resultPath -Encoding utf8
+$originalPath = $env:PATH
+Push-Location -LiteralPath $source
+try {
+    if (!(Get-Command clang-cl -CommandType Application -ErrorAction SilentlyContinue)) {
+        $env:PATH = "$llvm;$originalPath"
+    }
+    & cargo build --locked --offline --jobs 2 --target-dir $target --profile $Profile -p plugin-harness --bin hc-plugin-bench
+    if ($LASTEXITCODE) { throw "Offline test host build exited with code $LASTEXITCODE." }
+}
+finally {
+    $env:PATH = $originalPath
+    Pop-Location
+}
+$profileDirectory = if ($Profile -eq 'dev') { 'debug' } else { $Profile }
+$exe = Join-Path $target "$profileDirectory/hc-plugin-bench.exe"
+$provenance.benchmark_exe_sha256 = (Get-FileHash -LiteralPath $exe).Hash
+for ($run = 1; $run -le $Runs; $run++) {
+    foreach ($workload in 'empty', 'plugins') {
+        $argument = if ($workload -eq 'empty') { $empty } else { $staged }
+        $start = [Diagnostics.ProcessStartInfo]::new($exe)
+        $start.UseShellExecute = $false
+        $start.CreateNoWindow = $true
+        $start.WorkingDirectory = $OutputDirectory
+        $start.RedirectStandardOutput = $true
+        $start.RedirectStandardError = $true
+        $start.Environment['TEMP'] = $profiles
+        $start.Environment['TMP'] = $profiles
+        foreach ($value in $dllAsset, $eventAsset, $argument, [string]$Samples) {
+            $start.ArgumentList.Add($value)
+        }
+        $process = [Diagnostics.Process]::Start($start)
+        try {
+            $stdout = $process.StandardOutput.ReadToEndAsync()
+            $stderr = $process.StandardError.ReadToEndAsync()
+            if (!$process.WaitForExit(180000)) { throw "Timed out on run $run ($workload)." }
+            if ($process.ExitCode) { throw "Run $run ($workload) failed. $($stderr.Result)" }
+            $result = $stdout.Result | ConvertFrom-Json -AsHashtable
+        }
+        finally {
+            if (!$process.HasExited) { $process.Kill($true); $process.WaitForExit() }
+            $process.Dispose()
+        }
+        $result.run = $run
+        $result.workload = $workload
+        $report.runs += $result
+        $report | ConvertTo-Json -Depth 10 | Set-Content -LiteralPath $resultPath -Encoding utf8
+        Write-Output ("{0} {1}: {2} on, {3:N2} ms startup, {4:N1} MiB working set at ready" -f
+            $run, $workload, $result.enabled, $result.startup_ms, ($result.ready_memory.working_set_bytes / 1MB))
+        if ($result.errors.Count) {
+            Write-Warning ("Run $run ($workload): " + ($result.errors -join '; '))
+        }
+        if (($RequireCleanLoad -and $result.errors.Count) -or ($workload -eq 'plugins' -and $result.enabled -le 100)) {
+            throw "Run $run ($workload) did not load the intended workload. Inspect $resultPath."
+        }
+    }
+}
+Write-Output $resultPath

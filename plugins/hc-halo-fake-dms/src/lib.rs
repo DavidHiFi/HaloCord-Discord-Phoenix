@@ -8,6 +8,7 @@ use sunbird::plugin::{
       Command,
       CommandOption,
       CommandShape,
+      DeclareError,
       Invocation,
       OptionKind,
       OptionValue,
@@ -299,14 +300,18 @@ fn declare() -> Result<Command, String> {
          ..Default::default()
       },
    ];
-   declare_command(
+   let shape = CommandShape::Options(options);
+   let add = |name: &str| declare_command(
       Hook::Command.into(),
-      "fakedm",
+      name,
       "Add a message only you can see, as if someone sent it here. Nothing is sent",
       None,
-      &CommandShape::Options(options),
-   )
-   .map_err(|err| format!("/fakedm: {err:?}"))
+      &shape,
+   );
+   match add("fakedm") {
+      Err(DeclareError::Taken) => add("halodm").map_err(|err| format!("/halodm: {err:?}")),
+      result => result.map_err(|err| format!("/fakedm: {err:?}")),
+   }
 }
 
 /// The user object Discord gives for `id`, as JSON.
@@ -575,7 +580,7 @@ struct FakeDms;
    grants: [rewrite, discord_write, http],
    enabled: false,
    description: "/fakedm adds a message only you can see, as if someone sent it. Nothing is ever sent",
-   version: "0.1.4",
+   version: "0.1.5",
    author: "Halo",
 )]
 impl Plugin for FakeDms {

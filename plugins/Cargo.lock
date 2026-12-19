@@ -887,7 +887,7 @@ dependencies = [
 
 [[package]]
 name = "hc-fake-dms"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "hcs-logic",
  "sunbird-sdk",
@@ -1234,7 +1234,7 @@ dependencies = [
 
 [[package]]
 name = "hc-halo-fake-dms"
-version = "0.1.4"
+version = "0.1.5"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -1634,7 +1634,7 @@ dependencies = [
 
 [[package]]
 name = "hc-message-cleaner"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -2044,7 +2044,7 @@ dependencies = [
 
 [[package]]
 name = "hc-purge-messages"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "sunbird-sdk",
 ]
