@@ -1,1 +1,1 @@
-- **Pin DMs:** Organise pinned conversations into named groups for each account. Browse, reorder or collapse groups with `/pinned`. Existing pins carry over.
+- **Pin DMs:** Open `/pinned` to browse your conversations or use `/pinned action:list` for links. Create a category with `/pinned action:create category:Friends`, then right-click a person and choose **Pin DM to category**. Existing pins carry over. Each account has its own groups.

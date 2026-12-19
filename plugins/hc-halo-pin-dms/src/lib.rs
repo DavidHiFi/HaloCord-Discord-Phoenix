@@ -40,7 +40,7 @@ use sunbird::plugin::{
       Cell,
       sql,
    },
-   types::Place,
+   types::{Icon, Place},
    ui::{
       Action,
       Choice,
@@ -126,6 +126,8 @@ struct State {
    /// The one-to-one DM channel with each person, from Discord's cache.
    dm_of:     HashMap<u64, u64>,
    rows:      Vec<Action>,
+   destinations: logic::Destinations,
+   category_menu: Option<Action>,
    command:   Option<Command>,
    decorator: Option<Decorator>,
    hooks:     Vec<Subscription>,
@@ -158,7 +160,8 @@ fn cell_text(cell: Option<&Cell>) -> Option<String> {
 async fn cached_dms() -> HashMap<u64, u64> {
    let query = "SELECT CAST(json_extract(CAST(v AS TEXT), '$.recipient_ids[0]') AS TEXT), \
                 json_extract(CAST(v AS TEXT), '$.id') FROM channels \
-                WHERE json_extract(CAST(v AS TEXT), '$.type') = 1 \
+                WHERE k GLOB '00000000000000000000:*' AND json_valid(CAST(v AS TEXT)) \
+                AND json_extract(CAST(v AS TEXT), '$.type') = 1 \
                 AND json_array_length(json_extract(CAST(v AS TEXT), '$.recipient_ids')) = 1";
    let rows = sql(query.to_owned(), Vec::new()).await.map(|rows| rows.rows).unwrap_or_default();
    rows.iter().filter_map(|row| Some((cell_u64(row.first())?, cell_u64(row.get(1))?))).collect()
@@ -202,6 +205,7 @@ async fn reload() {
       state.pins = load_pins(account);
       state.dm_of.clear();
    });
+   sync_categories();
    let dm_of = cached_dms().await;
    if current_user() != account {
       return;
@@ -218,12 +222,40 @@ fn redraw(user: Option<u64>) {
    });
 }
 
-fn row(label: &str) -> MenuAction {
+const PIN_PATH: &str = "M7 3h10M9 3v7l-4 5h14l-4-5V3M12 15v6";
+const FOLDER_PATH: &str = "M3 6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2ZM3 10h18";
+
+fn icon(path: &str) -> Icon {
+   Icon::Svg(format!(r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="{path}"/></svg>"#))
+}
+
+fn choice(label: &str, path: &str) -> Choice {
+   Choice { label: label.to_owned(), icon: Some(icon(path)), danger: false }
+}
+
+fn row(label: &str, path: &str) -> MenuAction {
    MenuAction {
-      row:         Choice { label: label.to_owned(), icon: None, danger: false },
+      row:         choice(label, path),
       priority:    0,
       conditional: true,
       children:    Vec::new(),
+   }
+}
+
+fn sync_categories() {
+   let (tag, children) = STATE.with_borrow_mut(|state| {
+      state.category_menu = None;
+      state.destinations.rebuild(state.account, &state.pins);
+      let children: Vec<_> = state.destinations.names.iter().map(|name| choice(name, FOLDER_PATH)).collect();
+      (state.destinations.tag, children)
+   });
+   if children.is_empty() {
+      return;
+   }
+   let action = MenuAction { children, ..row("Pin DM to category", FOLDER_PATH) };
+   match add_menu_action(tag, MenuTarget::User, &action) {
+      Ok(handle) => STATE.with_borrow_mut(|state| state.category_menu = Some(handle)),
+      Err(err) => log(&format!("category menu: {}", err.name())),
    }
 }
 
@@ -235,8 +267,14 @@ fn sync(options: &Options) {
       state.command = None;
    });
    let mut rows = Vec::new();
-   for (tag, label, _) in MENU_ROWS {
-      match add_menu_action(tag, MenuTarget::User, &row(label)) {
+   for (tag, label, action) in MENU_ROWS {
+      let path = match action {
+         PinAction::Pin => PIN_PATH,
+         PinAction::Unpin => "M3 3l18 18M9 3h8M15 3v7l4 5M8 11l-3 4h10M12 15v6",
+         PinAction::Up => "M5 11l7-7 7 7M12 4v16",
+         PinAction::Down => "M5 13l7 7 7-7M12 20V4",
+      };
+      match add_menu_action(tag, MenuTarget::User, &row(label, path)) {
          Ok(action) => rows.push(action),
          Err(err) => log(&format!("{label}: {}", err.name())),
       }
@@ -246,7 +284,7 @@ fn sync(options: &Options) {
    });
    let command = options.command.then(|| {
       let fields = [
-         ("action", "Browse, pin, unpin, up, down, move, create, rename, delete, or category-up/down"),
+         ("action", "Browse, list, pin, unpin, up, down, move, create, rename, delete, or category-up/down"),
          ("category", "Category name, or Uncategorised when moving a pin out of a category"),
          ("name", "New category name when renaming"),
       ].map(|(name, description)| Parameter {
@@ -356,7 +394,8 @@ async fn entries(pins: &Pins) -> Result<HashMap<u64, Entry>, String> {
        CAST(json_extract(CAST(c.v AS TEXT), '$.last_message_id') AS TEXT), \
        COALESCE(json_extract(CAST(u.v AS TEXT), '$.global_name'), json_extract(CAST(u.v AS TEXT), '$.username')) \
        FROM channels c LEFT JOIN users u ON u.k = printf('%020d', json_extract(CAST(c.v AS TEXT), '$.recipient_ids[0]')) \
-       WHERE c.k IN (SELECT value FROM json_each(?1))";
+       AND json_valid(CAST(u.v AS TEXT)) \
+       WHERE c.k IN (SELECT value FROM json_each(?1)) AND json_valid(CAST(c.v AS TEXT))";
    let rows = sql(query.to_owned(), vec![format!("[{}]", keys.join(","))]).await?.rows;
    let mut entries: HashMap<_, _> = rows.iter().filter_map(|row| {
       let channel = cell_u64(row.first())?;
@@ -424,6 +463,7 @@ fn edit_category(account: u64, action: &str, category: Option<&str>, name: Optio
       }
    };
    save_pins(account, pins)?;
+   sync_categories();
    page::close();
    if action == "delete" {
       redraw(None);
@@ -438,7 +478,7 @@ struct PinDms;
    settings: Options,
    grants: [gateway],
    description: "Pin, group and reorder DMs and group chats with /pinned",
-   version: "0.2.1",
+   version: "0.2.2",
    author: "Halo",
 )]
 impl Plugin for PinDms {
@@ -496,6 +536,12 @@ impl Plugin for PinDms {
    }
 
    fn menu_action_visible(tag: u32, _target: MenuTarget, user: u64) -> bool {
+      if tag >= 100 {
+         return STATE.with_borrow(|state| {
+            state.destinations.tag == tag && state.category_menu.is_some()
+               && state.account == current_user() && state.dm_of.contains_key(&user)
+         });
+      }
       let Some(action) = action_for_menu_tag(tag) else { return false };
       if matches!(action, PinAction::Up | PinAction::Down) && Options::load().order != PinOrder::Custom {
          return false;
@@ -509,7 +555,18 @@ impl Plugin for PinDms {
       })
    }
 
-   async fn menu_action(tag: u32, _child: Option<u32>, _target: MenuTarget, user: u64) {
+   async fn menu_action(tag: u32, child: Option<u32>, _target: MenuTarget, user: u64) {
+      if let Some(index) = child {
+         let Some(account) = current_user() else { return };
+         let selection = STATE.with_borrow(|state| {
+            let category = state.destinations.resolve(tag, account, index)?;
+            Some((*state.dm_of.get(&user)?, category.to_owned()))
+         });
+         if let Some((channel, category)) = selection {
+            toast(change_pin(account, channel, PinAction::Pin, Some(&category)).unwrap_or_else(|message| message));
+         }
+         return;
+      }
       let (Some(action), Some(account)) = (action_for_menu_tag(tag), current_user()) else { return };
       let Some(channel) = dm_with(user, account).await else {
          toast("You have no DM with them to pin");
@@ -529,7 +586,7 @@ impl Plugin for PinDms {
          }
       }).filter(|text| !text.is_empty());
       let action = field("action").unwrap_or_default().to_ascii_lowercase();
-      if matches!(action.as_str(), "" | "browse") {
+      if matches!(action.as_str(), "" | "browse" | "list") {
          let Some(pins) = account_pins(account) else {
             return Outcome::Reply("Your account changed. Try again.".to_owned());
          };
@@ -539,7 +596,7 @@ impl Plugin for PinDms {
          if account_pins(account).as_ref() != Some(&pins) {
             return Outcome::Reply("Your pins changed while loading. Try again.".to_owned());
          }
-         if action == "browse" {
+         if action != "list" {
             return match page::show(account, &pins, entries, place.channel) {
                Ok(()) => Outcome::None,
                Err(err) => Outcome::Reply(format!("Could not open Pin DMs: {err:?}")),
@@ -562,7 +619,7 @@ impl Plugin for PinDms {
             (None, _) => Err("Enter a category name, or Uncategorised."),
          }
       } else {
-         Err("Use browse, pin, unpin, up, down, move, create, rename, delete, category-up or category-down.")
+         Err("Use browse, list, pin, unpin, up, down, move, create, rename, delete, category-up or category-down.")
       };
       Outcome::Reply(result.unwrap_or_else(|message| message).to_owned())
    }

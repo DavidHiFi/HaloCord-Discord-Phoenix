@@ -50,6 +50,35 @@ pub struct Category {
    pub collapsed: bool,
 }
 
+/// Each registration gets a fresh tag. A delayed click must never be resolved
+/// against another account's groups or a reordered list.
+#[derive(Default)]
+pub struct Destinations {
+   pub tag: u32,
+   pub names: Vec<String>,
+   account: Option<u64>,
+}
+
+impl Destinations {
+   pub fn rebuild(&mut self, account: Option<u64>, pins: &Pins) {
+      self.tag = self.tag.wrapping_add(1).max(100);
+      self.account = account;
+      self.names.clear();
+      if account.is_some() && !pins.categories.is_empty() {
+         self.names.extend(pins.categories.iter().map(|group| group.name.clone()));
+         self.names.push("Uncategorised".to_owned());
+      }
+   }
+
+   #[must_use]
+   pub fn resolve(&self, tag: u32, account: u64, index: u32) -> Option<&str> {
+      if tag != self.tag || self.account != Some(account) {
+         return None;
+      }
+      self.names.get(index as usize).map(String::as_str)
+   }
+}
+
 impl Pins {
    #[must_use]
    pub fn to_json(&self) -> String {
@@ -267,6 +296,28 @@ pub fn reply(groups: &[Group<'_>]) -> String {
 #[cfg(test)]
 mod tests {
    use super::*;
+
+   #[test]
+   fn a_category_click_belongs_to_one_account_and_one_menu() {
+      let mut pins = Pins::default();
+      let mut menu = Destinations::default();
+      menu.rebuild(Some(10), &pins);
+      assert!(menu.names.is_empty());
+      pins.add_category("Games").unwrap();
+      pins.add_category("Work").unwrap();
+      menu.rebuild(Some(10), &pins);
+      let old = menu.tag;
+      assert_eq!(menu.resolve(old, 10, 0), Some("Games"));
+      assert_eq!(menu.resolve(old, 10, 2), Some("Uncategorised"));
+      assert_eq!(menu.resolve(old, 10, 3), None);
+      assert_eq!(menu.resolve(old, 11, 0), None);
+      pins.categories.swap(0, 1);
+      menu.rebuild(Some(10), &pins);
+      assert_eq!(menu.resolve(old, 10, 0), None);
+      assert_eq!(menu.resolve(menu.tag, 10, 0), Some("Work"));
+      menu.rebuild(None, &pins);
+      assert!(menu.names.is_empty());
+   }
 
    #[test]
    fn saved_pins_round_trip() {

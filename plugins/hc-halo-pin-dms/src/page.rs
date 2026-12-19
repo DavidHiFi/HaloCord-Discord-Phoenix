@@ -44,11 +44,11 @@ fn text(label: &str, style: TextStyle) -> Result<Node, UiError> {
    Node::create(0, &Component::Text(Text { value: label.to_owned(), style, color: None }))
 }
 
-fn button(label: &str, action: Action, actions: &mut HashMap<u32, Action>) -> Result<Node, UiError> {
+fn button(label: &str, path: &str, active: bool, action: Action, actions: &mut HashMap<u32, Action>) -> Result<Node, UiError> {
    let tag = tag();
    let button = Node::create(tag, &Component::Button(Button {
-      label: label.to_owned(), icon: None, style: ButtonStyle::Secondary,
-      active: false, disabled: false,
+      label: label.to_owned(), icon: Some(crate::icon(path)), style: ButtonStyle::Secondary,
+      active, disabled: false,
    }))?;
    actions.insert(tag, action);
    Ok(button)
@@ -61,19 +61,19 @@ fn contents(pins: &Pins, entries: &HashMap<u64, Entry>, selected: Option<u64>) -
    let mut actions = HashMap::new();
    let groups = groups(pins, entries);
    if groups.is_empty() {
-      list.insert(&text("No pinned DMs yet", TextStyle::Muted)?, None);
+      list.insert(&text("Right-click a person you chat with and choose Pin DM.", TextStyle::Muted)?, None);
    }
    for (index, group) in groups.into_iter().enumerate() {
       let heading = format!("{} ({})", group.name, group.entries.len());
       if index < pins.categories.len() {
-         let verb = if group.collapsed { "Expand" } else { "Collapse" };
-         let label = format!("{verb} {heading}");
-         list.insert(&button(&label, Action::Toggle(group.name.to_owned()), &mut actions)?, None);
+         let path = if group.collapsed { "M9 5l7 7-7 7" } else { "M5 9l7 7 7-7" };
+         list.insert(&button(&heading, path, false, Action::Toggle(group.name.to_owned()), &mut actions)?, None);
       } else {
          list.insert(&text(&heading, TextStyle::Heading)?, None);
       }
       for entry in group.visible(selected) {
-         list.insert(&button(entry.label(), Action::Open(entry.channel), &mut actions)?, None);
+         let path = "M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6 4V6a2 2 0 0 1 2-2Z";
+         list.insert(&button(entry.label(), path, Some(entry.channel) == selected, Action::Open(entry.channel), &mut actions)?, None);
       }
    }
    Ok((list, actions))
