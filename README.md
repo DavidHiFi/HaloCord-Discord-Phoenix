@@ -52,6 +52,21 @@ For desktop updates, use **HaloCord Phoenix Updates** from Start. Choose **Stabl
 
 On [Discord](https://discord.gg/PETWgTfS9x), follow **#announcements** for Stable and **#changelog** for Nightly and plugin changes.
 
+<!-- development:start -->
+
+### In development (6)
+
+These plugins are being tested separately. They are not in the published catalogue yet.
+
+- [Direct File Download](https://github.com/DavidHiFi/HaloCord-Discord-Phoenix/tree/fix/halo-ports-1219/plugins/hc-direct-file-download)
+- [Direct Message Opener](https://github.com/DavidHiFi/HaloCord-Discord-Phoenix/tree/fix/halo-ports-1219/plugins/hc-direct-message-opener)
+- [Find Reply](https://github.com/DavidHiFi/HaloCord-Discord-Phoenix/tree/fix/halo-ports-1219/plugins/hc-find-reply)
+- [Fix File Extensions](https://github.com/DavidHiFi/HaloCord-Discord-Phoenix/tree/fix/halo-ports-1219/plugins/hc-fix-file-extensions)
+- [Plugins Shortcut](https://github.com/DavidHiFi/HaloCord-Discord-Phoenix/tree/fix/halo-ports-1219/plugins/hc-plugins-shortcut)
+- [TIDAL Embeds](https://github.com/DavidHiFi/HaloCord-Discord-Phoenix/tree/fix/halo-ports-1219/plugins/hc-tidal-embeds)
+
+<!-- development:end -->
+
 ## Features
 
 - Plugins from HaloCord, Vencord, Equicord and TestCord, rebuilt for HaloCord.

@@ -7,6 +7,8 @@ on:
   push:
     branches: [main]
     paths: ["plugins/**", "changes/**", "README.md", "CHANGELOG.md"]
+  schedule:
+    - cron: '47 15 * * *'
   workflow_dispatch:
 
 permissions:
@@ -27,6 +29,9 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - name: Rebuild the lists
         run: cargo hcs readme && cargo hcs changelog
+      - name: Catalogue unreleased work separately
+        shell: pwsh
+        run: ./.github/development-list.ps1
       - name: Commit if anything changed
         run: |
           git add -A README.md CHANGELOG.md changes
