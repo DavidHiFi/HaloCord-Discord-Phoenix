@@ -2,16 +2,28 @@
 //! the message being replied to, one step older or newer, wrapping to the
 //! newest when there is no current one.
 
-/// The next id from `current` in the oldest-to-newest `ids`, or the newest
-/// when `current` is none or no longer listed. Stepping past either end
-/// gives none, like the original.
+/// Result of looking up a step in the oldest-to-newest message list.
+#[derive(Debug, PartialEq, Eq)]
+pub enum ReplyStep {
+   Keep,
+   Clear,
+   Select { message: u64, author: u64 },
+}
+
 #[must_use]
-pub fn next_id(current: Option<u64>, ids: &[u64], up: bool) -> Option<u64> {
-   let found = current.and_then(|id| ids.iter().position(|held| *held == id));
-   match found {
-      None => ids.last().copied(),
-      Some(at) if up => at.checked_sub(1).and_then(|at| ids.get(at).copied()),
-      Some(at) => ids.get(at + 1).copied(),
+pub fn next_reply(current: Option<u64>, messages: Option<&[(u64, u64)]>, up: bool) -> ReplyStep {
+   let Some(messages) = messages.filter(|messages| !messages.is_empty()) else {
+      return ReplyStep::Keep;
+   };
+   let found = current.and_then(|id| messages.iter().position(|(message, _)| *message == id));
+   let target = match found {
+      None => messages.last(),
+      Some(at) if up => at.checked_sub(1).and_then(|at| messages.get(at)),
+      Some(at) => messages.get(at + 1),
+   };
+   match target {
+      Some(&(message, author)) => ReplyStep::Select { message, author },
+      None => ReplyStep::Clear,
    }
 }
 
@@ -71,15 +83,22 @@ mod tests {
 
    #[test]
    fn walking() {
-      let ids = [10, 20, 30];
-      assert_eq!(next_id(None, &ids, true), Some(30));
-      assert_eq!(next_id(None, &ids, false), Some(30));
-      assert_eq!(next_id(Some(99), &ids, true), Some(30));
-      assert_eq!(next_id(Some(30), &ids, true), Some(20));
-      assert_eq!(next_id(Some(20), &ids, false), Some(30));
-      assert_eq!(next_id(Some(10), &ids, true), None);
-      assert_eq!(next_id(Some(30), &ids, false), None);
-      assert_eq!(next_id(None, &[], true), None);
+      let messages = Some([(10, 1), (20, 2), (30, 3)].as_slice());
+      let newest = ReplyStep::Select { message: 30, author: 3 };
+      assert_eq!(next_reply(None, messages, true), newest);
+      assert_eq!(next_reply(None, messages, false), newest);
+      assert_eq!(next_reply(Some(99), messages, true), newest);
+      assert_eq!(next_reply(Some(30), messages, true), ReplyStep::Select { message: 20, author: 2 });
+      assert_eq!(next_reply(Some(20), messages, false), newest);
+      assert_eq!(next_reply(Some(10), messages, true), ReplyStep::Clear);
+      assert_eq!(next_reply(Some(30), messages, false), ReplyStep::Clear);
+   }
+
+   #[test]
+   fn keeps_pending_reply_when_history_fails_or_has_no_eligible_messages() {
+      assert_eq!(next_reply(Some(30), None, true), ReplyStep::Keep);
+      assert_eq!(next_reply(Some(30), Some(&[]), true), ReplyStep::Keep);
+      assert_eq!(next_reply(None, Some(&[]), false), ReplyStep::Keep);
    }
 
    #[test]

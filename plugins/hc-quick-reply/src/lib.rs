@@ -1,9 +1,6 @@
 mod logic;
 
-use std::{
-   cell::RefCell,
-   collections::HashMap,
-};
+use std::cell::RefCell;
 
 use exports::sunbird::plugin::ui_handler::Event as UiEvent;
 use sunbird::plugin::{
@@ -30,7 +27,6 @@ use sunbird::plugin::{
       Shortcut,
       add_shortcut,
       current_place,
-      navigate,
       toast,
    },
 };
@@ -102,7 +98,7 @@ struct State {
    reply_to: Option<u64>,
    channel: Option<u64>,
    hidden:  Vec<u64>,
-   authors: HashMap<u64, u64>,
+   stepping: bool,
 }
 
 thread_local! {
@@ -113,7 +109,7 @@ thread_local! {
       reply_to: None,
       channel: None,
       hidden: Vec::new(),
-      authors: HashMap::new(),
+      stepping: false,
    });
 }
 
@@ -162,39 +158,29 @@ async fn seed_hidden() {
 
 /// The newest 100 messages of `channel` that a reply can land on,
 /// oldest first, each with its author.
-async fn candidates(channel: u64, options: &Options) -> Vec<u64> {
-   let Ok(reply) = get(format!("/channels/{channel}/messages?limit=100")).await else {
-      return Vec::new();
-   };
+async fn candidates(channel: u64, options: &Options) -> Option<Vec<(u64, u64)>> {
+   let reply = get(format!("/channels/{channel}/messages?limit=100")).await.ok()?;
    if reply.status != 200 {
-      return Vec::new();
+      return None;
    }
-   let Some(list) = Value::parse(&reply.body).filter(|value| value.kind() == Kind::Array) else {
-      return Vec::new();
-   };
+   let list = Value::parse(&reply.body).filter(|value| value.kind() == Kind::Array)?;
    let hidden = STATE.with_borrow(|state| state.hidden.clone());
-   let mut fresh: HashMap<u64, u64> = HashMap::new();
-   let mut ids: Vec<u64> = Vec::new();
+   let mut candidates = Vec::new();
    for message in list.items().iter().rev() {
       let Some(id) = message.get("id").as_ref().and_then(snowflake) else {
          continue;
       };
       let kind = message.get("type").and_then(|kind| kind.unsigned()).unwrap_or(0);
       let flags = message.get("flags").and_then(|flags| flags.unsigned()).unwrap_or(0);
-      let author = message.get("author").and_then(|author| author.get("id")).as_ref().and_then(snowflake);
-      if !logic::replyable(kind) || logic::ephemeral(flags) {
+      let Some(author) = message.get("author").and_then(|author| author.get("id")).as_ref().and_then(snowflake) else {
+         continue;
+      };
+      if !logic::replyable(kind) || logic::ephemeral(flags) || (options.skip_hidden && hidden.contains(&author)) {
          continue;
       }
-      if options.skip_hidden && author.is_some_and(|who| hidden.contains(&who)) {
-         continue;
-      }
-      if let Some(who) = author {
-         fresh.insert(id, who);
-      }
-      ids.push(id);
+      candidates.push((id, author));
    }
-   STATE.with_borrow_mut(|state| state.authors = fresh);
-   ids
+   Some(candidates)
 }
 
 /// Whether you may send in `channel`, when Discord's answer says.
@@ -209,44 +195,55 @@ async fn may_send(channel: u64) -> bool {
    true
 }
 
+/// Keep one lookup and composer update in flight, including early returns.
+struct StepInProgress;
+
+impl Drop for StepInProgress {
+   fn drop(&mut self) {
+      STATE.with_borrow_mut(|state| state.stepping = false);
+   }
+}
+
 /// Replies to the next message in `up` direction from the current reply.
 async fn step(up: bool, place: Place) {
    let Some(channel) = place.channel else {
       return;
    };
-   let options = Options::load();
-   STATE.with_borrow_mut(|state| {
+   let started = STATE.with_borrow_mut(|state| {
+      if state.stepping {
+         return false;
+      }
+      state.stepping = true;
       if state.channel != Some(channel) {
          state.channel = Some(channel);
          state.reply_to = None;
       }
+      true
    });
+   if !started {
+      return;
+   }
+   let _step = StepInProgress;
+   let options = Options::load();
    if place.guild.is_some() && !may_send(channel).await {
       return;
    }
-   let ids = candidates(channel, &options).await;
-   if ids.is_empty() {
-      let _ = command("set_pending_reply".to_owned(), logic::reply_args(channel, None, false, false)).await;
-      STATE.with_borrow_mut(|state| state.reply_to = None);
+   let candidates = candidates(channel, &options).await;
+   let current = STATE.with_borrow(|state| state.reply_to);
+   let target = match logic::next_reply(current, candidates.as_deref(), up) {
+      logic::ReplyStep::Keep => return,
+      logic::ReplyStep::Clear => None,
+      logic::ReplyStep::Select { message, author } => Some((message, author)),
+   };
+   if current_place().channel != Some(channel) {
       return;
    }
-   let current = STATE.with_borrow(|state| state.reply_to);
-   let Some(target) = logic::next_id(current, &ids, up) else {
-      let _ = command("set_pending_reply".to_owned(), logic::reply_args(channel, None, false, false)).await;
-      STATE.with_borrow_mut(|state| state.reply_to = None);
-      return;
-   };
-   let author = STATE.with_borrow(|state| state.authors.get(&target).copied());
-   let Some(author) = author else {
-      return;
-   };
    let me = current_user();
-   let toggle = place.guild.is_some() && Some(author) != me;
-   let args = logic::reply_args(channel, Some((target, author)), options.mention.pings(), toggle);
+   let toggle = place.guild.is_some() && target.is_some_and(|(_, author)| Some(author) != me);
+   let args = logic::reply_args(channel, target, options.mention.pings(), toggle);
    match command("set_pending_reply".to_owned(), args).await {
       Ok(_) => {
-         STATE.with_borrow_mut(|state| state.reply_to = Some(target));
-         let _ = navigate(place.guild, channel, Some(target));
+         STATE.with_borrow_mut(|state| state.reply_to = target.map(|(id, _)| id));
       },
       Err(err) => write(Level::Info, &format!("hc-quick-reply: reply refused ({err})")),
    }
@@ -259,7 +256,7 @@ struct QuickReply;
    settings: Options,
    grants: [gateway, discord_read, discord_write],
    description: "Reply to the next older or newer message with Ctrl+Up and Ctrl+Down",
-   version: "0.1.0",
+   version: "0.1.1",
    author: "HaloCord (from Vencord's QuickReply by fawn, Ven and pylix)",
    enabled: false,
 )]
