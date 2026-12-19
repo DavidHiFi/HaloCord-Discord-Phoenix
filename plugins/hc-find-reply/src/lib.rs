@@ -16,7 +16,7 @@ struct Options {
       key = "includePings",
       title = "Include mentions",
       description = "Also find messages that mention the original author",
-      default = false
+      default = true
    )]
    include_pings: bool,
    #[setting(
@@ -26,6 +26,10 @@ struct Options {
       default = false
    )]
    include_author: bool,
+   #[setting(key = "pages", title = "How far to look", description = "Search 1 to 10 batches of 100 messages", default = 10.0)]
+   pages: f64,
+   #[setting(key = "hideButtonIfNoReply", title = "Hide with no replies", description = "Hide the action after a search finds no replies for 30 seconds", default = true)]
+   hide_empty: bool,
    #[setting(
       key = "chooseReply",
       title = "Choose between replies",
@@ -36,6 +40,7 @@ struct Options {
 }
 
 thread_local! {
+   static EMPTY: RefCell<Option<(u64, u64, u64)>> = const { RefCell::new(None) };
    static ROW: RefCell<Option<Action>> = const { RefCell::new(None) };
 }
 
@@ -88,7 +93,7 @@ struct FindReply;
    settings: Options,
    grants: [discord_read],
    description: "Find replies and jump to them from a message menu",
-   version: "0.1.0",
+   version: "0.1.2",
    author: "HaloCord (from newwares)",
 )]
 impl Plugin for FindReply {
@@ -112,7 +117,8 @@ impl Plugin for FindReply {
    }
 
    fn action_visible(_tag: u32, message: &Message) -> bool {
-      message.id().is_some() && message.channel().is_some()
+      let (Some(id), Some(channel)) = (message.id(), message.channel()) else { return false };
+      !Options::load().hide_empty || !EMPTY.with_borrow(|v| v.is_some_and(|(c, m, at)| c == channel && m == id && sunbird::plugin::host::now().saturating_sub(at) < 30_000))
    }
 
    async fn message_action(_tag: u32, _child: Option<u32>, message: &Message) {
@@ -122,13 +128,19 @@ impl Plugin for FindReply {
       let original_author = message.author().and_then(|user| user.id());
       let guild = message.guild();
       let options = Options::load();
-      let page = match messages(channel, target).await {
-         Ok(page) => page,
-         Err(error) => {
-            toast(&error);
-            return;
-         }
-      };
+      let mut page = Vec::new();
+      let mut cursor = target;
+      for _ in 0..(options.pages as usize).clamp(1,10) {
+         let batch = match messages(channel, cursor).await {
+            Ok(batch) => batch,
+            Err(error) => { toast(&error); return; }
+         };
+         let Some(next) = batch.iter().map(|m| m.id).max().filter(|id| *id > cursor) else { break };
+         cursor = next;
+         let last = batch.len() < 100;
+         page.extend(batch);
+         if last || !logic::replies(&page, target, original_author, options.include_pings, options.include_author).is_empty() { break; }
+      }
       let matches = logic::replies(
          &page,
          target,
@@ -137,7 +149,8 @@ impl Plugin for FindReply {
          options.include_author,
       );
       if matches.is_empty() {
-         toast("No replies found in the next 100 messages.");
+         EMPTY.set(Some((channel, target, sunbird::plugin::host::now())));
+         toast("No replies found in the selected search range.");
          return;
       }
       let index = if options.choose_reply && matches.len() > 1 {

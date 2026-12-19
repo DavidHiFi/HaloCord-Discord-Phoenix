@@ -749,6 +749,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "hc-direct-file-download"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
+name = "hc-direct-message-opener"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
 name = "hc-disable-cameras"
 version = "0.1.0"
 dependencies = [
@@ -930,6 +944,13 @@ dependencies = [
 
 [[package]]
 name = "hc-file-preview"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
+name = "hc-find-reply"
 version = "0.1.0"
 dependencies = [
  "sunbird-sdk",
@@ -1952,6 +1973,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "hc-plugins-shortcut"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
 name = "hc-polish-wording"
 version = "0.1.0"
 dependencies = [
@@ -2579,6 +2607,13 @@ dependencies = [
 
 [[package]]
 name = "hc-text-commands"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
+name = "hc-tidal-embeds"
 version = "0.1.0"
 dependencies = [
  "sunbird-sdk",

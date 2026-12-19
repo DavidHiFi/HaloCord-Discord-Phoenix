@@ -14,6 +14,19 @@ use sunbird::plugin::{
    },
 };
 use sunbird_sdk::Slot;
+use exports::sunbird::plugin::commands_handler::Outcome;
+use sunbird::plugin::commands::{Command, Parameter, ParameterKind, declare};
+
+#[derive(Clone, Copy, PartialEq, Eq, sunbird_sdk::Choice)]
+enum Location {
+   #[choice(value = "header", label = "Title bar")]
+   Header,
+   #[choice(value = "account", label = "Account panel")]
+   Account,
+   #[choice(value = "none", label = "No button")]
+   None,
+}
+
 
 const HEADER: u32 = 1;
 const FORM: u32 = 2;
@@ -23,17 +36,15 @@ const CANCEL: u32 = 5;
 
 #[derive(sunbird_sdk::Settings)]
 struct Options {
-   #[setting(
-      key = "showButton",
-      title = "Show the toolbar button",
-      description = "Add Open DM by User ID to the channel header",
-      default = true
-   )]
-   show_button: bool,
+   #[setting(key = "button", title = "Button", description = "Where to show Open DM", default = Location::Header)]
+   button: Location,
+   #[setting(key = "command", title = "Add /opendm", description = "Open a DM using a user ID or mention", default = true)]
+   command: bool,
 }
 
 #[derive(Default)]
 struct State {
+   command: Option<Command>,
    header: Option<(Node, Mounted)>,
    dialog: Option<Mounted>,
    typed: String,
@@ -57,16 +68,20 @@ fn button(tag: u32, label: &str, style: ButtonStyle, icon: Option<Icon>) -> Resu
    )
 }
 
-fn update_header(show: bool) -> Result<(), UiError> {
+fn update_header(location: Location) -> Result<(), UiError> {
    STATE.with_borrow_mut(|state| state.header = None);
-   if show {
+   if location != Location::None {
       let button = button(
          HEADER,
          "Open DM by User ID",
          ButtonStyle::Icon,
          Some(Icon::Mana("Chat".into())),
       )?;
-      let mounted = mount(Slot::HeaderActions.name(), &button)?;
+      let mounted = if location == Location::Account {
+         mount(Slot::AccountActions.name(), &button)?
+      } else {
+         mount("title-bar", &button).or_else(|_| mount(Slot::HeaderActions.name(), &button))?
+      };
       STATE.with_borrow_mut(|state| state.header = Some((button, mounted)));
    }
    Ok(())
@@ -77,7 +92,7 @@ fn dialog() -> Result<Mounted, UiError> {
       FORM,
       &Component::Input(Input {
          initial: String::new(),
-         placeholder: "Discord user ID",
+         placeholder: "Discord user ID".to_owned(),
          style: InputStyle::Plain,
          multiline: false,
       }),
@@ -159,6 +174,19 @@ fn close_dialog() {
    });
 }
 
+fn sync_command(enabled: bool) {
+   STATE.with_borrow_mut(|s| s.command = None);
+   if !enabled { return; }
+   let parameter = Parameter {
+      name: "user".into(), description: "User ID or mention".into(),
+      kind: ParameterKind::Text, required: true,
+   };
+   match declare(6, "opendm", "Open a direct message", None, &[parameter]) {
+      Ok(cmd) => STATE.with_borrow_mut(|s| s.command = Some(cmd)),
+      Err(err) => toast(&format!("Could not add /opendm ({err:?})")),
+   }
+}
+
 struct DirectMessageOpener;
 
 #[sunbird_sdk::plugin(
@@ -167,21 +195,36 @@ struct DirectMessageOpener;
    grants: [discord_write],
    enabled: false,
    warning: "Opens a DM as you when you submit a user ID",
-   description: "Open a DM from a user ID in the channel toolbar",
-   version: "0.1.0",
+   description: "Open a DM by ID or mention with a button or /opendm",
+   version: "0.1.3",
    author: "HaloCord (from x2b)",
 )]
 impl Plugin for DirectMessageOpener {
    async fn init() -> Result<(), String> {
-      update_header(Options::load().show_button).map_err(|err| err.name().to_owned())
+      let options = Options::load();
+      sync_command(options.command);
+      update_header(options.button).map_err(|err| err.name().to_owned())
    }
 
    async fn setting_changed(_key: OptionsKey, options: Options) {
-      if let Err(err) = update_header(options.show_button) {
+      if matches!(_key, OptionsKey::Command) {
+         sync_command(options.command);
+         return;
+      }
+      if let Err(err) = update_header(options.button) {
          toast(&format!(
             "Could not update the Open DM button ({}).",
             err.name()
          ));
+      }
+   }
+
+   async fn command(_tag: u32, args: String, _place: Place) -> Outcome {
+      let Some(user) = logic::user_id(&args) else { return Outcome::Reply("Enter a valid user ID or mention.".into()); };
+      if current_user() == Some(user) { return Outcome::Reply("Choose someone else.".into()); }
+      match open_dm(user).await {
+         Ok(()) => Outcome::None,
+         Err(error) => Outcome::Reply(error),
       }
    }
 
