@@ -1,60 +1,35 @@
-# Contributing to HaloCord-Sunbird
+# Contributing to HaloCord plugins
 
-Thanks for helping. Bug reports, ideas for plugins to bring across, and pull requests are all welcome.
+Use this repository for plugin fixes, ports and ideas. For Windows installation, startup or update problems, see the [HaloCord Windows guide](https://github.com/DavidHiFi/HaloCordPhoenix/blob/main/CONTRIBUTING.md).
 
-If you use a coding agent, point it at [AGENTS.md](AGENTS.md): it has this same workflow with every detail an agent needs.
+## Set up and build
 
-## Set up on Windows
+Install Git and stable Rust with Clippy. On Windows, use the MSVC Rust toolchain and Visual Studio C++ Build Tools. In `plugins/`, run `rustup toolchain install` to pick up the [pinned plugin toolchain](plugins/rust-toolchain.toml). Return to the repository root for the commands below.
 
-1. Install [Git](https://git-scm.com) and [Rust with rustup](https://rustup.rs), picking the MSVC toolchain, then run `rustup default stable-x86_64-pc-windows-msvc`. You also need the Visual Studio C++ build tools, which the installer offers to fetch.
-2. Install [Sunbird](https://sunbird.tools) and sign in to Discord through it once.
-3. Clone the repo, then install the pinned plugin toolchain: `cd plugins`, `rustup toolchain install`, `cd ..`.
-4. Build every plugin with `cargo hcs build`. The first run also fetches Sunbird's `plugin-pack` and Binaryen's `wasm-opt` into `.tools/`.
+```sh
+cargo test --locked
+cargo clippy --all-targets --locked -- -D warnings
+cargo hcs build hc-better-gif-alt-text
+```
 
-On Linux and macOS the same steps work with the default `stable` toolchain. Only for the Stream Deck keys do you also need Node.js 24 or newer and the Stream Deck app 6.5 or newer.
+Replace `hc-better-gif-alt-text` with your Rust plugin's folder name. The first build gets the pinned `plugin-pack` and Binaryen's `wasm-opt`. Built WebAssembly components go in `dist/`. To check the whole catalogue, run `cargo hcs build`, `cargo hcs index` and `cargo hcs index --check` in that order. See the [CI checks](.github/workflows/checks.yml).
 
-## Build, test and load
+For a quick offline check with Python 3.11 or later, run `python -I scripts/check-plugin.py plugins/hc-better-gif-alt-text`. Add `--artifact dist/hc-better-gif-alt-text.wasm` to check the packed file too. The [preflight guide](docs/plugin-preflight.md) covers JavaScript plugins too. The [voice example](docs/voice-lab/README.md) shows how to check a control against Rust plugin logic without joining a call.
 
-| Command | What it does |
-|---|---|
-| `cargo hcs build` | Builds every plugin into `dist/`. Add `--dev`, or plugin names to build only those. |
-| `cargo hcs install` | Loads the plugins into Sunbird, or copies them in to load on the next start. |
-| `cargo hcs status` | Says whether Sunbird's developer shell is up. |
-| `cargo test` | Tests the shared logic and the build tool. |
-| `cargo clippy --all-targets` | Lints them. Warnings fail the checks, so run it before you push. |
-| `node --test streamdeck/test/` | Tests the Stream Deck keys. No Discord needed. |
+## Test the plugin
 
-After installing, turn the plugin on in **User Settings > Sunbird Settings > Plugins** and try every part of it. Each plugin's own `logic.rs` tests build and run the same way `cargo test` does; see AGENTS.md.
+- The root Rust checks cover the build tool and shared logic. If your plugin has `src/logic.rs`, compile its tests with `rustc --edition 2024 --test` and run the resulting binary. For JavaScript use `node --test tests/script-plugins`. For Stream Deck use `node --test streamdeck/test/`. See the [command details](AGENTS.md#commands).
+- Use a disposable test profile on a platform the plugin declares. Use the Discord Phoenix version your HaloCord build supports and a runtime compatible with the SDK pin in [plugins/Cargo.toml](plugins/Cargo.toml). On Windows builds with local plugin support, copy the `.wasm` into the [local plugin folder](https://github.com/DavidHiFi/HaloCordPhoenix#add-your-own-plugin) and restart. On a disposable Sunbird install, use `cargo hcs install hc-better-gif-alt-text`. See the [test install commands](AGENTS.md#checking-on-a-real-install).
+- Turn the plugin on in **HaloCord Settings > Plugins**. Try its controls and settings, restart to check saved preferences, and turn it off to check cleanup. For a port, compare its actions, settings and outputs with the original. Use sample data and an isolated test server for any action that affects other people.
 
-## Sending a pull request
+The catalogue supplies plugin updates. On the [HaloCord Discord server](https://discord.gg/PETWgTfS9x), follow **#announcements** for the Windows Stable channel and **#changelog** for Nightly and plugin updates.
 
-1. Branch from `main` as `<type>/<short-name>` (`feat`, `fix`, `docs` or `chore`), for example `feat/hc-watch-user`.
-2. For a new plugin, copy the closest existing plugin. Its name starts with `hc-`; every `hc-*` folder is built, so there is no list to add it to. Follow "Adding a new plugin" in AGENTS.md.
-3. Make every label, colour, size, time and on/off choice a setting with a plain title, a one-line description and a sensible default.
-4. Keep logic that needs no Discord in `src/logic.rs` (or `crates/hcs-logic`), with tests. Match the code around you: 3-space indent, lines up to 100 characters.
-5. Keep the branch rebased on `main` while the pull request is open.
+## Send a change or report a problem
 
-Before you push, check:
+Open a focused pull request against `main`. Keep Rust catalogue metadata in `Cargo.toml` and JavaScript metadata in `hcs.toml`. Add a short note in `changes/` for user-facing changes. Preserve saved settings keys and leave generated lists to automation. Include the platform, client build, checks you ran and any gaps. See the [port plan](docs/port-plan.md).
 
-- One change per pull request, and `cargo test`, `cargo clippy --all-targets` and `cargo hcs build` all pass.
-- You loaded the plugin in a real Sunbird and used every row, command and setting it adds. Say how in the description.
-- A new plugin has `[package.metadata.hcs]` (section and blurb) in its `Cargo.toml`, and every user-facing change has a note in `changes/<branch-or-plugin>.md`.
-- The blurb is one short plain sentence a non-coder gets, like `**Name:** Shows how long ago someone went offline.` End it with `Off at first.` when the plugin starts switched off.
-- The diff leaves `README.md`'s plugin list, `CHANGELOG.md` and the `members` line in `plugins/Cargo.toml` alone. A job writes those after the merge.
-- No tokens, logs with tokens, Discord files or personal paths in the diff. Small commits, each with a short plain subject. Never commit build output (`dist/`, `target/`, `.tools/`).
+Search the [plugin issues](https://github.com/DavidHiFi/HaloCord-Discord-Phoenix/issues) first. Include the plugin version, OS, HaloCord or Sunbird version, Discord Phoenix build, relevant settings and steps. Say what you expected, what happened and whether it still happens with only that plugin enabled. Use sample text and share only cropped screenshots or redacted error lines. Keep tokens, cookies, request headers, private messages, account details, personal paths, full logs and crash dumps private.
 
-Pull requests merge as a real merge commit once every check passes, and the branch is deleted afterwards. `main` is never force-pushed. A twice-daily upkeep job may move the Sunbird pin on `main` at any time, so rebase on it when your pull request conflicts.
+## Licence
 
-## Reporting a bug
-
-[Open an issue](https://github.com/DavidHiFi/HaloCord-Sunbird/issues/new) with what you did, what you expected, your Sunbird and Discord Phoenix versions, the plugin's lines from the Runtime Console or a screenshot, and Phoenix's log (`discord-desktop.log` in `%LOCALAPPDATA%\DiscordPhoenix\logs`) if it crashed.
-
-Never attach anything that holds your Discord token: request headers, cookies, Sunbird's `debug-shell-token` or Discord's local storage. If a token ever lands in an issue, change your Discord password at once.
-
-## Suggesting a feature
-
-Open an issue that says what you want and why. Name and link any HaloCord, Vencord or BetterDiscord plugin you miss, and check the [Sunbird catalog](https://sunbird.tools) first. What is still to port, and what cannot come across, is in [docs/port-plan.md](docs/port-plan.md).
-
-## License
-
-HaloCord-Sunbird is released under the [EUPL-1.2](LICENSE), the same license as Sunbird. By contributing, you agree that your work is released under it too. Be kind and assume good intent.
+HaloCord plugins and contributions are covered by the [EUPL-1.2 licence](LICENSE), the same licence as Sunbird.

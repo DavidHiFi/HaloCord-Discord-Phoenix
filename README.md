@@ -73,6 +73,8 @@ These plugins are being tested separately. They are not in the published catalog
 
 ## Features
 
+**Building your own plugin?** [Check a plugin offline](docs/plugin-preflight.md) or [try the voice controls](docs/voice-lab/README.md) without signing in or connecting a microphone.
+
 - Plugins from HaloCord, Vencord, Equicord and TestCord, rebuilt for HaloCord.
 - The MochaCord look: Catppuccin Mocha colours on every part of Discord.
 - Copy avatars, links, files, stickers and profile colours in one click.
