@@ -14,6 +14,8 @@ Startup is timed in-process through readiness, including Wasm reads and
 compilation. Each event discards 20 warm-up samples. Gateway and composer
 timings include settling the plugin work. Send measures the synchronous hook.
 Run both revisions under the same load, toolchain, Cargo profile and catalogue.
+Use -IncludeCachedDm to repeat the plugin workload with a synthetic private
+channel and notification settings tables. No real Discord data is read.
 .EXAMPLE
 python 'H:/System Configuration/agent-tools/LoadGate/heavy.py' run --wait 60 --reason 'HaloCord plugin benchmark' -- pwsh -NoProfile -File '.\scripts\bench-plugins.ps1'
 #>
@@ -31,7 +33,8 @@ param(
     [ValidateRange(1, 5000)] [int] $Samples = 200,
     [ValidateRange(101, 5000)] [int] $PluginCount = 5000,
     [string] $ExcludePlugins = '',
-    [switch] $RequireCleanLoad
+    [switch] $RequireCleanLoad,
+    [switch] $IncludeCachedDm
 )
 
 $ErrorActionPreference = 'Stop'
@@ -119,6 +122,21 @@ foreach ($anchor in $header, $cache, $toggle) {
     if (!$session.Contains($anchor)) { throw 'This harness source needs a benchmark adapter update.' }
 }
 $prepare = @'
+      if env::var_os("HC_BENCH_DM").is_some() {
+         let database = store.join("cache.sqlite");
+         let row = crate::cache::Row(
+            crate::cache::Table::Channels,
+            crate::cache::key_in(0, 42),
+            serde_json::json!({"id":"42", "type":1, "name":"Offline DM"}).to_string(),
+         );
+         crate::cache::write(&database, &[row])
+            .and_then(|()| rusqlite::Connection::open(&database))
+            .and_then(|db| db.execute_batch(
+               "CREATE TABLE user_guild_settings (k TEXT PRIMARY KEY NOT NULL, v BLOB NOT NULL);
+                CREATE TABLE user_settings_proto (k TEXT PRIMARY KEY NOT NULL, v BLOB NOT NULL);"
+            ))
+            .map_err(|e| made(std::io::Error::other(e)))?;
+      }
       fs::create_dir_all(&home).map_err(made)?;
       let enabled: Vec<_> = bundled.iter().map(|(name, _)| name).collect();
       let choices = serde_json::json!({ "enabled": enabled });
@@ -191,8 +209,10 @@ finally {
 $profileDirectory = if ($Profile -eq 'dev') { 'debug' } else { $Profile }
 $exe = Join-Path $target "$profileDirectory/hc-plugin-bench.exe"
 $provenance.benchmark_exe_sha256 = (Get-FileHash -LiteralPath $exe).Hash
+$workloads = @('empty', 'plugins')
+if ($IncludeCachedDm) { $workloads += 'plugins-cached-dm' }
 for ($run = 1; $run -le $Runs; $run++) {
-    foreach ($workload in 'empty', 'plugins') {
+    foreach ($workload in $workloads) {
         $argument = if ($workload -eq 'empty') { $empty } else { $staged }
         $start = [Diagnostics.ProcessStartInfo]::new($exe)
         $start.UseShellExecute = $false
@@ -202,6 +222,8 @@ for ($run = 1; $run -le $Runs; $run++) {
         $start.RedirectStandardError = $true
         $start.Environment['TEMP'] = $profiles
         $start.Environment['TMP'] = $profiles
+        [void]$start.Environment.Remove('HC_BENCH_DM')
+        if ($workload -eq 'plugins-cached-dm') { $start.Environment['HC_BENCH_DM'] = '1' }
         foreach ($value in $dllAsset, $eventAsset, $argument, [string]$Samples) {
             $start.ArgumentList.Add($value)
         }
@@ -226,7 +248,9 @@ for ($run = 1; $run -le $Runs; $run++) {
         if ($result.errors.Count) {
             Write-Warning ("Run $run ($workload): " + ($result.errors -join '; '))
         }
-        if (($RequireCleanLoad -and $result.errors.Count) -or ($workload -eq 'plugins' -and $result.enabled -le 100)) {
+        $expected = if ($workload -eq 'empty') { 0 } else { $selected.Count }
+        if (($RequireCleanLoad -and ($result.errors.Count -or $result.unsupported.Count -or $result.enabled -ne $expected)) -or
+            ($workload -ne 'empty' -and $result.enabled -le 100)) {
             throw "Run $run ($workload) did not load the intended workload. Inspect $resultPath."
         }
     }
