@@ -27,6 +27,37 @@ fn filled(text: Option<&str>) -> Option<&str> {
    text.map(str::trim).filter(|text| !text.is_empty())
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ProfileAction {
+   Account,
+   Server,
+   Switch,
+}
+
+impl ProfileAction {
+   pub fn label(self, server_first: bool) -> &'static str {
+      match self {
+         Self::Account => "View Account Profile",
+         Self::Server => "View Server Profile",
+         Self::Switch if server_first => "Show Account Profile First",
+         Self::Switch => "Show Server Profile First",
+      }
+   }
+}
+
+pub fn profile_actions(in_server: bool, server_first: bool) -> Vec<ProfileAction> {
+   use ProfileAction::{Account, Server, Switch};
+   match (in_server, server_first) {
+      (false, _) => vec![Account],
+      (true, false) => vec![Account, Server, Switch],
+      (true, true) => vec![Server, Account, Switch],
+   }
+}
+
+pub fn account_profile_link(user: u64) -> String {
+   format!("discord://-/users/{user}")
+}
+
 pub fn profile_route(guild: u64, user: u64) -> String {
    format!("/users/{user}/profile?guild_id={guild}")
 }
@@ -129,6 +160,18 @@ pub fn guild_in_key(key: &str) -> Option<u64> {
 #[cfg(test)]
 mod tests {
    use super::*;
+
+   #[test]
+   fn profile_actions_follow_the_open_place_and_saved_order() {
+      use ProfileAction::{Account, Server, Switch};
+      assert_eq!(profile_actions(false, false), vec![Account]);
+      assert_eq!(profile_actions(false, true), vec![Account]);
+      assert_eq!(profile_actions(true, false), vec![Account, Server, Switch]);
+      assert_eq!(profile_actions(true, true), vec![Server, Account, Switch]);
+      assert_eq!(Switch.label(false), "Show Server Profile First");
+      assert_eq!(Switch.label(true), "Show Account Profile First");
+      assert_eq!(account_profile_link(123), "discord://-/users/123");
+   }
 
    #[test]
    fn profile_request_names_the_account_and_server() {

@@ -6,6 +6,7 @@ use exports::sunbird::plugin::ui_handler::Event;
 use logic::{
    Account,
    Member,
+   ProfileAction,
 };
 use sunbird::plugin::{
    discord::get,
@@ -21,6 +22,8 @@ use sunbird::plugin::{
       sleep,
    },
    json::Value,
+   settings,
+   types::Icon,
    log::{
       Level,
       write,
@@ -30,13 +33,20 @@ use sunbird::plugin::{
       sql,
    },
    ui::{
+      Button,
+      ButtonStyle,
       Choice,
+      Component,
+      Mounted,
+      Node,
       Panel,
       PanelButton,
       UserPanel,
       add_user_panel,
       choose,
       current_place,
+      mount,
+      open_url,
       toast,
    },
 };
@@ -58,6 +68,13 @@ struct Options {
       default = true
    )]
    picture: bool,
+   #[setting(
+      key = "serverProfileFirst",
+      title = "Show server profile first",
+      description = "List the server profile first in the Profiles menu",
+      default = false
+   )]
+   server_first: bool,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, sunbird_sdk::Tag)]
@@ -65,15 +82,22 @@ enum Hook {
    Watch,
    MemberUpdate,
    ViewProfile,
+   Profiles,
 }
 
 /// How often the open server is looked at. `place_changed` tells of another chat at once; this
 /// sees the chat close, and a changed profile.
 const LOOK_MS: u32 = 2000;
 
+const PROFILE_ICON: &str = r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
+fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+<circle cx="12" cy="8" r="4"/><path d="M5 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2"/>
+</svg>"#;
+
 #[derive(Default)]
 struct State {
    panel:   Option<UserPanel>,
+   profiles_button: Option<(Node, Mounted)>,
    hooks:   Vec<Subscription>,
    /// The server the panel was last drawn for, and whether a redraw is due.
    drawn:   Option<u64>,
@@ -205,12 +229,33 @@ async fn look() {
    }
 }
 
+fn mount_profiles_button() {
+   STATE.with_borrow_mut(|state| {
+      if state.profiles_button.is_some() {
+         return;
+      }
+      let button = Component::Button(Button {
+         label: "Profiles".to_owned(),
+         icon: Some(Icon::Svg(PROFILE_ICON.to_owned())),
+         style: ButtonStyle::Icon,
+         active: false,
+         disabled: false,
+      });
+      if let Ok(node) = Node::create(Hook::Profiles.into(), &button)
+         && let Ok(mounted) = mount(sunbird_sdk::Slot::AccountActions.name(), &node)
+      {
+         state.profiles_button = Some((node, mounted));
+      }
+   });
+}
+
 async fn watch() {
    if STATE.with_borrow_mut(|state| std::mem::replace(&mut state.running, true)) {
       return;
    }
    let mut told = false;
    loop {
+      mount_profiles_button();
       // The user area does not exist yet when plugins start, so the panel is
       // added from the first look on and retried until the host holds it.
       let held = STATE.with_borrow_mut(|state| {
@@ -265,17 +310,60 @@ async fn place_with_guild() -> sunbird::plugin::types::Place {
    place
 }
 
-async fn view_profile() {
-   let Some((guild, user)) = STATE.with_borrow(|state| state.visible) else {
+async fn profiles() {
+   let Some(user) = current_user() else {
       return;
    };
+   let guild = place_with_guild().await.guild;
+   let server_first = Options::load().server_first;
+   let actions = logic::profile_actions(guild.is_some(), server_first);
+   let options = actions
+      .iter()
+      .map(|action| Choice {
+         label: action.label(server_first).to_owned(),
+         icon: None,
+         danger: false,
+      })
+      .collect();
+   let Some(index) = choose(Some("Profiles".to_owned()), None, options).await else {
+      return;
+   };
+   if current_user() != Some(user) {
+      return;
+   }
+   match actions.get(index as usize) {
+      Some(ProfileAction::Account) => {
+         if open_url(&logic::account_profile_link(user)).is_err() {
+            toast("Couldn't open your account profile");
+         }
+      },
+      Some(ProfileAction::Server) => {
+         if let Some(guild) = guild {
+            view_profile(guild, user).await;
+         }
+      },
+      Some(ProfileAction::Switch) => {
+         if !settings::set("serverProfileFirst", &settings::Value::Switch(!server_first)) {
+            toast("Couldn't change the profile order");
+         }
+      },
+      None => {},
+   }
+}
+
+async fn matches_place(guild: u64, user: u64) -> bool {
    let place = place_with_guild().await;
-   if !Options::load().show || place.guild != Some(guild) || current_user() != Some(user) {
+   place.guild == Some(guild)
+      && place.channel == current_place().channel
+      && current_user() == Some(user)
+}
+
+async fn view_profile(guild: u64, user: u64) {
+   if !matches_place(guild, user).await {
       return;
    }
    let response = get(logic::profile_route(guild, user)).await;
-   let now = place_with_guild().await;
-   if !Options::load().show || now.guild != Some(guild) || current_user() != Some(user) {
+   if !matches_place(guild, user).await {
       return;
    }
    let Some(profile) = response
@@ -321,7 +409,7 @@ struct AccountPanelServerProfile;
    tags: Hook,
    grants: [discord_read, gateway],
    description: "In a server where you set a nickname or server picture, shows them above your account row",
-   version: "0.1.2",
+   version: "0.1.3",
    author: "Halo",
 )]
 impl Plugin for AccountPanelServerProfile {
@@ -354,8 +442,15 @@ impl Plugin for AccountPanelServerProfile {
    }
 
    async fn ui_event(tag: Hook, event: Event, _place: sunbird::plugin::types::Place) {
-      if matches!((tag, event), (Hook::ViewProfile, Event::Press)) {
-         view_profile().await;
+      match (tag, event) {
+         (Hook::Profiles, Event::Press) => profiles().await,
+         (Hook::ViewProfile, Event::Press) => {
+            let visible = STATE.with_borrow(|state| state.visible);
+            if let Some((guild, user)) = visible.filter(|_| Options::load().show) {
+               view_profile(guild, user).await;
+            }
+         },
+         _ => {},
       }
    }
 
