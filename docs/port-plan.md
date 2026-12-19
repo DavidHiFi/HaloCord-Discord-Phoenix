@@ -159,34 +159,23 @@ Needs-fork rows from S to Z that Sunbird's script plugins can already do, as Jav
 Rows that waited on a fork hook, done once the hooks reached the fork's main.
 
 - Server Search (partial): a button at the top of the server list opens a search for your servers and the text, announcement and forum channels you can see, and opens the one you pick with the navigate call. Discord's own quick switcher cannot be opened from a plugin, so the search is the plugin's own: it finds no people, DMs or voice channels. A server opens on the channel you last had open there, or on a setting-chosen channel, and a shortcut can open the search.
-- Home Typing (switched off, `plugins/hc-home-typing`): while someone types to you in a DM or group DM, a button with typing dots sits right under Home in the server list, named for the typer or counting them when several type; it goes 10 seconds after their last typing or when their message arrives, and opens that DM. Phoenix has no spot to restyle the Home button itself, so it is a button under Home, not a new Home icon.
 
-## Unlocked by the fork at 09630b2
-
-Rows that waited on the fork's voice, window, global key, view hiding and typing dots changes (DavidHiFi/sunbird#2, #5, #8, #9 and #10).
-- No Typing Animation (`plugins/hc-no-typing-animation`): the typing indicator's three dots stay still. Uses the fork's `no-animation-typing-dots` switch (DavidHiFi/sunbird#10), Windows only. Sunbird's own No Animations plugin from its catalog has no such switch yet, so this is its own small plugin.
-- Halo Keybinds, HaloCord's global keybinds and HaloKeybinds (partial, `plugins/hc-halo-keybinds`): mute, deafen, leave, rejoin the last call and camera off keys that work while another program is in front, through the fork's global shortcuts and voice calls. Windows only. Push to talk is left out: a plugin hears when a key goes down but not when it comes back up.
-- HaloCord app icon choice, Windows acrylic backdrop (mcblur) and CustomAppIcons: no plugin needed. The fork's Window card in Sunbird's General tab (DavidHiFi/sunbird#5) has the Windows title bar, glass with tint, strength and shade, and an app icon picker (stock, green, Mocha or your own .ico or .png) for the window, taskbar, Alt+Tab, tray and shortcuts.
 - HaloCord mic engine (partial): the Stereo Loader plugin (`plugins/hc-stereo-loader`, off at first, from 99f9's PhoenixStereo) covers stereo send up to 384 kbit/s, the Opus controls, gain and the raw voice switches, all behind the plugin's cogwheel. Nothing sits in Discord's own Voice & Video page. The equaliser, voice effects and extra mics and speakers stay in still-missing as `HaloCord: mic EQ and effects`. Force Mono stays too: plugins cannot switch the output to mono. StereoMode is now `plugins/hc-stereo-mode` (switched off): a button by your name puts the mic on Phoenix's studio input profile (no echo cancelling, noise suppression or auto gain) and back to the profile it saved, on every desktop. Stereo Loader itself is a separate switch in its own settings.
-
 ## Cannot port (and why)
 
 - The MochaCord glass, blur, hover rings, panel layout, rounded and full voice avatars, server rail and folder side looks: Phoenix draws with its own GPU renderer, not web pages, so there is no CSS to restyle. Only the nine theme values carry over (item 5).
-- HaloCord tray motion: that was Electron window code. Sunbird owns the window. The glass, title bar and app icon parts now live in Sunbird itself (see Unlocked by the fork at 09630b2).
 - BetterDiscord and Vencord plugins that patch React components: there is no React in Phoenix.
 - Old voice panel parts tied to the browser voice stack: Krisp and Speex switches, VST host, spatial audio, WebRTC stats chip. Phoenix's voice engine is native; these return only through the voice module below.
 
 ## Where the coming voice settings module plugs in
 
 Update: stereo shipped as the Stereo Loader plugin (`plugins/hc-stereo-loader`), not as a section in Discord's Voice & Video page and not as a `halocord-voice` plugin. The plugin's cogwheel settings are the only controls, and there is no standalone window. What is still to come is the rest of the voice module: the equaliser, voice effects and extra mics and speakers, which need Phoenix audio graph hooks.
-
 The old HaloCord voice panel had: echo cancellation, noise suppression, auto gain, stereo, adaptive packet time, Opus bitrate (min, target, max), constant bitrate, DTX, encoder complexity, error correction, packet time limits, capture rate, extra mics and speakers with gain, and an equaliser. The stereo, bit rate and processing switches now come from Stereo Loader; extra devices and the equaliser need Phoenix audio graph hooks and come later.
 
 ## Sunbird changes that would help (not sent upstream yet)
 
 - B. Typed user flags in member and author decorations, so tag plugins need not read raw JSON. Helps items 9 and 10.
 - C. A typed `PRESENCE_UPDATE` payload. Helps item 9.
-- AG. A call that opens Sunbird's own plugins page (and one plugin's settings). Done in the fork (`open-sunbird-settings`, DavidHiFi/sunbird#6); Plugins Shortcut Button is ported as `plugins/hc-plugins-shortcut`.
 - AH. A save-file call (pick a folder once, then write bytes there). Lets Download All Attachments save to disk.
 - AI. Multipart bodies in `discord_write` (a file part plus JSON). Blocks sticker cloning and any upload.
 - AJ. A menu target for emoji and sticker picker items. Blocks rename and delete from the picker.
@@ -232,50 +221,18 @@ Ported from TestCord's own plugins by porter-5. Every row ships switched off whe
 - Compose Mode (`plugins/hc-compose-mode`): holds Sunbird's `ctrl-enter-send` switch while on, so Enter starts a new line; button spot and show-button settings as the original. The message-box right-click toggle has no Sunbird menu spot and was left out.
 - Auto Message Repeater (`plugins/hc-auto-message-repeater`): entries page (message and delay per line, saved as you type) opened from a settings button; per-entry timers with the ±25 ms wobble; filler sentences from the word setting every 1 to 5 sends. Ships off.
 - Flood Panel (`plugins/hc-flood-panel`): dialog with the original phrases or a loaded .txt, delay choices, random or in-order picks, and the 1 s hold after a rate limit. Loading a file needs Sunbird's file picker, which does not answer on Windows yet. Ships off.
-
-## Handoff branches (finished after the handoff)
-
-DavidHiFi's unfinished branches, picked up and finished.
-- Close All DMs, ChatsScrapper's button (`plugins/hc-close-all-dms`): a Close all DMs button in the message box, the channel header or the account panel (a setting picks which, or none), and a Keep DM open row on people that puts them on the Always keep list. It still asks before it closes anything.
-- Better Joined Date (partial, `plugins/hc-better-joined-date`): a row on a person's right-click menu shows the exact day and time their account was made and how many days ago, with copy. Server and channel menus can show theirs too. The tooltip on the profile's date needs a profile hook (fork K).
-- Quest Completer (switched off, `plugins/hc-quest-completer`): finishes accepted quests for you: video, phone video, desktop game, Xbox, PlayStation and activity quests. It starts off because Discord's rules forbid it.
-- Fix File Extensions (`plugins/hc-fix-file-extensions`): renames uploads with endings Discord cannot preview, like .bmp, .tiff or .mkv, to ones it can. Starts off.
-- Better User Tools, SickoHours (switched off, `plugins/hc-better-user-tools`): a mic test button and an Off the radar button on the account row. Off the radar changes the status others see, so it starts off.
-- DM Read Receipt (`plugins/hc-dm-read-receipt`): shows Seen under your last DM once the other person writes back, and typing while they type. Discord does not share real read receipts, so a reply is the signal.
 - Voice VU Meters, Kurtzon (`plugins/hc-voice-vu-meters`): left and right meters with a divider at the end of each person's row in a voice channel and on call tiles and screen shares, with the original's settings (nine tile spots, peak hold lines, peak numbers you click to reset, a button by your name). Sunbird measures and draws them, so it needs a build with the `voice-user`, `call-tile` and `stream-tile` places. Both bars move together, as Phoenix gives no stereo levels. The original's setting for streams you muted is left out, as Phoenix does not say which streams are muted.
 - Voice Buttons, Equicord (`plugins/hc-voice-buttons` 0.3.0): chat, mute and deafen icons on each person's row under a voice channel, the same on their menu and in `/voicebuttons`. Muting one person's soundboard on this device has no host call, and the icons have no hover tip.
 - Image Filename (partial, `plugins/hc-image-filename`): each picture's file name under its message (whole link for GIF sites, or everywhere when set), from uploads and link previews. The original's hover tooltip waits on an `image-hover-tooltip` fork hook.
 - PetPet (`plugins/hc-petpet`): `/petpet` pats an attached picture, a linked picture or a person's avatar (server avatar unless `no-server-pfp:`) into a ten-frame looping GIF and sends it here after asking, with the original's `delay:` and `resolution:` (capped at 512). The hand pictures are fetched from VenPlugs' petpet repo on first use. Putting the GIF in the message box instead waits on a `ui.stage-file` fork hook.
-
-## Triage pass (10 December 2026)
-
-Rows the triage in `docs/handoff/triage-2026-12-10.md` found buildable with fork `09630b26`.
-- Jump To (`plugins/hc-jump-to`): Jump to rows with First message and Latest message on channels, people (your DM with them) and messages; one `discord get` for the end message, then `navigate`.
-- Find Reply (`plugins/hc-find-reply`): Find reply message row; pages forward 100 messages at a time until one replies to it (or pings its author, a setting), then `navigate`. The original's hide-the-row-when-no-reply needs a sync answer the row can't give, so the row always shows and says when there is none.
-- Direct Message Opener (`plugins/hc-direct-message-opener`): a header or account button and `/opendm`; a small dialog takes a user ID or mention, `POST /users/@me/channels` opens the DM and `navigate` shows it.
-- Last Active (`plugins/hc-last-active`): Last message on people (this channel or this server) and Your last message here on channels, through Discord's message search, then `navigate`.
 - Follow User (switched off, `plugins/hc-follow-user`): Follow, Unfollow, Pin and Unpin rows on people, the original's follow window behind a button by your name, and its header button; the voice tracker sees where the followed person goes and `voice join` follows. Every original setting is kept. One person at a time, kept in the `followUserId` setting.
 - Random Voice (`plugins/hc-random-voice`): a dice button by mute and deafen joins a random voice channel that passes the original's filters. The right-click server checklist is not ported: the server ids are typed in the settings instead.
 - Solo Audio (`plugins/hc-solo-audio`): the original's Solo Audio Control panel, named groups with their own volume, background volume and keep friends audible. Its quick menu on the button needs a right-click, which mounted buttons do not report, so everything in it is in the panel.
 - View Icons (`plugins/hc-view-icons`): avatar, server avatar, decoration, server icon and banner rows with the original's format and size settings. Group DM icons have no menu a plugin can add to.
 - Send Timestamps (`plugins/hc-send-timestamps`): the original's picker and `replaceMessageContents`.
-- Anti Move, AntiMoveDeco (switched off, `plugins/hc-anti-move`): watches your own outgoing voice changes (`gateway_send` op 4); a move or disconnect of your seat without one in the last 4 seconds is undone with `voice join`, at most 3 times a minute.
 - Voice Rejoin (`plugins/hc-voice-rejoin`): remembers your voice channel and rejoins it after a restart, with the original's delay, time limit, ended-call and DM-only settings.
 - Voice Fake Detector (`plugins/hc-voice-fake-detector`): a ghost in the member list and a notification for a faked mute, deafen or camera. The marks on voice channel rows and profiles need a loader decoration there, which does not exist yet.
 - Follow Majority (switched off, `plugins/hc-follow-majority`): remembers who shared your channel and moves you when a set share of them (75% by default, at least 2) sit in one other channel of the same server.
-- Auto camera off (`plugins/hc-mod-alert` 0.2.0): a Turn my camera off setting on Mod alert; when staff you get notices for joins and your camera is on, `voice camera-off` turns it off.
-- Custom RPC (switched off, `plugins/hc-custom-rpc`): an activity built from settings (kind, two lines, two pictures with tips, two buttons, a timer) shown through `show-activity` under the app ID you give. The original's preview card and Twitch streaming kind are not ported.
-- Animated Status (switched off, `plugins/hc-animated-status`): cycles the custom status through a list, one line each, with an optional emoji before a `|`; writes `settings-proto/1` like Status Presets, at least 10 seconds apart, in order or shuffled.
-- Keep Current Channel (switched off, `plugins/hc-keep-current-channel`): saves `current-place` every 5 seconds per account in storage and `navigate`s back to it on start and on account switch.
-- No Onboarding, NoOnboarding (switched off, `plugins/hc-halo-no-onboarding`): a Skip Onboarding row on servers, and on a fresh join (a `GUILD_CREATE` under 10 minutes old), answers the onboarding questions with `POST /guilds/{id}/onboarding-responses` (random answers like TestCord, or the last choice of required questions). Skipping Phoenix's onboarding screen itself needs a screen hook.
-- Fake Friends (switched off, `plugins/hc-halo-fake-friends`): `/fakefriend` feeds a local `RELATIONSHIP_ADD` through `enqueue`, saves the fakes and shows them again after `READY`, and drops every relationship request that names a fake. The profile friend count needs hook K.
-
-## Upload commands (12 December 2026)
-
-Rows the triage listed as partly buildable, done as commands with `send-multipart` and Discord's upload route.
-- Auto Zipper (partial, switched off, `plugins/hc-auto-zipper`): `/zip 1` to `/zip 10` pack the picked files into one zip (deflate through `miniz_oxide`, stored for files that are already packed) and send it; `/zip auto` zips one file only when its ending is listed or it is over the upload limit; `/zip pick` uses the several-files picker, which fork `df168463` has on Linux desktop only. Zipping in the message box as files are dropped, and folders, need the upload hook (fork I).
-- Clip Upload (partial, switched off, `plugins/hc-clip-upload`): `/clipupload` reserves an upload with the clip fields (`is_clip`, title, time, people), puts the bytes and sends the message, as Equicord does. MP4 only, no ffmpeg conversion, no reading of Discord's recorded clip data, and no plus menu button (fork H). Files too big for Discord are left to Big File Upload, which already covers the file host route.
-- Disable Compression, DisableCompression (partial, switched off, `plugins/hc-disable-compression`): the web plugin skipped `tryConvertToWebP`. Phoenix has the same step natively (`CloudUpload.maybeConvertToWebP` behind the `2025-09-image-attachment-mezzanine-v2` experiment, `libdiscord_media` `compress.rs`, `gif_compress.rs` and `video_upload.rs` transcoding), and the upload bytes can't be reached (fork I). `/sendraw 1` to `/sendraw 10` and `/sendraw pick` read the picked files and send them with `send-multipart`, so they skip that step. Files staged in the message box still go through Discord's path.
 
 ## Swarm 40 p10 ports (13 December 2026)
 

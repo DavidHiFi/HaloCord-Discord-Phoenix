@@ -5,7 +5,7 @@ HaloCord-Sunbird is a plugin repository for [Sunbird](https://github.com/sunbird
 - It holds every HaloCord plugin Sunbird lacks, ported to Sunbird's plugin interface.
 - It holds enhanced versions of Sunbird's own plugins where HaloCord's did more.
 - It ships no releases. The repository index on the `catalog` branch is the delivery, and users add it once in Sunbird's Plugin Catalog with **+ Repository**.
-- DavidHiFi is the main author, with ports and fixes from SickoHours, Zak, Kurtzon, Biszare, sirseags-dev and other contributors.
+- DavidHiFi is the main author, with ports and fixes from SickoHours, Zak, Kurtzon, sirseags-dev and other contributors.
 
 ## Where things live
 

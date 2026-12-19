@@ -10,7 +10,6 @@ use logic::{
    Dm,
    Keep,
    plural,
-   toggle_kept,
 };
 use sunbird::plugin::{
    discord::get,
@@ -25,21 +24,12 @@ use sunbird::plugin::{
       Level,
       write,
    },
-   settings,
-   types::{
-      Icon,
-      Place,
-   },
+   types::Place,
    ui::{
       Action,
-      Button,
-      ButtonStyle,
       Choice,
-      Component,
       MenuTarget,
       MenuAction,
-      Mounted,
-      Node,
       Panel,
       PanelButton,
       PanelProgress,
@@ -47,49 +37,14 @@ use sunbird::plugin::{
       add_menu_action,
       add_user_panel,
       choose,
-      mount,
       toast,
    },
 };
-use sunbird_sdk::Slot;
 
 const STOP: u32 = 1;
-const OPEN: u32 = 2;
-/// Menu row tags.
-const CLOSE_ROW: u32 = 0;
-const KEEP_ROW: u32 = 1;
-
-const ICON: &str = r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm3.7 12.3a1 1 0 0 1-1.4 1.4L12 13.4l-2.3 2.3a1 1 0 0 1-1.4-1.4l2.3-2.3-2.3-2.3a1 1 0 0 1 1.4-1.4l2.3 2.3 2.3-2.3a1 1 0 0 1 1.4 1.4L13.4 12l2.3 2.3Z"/></svg>"#;
-
-/// Where the Close all DMs button goes, as ChatsScrapper's location setting.
-#[derive(Clone, Copy, PartialEq, Eq, sunbird_sdk::Choice)]
-enum Spot {
-   #[choice(value = "none", label = "No button, menus only")]
-   None,
-   #[choice(value = "chatbar", label = "Message box, by the gift and emoji buttons")]
-   Chatbar,
-   #[choice(value = "header", label = "Channel header, by the inbox")]
-   Header,
-   #[choice(value = "account", label = "Account panel, by mute and deafen")]
-   Account,
-}
 
 #[derive(sunbird_sdk::Settings)]
 struct Options {
-   #[setting(
-      key = "button",
-      title = "Button",
-      description = "Where the Close all DMs button sits",
-      default = Spot::Chatbar
-   )]
-   button:       Spot,
-   #[setting(
-      key = "keepRow",
-      title = "Keep row on people",
-      description = "Add Keep DM open to a person's right-click menu. It puts them on Always keep or takes them off",
-      default = true
-   )]
-   keep_row:     bool,
    #[setting(
       key = "onPeople",
       title = "Row on people",
@@ -136,91 +91,32 @@ struct Options {
 
 thread_local! {
    static ROWS: RefCell<Vec<Action>> = const { RefCell::new(Vec::new()) };
-   static BUTTON: RefCell<Option<Mounted>> = const { RefCell::new(None) };
    static BUSY: Cell<bool> = const { Cell::new(false) };
    static STOPPED: Cell<bool> = const { Cell::new(false) };
 }
 
-fn row(tag: u32, target: MenuTarget, label: &str, danger: bool) -> Option<Action> {
-   add_menu_action(tag, target, &MenuAction {
-      row:         Choice {
-         label: label.to_owned(),
-         icon: None,
-         danger,
-      },
-      priority:    0,
-      conditional: false,
-      children:    Vec::new(),
-   })
-   .inspect_err(|err| write(Level::Info, &format!("hc-close-all-dms: row: {}", err.name())))
-   .ok()
-}
-
 fn sync_rows(options: &Options) {
    ROWS.set(Vec::new());
-   let mut rows = Vec::new();
-   if options.on_people {
-      rows.extend(row(CLOSE_ROW, MenuTarget::User, "Close all DMs", true));
-   }
-   if options.on_servers {
-      rows.extend(row(CLOSE_ROW, MenuTarget::Guild, "Close all DMs", true));
-   }
-   if options.keep_row {
-      rows.extend(row(KEEP_ROW, MenuTarget::User, "Keep DM open", false));
-   }
+   let targets = [(MenuTarget::User, options.on_people), (MenuTarget::Guild, options.on_servers)];
+   let rows = targets
+      .into_iter()
+      .filter(|(_, on)| *on)
+      .filter_map(|(target, _)| {
+         add_menu_action(0, target, &MenuAction {
+            row:         Choice {
+               label:  "Close all DMs".to_owned(),
+               icon:   None,
+               danger: true,
+            },
+            priority:    0,
+            conditional: false,
+            children:    Vec::new(),
+         })
+         .inspect_err(|err| write(Level::Info, &format!("hc-close-all-dms: row: {}", err.name())))
+         .ok()
+      })
+      .collect();
    ROWS.set(rows);
-   sync_button(options.button);
-}
-
-fn sync_button(spot: Spot) {
-   BUTTON.set(None);
-   let slot = match spot {
-      Spot::None => return,
-      Spot::Chatbar => Slot::ComposerActions,
-      Spot::Header => Slot::HeaderActions,
-      Spot::Account => Slot::AccountActions,
-   };
-   let placed = Node::create(OPEN, &Component::Button(Button {
-      label:    "Close all DMs".to_owned(),
-      icon:     Some(if matches!(slot, Slot::HeaderActions) {
-         // The header bar draws only Discord's own icons.
-         Icon::Mana("ChatX".to_owned())
-      } else {
-         Icon::Svg(ICON.to_owned())
-      }),
-      style:    ButtonStyle::Icon,
-      active:   false,
-      disabled: false,
-   }))
-   .and_then(|node| mount(slot.name(), &node))
-   .inspect_err(|err| write(Level::Info, &format!("hc-close-all-dms: no button: {}", err.name())))
-   .ok();
-   BUTTON.set(placed);
-}
-
-/// Adds `person` to Always keep, or takes them off it.
-fn toggle_keep(person: u64) {
-   let (text, kept) = toggle_kept(&Options::load().keep_list, person);
-   if !settings::set("keepList", &settings::Value::Text(text)) {
-      toast("Couldn't change Always keep");
-      return;
-   }
-   toast(if kept {
-      "Kept: Close all DMs leaves this DM open"
-   } else {
-      "Taken off Always keep"
-   });
-}
-
-async fn run_close() {
-   if BUSY.replace(true) {
-      return;
-   }
-   if let Err(err) = close_all().await {
-      write(Level::Warn, &format!("hc-close-all-dms: {err}"));
-      toast("Couldn't close DMs");
-   }
-   BUSY.set(false);
 }
 
 async fn list(path: &str) -> Result<Vec<Value>, String> {
@@ -350,8 +246,8 @@ struct CloseAllDms;
    platform: "desktop",
    settings: Options,
    grants: [discord_read, discord_write],
-   description: "Closes every one-to-one DM at once, from a button or the menu on a person or a server, keeping the people you list. Group DMs stay",
-   version: "0.2.1",
+   description: "Closes every one-to-one DM at once, from the menu on a person or a server. Group DMs stay",
+   version: "0.2.2",
    author: "DavidHiFi",
    enabled: false,
 )]
@@ -365,22 +261,20 @@ impl Plugin for CloseAllDms {
       sync_rows(&options);
    }
 
-   async fn menu_action(tag: u32, _child: Option<u32>, target: MenuTarget, id: u64) {
-      if tag == KEEP_ROW && matches!(target, MenuTarget::User) {
-         toggle_keep(id);
+   async fn menu_action(_tag: u32, _child: Option<u32>, _target: MenuTarget, _id: u64) {
+      if BUSY.replace(true) {
          return;
       }
-      run_close().await;
+      if let Err(err) = close_all().await {
+         write(Level::Warn, &format!("hc-close-all-dms: {err}"));
+         toast("Couldn't close DMs");
+      }
+      BUSY.set(false);
    }
 
    async fn ui_event(tag: u32, event: Event, _place: Place) {
-      if !matches!(event, Event::Press) {
-         return;
-      }
-      match tag {
-         STOP => STOPPED.set(true),
-         OPEN => run_close().await,
-         _ => {},
+      if tag == STOP && matches!(event, Event::Press) {
+         STOPPED.set(true);
       }
    }
 }

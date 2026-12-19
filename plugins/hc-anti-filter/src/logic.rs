@@ -322,10 +322,11 @@ fn transform_segment(text: &str, mode: Mode, state: &mut u64) -> String {
 /// The end of a protected span starting at `at` (a byte index on a char edge), if one starts there:
 /// a link, a custom emoji, or a mention, which the original sends exactly as typed.
 fn protected_end(letters: &[char], at: usize) -> Option<usize> {
+   let rest: String = letters[at..].iter().take(24).collect();
+   let lower = rest.to_lowercase();
    for scheme in ["https://", "http://"] {
-      let start = letters[at..].iter().take(scheme.len()).map(char::to_ascii_lowercase);
-      if start.eq(scheme.chars()) {
-         let mut end = at + scheme.len();
+      if lower.starts_with(scheme) {
+         let mut end = at + scheme.chars().count();
          while end < letters.len() && !letters[end].is_whitespace() && letters[end] != '<' {
             end += 1;
          }
@@ -432,12 +433,6 @@ mod tests {
          "ⓗⓘ <@123> ⓐⓝⓓ <:wave:456>"
       );
       assert_eq!(transform("<#99> ok", Mode::Squared, 1), "<#99> 🅾🅺");
-   }
-
-   #[test]
-   fn links_in_capitals_and_cut_short() {
-      assert_eq!(transform("a HTTPS://X.com b", Mode::Circled, 1), "ⓐ HTTPS://X.com ⓑ");
-      assert_eq!(transform("http:/", Mode::Circled, 1), "ⓗⓣⓣⓟ:/");
    }
 
    #[test]

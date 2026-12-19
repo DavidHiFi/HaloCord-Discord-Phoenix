@@ -1061,7 +1061,7 @@ async fn download(sound: u64) {
       },
    };
    let name = format!("{sound}{}", Options::load().sound_file.ending());
-   match save_file(name.clone(), bytes).await {
+   match save_file(name.to_owned(), bytes).await {
       Ok(true) => toast(&format!("Saved {name}")),
       Ok(false) => {},
       Err(err) => {
@@ -1080,7 +1080,7 @@ async fn download(sound: u64) {
    grants: [gateway, discord_read, http],
    description: "Logs voice channel activity including joins, leaves, soundboard, mute, camera, \
                  screenshare, and more.",
-   version: "0.1.2",
+   version: "0.1.3",
    author: "DavidHiFi",
 )]
 impl Plugin for VoiceChannelLog {
