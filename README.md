@@ -1,10 +1,10 @@
 <div align="center">
 
-<img src="docs/images/preview.png" alt="HaloCord for Sunbird: the Sunbird plugins page with HaloCord plugins switched on" width="100%">
+<img src="docs/images/preview.png" alt="HaloCord for HaloCord: the HaloCord plugins page with HaloCord plugins switched on" width="100%">
 
-# HaloCord-Sunbird
+# HaloCord plugins for Discord Phoenix
 
-**Every HaloCord plugin Sunbird does not have, and better versions of the ones it does.**
+**Install and update individual plugins from the HaloCord catalogue.**
 
 <h6>
   <a href="#install">Install</a>
@@ -18,37 +18,43 @@
 
 <br><br>
 
-<a href="https://github.com/DavidHiFi/HaloCord-Sunbird/stargazers"><img src="https://img.shields.io/github/stars/DavidHiFi/HaloCord-Sunbird?style=for-the-badge&label=stars&colorA=313244&colorB=b4befe&logo=data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjU2Ij48cGF0aCBkPSJNMjM1LjI0LDg0LjM4bC0yOC4wNiwyMy42OCw4LjU2LDM1LjM5YTEzLjM0LDEzLjM0LDAsMCwxLTUuMDksMTMuOTEsMTMuNTQwLDEzLjU0MCwwLDAsMS0xNSwuNjlMMTY0LDEzOWwtMzEuNjUsMTkuMDZhMTMuNTEsMTMuNTEsMCwwLDEtMTUtLjY5LDEzLjMyLDEzLjMyMCwwLDAsMS01LjEtMTMuOTFsOC41Ni0zNS4zOUw5Mi43Niw4NC4zOGExMy4zOSwxMy4zOSwwLDAsMSw3LjY2LTIzLjU4bDM2Ljk0LTIuOTIwLDE0LjIxLTMzLjY2YTEzLjUxLDEzLjUxLDAsMCwxLDI0Ljg2LDBsMTQuMjEsMzMuNjYsMzYuOTQsMi45MmExMy4zOSwxMy4zOSwwLDAsMSw3LjY2LDIzLjU4Wk04OC4xMSwxMTEuODlhOCw4LDAsMCwwLTExLjMyLDBMMTguMzQsMTcwLjM0YTgsOCwwLDAsMCwxMS4zMiwxMS4zMmw1OC40NS01OC40NUE4LDgsMCwwLDAsODguMTEsMTExLjg5Wm0tLjUsNjEuMTlMMzQuMzQsMjI2LjM0YTgsOCwwLDAsMCwxMS4zMiwxMS4zMmw1My4yNi01My4yN2E4LDgsMCwwLDAtMTEuMzEtMTEuMzFabTczLTEtNTQuMjksNTQuMjhhOCw4LDAsMCwwLDExLjMyLDExLjMyMGw1NC4yOC01NC4yOGE4LDgsMCwwLDAtMTEuMzEtMTEuMzJaIiBzdHlsZT0iZmlsbDojQ0RENkY0OyIvPjwvc3ZnPg==" alt="GitHub stars"></a>
-<img src="https://img.shields.io/github/license/DavidHiFi/HaloCord-Sunbird?style=for-the-badge&label=license&colorA=313244&colorB=a6e3a1" alt="License">
+<a href="https://github.com/DavidHiFi/HaloCord-Discord-Phoenix/stargazers"><img src="https://img.shields.io/github/stars/DavidHiFi/HaloCord-Discord-Phoenix?style=for-the-badge&label=stars&colorA=313244&colorB=b4befe&logo=data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjU2Ij48cGF0aCBkPSJNMjM1LjI0LDg0LjM4bC0yOC4wNiwyMy42OCw4LjU2LDM1LjM5YTEzLjM0LDEzLjM0LDAsMCwxLTUuMDksMTMuOTEsMTMuNTQwLDEzLjU0MCwwLDAsMS0xNSwuNjlMMTY0LDEzOWwtMzEuNjUsMTkuMDZhMTMuNTEsMTMuNTEsMCwwLDEtMTUtLjY5LDEzLjMyLDEzLjMyMCwwLDAsMS01LjEtMTMuOTFsOC41Ni0zNS4zOUw5Mi43Niw4NC4zOGExMy4zOSwxMy4zOSwwLDAsMSw3LjY2LTIzLjU4bDM2Ljk0LTIuOTIwLDE0LjIxLTMzLjY2YTEzLjUxLDEzLjUxLDAsMCwxLDI0Ljg2LDBsMTQuMjEsMzMuNjYsMzYuOTQsMi45MmExMy4zOSwxMy4zOSwwLDAsMSw3LjY2LDIzLjU4Wk04OC4xMSwxMTEuODlhOCw4LDAsMCwwLTExLjMyLDBMMTguMzQsMTcwLjM0YTgsOCwwLDAsMCwxMS4zMiwxMS4zMmw1OC40NS01OC40NUE4LDgsMCwwLDAsODguMTEsMTExLjg5Wm0tLjUsNjEuMTlMMzQuMzQsMjI2LjM0YTgsOCwwLDAsMCwxMS4zMiwxMS4zMmw1My4yNi01My4yN2E4LDgsMCwwLDAtMTEuMzEtMTEuMzFabTczLTEtNTQuMjksNTQuMjhhOCw4LDAsMCwwLDExLjMyLDExLjMyMGw1NC4yOC01NC4yOGE4LDgsMCwwLDAtMTEuMzEtMTEuMzJaIiBzdHlsZT0iZmlsbDojQ0RENkY0OyIvPjwvc3ZnPg==" alt="GitHub stars"></a>
+<img src="https://img.shields.io/github/license/DavidHiFi/HaloCord-Discord-Phoenix?style=for-the-badge&label=license&colorA=313244&colorB=a6e3a1" alt="License">
 <br>
 <a href="https://discord.gg/PETWgTfS9x"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fdiscord.com%2Fapi%2Fv10%2Finvites%2FPETWgTfS9x%3Fwith_counts%3Dtrue&query=%24.approximate_presence_count&suffix=%20online&label=chat&style=for-the-badge&colorA=313244&color=cba6f7&logo=discord&logoColor=cdd6f4" alt="People online in the Discord server"></a>
 <img src="https://img.shields.io/badge/platform-Windows%20%7C%20Linux-fab387?style=for-the-badge&colorA=313244&logo=data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iI0NERDZGNCIgZD0iTTMgM2g4LjV2OC41SDN6TTEyLjUgM0gyMXY4LjVoLTguNXpNMyAxMi41aDguNVYyMUgzek0xMi41IDEyLjVIMjFWMjFoLTguNXoiLz48L3N2Zz4=" alt="Platforms: Windows and Linux">
 
 <br><br>
 
-<p>Every HaloCord plugin Sunbird does not have, and better versions of the ones it does, in one plugin repository. Add it once and its plugins show up in Sunbird's own catalog, ready to install and update.</p>
+<p><a href="https://github.com/DavidHiFi/HaloCordPhoenix/releases/latest">Stable installer</a> · <a href="https://github.com/DavidHiFi/HaloCordPhoenix/releases">Nightly builds</a> · <a href="CHANGELOG.md">Plugin changes</a></p>
 
 <a href="#install"><img src="https://img.shields.io/badge/install-add%20the%20repository-a6e3a1?style=for-the-badge&colorA=313244&logo=github&logoColor=cdd6f4" alt="Install: add the repository" height="40"></a>
-<a href="https://discord.gg/PETWgTfS9x"><img src="https://img.shields.io/badge/join%20the%20discord-Davey%20Jones'%20Locker-b4befe?style=for-the-badge&colorA=313244&logo=discord&logoColor=cdd6f4" alt="Join the Discord server" height="40"></a>
+<a href="https://discord.gg/PETWgTfS9x"><img src="https://img.shields.io/badge/join%20the%20discord-HaloCord-b4befe?style=for-the-badge&colorA=313244&logo=discord&logoColor=cdd6f4" alt="Join the Discord server" height="40"></a>
 
 </div>
 
 ## Install
 
-1. In Sunbird, open **User Settings > Sunbird Settings > Plugins**, then the **Plugin Catalog** tab.
+1. In HaloCord Phoenix, open **User Settings > HaloCord Settings > Plugins**, then the **Plugin Catalog** tab.
 2. Press **+ Repository** and paste this link:
 
    ```
-   https://raw.githubusercontent.com/DavidHiFi/HaloCord-Sunbird/catalog/index.json
+   https://raw.githubusercontent.com/DavidHiFi/HaloCord-Discord-Phoenix/catalog/index.json
    ```
 
-3. Install any plugin from the catalog and turn it on in Sunbird Settings.
+3. Install any plugin from the catalog and turn it on in HaloCord Settings.
 
-Adding the repository once is all it takes. New plugins and updates come from the same link, so there is nothing to download and no release to keep up with.
+## Updates
+
+Add the repository once. Check the Plugin Catalog for new versions and review the [plugin changelog](CHANGELOG.md). The list below comes from plugin manifests. A listing means the package is available, not that every feature has been verified in Discord.
+
+For desktop updates, use **HaloCord Phoenix Updates** from Start. Choose **Stable** for everyday use or **Nightly** to try recent changes. Pick Stable again to switch back. Older installations need the [current Setup](https://github.com/DavidHiFi/HaloCordPhoenix/releases/latest) once.
+
+On [Discord](https://discord.gg/PETWgTfS9x), follow **#announcements** for Stable and **#changelog** for Nightly and plugin changes.
 
 ## Features
 
-- Plugins from HaloCord, Vencord, Equicord and TestCord, rebuilt for Sunbird.
+- Plugins from HaloCord, Vencord, Equicord and TestCord, rebuilt for HaloCord.
 - The MochaCord look: Catppuccin Mocha colours on every part of Discord.
 - Copy avatars, links, files, stickers and profile colours in one click.
 - Voice extras like Solo Audio, Anti Move, sound meters and mute keys.
@@ -64,7 +70,7 @@ Adding the repository once is all it takes. New plugins and updates come from th
 
 <br>
 
-One line each. *(off)* means it starts switched off: turn it on in **User Settings > Sunbird Settings > Plugins**.
+One line each. *(off)* means it starts switched off: turn it on in **User Settings > HaloCord Settings > Plugins**.
 
 **Copy things**
 
@@ -523,10 +529,10 @@ These act as you on your account.
 > Still being built. More plugins arrive most days, and what's next is in the [port plan](docs/port-plan.md).
 
 > [!IMPORTANT]
-> Stereo sound is on its way. Its settings will sit in Discord's Voice & Video page.
+> For stereo settings, open the cogwheel on **Stereo Loader** in Plugins.
 
 > [!WARNING]
-> Sunbird and these plugins change how Discord works, which breaks Discord's rules. Use them at your own risk.
+> HaloCord and these plugins change how Discord works, which breaks Discord's rules. Use them at your own risk.
 
 <details>
 <summary><b>Build from source</b></summary>
@@ -539,9 +545,9 @@ You need Rust, installed with `rustup`. The right Rust version installs itself o
 cargo hcs build            # every plugin, packed into dist/
 cargo hcs build --dev      # keeps panic messages, for debugging
 cargo hcs build hc-mocha-look
-cargo hcs install          # load or copy into Sunbird
+cargo hcs install          # load or copy into HaloCord
 cargo hcs index            # writes the catalog index.json for dist/
-cargo hcs status           # is Sunbird's developer shell up?
+cargo hcs status           # is HaloCord's developer shell up?
 cargo test                 # the shared plugin logic
 ```
 
@@ -551,7 +557,7 @@ cargo test                 # the shared plugin logic
 
 ## Contributing
 
-Bug reports with Sunbird's log, ideas for plugins to bring across, and pull requests all help.
+Bug reports with HaloCord's log, ideas for plugins to bring across, and pull requests all help.
 
 <a href="CONTRIBUTING.md"><img src="https://img.shields.io/badge/how%20to-contribute-f5c2e7?style=for-the-badge&colorA=313244&logo=github&logoColor=cdd6f4" alt="How to contribute" height="32"></a>
 
@@ -559,11 +565,11 @@ Bug reports with Sunbird's log, ideas for plugins to bring across, and pull requ
 
 Thanks for every star.
 
-<a href="https://www.star-history.com/?repos=DavidHiFi%2FHaloCord-Sunbird&amp;type=date">
+<a href="https://www.star-history.com/?repos=DavidHiFi%2FHaloCord-Discord-Phoenix&amp;type=date">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=DavidHiFi/HaloCord-Sunbird&amp;type=date&amp;theme=dark&amp;legend=top-left" />
-    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=DavidHiFi/HaloCord-Sunbird&amp;type=date" />
-    <img alt="DavidHiFi/HaloCord-Sunbird GitHub star history" src="https://api.star-history.com/chart?repos=DavidHiFi/HaloCord-Sunbird&amp;type=date" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=DavidHiFi/HaloCord-Discord-Phoenix&amp;type=date&amp;theme=dark&amp;legend=top-left" />
+    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=DavidHiFi/HaloCord-Discord-Phoenix&amp;type=date" />
+    <img alt="DavidHiFi/HaloCord-Discord-Phoenix GitHub star history" src="https://api.star-history.com/chart?repos=DavidHiFi/HaloCord-Discord-Phoenix&amp;type=date" />
   </picture>
 </a>
 
@@ -592,7 +598,7 @@ Thanks for every star.
 
 Built on [Sunbird](https://github.com/sunbird-tools/sunbird) and [Rust](https://www.rust-lang.org), with [Binaryen](https://github.com/WebAssembly/binaryen) and [wit-bindgen](https://github.com/bytecodealliance/wit-bindgen).
 
-> Missing or wrong credit? [Open an issue](https://github.com/DavidHiFi/HaloCord-Sunbird/issues/new) and I'll fix it.
+> Missing or wrong credit? [Open an issue](https://github.com/DavidHiFi/HaloCord-Discord-Phoenix/issues/new) and I'll fix it.
 
 ## Disclaimers
 
@@ -604,6 +610,6 @@ Most of the code was written with AI coding agents (Claude Code), with the team 
 
 <img src="https://raw.githubusercontent.com/DavidHiFi/.github/main/assets/mocha-bar.svg" width="100%" height="6" alt="">
 
-<sub>Made by <a href="https://github.com/DavidHiFi">DavidHiFi</a> · <a href="LICENSE">EUPL-1.2</a> · Not affiliated with Discord Inc. or the Sunbird project. Needs Sunbird and a Discord account.</sub>
+<sub>Made by <a href="https://github.com/DavidHiFi">DavidHiFi</a> · <a href="LICENSE">EUPL-1.2</a> · Not affiliated with Discord Inc. or the Sunbird project. Needs Discord Phoenix and a Discord account.</sub>
 
 </div>

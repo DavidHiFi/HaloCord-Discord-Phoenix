@@ -347,7 +347,7 @@ fn status() -> Result {
 /// The README sections, in order. A plugin may name a new one; it goes after these.
 const SECTIONS: &[&str] = &["Copy things", "Chat", "Voice", "Notifications", "People and servers", "Privacy", "Account tools", "Look", "Stream Deck"];
 const ACCOUNT_NOTE: &str = "These act as you on your account.";
-const LEGEND: &str = "One line each. *(off)* means it starts switched off: turn it on in **User Settings > Sunbird Settings > Plugins**.";
+const LEGEND: &str = "One line each. *(off)* means it starts switched off: turn it on in **User Settings > HaloCord Settings > Plugins**.";
 const OFF: &str = "Off at first.";
 const START: &str = "<!-- plugins:start (made by `cargo hcs readme` from each plugin's [package.metadata.hcs]; edit those, not this list) -->";
 const END: &str = "<!-- plugins:end -->";

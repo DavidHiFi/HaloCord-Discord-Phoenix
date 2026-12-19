@@ -1,7 +1,7 @@
 # Publishes the plugin repository Sunbird's catalog reads: every built plugin
 # and index.json on the `catalog` branch. There are no GitHub releases; the
 # branch is the release. Users paste this into Sunbird's catalog, + Repository:
-#   https://raw.githubusercontent.com/DavidHiFi/HaloCord-Sunbird/catalog/index.json
+#   https://raw.githubusercontent.com/DavidHiFi/HaloCord-Discord-Phoenix/catalog/index.json
 # The branch is build output only, rewritten on every run, so it holds one
 # commit and never grows with the wasm files' history. It runs after each push
 # to main that can change a plugin, and weekly in case a run was missed.
@@ -54,6 +54,16 @@ jobs:
         run: cargo hcs index
       - name: Check index.json
         run: cargo hcs index --check
+      - name: Match every source plugin and verify the packaged files
+        run: |
+          set -euo pipefail
+          export LC_ALL=C
+          find plugins -mindepth 1 -maxdepth 1 -type d -name 'hc-*' -printf '%f\n' | sort > "$RUNNER_TEMP/sources"
+          jq -er '.[] | .name' dist/index.json | sort > "$RUNNER_TEMP/packages"
+          diff -u "$RUNNER_TEMP/sources" "$RUNNER_TEMP/packages"
+          cd dist
+          jq -e 'length > 0 and all(.[]; (.url == (.name + "." + .format)) and (.sha256 | test("^[0-9a-f]{64}$")))' index.json
+          jq -r '.[] | "\(.sha256)  \(.url)"' index.json | sha256sum --strict --quiet -c -
       - name: Publish to the catalog branch
         run: |
           set -euo pipefail
