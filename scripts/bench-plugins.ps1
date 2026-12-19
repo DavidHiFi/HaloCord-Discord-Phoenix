@@ -25,6 +25,7 @@ param(
     [string] $Plugins = (Join-Path $env:TEMP 'hc-devflow20/ports2'),
     [string] $OutputDirectory = (Join-Path $env:TEMP ('hc-plugins-' + [guid]::NewGuid())),
     [string] $TargetDirectory,
+    [string] $RuntimeVersion = $env:SUNBIRD_VERSION,
     [ValidateSet('dev', 'dev-fast', 'release')] [string] $Profile = 'dev-fast',
     [ValidateRange(1, 20)] [int] $Runs = 3,
     [ValidateRange(1, 5000)] [int] $Samples = 200,
@@ -36,6 +37,17 @@ param(
 $ErrorActionPreference = 'Stop'
 if (!$IsWindows) { throw 'The benchmark uses the Windows test host.' }
 $HarnessSource = (Resolve-Path -LiteralPath $HarnessSource).ProviderPath
+# The copied build tree has no Git metadata. An unstamped runtime rejects
+# plugins with a minimum version before they reach the plugin registry.
+if (!$RuntimeVersion -and (Test-Path -LiteralPath (Join-Path $HarnessSource '.git'))) {
+    $revision = git -C $HarnessSource log -1 --no-show-signature --format=%ct-%H
+    if ($LASTEXITCODE -or $revision -notmatch '^(\d+)-([0-9a-f]{12})[0-9a-f]+$') { throw 'Cannot identify the harness source.' }
+    $RuntimeVersion = [DateTimeOffset]::FromUnixTimeSeconds([long]$Matches[1]).UtcDateTime.ToString('yyyy.MM.dd.HHmm') + '-' + $Matches[2]
+}
+if (!$RuntimeVersion) {
+    Write-Warning 'Unversioned source. Use -RuntimeVersion with the actual build stamp to test version-gated plugins.'
+    $RuntimeVersion = '0'
+}
 $StandIn = (Resolve-Path -LiteralPath $StandIn).ProviderPath
 $Events = (Resolve-Path -LiteralPath $Events).ProviderPath
 $Plugins = (Resolve-Path -LiteralPath $Plugins).ProviderPath
@@ -145,6 +157,7 @@ $target = if ($TargetDirectory) {
     Join-Path $OutputDirectory 'target'
 }
 $provenance = [ordered]@{
+    runtime_version = $RuntimeVersion
     rust = (& rustc --version)
     cargo_profile = $Profile
     cargo_lock_sha256 = (Get-FileHash -LiteralPath (Join-Path $source 'Cargo.lock')).Hash
@@ -160,8 +173,10 @@ $resultPath = Join-Path $OutputDirectory 'results.json'
 $report = [ordered]@{ inputs = $provenance; runs = @() }
 $report | ConvertTo-Json -Depth 10 | Set-Content -LiteralPath $resultPath -Encoding utf8
 $originalPath = $env:PATH
+$originalVersion = $env:SUNBIRD_VERSION
 Push-Location -LiteralPath $source
 try {
+    $env:SUNBIRD_VERSION = $RuntimeVersion
     if (!(Get-Command clang-cl -CommandType Application -ErrorAction SilentlyContinue)) {
         $env:PATH = "$llvm;$originalPath"
     }
@@ -169,6 +184,7 @@ try {
     if ($LASTEXITCODE) { throw "Offline test host build exited with code $LASTEXITCODE." }
 }
 finally {
+    $env:SUNBIRD_VERSION = $originalVersion
     $env:PATH = $originalPath
     Pop-Location
 }
