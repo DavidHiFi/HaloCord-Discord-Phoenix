@@ -6,7 +6,9 @@ use exports::sunbird::plugin::ui_handler::Event;
 use logic::{
    Account,
    AccountRequest,
+   Deadline,
    Quest,
+   RefreshControl,
    Requirement,
    Status,
    Task,
@@ -81,6 +83,8 @@ struct Open {
    _mounted: Mounted,
    root: Node,
    content: Node,
+   refresh_button: Node,
+   refresh_control: RefreshControl,
    types: bool,
 }
 
@@ -229,8 +233,8 @@ fn timestamp(value: &Value, key: &str) -> Option<u64> {
 fn read_tasks(config: &Value, status: Option<&Value>) -> (Vec<Task>, Requirement) {
    let Some(task_config) = ["task_config_v2", "task_config"].into_iter().find_map(|key| {
       let task_config = config.get(key)?;
-      let tasks = task_config.get("tasks")?;
-      (!tasks.entries().is_empty()).then_some((task_config, tasks))
+      let tasks = task_config.get("tasks")?.entries();
+      (!tasks.is_empty()).then_some((task_config, tasks))
    }) else {
       return (Vec::new(), Requirement::Unknown);
    };
@@ -241,7 +245,7 @@ fn read_tasks(config: &Value, status: Option<&Value>) -> (Vec<Task>, Requirement
    let application_name = application.as_ref().and_then(|app| string(app, "name"));
    let application_id = application.as_ref().and_then(|app| app.get("id"))
       .and_then(|id| id.unsigned());
-   let mut requirements = tasks.entries().into_iter().map(|(key, detail)| {
+   let mut requirements = tasks.into_iter().map(|(key, detail)| {
       let kind = TaskKind::read(&key);
       let specified = detail.get("applications").map(|items| items.items()).unwrap_or_default();
       let mut applications: Vec<_> = specified.iter()
@@ -345,6 +349,9 @@ fn set_ignored(action: Ignore) {
       return;
    }
    let Some((account, ids)) = STATE.with_borrow(|state| {
+      if state.open.as_ref()?.types {
+         return None;
+      }
       let account = state.account.user?;
       let mut ids = BTreeSet::new();
       match action {
@@ -358,11 +365,13 @@ fn set_ignored(action: Ignore) {
             }
          },
          Ignore::Row(tag) => {
-            if state.open.as_ref()?.types {
-               return None;
-            }
             let (id, ignore) = state.rows.borrow().resolve(tag, state.account.request()?)?;
             ids = account_ignored(Some(account));
+            let quests = &state.snapshot.as_ref()?.quests;
+            let quest = &quests[quests.binary_search_by_key(&id, |quest| quest.id).ok()?];
+            if quest.status(now()).ignore_action(ids.contains(&id)) != Some(ignore) {
+               return None;
+            }
             if ignore { ids.insert(id); } else { ids.remove(&id); }
          }
       }
@@ -424,10 +433,15 @@ fn date_label(at: u64) -> String {
    format!("{} at {hour}:{minute} {meridiem}{zone}", logic::short_date(date))
 }
 
-fn add_quest(list: &Node, quest: &Quest, status: Status, ignored: bool, action: Option<u32>) -> Result<(), UiError> {
-   let row = Node::create(CONTENT, &Component::Column(stack(Space::Xs, Align::Stretch)))?;
-   row.insert(&Node::create(CONTENT, &Component::Divider)?, None);
-   let title = Node::create(CONTENT, &Component::Row(stack(Space::Sm, Align::Center)))?;
+fn add_quest(
+   list: &Node, quest: &Quest, status: Status, ignored: bool, action: Option<u32>, time: u64,
+) -> Result<(), UiError> {
+   let row = Node::create(CONTENT, &Component::Column(stack(Space::Sm, Align::Stretch)))?;
+   if let Some(deadline) = quest.deadline() {
+      let label = format!("{} {}", deadline.label(time), date_label(deadline.at()));
+      row.insert(&words(label, TextStyle::Muted)?, None);
+   }
+   let title = Node::create(CONTENT, &Component::Row(stack(Space::Sm, Align::Start)))?;
    let icon = match status {
       Status::RewardReady | Status::Claimed => "Trophy",
       _ => "Quests",
@@ -435,18 +449,12 @@ fn add_quest(list: &Node, quest: &Quest, status: Status, ignored: bool, action: 
    title.insert(&Node::create(CONTENT, &Component::Icon(Icon::Mana(icon.to_owned())))?, None);
    title.insert(&words(&quest.name, TextStyle::Heading)?, None);
    row.insert(&title, None);
-   let mut detail = status.label().to_owned();
-   if ignored {
-      detail.push_str(" · Ignored");
-   }
-   if quest.completed && !quest.claimed {
-      if let Some(deadline) = quest.reward_expires {
-         detail.push_str(&format!(" · Claim by {}", date_label(deadline)));
-      }
-   } else if let Some(deadline) = quest.expires {
-      detail.push_str(&format!(" · Task ends {}", date_label(deadline)));
-   }
-   row.insert(&words(detail, TextStyle::Muted)?, None);
+   let status_label = if ignored {
+      format!("{} · Ignored", status.label())
+   } else {
+      status.label().to_owned()
+   };
+   row.insert(&words(status_label, TextStyle::Muted)?, None);
    let requirements = match (quest.tasks.len(), quest.join) {
       (0, _) => Some("See the requirements in Discord"),
       (1, _) => None,
@@ -458,32 +466,37 @@ fn add_quest(list: &Node, quest: &Quest, status: Status, ignored: bool, action: 
       row.insert(&words(label, TextStyle::Muted)?, None);
    }
    for task in &quest.tasks {
+      let section = Node::create(CONTENT, &Component::Column(stack(Space::Xs, Align::Stretch)))?;
       let label = if task.applications.is_empty() {
          task.kind.label().to_owned()
       } else {
          format!("{} · {}", task.kind.label(), task.applications.join(", "))
       };
-      row.insert(&words(&label, TextStyle::Body)?, None);
-      row.insert(&words(task.progress_text(), TextStyle::Muted)?, None);
-      if let Some(value) = task.fraction()
-         && let Ok(progress) = Node::create_progress(CONTENT, &Progress { label, value })
+      section.insert(&words(&label, TextStyle::Body)?, None);
+      let (reported, fraction) = task.progress();
+      if let Some(value) = fraction
+         && let Ok(progress) = Node::create_progress(CONTENT, &Progress {
+            label: format!("{label}. {reported}"), value,
+         })
       {
-         row.insert(&progress, None);
+         section.insert(&progress, None);
       }
+      section.insert(&words(reported, TextStyle::Muted)?, None);
+      row.insert(&section, None);
    }
-   let reward = Node::create(CONTENT, &Component::Row(Stack {
-      gap: Space::Sm, align: Align::Center, wrap: true,
-   }))?;
    if !quest.rewards.is_empty() {
+      let reward = Node::create(CONTENT, &Component::Row(stack(Space::Sm, Align::Start)))?;
       reward.insert(&Node::create(CONTENT, &Component::Icon(Icon::Mana("Gift".to_owned())))?, None);
       reward.insert(&words(quest.rewards.join(", "), TextStyle::Body)?, None);
+      row.insert(&reward, None);
    }
    if let Some(tag) = action {
       let label = if ignored { "Show again" } else { "Ignore" };
+      let controls = Node::create(CONTENT, &Component::Row(stack(Space::Xs, Align::Start)))?;
       let control = Node::create(tag, &button(label, ButtonStyle::Ghost, false, None))?;
-      reward.insert(&control, None);
+      controls.insert(&control, None);
+      row.insert(&controls, None);
    }
-   row.insert(&reward, None);
    list.insert(&row, None);
    Ok(())
 }
@@ -499,10 +512,11 @@ fn contents(state: &State, ignored: &BTreeSet<u64>, time: u64) -> Result<Node, U
       ),
       Load::Failed => Some("Couldn't load quests. Try refreshing.".to_owned()),
       Load::SignedOut => Some("Sign in to Discord, then refresh quests.".to_owned()),
-      Load::RateLimited(until) => {
+      Load::RateLimited(until) if time < until => {
          let note = if state.snapshot.is_some() { " Showing the last list from Discord." } else { "" };
          Some(format!("Discord paused requests. Refresh after {}.{note}", date_label(until)))
       },
+      Load::RateLimited(_) => Some("You can refresh quests now.".to_owned()),
    };
    if let Some(message) = message {
       content.insert(&words(message, TextStyle::Muted)?, None);
@@ -517,12 +531,18 @@ fn contents(state: &State, ignored: &BTreeSet<u64>, time: u64) -> Result<Node, U
    };
    let show_ignored = on(SHOW_IGNORED);
    let show_past = on(ARCHIVE);
-   let mut rows = snapshot.quests.iter()
-      .map(|quest| (quest, quest.status(time), ignored.contains(&quest.id)))
-      .filter(|&(_, status, ignored)| (show_ignored || !ignored) && (show_past || status.waiting()))
-      .collect::<Vec<_>>();
-   rows.sort_by_key(|&(quest, status, ignored)| {
-      (ignored, status, quest.deadline().unwrap_or(u64::MAX), quest.id)
+   let mut has_waiting = false;
+   let mut rows = Vec::new();
+   for quest in &snapshot.quests {
+      let status = quest.status(time);
+      let ignored = ignored.contains(&quest.id);
+      has_waiting |= status.waiting() && !ignored;
+      if (show_ignored || !ignored) && (show_past || status.waiting()) {
+         rows.push((quest, status, ignored));
+      }
+   }
+   rows.sort_unstable_by_key(|&(quest, status, ignored)| {
+      (ignored, status, quest.deadline().map_or(u64::MAX, Deadline::at), quest.id)
    });
    let (page, pages) = logic::page_bounds(state.page.get(), rows.len());
    state.page.set(page);
@@ -534,8 +554,9 @@ fn contents(state: &State, ignored: &BTreeSet<u64>, time: u64) -> Result<Node, U
       };
       content.insert(&words(message, TextStyle::Muted)?, None);
    } else {
+      // The host places two full-width columns side by side without sizing them.
       let list = Node::create(CONTENT, &Component::Scroll(Scroll {
-         max_height: Some(410), columns: 2,
+         max_height: Some(410), columns: 1,
       }))?;
       if pages > 1 {
          for (tag, label, disabled) in [(PREVIOUS, "Previous", page == 0), (NEXT, "Next", page + 1 == pages)] {
@@ -548,10 +569,16 @@ fn contents(state: &State, ignored: &BTreeSet<u64>, time: u64) -> Result<Node, U
             controls.insert(&Node::create(tag, &control)?, None);
          }
       }
-      for (quest, status, ignored) in rows.into_iter().skip(page * logic::PAGE_SIZE).take(logic::PAGE_SIZE) {
-         let action = state.account.request().filter(|_| ignored || status.waiting())
-            .map(|owner| state.rows.borrow_mut().add(owner, quest.id, !ignored));
-         add_quest(&list, quest, status, ignored, action)?;
+      let owner = state.account.request();
+      for (index, (quest, status, ignored)) in rows.into_iter().skip(page * logic::PAGE_SIZE)
+         .take(logic::PAGE_SIZE).enumerate()
+      {
+         if index != 0 {
+            list.insert(&Node::create(CONTENT, &Component::Divider)?, None);
+         }
+         let action = owner.zip(status.ignore_action(ignored))
+            .map(|(owner, ignore)| state.rows.borrow_mut().add(owner, quest.id, ignore));
+         add_quest(&list, quest, status, ignored, action, time)?;
       }
       content.insert(&list, None);
    }
@@ -564,9 +591,7 @@ fn contents(state: &State, ignored: &BTreeSet<u64>, time: u64) -> Result<Node, U
       content.insert(&words(message, TextStyle::Muted)?, None);
    }
    add_button(&controls, CHOOSE_TYPES, "Counted types")?;
-   if snapshot.quests.iter().any(|quest| {
-      quest.status(time).waiting() && !ignored.contains(&quest.id)
-   }) {
+   if has_waiting {
       add_button(&controls, IGNORE_ALL, "Ignore all waiting")?;
    }
    if !ignored.is_empty() {
@@ -599,15 +624,22 @@ fn counted_types() -> Result<Node, UiError> {
 }
 
 fn set_picker(show: bool) {
-   STATE.with_borrow_mut(|state| {
-      if let Some(open) = &mut state.open {
-         open.types = show;
-      }
+   let changed = STATE.with_borrow_mut(|state| {
+      let Some(open) = state.open.as_mut().filter(|open| open.types != show) else {
+         return false;
+      };
+      open.types = show;
+      true
    });
-   update_views(true);
+   if changed {
+      update_views(true);
+   }
 }
 
 fn toggle_type(tag: u32, checked: bool) {
+   if !STATE.with_borrow(|state| state.open.as_ref().is_some_and(|open| open.types)) {
+      return;
+   }
    let index = tag.checked_sub(TYPE_BASE).and_then(|index| usize::try_from(index).ok());
    if let Some(&(key, _)) = index.and_then(|index| logic::TYPE_CHOICES.get(index)) {
       let selected = logic::count_type(&text_setting(INCLUDED), key, checked);
@@ -618,15 +650,36 @@ fn toggle_type(tag: u32, checked: bool) {
    }
 }
 
+fn refresh_component(control: RefreshControl) -> Component {
+   Component::Button(Button {
+      label: control.label().to_owned(), icon: None, style: ButtonStyle::Secondary, active: false,
+      disabled: control != RefreshControl::Ready,
+   })
+}
+
+fn update_refresh_button(state: &mut State, time: u64) -> Result<(), UiError> {
+   let control = RefreshControl::at(state.in_flight, state.account.next_allowed, time);
+   if let Some(open) = state.open.as_mut().filter(|open| open.refresh_control != control) {
+      open.refresh_button.update(&refresh_component(control))?;
+      open.refresh_control = control;
+   }
+   Ok(())
+}
+
 fn build_dialog(state: &State) -> Result<Open, UiError> {
    state.page.set(0);
+   let time = now();
    let root = Node::create(ROOT, &Component::Column(stack(Space::Md, Align::Stretch)))?;
-   let content = contents(state, &account_ignored(state.account.user), now())?;
+   let content = contents(state, &account_ignored(state.account.user), time)?;
    root.insert(&content, None);
-   let footer = Node::create(CONTENT, &Component::Row(stack(Space::Sm, Align::Center)))?;
+   let footer = Node::create(CONTENT, &Component::Row(Stack {
+      gap: Space::Sm, align: Align::Center, wrap: true,
+   }))?;
    add_button(&footer, CLOSE, "Close")?;
    add_button(&footer, SETTINGS, "Settings")?;
-   add_button(&footer, REFRESH, "Refresh")?;
+   let refresh_control = RefreshControl::at(state.in_flight, state.account.next_allowed, time);
+   let refresh_button = Node::create(REFRESH, &refresh_component(refresh_control))?;
+   footer.insert(&refresh_button, None);
    let native = Node::create(NATIVE, &button("Open Discord Quests", ButtonStyle::Primary, false, None))?;
    footer.insert(&native, None);
    let mounted = open_dialog(&Dialog {
@@ -634,7 +687,7 @@ fn build_dialog(state: &State) -> Result<Open, UiError> {
       subtitle: Some("Accept quests, complete tasks and claim rewards in Discord.".to_owned()),
       size: DialogSize::Large,
    }, &root, Some(&footer))?;
-   Ok(Open { _mounted: mounted, root, content, types: false })
+   Ok(Open { _mounted: mounted, root, content, refresh_button, refresh_control, types: false })
 }
 
 fn warning(err: UiError) {
@@ -662,7 +715,13 @@ fn update_button(state: &mut State, label: String, active: bool) -> Result<(), U
 }
 
 fn schedule_expiry(state: &mut State, time: u64) {
-   let next = state.snapshot.as_ref().and_then(|snapshot| logic::next_expiry(&snapshot.quests, time));
+   // The dashboard can be opened during backoff with automatic refresh turned off.
+   let refresh_after = match state.load {
+      Load::RateLimited(until) => Some(until),
+      _ => None,
+   };
+   let quests = state.snapshot.as_ref().map_or(&[][..], |snapshot| snapshot.quests.as_slice());
+   let next = logic::next_redraw(quests, refresh_after, time);
    if state.expiry != next {
       state.expiry = next;
       state.expiry_generation = state.expiry_generation.wrapping_add(1);
@@ -674,25 +733,38 @@ fn schedule_expiry(state: &mut State, time: u64) {
 
 fn update_views(redraw_picker: bool) {
    let display = text_setting(DISPLAY);
-   let indicator = text_setting(INDICATOR);
-   let counted = text_setting(INCLUDED);
-   let counted = logic::count_filter(&counted);
    let time = now();
    STATE.with_borrow_mut(|state| {
-      let ignored = account_ignored(state.account.user);
       schedule_expiry(state, time);
-      let count = state.snapshot.as_ref().map_or(0, |snapshot| {
-         snapshot.quests.iter().filter(|quest| {
-            quest.status(time).waiting() && !ignored.contains(&quest.id) && quest.counted(&counted)
-         }).count()
-      });
-      if display == "never" || (display == "unclaimed" && count == 0) {
+      if let Err(err) = update_refresh_button(state, time) {
+         warning(err);
+      }
+      let dashboard = state.open.as_ref().is_some_and(|open| !open.types);
+      let indicator = if display == "never" { String::new() } else { text_setting(INDICATOR) };
+      let needs_count = display == "unclaimed" || matches!(indicator.as_str(), "both" | "badge" | "pill");
+      let ignored = if dashboard || (needs_count && state.snapshot.is_some()) {
+         account_ignored(state.account.user)
+      } else {
+         BTreeSet::new()
+      };
+      if display == "never" {
          state.button = None;
       } else {
-         let label = logic::rail_count(count, &indicator);
-         let active = count > 0 && matches!(indicator.as_str(), "both" | "pill");
-         if let Err(err) = update_button(state, label, active) {
-            warning(err);
+         let count = state.snapshot.as_ref().filter(|_| needs_count).map_or(0, |snapshot| {
+            let counted = text_setting(INCLUDED);
+            let counted = logic::count_filter(&counted);
+            snapshot.quests.iter().filter(|quest| {
+               quest.status(time).waiting() && !ignored.contains(&quest.id) && quest.counted(&counted)
+            }).count()
+         });
+         if display == "unclaimed" && count == 0 {
+            state.button = None;
+         } else {
+            let label = logic::rail_count(count, &indicator);
+            let active = count > 0 && matches!(indicator.as_str(), "both" | "pill");
+            if let Err(err) = update_button(state, label, active) {
+               warning(err);
+            }
          }
       }
       if state.open.is_some() {
@@ -782,17 +854,18 @@ fn request_is_current(request: AccountRequest) -> bool {
    current
 }
 
-fn start_request(state: &mut State) -> Option<AccountRequest> {
+fn start_request(state: &mut State, time: u64) -> Option<AccountRequest> {
    let Some(request) = state.account.request() else {
       state.load = Load::SignedOut;
       return None;
    };
-   if state.in_flight {
-      return None;
-   }
-   if now() < state.account.next_allowed {
-      state.load = Load::RateLimited(state.account.next_allowed);
-      return None;
+   match RefreshControl::at(state.in_flight, state.account.next_allowed, time) {
+      RefreshControl::Refreshing => return None,
+      RefreshControl::Paused => {
+         state.load = Load::RateLimited(state.account.next_allowed);
+         return None;
+      },
+      RefreshControl::Ready => {},
    }
    state.in_flight = true;
    if state.load == Load::Idle {
@@ -805,11 +878,13 @@ async fn refresh() {
    let (request, redraw) = STATE.with_borrow_mut(|state| {
       let changed = sync_account(state, current_user());
       let previous = state.load;
-      let request = start_request(state);
+      let request = start_request(state, now());
       (request, changed || previous != state.load)
    });
    if redraw {
       update_views(false);
+   } else if request.is_some() {
+      refresh_button_only();
    }
    let Some(request) = request else {
       return;
@@ -871,7 +946,17 @@ async fn refresh() {
    });
    if redraw {
       update_views(false);
+   } else {
+      refresh_button_only();
    }
+}
+
+fn refresh_button_only() {
+   STATE.with_borrow_mut(|state| {
+      if let Err(err) = update_refresh_button(state, now()) {
+         warning(err);
+      }
+   });
 }
 
 async fn redraw_at_expiry(generation: u64) {
@@ -937,7 +1022,7 @@ struct QuestCompleter;
    grants: [discord_read],
    enabled: false,
    description: "See quest requirements and Discord progress, and open the Quests page",
-   version: "0.5.2",
+   version: "0.5.3",
    author: "DavidHiFi",
 )]
 impl Plugin for QuestCompleter {
@@ -997,13 +1082,17 @@ impl Plugin for QuestCompleter {
    }
 
    async fn setting_changed(key: String, _value: SettingValue) {
-      STATE.with_borrow_mut(|state| {
-         sync_account(state, current_user());
+      let redraw = STATE.with_borrow_mut(|state| {
+         sync_account(state, current_user())
+            || matches!(key.as_str(), DISPLAY | INDICATOR | INCLUDED | SHOW_IGNORED | ARCHIVE)
+            || state.account.user.is_some_and(|user| key == logic::ignored_key(user))
       });
       if key == INTERVAL {
          schedule_poll();
       }
-      update_views(key == INCLUDED);
+      if redraw {
+         update_views(key == INCLUDED);
+      }
    }
 
    async fn setting_pressed(key: String) {
@@ -1024,11 +1113,20 @@ impl Plugin for QuestCompleter {
          (SETTINGS, Event::Press) => open_settings(),
          (REFRESH, Event::Press) => refresh().await,
          (PREVIOUS | NEXT, Event::Press) => {
-            STATE.with_borrow(|state| {
+            let redraw = STATE.with_borrow_mut(|state| {
+               if sync_account(state, current_user()) {
+                  return true;
+               }
+               if !state.open.as_ref().is_some_and(|open| !open.types) {
+                  return false;
+               }
                let page = state.page.get();
                state.page.set(if tag == NEXT { page.saturating_add(1) } else { page.saturating_sub(1) });
+               true
             });
-            update_views(false);
+            if redraw {
+               update_views(false);
+            }
          },
          (IGNORE_ALL, Event::Press) => set_ignored(Ignore::Waiting),
          (RESET_IGNORED, Event::Press) => set_ignored(Ignore::Clear),

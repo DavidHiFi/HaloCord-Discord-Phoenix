@@ -2,10 +2,19 @@ mod logic;
 
 use std::cell::RefCell;
 
-use hcs_logic::Separator;
-use logic::{push_media_link, standalone_link};
+use logic::{
+   MediaLink,
+   extend_distinct,
+   joined_links,
+   media_url,
+   standalone_link,
+};
 use sunbird::plugin::{
-   entities::Message,
+   entities::{
+      Embed,
+      Media,
+      Message,
+   },
    types::Icon,
    ui::{
       Action,
@@ -76,7 +85,6 @@ thread_local! {
 }
 
 fn add_media_row(label: String) -> Result<(), String> {
-   ROW.set(None);
    ROW.set(Some(add_row(MEDIA, label)?));
    Ok(())
 }
@@ -95,15 +103,38 @@ fn add_row(tag: u32, label: String) -> Result<Action, String> {
    add_message_action(tag, &row).map_err(|err| format!("message row: {}", err.name()))
 }
 
-fn links(message: &Message, options: &Options) -> Vec<String> {
+fn source_links<'a>(
+   message: &'a Message,
+   options: &'a Options,
+   with_names: bool,
+) -> impl Iterator<Item = MediaLink> + 'a {
+   let attachments = message.attachments().into_iter().filter_map(move |attachment| {
+      let url = media_url(options.proxy, || attachment.url(), || attachment.proxy_url())?;
+      let name = if with_names { attachment.filename() } else { None };
+      Some(MediaLink { url, name })
+   });
+   let embeds = std::iter::once_with(move || {
+      if options.embeds { message.embeds() } else { Vec::new() }
+   })
+      .flatten()
+      .flat_map(move |embed| {
+         let fields: [fn(&Embed) -> Option<Media>; 3] =
+            [Embed::image, Embed::video, Embed::thumbnail];
+         fields.into_iter().filter_map(move |field| {
+            let media = field(&embed)?;
+            let url = media_url(options.proxy, || media.url(), || media.proxy_url())?;
+            Some(MediaLink { url, name: None })
+         })
+      });
+   attachments.chain(embeds)
+}
+
+fn links(message: &Message, options: &Options, with_names: bool, limit: usize) -> Vec<MediaLink> {
    let mut links = Vec::new();
-   for attachment in message.attachments() {
-      push_media_link(&mut links, options.proxy, || attachment.url(), || attachment.proxy_url());
-   }
-   if options.embeds {
-      for embed in message.embeds() {
-         for media in [embed.image(), embed.video(), embed.thumbnail()].into_iter().flatten() {
-            push_media_link(&mut links, options.proxy, || media.url(), || media.proxy_url());
+   if !extend_distinct(&mut links, source_links(message, options, with_names), limit) {
+      for snapshot in message.snapshots() {
+         if extend_distinct(&mut links, source_links(&snapshot, options, with_names), limit) {
+            break;
          }
       }
    }
@@ -117,14 +148,15 @@ struct CopyMediaLink;
    settings: Options,
    grants: [],
    description: "Copies media links and standalone web links from messages",
-   version: "0.1.2",
+   version: "0.1.3",
    author: "DavidHiFi",
 )]
 impl Plugin for CopyMediaLink {
    async fn init() -> Result<(), String> {
-      PICK_ROW.set(Some(add_row(PICK, "Copy One Media Link".to_owned())?));
+      let pick_row = add_row(PICK, "Copy One Media Link".to_owned())?;
       let link_row = add_row(LINK, "Copy Link".to_owned())?;
       add_media_row(Options::load().label)?;
+      PICK_ROW.set(Some(pick_row));
       LINK_ROW.set(Some(link_row));
       Ok(())
    }
@@ -137,8 +169,10 @@ impl Plugin for CopyMediaLink {
 
    fn action_visible(tag: u32, message: &Message) -> bool {
       match tag {
-         PICK => links(message, &Options::load()).len() > 1,
-         MEDIA => !links(message, &Options::load()).is_empty(),
+         MEDIA | PICK => {
+            let required = if tag == MEDIA { 1 } else { 2 };
+            links(message, &Options::load(), false, required).len() == required
+         },
          LINK => message.content().as_deref().and_then(standalone_link).is_some(),
          _ => false,
       }
@@ -156,16 +190,23 @@ impl Plugin for CopyMediaLink {
          return;
       }
       if tag == PICK {
-         let found = links(message, &options);
-         let rows = found.iter().enumerate().map(|(index, link)| Choice {
-            label: format!("{}. {}", index + 1, logic::file_label(link)),
-            icon: None,
-            danger: false,
-         }).collect();
+         let found = links(message, &options, true, usize::MAX);
+         if found.len() < 2 {
+            return;
+         }
+         let rows = found
+            .iter()
+            .enumerate()
+            .map(|(index, link)| Choice {
+               label:  link.picker_label(index),
+               icon:   None,
+               danger: false,
+            })
+            .collect();
          if let Some(index) = choose(Some("Copy one media link".to_owned()), None, rows).await
-            && let Some(url) = found.get(index as usize)
+            && let Some(link) = found.get(index as usize)
          {
-            copy(url);
+            copy(&link.url);
             if options.toast {
                toast("Media link copied!");
             }
@@ -175,13 +216,13 @@ impl Plugin for CopyMediaLink {
       if tag != MEDIA {
          return;
       }
-      let found = links(message, &options);
+      let found = links(message, &options, false, usize::MAX);
       let separator = match options.join {
-         Join::NewLine => Separator::NewLine,
-         Join::Space => Separator::Space,
+         Join::NewLine => "\n",
+         Join::Space => " ",
       };
       let count = found.len();
-      match hcs_logic::join_links(found, separator) {
+      match joined_links(&found, separator) {
          Some(text) => {
             copy(&text);
             if options.toast {

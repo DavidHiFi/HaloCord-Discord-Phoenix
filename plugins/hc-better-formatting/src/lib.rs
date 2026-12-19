@@ -621,7 +621,7 @@ async fn pick_style() {
    let Some(picked) = choose(Some("Better formatting".to_owned()), None, rows).await else {
       return;
    };
-   let Some(pick) = usize::try_from(picked).ok().and_then(|at| offered.get(at)) else {
+   let Some(&pick) = usize::try_from(picked).ok().and_then(|at| offered.get(at)) else {
       return;
    };
    if selected.is_empty() && options.placeholder.is_empty() {
@@ -630,14 +630,16 @@ async fn pick_style() {
    }
    let text = if selected.is_empty() { options.placeholder.as_str() } else { selected };
    let replacement = match pick {
-      Pick::Markdown(format) => logic::markdown(*format, text),
+      Pick::Markdown(format) => logic::markdown(format, text),
       Pick::CodeLanguage => {
          let Some(language) = pick_language().await else {
             return;
          };
          logic::code_block(text, language)
       },
-      Pick::Style(index, _) => logic::style_selection(*index, &before.text, range, text, &rules),
+      Pick::Style(index, _) => {
+         logic::style_selection(index, &before.text, range.clone(), text, &rules)
+      },
    };
    // The picker is asynchronous. Avoid replacing a different draft or range.
    let now = current_place();
@@ -647,7 +649,9 @@ async fn pick_style() {
    let Some(after) = composer() else {
       return;
    };
-   if before.text != after.text || before.start != after.start || before.end != after.end {
+   if before.text != after.text
+      || logic::selection(&after.text, after.start, after.end).as_ref() != Some(&range)
+   {
       return;
    }
    if replacement != selected && let Err(err) = insert_composer(&replacement) {
@@ -662,7 +666,7 @@ struct BetterFormatting;
    settings: Options,
    grants: [messages],
    description: "Write ^^small^^, %%caps%%, ##wide##, &&flip&& and more, or pick a format from the button for the selected text",
-   version: "0.3.0",
+   version: "0.3.1",
    author: "DavidHiFi",
 )]
 impl Plugin for BetterFormatting {

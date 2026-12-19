@@ -52,7 +52,7 @@ pub enum Tier {
 }
 
 /// What the label shows.
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub struct Shape {
    /// Put the selected count in front, as `12/340/2000`, while text is selected.
    pub selected: bool,
@@ -65,17 +65,38 @@ pub struct Shape {
 /// Characters in `text`, measured in UTF-16 code units like the original counter.
 #[must_use]
 pub fn count(text: &str) -> usize {
-   text.encode_utf16().count()
+   if text.is_ascii() { text.len() } else { text.encode_utf16().count() }
 }
 
-/// UTF-16 code units between the byte offsets `start` and `end` of `text`, or 0 when
-/// they are not a range on char boundaries.
-#[must_use]
-pub fn selected(text: &str, start: u32, end: u32) -> usize {
-   let (Ok(start), Ok(end)) = (usize::try_from(start), usize::try_from(end)) else {
-      return 0;
-   };
-   text.get(start.min(end)..end.max(start)).map_or(0, count)
+/// Cursor and selection changes reuse the last draft's total.
+#[derive(Default)]
+pub struct DraftCount {
+   text: String,
+   count: usize,
+}
+
+impl DraftCount {
+   pub fn measure(&mut self, text: String, selection: Option<(u32, u32)>) -> (usize, usize) {
+      if self.text != text {
+         self.count = count(&text);
+         self.text = text;
+      }
+      let selected = selection.map_or(0, |(start, end)| self.selected(start, end));
+      (self.count, selected)
+   }
+
+   fn selected(&self, start: u32, end: u32) -> usize {
+      if start == end {
+         return 0;
+      }
+      let (Ok(start), Ok(end)) = (usize::try_from(start), usize::try_from(end)) else {
+         return 0;
+      };
+      let Some(range) = self.text.get(start.min(end)..start.max(end)) else {
+         return 0;
+      };
+      if range.len() == self.text.len() { self.count } else { count(range) }
+   }
 }
 
 /// The counter's text.
@@ -101,12 +122,14 @@ pub fn label(count: usize, selected: usize, max: usize, shape: Shape) -> String 
 /// How full `count` of `max` is, with `near` and `full` as percentages.
 #[must_use]
 pub fn tier(count: usize, max: usize, near: f64, full: f64) -> Tier {
-   if count > max {
-      return Tier::Full;
-   }
-   if max == 0 {
+   if count == 0 {
       return Tier::Calm;
    }
+   if count >= max {
+      return Tier::Full;
+   }
+   let near = if near.is_finite() { near.clamp(0.0, 100.0) } else { 75.0 };
+   let full = if full.is_finite() { full.clamp(0.0, 100.0) } else { 90.0 };
    #[allow(clippy::cast_precision_loss, reason = "message lengths are far below 2^52")]
    let percent = count as f64 * 100.0 / max as f64;
    if percent >= full {
@@ -138,19 +161,35 @@ mod tests {
    fn counts_as_javascript_string_length() {
       assert_eq!(count("héllo 👋"), 8);
       assert_eq!(count("e\u{301}"), 2);
+      assert_eq!(count("👩‍👩‍👧‍👦\n你好"), 14);
+      assert_eq!(count("one\r\ntwo"), 8);
       assert_eq!(count(""), 0);
    }
 
    #[test]
    fn selection_counts_the_chosen_range() {
-      assert_eq!(selected("héllo", 0, 3), 2);
-      assert_eq!(selected("héllo", 3, 0), 2);
-      assert_eq!(selected("héllo", 2, 3), 0);
-      assert_eq!(selected("abc", 1, 1), 0);
-      assert_eq!(selected("abc", 1, 99), 0);
-      assert_eq!(selected("a👋b", 1, 5), 2);
-      assert_eq!(selected("a👋b", 5, 1), 2);
-      assert_eq!(selected("a👋b", 2, 5), 0);
+      let mut draft = DraftCount::default();
+      for (selection, selected) in [
+         ((1, 5), 2),
+         ((5, 1), 2),
+         ((5, 5), 0),
+         ((2, 5), 0),
+         ((1, 99), 0),
+         ((0, 8), 5),
+      ] {
+         assert_eq!(draft.measure("a👋éb".into(), Some(selection)), (5, selected));
+      }
+      assert_eq!(draft.measure("a👋éb".into(), None), (5, 0));
+   }
+
+   #[test]
+   fn replacing_a_selection_recounts_a_draft_of_the_same_byte_length() {
+      let mut draft = DraftCount::default();
+      assert_eq!(draft.measure("a👋b".into(), Some((1, 5))), (4, 2));
+      assert_eq!(draft.measure("aééb".into(), Some((5, 5))), (4, 0));
+      assert_eq!(draft.measure("abcdef".into(), Some((1, 5))), (6, 4));
+      assert_eq!(draft.measure("acdeb".into(), Some((1, 4))), (5, 3));
+      assert_eq!(draft.measure(String::new(), Some((0, 0))), (0, 0));
    }
 
    #[test]
@@ -183,8 +222,7 @@ mod tests {
    #[test]
    fn emoji_draft_and_selection_use_the_same_units_as_the_limit() {
       let draft = "👋".repeat(1001);
-      let used = count(&draft);
-      let selected = selected(&draft, 0, 4);
+      let (used, selected) = DraftCount::default().measure(draft, Some((0, 4)));
 
       assert_eq!(label(used, selected, 2000, FULL), "2/2002/2000");
       assert_eq!(tier(used, 2000, 75.0, 90.0), Tier::Full);
@@ -216,8 +254,13 @@ mod tests {
       assert_eq!(tier(100, 2000, 75.0, 90.0), Tier::Calm);
       assert_eq!(tier(1500, 2000, 75.0, 90.0), Tier::Near);
       assert_eq!(tier(1800, 2000, 75.0, 90.0), Tier::Full);
+      assert_eq!(tier(2000, 2000, 101.0, 101.0), Tier::Full);
       assert_eq!(tier(2001, 2000, 101.0, 101.0), Tier::Full);
       assert_eq!(tier(0, 0, 75.0, 90.0), Tier::Calm);
+      assert_eq!(tier(0, 2000, 0.0, 0.0), Tier::Calm);
+      assert_eq!(tier(1999, 2000, 75.0, 101.0), Tier::Near);
+      assert_eq!(tier(1600, 2000, 90.0, 75.0), Tier::Full);
+      assert_eq!(tier(1600, 2000, f64::NAN, f64::INFINITY), Tier::Near);
    }
 
    #[test]

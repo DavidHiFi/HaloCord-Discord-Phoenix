@@ -9,6 +9,7 @@ use exports::sunbird::plugin::ui_handler::Event as UiEvent;
 use logic::{
    Access,
    Hit,
+   Index,
    Landing,
    Mode,
    Overwrite,
@@ -65,8 +66,8 @@ const CLOSE: u32 = 4;
 const SHORTCUT: u32 = 5;
 /// `HIT + n` opens the n-th result.
 const HIT: u32 = 1000;
-/// Most channels one search reads from the cache before ranking.
-const MOST_READ: usize = 1000;
+/// Keep each read below the host's row limit, then continue from the last key.
+const CHANNEL_PAGE: usize = 1000;
 
 /// Discord's magnifying glass, 24 by 24.
 const SEARCH_SVG: &str = r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M15.62 17.03a9 9 0 1 1 1.41-1.41l4.68 4.67a1 1 0 0 1-1.42 1.42l-4.67-4.68ZM17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Z" clip-rule="evenodd"/></svg>"#;
@@ -148,35 +149,45 @@ struct Options {
    hint:     String,
 }
 
-/// A server from the cache, with what the access check needs.
 struct Server {
-   id:       u64,
-   name:     String,
-   owner:    Option<u64>,
-   system:   Option<u64>,
-   rules:    Option<u64>,
-   everyone: u64,
-   roles:    HashMap<u64, u64>,
+   system: Option<u64>,
+   rules:  Option<u64>,
+   access: Access,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Channels {
+   Idle,
+   Loading,
+   Ready,
+   Failed,
 }
 
 /// The open dialog. Dropping it closes the dialog and frees everything it
 /// loaded.
 struct Shown {
-   _dialog: Mounted,
-   root:    Node,
-   list:    Option<Node>,
-   hits:    Vec<Hit>,
-   servers: Vec<Server>,
-   access:  HashMap<u64, Access>,
+   id:               u64,
+   _dialog:          Mounted,
+   root:             Node,
+   list:             Option<Node>,
+   hits:             Vec<Hit>,
+   empty:            &'static str,
+   query:            (Mode, String),
+   most:             usize,
+   include_channels: bool,
+   me:               Option<u64>,
+   servers:          Option<HashMap<u64, Server>>,
+   servers_failed:   bool,
+   index:            Index,
+   channels:         Channels,
 }
 
 #[derive(Default)]
 struct State {
-   button:     Option<(Node, Mounted)>,
-   shortcut:   Option<Mounted>,
-   shown:      Option<Shown>,
-   /// Counts searches so a slow one never draws over a newer one.
-   generation: u32,
+   button:      Option<(Node, Mounted)>,
+   shortcut:    Option<Mounted>,
+   shown:       Option<Shown>,
+   next_dialog: u64,
 }
 
 thread_local! {
@@ -233,16 +244,15 @@ fn cell_int(cell: &Cell) -> Option<i64> {
    }
 }
 
-/// Each row's cells, or none with a warning when the cache refused the query.
-async fn query(text: &str, args: Vec<String>) -> Vec<Vec<Cell>> {
+async fn query(text: &str, args: Vec<String>) -> Option<Vec<Vec<Cell>>> {
    match sql(text.to_owned(), args).await {
-      Ok(rows) => rows.rows,
+      Ok(rows) => Some(rows.rows),
       Err(err) => {
          write(
             Level::Warn,
             &format!("hc-server-search: cache query failed: {err}"),
          );
-         Vec::new()
+         None
       },
    }
 }
@@ -255,302 +265,215 @@ fn json_id(json: &Value, key: &str) -> Option<u64> {
       .or_else(|| value.unsigned())
 }
 
-fn json_bits(json: &Value, key: &str) -> u64 {
-   json
-      .get(key)
-      .map(|value| {
-         value
-            .text()
-            .map(|text| logic::bits(&text))
-            .or_else(|| value.unsigned())
-            .unwrap_or(0)
-      })
-      .unwrap_or(0)
+fn json_bits(json: &Value, key: &str) -> Option<u64> {
+   let value = json.get(key)?;
+   value
+      .text()
+      .and_then(|text| logic::bits(&text))
+      .or_else(|| value.unsigned())
 }
 
 /// A channel's permission overwrites from their JSON text.
-fn overwrites(text: Option<String>) -> Vec<Overwrite> {
-   let Some(list) = text.as_deref().and_then(Value::parse) else {
-      return Vec::new();
-   };
-   if list.kind() != Kind::Array {
-      return Vec::new();
+fn overwrites(cell: Option<&Cell>) -> Option<Vec<Overwrite>> {
+   if matches!(cell, None | Some(Cell::Null)) {
+      return Some(Vec::new());
    }
-   list
-      .items()
+   json_items(cell)?
       .iter()
-      .filter_map(|item| {
+      .map(|item| {
          let kind = item.get("type")?;
-         let member = kind.integer() == Some(1) || kind.text().as_deref() == Some("member");
+         let member = match (kind.integer(), kind.text().as_deref()) {
+            (Some(0), _) | (_, Some("0" | "role")) => false,
+            (Some(1), _) | (_, Some("1" | "member")) => true,
+            _ => return None,
+         };
          Some(Overwrite {
             id: json_id(item, "id")?,
             member,
-            allow: json_bits(item, "allow"),
-            deny: json_bits(item, "deny"),
+            allow: json_bits(item, "allow")?,
+            deny: json_bits(item, "deny")?,
          })
       })
       .collect()
+}
+
+fn channel_visible(access: &Access, guild: u64, me: u64, rules: Option<&Cell>) -> bool {
+   access.unrestricted()
+      || (access.known
+         && overwrites(rules).is_some_and(|rules| logic::can_view(access, guild, me, &rules)))
 }
 
 const FIELD: &str = "json_extract(CAST(v AS TEXT), ";
 
-/// `$.properties.<name>` or `$.<name>`, for both shapes the cache keeps servers
-/// in.
+/// Guild fields exist at the root in some cache versions and under
+/// `properties` in others. The alias keeps the member join unambiguous.
 fn guild_field(name: &str) -> String {
-   format!("COALESCE({FIELD}'$.properties.{name}'), {FIELD}'$.{name}'))")
+   format!(
+      "COALESCE(json_extract(CAST(g.v AS TEXT), '$.properties.{name}'), json_extract(CAST(g.v AS \
+       TEXT), '$.{name}'))"
+   )
 }
 
-async fn load_servers() -> Vec<Server> {
+async fn load_servers(me: Option<u64>) -> Option<(HashMap<u64, Server>, Index)> {
    let text = format!(
-      "SELECT k, {}, {}, {}, {}, {FIELD}'$.roles') FROM guilds",
+      "SELECT g.k, {}, {}, {}, {}, {}, json_extract(CAST(m.v AS TEXT), '$.roles') FROM guilds g \
+       LEFT JOIN members m ON m.k = g.k || ':' || ?",
       guild_field("name"),
       guild_field("owner_id"),
       guild_field("system_channel_id"),
       guild_field("rules_channel_id"),
+      guild_field("roles"),
    );
-   query(&text, Vec::new())
-      .await
-      .iter()
-      .filter_map(|row| {
-         let id = cell_id(row.first()?)?;
-         let roles: HashMap<u64, u64> = row
-            .get(5)
-            .and_then(cell_text)
-            .as_deref()
-            .and_then(Value::parse)
-            .filter(|list| list.kind() == Kind::Array)
-            .map(|list| list.items())
-            .unwrap_or_default()
-            .iter()
-            .filter_map(|role| Some((json_id(role, "id")?, json_bits(role, "permissions"))))
-            .collect();
-         Some(Server {
-            id,
-            name: row
-               .get(1)
-               .and_then(cell_text)
-               .unwrap_or_else(|| id.to_string()),
-            owner: row.get(2).and_then(cell_id),
-            system: row.get(3).and_then(cell_id),
-            rules: row.get(4).and_then(cell_id),
-            everyone: roles.get(&id).copied().unwrap_or(logic::VIEW_CHANNEL),
-            roles,
-         })
-      })
-      .collect()
-}
-
-/// The user's roles in `guild`, from their own member entry.
-async fn my_roles(guild: u64, me: u64) -> Option<Vec<u64>> {
-   let rows = query(
-      &format!("SELECT {FIELD}'$.roles') FROM members WHERE k = ? LIMIT 1"),
-      vec![logic::member_key(guild, me)],
-   )
-   .await;
-   let text = rows.first()?.first().and_then(cell_text)?;
-   let list = Value::parse(&text).filter(|list| list.kind() == Kind::Array)?;
-   Some(
-      list
-         .items()
-         .iter()
-         .filter_map(|item| {
-            item
-               .text()
-               .and_then(|t| t.parse().ok())
-               .or_else(|| item.unsigned())
-         })
-         .collect(),
-   )
-}
-
-/// What the user may see in each of `guilds`, loading what the dialog has not
-/// seen yet.
-async fn access_for(guilds: &[u64], me: u64) -> HashMap<u64, Access> {
-   let mut known: HashMap<u64, Access> = STATE.with_borrow(|state| {
-      let Some(shown) = &state.shown else {
-         return HashMap::new();
-      };
-      guilds
-         .iter()
-         .filter_map(|g| Some((*g, shown.access.get(g)?.clone())))
-         .collect()
-   });
-   for guild in guilds {
-      if known.contains_key(guild) {
-         continue;
-      }
-      let roles = my_roles(*guild, me).await;
-      let access = STATE.with_borrow(|state| {
-         let server = state
-            .shown
-            .as_ref()?
-            .servers
-            .iter()
-            .find(|s| s.id == *guild)?;
-         Some(match &roles {
-            Some(roles) => {
-               let bits: Vec<u64> = roles
-                  .iter()
-                  .filter_map(|r| server.roles.get(r).copied())
-                  .collect();
-               Access {
-                  base:  logic::base(server.everyone, &bits),
-                  owner: server.owner == Some(me),
-                  roles: roles.clone(),
-                  known: true,
-               }
-            },
-            None => {
-               Access {
-                  owner: server.owner == Some(me),
-                  ..Access::default()
-               }
-            },
-         })
-      });
-      let access = access.unwrap_or_default();
-      STATE.with_borrow_mut(|state| {
-         if let Some(shown) = state.shown.as_mut() {
-            shown.access.insert(*guild, access.clone());
-         }
-      });
-      known.insert(*guild, access);
-   }
-   known
-}
-
-/// Channels whose names hold `needle` that the user can see.
-async fn channel_hits(needle: &str, me: u64) -> Vec<Hit> {
-   let types = logic::SEARCHED_TYPES.map(|t| t.to_string()).join(",");
-   let text = format!(
-      "SELECT k, {FIELD}'$.name'), {FIELD}'$.permission_overwrites') FROM channels WHERE \
-       {FIELD}'$.type') IN ({types}) AND {FIELD}'$.name') LIKE ? ESCAPE '\\' LIMIT {MOST_READ}"
-   );
-   let rows = query(&text, vec![logic::like_pattern(needle)]).await;
-   let mut found = Vec::new();
+   let mut servers = HashMap::new();
+   let mut index = Index::default();
+   let rows = query(&text, vec![me.map(logic::key).unwrap_or_default()]).await?;
    for row in &rows {
-      let Some(key) = row.first().and_then(cell_text) else {
+      let Some(id) = row.first().and_then(cell_id) else {
          continue;
       };
-      let Some((guild, channel)) = key.split_once(':') else {
-         continue;
-      };
-      let (Ok(guild), Ok(channel)) = (guild.parse::<u64>(), channel.parse::<u64>()) else {
-         continue;
-      };
-      let Some(name) = row.get(1).and_then(cell_text) else {
-         continue;
-      };
-      let Some(rank) = logic::rank(&name, needle) else {
-         continue;
-      };
-      found.push((
-         guild,
-         channel,
-         name,
-         rank,
-         overwrites(row.get(2).and_then(cell_text)),
-      ));
+      let role_bits: HashMap<u64, u64> = json_items(row.get(5))
+         .unwrap_or_default()
+         .iter()
+         .filter_map(|role| Some((json_id(role, "id")?, json_bits(role, "permissions")?)))
+         .collect();
+      let roles: Option<Vec<u64>> = json_items(row.get(6)).and_then(|items| {
+         items
+            .iter()
+            .map(|item| {
+               item
+                  .text()
+                  .and_then(|text| text.parse().ok())
+                  .or_else(|| item.unsigned())
+            })
+            .collect()
+      });
+      let owner = me.is_some_and(|me| row.get(2).and_then(cell_id) == Some(me));
+      let access = Access::from_roles(id, owner, &role_bits, roles);
+      let name = row
+         .get(1)
+         .and_then(cell_text)
+         .unwrap_or_else(|| id.to_string());
+      index.add_server(id, name);
+      servers.insert(id, Server {
+         system: row.get(3).and_then(cell_id),
+         rules: row.get(4).and_then(cell_id),
+         access,
+      });
    }
-   let mut guilds: Vec<u64> = found.iter().map(|f| f.0).collect();
-   guilds.sort_unstable();
-   guilds.dedup();
-   let access = access_for(&guilds, me).await;
-   let names: HashMap<u64, String> = STATE.with_borrow(|state| {
+   Some((servers, index))
+}
+
+fn json_items(cell: Option<&Cell>) -> Option<Vec<Value>> {
+   let text = cell.and_then(cell_text)?;
+   let list = Value::parse(&text).filter(|list| list.kind() == Kind::Array)?;
+   Some(list.items())
+}
+
+fn with_dialog<T>(id: u64, action: impl FnOnce(&mut Shown) -> T) -> Option<T> {
+   STATE.with_borrow_mut(|state| {
       state
          .shown
-         .as_ref()
-         .map(|shown| {
-            shown
-               .servers
-               .iter()
-               .map(|s| (s.id, s.name.clone()))
-               .collect()
-         })
-         .unwrap_or_default()
-   });
-   found
-      .into_iter()
-      .filter(|(guild, ..)| names.contains_key(guild))
-      .filter(|(guild, _, _, _, rules)| {
-         access
-            .get(guild)
-            .is_none_or(|access| logic::can_view(access, *guild, me, rules))
-      })
-      .map(|(guild, channel, name, rank, _)| {
-         Hit {
-            guild,
-            channel: Some(channel),
-            name,
-            server: names.get(&guild).cloned().unwrap_or_default(),
-            rank,
-         }
-      })
-      .collect()
-}
-
-fn server_hits(needle: &str) -> Vec<Hit> {
-   STATE.with_borrow(|state| {
-      let Some(shown) = &state.shown else {
-         return Vec::new();
-      };
-      shown
-         .servers
-         .iter()
-         .filter_map(|server| {
-            Some(Hit {
-               guild:   server.id,
-               channel: None,
-               name:    server.name.clone(),
-               server:  String::new(),
-               rank:    logic::rank(&server.name, needle)?,
-            })
-         })
-         .collect()
+         .as_mut()
+         .filter(|shown| shown.id == id)
+         .map(action)
    })
 }
 
-async fn search(text: String) {
-   let generation = STATE.with_borrow_mut(|state| {
-      state.generation = state.generation.wrapping_add(1);
-      state.generation
-   });
-   let options = Options::load();
-   let (mode, needle) = logic::parse_query(&text);
+async fn load_channels(id: u64) -> Option<Vec<(u64, u64, String)>> {
+   let types = logic::SEARCHED_TYPES.map(|t| t.to_string()).join(",");
+   // SQLite's LIKE only folds ASCII. Match the names in Rust so the query and
+   // the index use the same Unicode case conversion.
+   let text = format!(
+      "SELECT k, {FIELD}'$.name'), {FIELD}'$.permission_overwrites') FROM channels WHERE k > ? \
+       AND {FIELD}'$.type') IN ({types}) ORDER BY k LIMIT {CHANNEL_PAGE}"
+   );
+   let mut after = String::new();
+   let mut channels = Vec::new();
+   loop {
+      let rows = query(&text, vec![after]).await?;
+      with_dialog(id, |shown| {
+         let (Some(servers), Some(me)) = (&shown.servers, shown.me) else {
+            return;
+         };
+         channels.extend(rows.iter().filter_map(|row| {
+            let (guild, channel) = logic::channel_ids(&cell_text(row.first()?)?)?;
+            let server = servers.get(&guild)?;
+            if !channel_visible(&server.access, guild, me, row.get(2)) {
+               return None;
+            }
+            let name = row.get(1).and_then(cell_text)?;
+            Some((guild, channel, name))
+         }));
+      })?;
+      if rows.len() < CHANNEL_PAGE {
+         return Some(channels);
+      }
+      after = rows.last()?.first().and_then(cell_text)?;
+   }
+}
+
+fn redraw(shown: &mut Shown) {
+   let (mode, needle) = &shown.query;
    let mut hits = Vec::new();
-   if mode != Mode::Channels {
-      hits.extend(server_hits(&needle));
-   }
-   let wants_channels = match mode {
-      Mode::Channels => true,
-      Mode::Servers => false,
-      Mode::All => options.channels && !needle.is_empty(),
-   };
-   if wants_channels && !needle.is_empty() {
-      hits.extend(channel_hits(&needle, current_user().unwrap_or(0)).await);
-   }
-   logic::sort_hits(&mut hits, logic::most(options.most));
-   let empty = if mode == Mode::Channels && needle.is_empty() {
+   let empty = if shown.servers_failed {
+      "Could not load servers. Reopen search to try again."
+   } else if shown.servers.is_none() {
+      "Loading servers…"
+   } else if *mode == Mode::Channels && needle.is_empty() {
       "Type part of a channel's name."
    } else {
-      "Nothing found."
+      hits = shown
+         .index
+         .hits(*mode, needle, shown.include_channels, shown.most);
+      if logic::searches_channels(*mode, needle, shown.include_channels) {
+         match shown.channels {
+            Channels::Idle | Channels::Loading => "Loading channels…",
+            Channels::Failed => "Could not load channels. Reopen search to try again.",
+            Channels::Ready => "Nothing found.",
+         }
+      } else {
+         "Nothing found."
+      }
    };
-   STATE.with_borrow_mut(|state| {
-      if state.generation != generation {
-         return;
+   if let Err(err) = draw(shown, hits, empty) {
+      toast(&format!(
+         "Server Search: could not draw the results ({})",
+         err.name()
+      ));
+   }
+}
+
+async fn refresh(id: u64) {
+   let load = with_dialog(id, |shown| {
+      let (mode, needle) = &shown.query;
+      let load = shown.servers.is_some()
+         && shown.channels == Channels::Idle
+         && logic::searches_channels(*mode, needle, shown.include_channels);
+      if load {
+         shown.channels = Channels::Loading;
       }
-      if let Some(shown) = state.shown.as_mut()
-         && let Err(err) = draw(shown, hits, empty)
-      {
-         toast(&format!(
-            "Server Search: could not draw the results ({})",
-            err.name()
-         ));
+      redraw(shown);
+      load
+   });
+   if load != Some(true) {
+      return;
+   }
+   let channels = load_channels(id).await;
+   with_dialog(id, |shown| {
+      if let Some(channels) = channels {
+         shown.index.set_channels(channels);
+         shown.channels = Channels::Ready;
+      } else {
+         shown.channels = Channels::Failed;
       }
+      redraw(shown);
    });
 }
 
-fn draw(shown: &mut Shown, hits: Vec<Hit>, empty: &str) -> Result<(), UiError> {
+fn draw(shown: &mut Shown, hits: Vec<Hit>, empty: &'static str) -> Result<(), UiError> {
+   if shown.list.is_some() && shown.hits == hits && (!hits.is_empty() || shown.empty == empty) {
+      return Ok(());
+   }
    let list = Node::create(
       DIALOG,
       &Component::Scroll(Scroll {
@@ -577,12 +500,18 @@ fn draw(shown: &mut Shown, hits: Vec<Hit>, empty: &str) -> Result<(), UiError> {
    shown.root.insert(&list, None);
    shown.list = Some(list);
    shown.hits = hits;
+   shown.empty = empty;
    Ok(())
 }
 
 async fn open_search() {
-   STATE.with_borrow_mut(|state| state.shown = None);
+   let id = STATE.with_borrow_mut(|state| {
+      state.shown = None;
+      state.next_dialog = state.next_dialog.wrapping_add(1);
+      state.next_dialog
+   });
    let options = Options::load();
+   let me = current_user();
    let opened = (|| {
       let root = Node::create(DIALOG, &Component::Column(stack(Space::Md, Align::Stretch)))?;
       root.insert(
@@ -622,16 +551,31 @@ async fn open_search() {
       };
       let mounted = open_dialog(&dialog, &root, Some(&footer))?;
       Ok::<_, UiError>(Shown {
+         id,
          _dialog: mounted,
          root,
          list: None,
          hits: Vec::new(),
-         servers: Vec::new(),
-         access: HashMap::new(),
+         empty: "",
+         query: (Mode::All, String::new()),
+         most: logic::most(options.most),
+         include_channels: options.channels,
+         me,
+         servers: None,
+         servers_failed: false,
+         index: Index::default(),
+         channels: if me.is_some() {
+            Channels::Idle
+         } else {
+            Channels::Failed
+         },
       })
    })();
    match opened {
-      Ok(shown) => STATE.with_borrow_mut(|state| state.shown = Some(shown)),
+      Ok(mut shown) => {
+         redraw(&mut shown);
+         STATE.with_borrow_mut(|state| state.shown = Some(shown));
+      },
       Err(err) => {
          toast(&format!(
             "Server Search: could not open the search ({})",
@@ -640,20 +584,24 @@ async fn open_search() {
          return;
       },
    }
-   let servers = load_servers().await;
-   let loaded = STATE.with_borrow_mut(|state| {
-      let shown = state.shown.as_mut()?;
-      shown.servers = servers;
-      Some(())
-   });
-   if loaded.is_some() {
-      search(String::new()).await;
+   let loaded = load_servers(me).await;
+   if with_dialog(id, |shown| {
+      if let Some((servers, index)) = loaded {
+         shown.servers = Some(servers);
+         shown.index = index;
+      } else {
+         shown.servers_failed = true;
+      }
+   })
+   .is_some()
+   {
+      refresh(id).await;
    }
 }
 
 /// Where a server press lands, or none when Discord should pick the last open
 /// channel.
-async fn landing_channel(guild: u64, land_on: Landing, me: u64) -> Option<u64> {
+async fn landing_channel(id: u64, guild: u64, land_on: Landing) -> Option<u64> {
    if land_on == Landing::Last {
       return None;
    }
@@ -661,11 +609,16 @@ async fn landing_channel(guild: u64, land_on: Landing, me: u64) -> Option<u64> {
       "SELECT k, {FIELD}'$.type'), {FIELD}'$.position'), {FIELD}'$.parent_id'), \
        {FIELD}'$.permission_overwrites') FROM channels WHERE k LIKE ?"
    );
-   let rows = query(&text, vec![format!("{}:%", logic::key(guild))]).await;
-   let access = access_for(&[guild], me)
-      .await
-      .remove(&guild)
-      .unwrap_or_default();
+   let rows = query(&text, vec![format!("{}:%", logic::key(guild))]).await?;
+   let (me, system, rules, access) = with_dialog(id, |shown| {
+      let server = shown.servers.as_ref()?.get(&guild)?;
+      Some((
+         shown.me?,
+         server.system,
+         server.rules,
+         server.access.clone(),
+      ))
+   })??;
    let mut categories = HashMap::new();
    let mut candidates = Vec::new();
    for row in &rows {
@@ -682,12 +635,7 @@ async fn landing_channel(guild: u64, land_on: Landing, me: u64) -> Option<u64> {
          categories.insert(id, position);
       } else if logic::SEARCHED_TYPES.contains(&kind) {
          let parent = row.get(3).and_then(cell_id);
-         let visible = logic::can_view(
-            &access,
-            guild,
-            me,
-            &overwrites(row.get(4).and_then(cell_text)),
-         );
+         let visible = channel_visible(&access, guild, me, row.get(4));
          candidates.push((id, position, parent, visible));
       }
    }
@@ -702,46 +650,43 @@ async fn landing_channel(guild: u64, land_on: Landing, me: u64) -> Option<u64> {
          }
       })
       .collect();
-   let (system, rules) = STATE
-      .with_borrow(|state| {
-         let server = state
-            .shown
-            .as_ref()?
-            .servers
-            .iter()
-            .find(|s| s.id == guild)?;
-         Some((server.system, server.rules))
-      })
-      .unwrap_or((None, None));
    logic::landing(&spots, land_on, system, rules)
 }
 
-async fn go(n: usize) {
-   let Some(hit) = STATE.with_borrow(|state| state.shown.as_ref()?.hits.get(n).cloned()) else {
+async fn go(n: usize, submitted: Option<String>) {
+   let Some((id, hit)) = STATE.with_borrow(|state| {
+      let shown = state.shown.as_ref()?;
+      if let Some(submitted) = submitted
+         && (logic::parse_query(&submitted) != shown.query
+            || (shown.channels == Channels::Loading
+               && logic::searches_channels(shown.query.0, &shown.query.1, shown.include_channels)))
+      {
+         return None;
+      }
+      Some((shown.id, shown.hits.get(n)?.clone()))
+   }) else {
       return;
    };
-   let opened = match hit.channel {
-      Some(channel) => navigate(Some(hit.guild), channel, None),
-      None => {
-         match landing_channel(
-            hit.guild,
-            Options::load().land_on.landing(),
-            current_user().unwrap_or(0),
-         )
-         .await
-         {
-            Some(channel) => navigate(Some(hit.guild), channel, None),
-            None => open_url(&format!("discord://-/channels/{}", hit.guild)),
-         }
-      },
+   let channel = match hit.channel {
+      Some(channel) => Some(channel),
+      None => landing_channel(id, hit.guild, Options::load().land_on.landing()).await,
    };
-   STATE.with_borrow_mut(|state| state.shown = None);
-   if let Err(err) = opened {
-      toast(&format!(
-         "Server Search: could not open {} ({})",
-         hit.name,
-         err.name()
-      ));
+   if with_dialog(id, |_| ()).is_none() {
+      return;
+   }
+   let opened = match channel {
+      Some(channel) => navigate(Some(hit.guild), channel, None),
+      None => open_url(&format!("discord://-/channels/{}", hit.guild)),
+   };
+   match opened {
+      Ok(()) => STATE.with_borrow_mut(|state| state.shown = None),
+      Err(err) => {
+         toast(&format!(
+            "Server Search: could not open {} ({})",
+            hit.name,
+            err.name()
+         ))
+      },
    }
 }
 
@@ -799,7 +744,7 @@ struct ServerSearch;
    settings: Options,
    grants: [gateway],
    description: "Navigate your servers better with a quick search button",
-   version: "0.1.0",
+   version: "0.1.1",
    author: "DavidHiFi",
 )]
 impl Plugin for ServerSearch {
@@ -814,6 +759,17 @@ impl Plugin for ServerSearch {
       match key {
          OptionsKey::Button | OptionsKey::Label => place_button(&settings),
          OptionsKey::Shortcut => place_shortcut(&settings),
+         OptionsKey::Channels | OptionsKey::Most => {
+            let id = STATE.with_borrow_mut(|state| {
+               let shown = state.shown.as_mut()?;
+               shown.include_channels = settings.channels;
+               shown.most = logic::most(settings.most);
+               Some(shown.id)
+            });
+            if let Some(id) = id {
+               refresh(id).await;
+            }
+         },
          _ => {},
       }
    }
@@ -824,9 +780,19 @@ impl Plugin for ServerSearch {
          (CLOSE, UiEvent::Press) | (DIALOG, UiEvent::Dismissed) => {
             STATE.with_borrow_mut(|state| state.shown = None);
          },
-         (SEARCH, UiEvent::Input(text)) => search(text).await,
-         (SEARCH, UiEvent::Submit(_)) => go(0).await,
-         (tag, UiEvent::Press) if tag >= HIT => go((tag - HIT) as usize).await,
+         (SEARCH, UiEvent::Input(text)) => {
+            let query = logic::parse_query(&text);
+            let changed = STATE.with_borrow_mut(|state| {
+               let shown = state.shown.as_mut().filter(|shown| shown.query != query)?;
+               shown.query = query;
+               Some(shown.id)
+            });
+            if let Some(id) = changed {
+               refresh(id).await;
+            }
+         },
+         (SEARCH, UiEvent::Submit(text)) => go(0, Some(text)).await,
+         (tag, UiEvent::Press) if tag >= HIT => go((tag - HIT) as usize, None).await,
          _ => {},
       }
    }

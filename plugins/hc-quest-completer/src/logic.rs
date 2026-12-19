@@ -81,6 +81,31 @@ pub enum Status {
    Ended,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Deadline {
+   Task(u64),
+   Claim(u64),
+}
+
+impl Deadline {
+   #[must_use]
+   pub const fn at(self) -> u64 {
+      match self {
+         Self::Task(at) | Self::Claim(at) => at,
+      }
+   }
+
+   #[must_use]
+   pub const fn label(self, now: u64) -> &'static str {
+      match self {
+         Self::Task(at) if now < at => "Task ends",
+         Self::Task(_) => "Task ended",
+         Self::Claim(at) if now < at => "Claim by",
+         Self::Claim(_) => "Claim deadline passed",
+      }
+   }
+}
+
 impl Status {
    #[must_use]
    pub const fn label(self) -> &'static str {
@@ -96,6 +121,17 @@ impl Status {
    #[must_use]
    pub const fn waiting(self) -> bool {
       matches!(self, Self::RewardReady | Self::Accepted | Self::Available)
+   }
+
+   #[must_use]
+   pub const fn ignore_action(self, ignored: bool) -> Option<bool> {
+      if ignored {
+         Some(false)
+      } else if self.waiting() {
+         Some(true)
+      } else {
+         None
+      }
    }
 }
 
@@ -119,7 +155,7 @@ impl Quest {
    pub fn status(&self, now: u64) -> Status {
       if self.claimed {
          Status::Claimed
-      } else if self.deadline().is_some_and(|deadline| deadline <= now) {
+      } else if self.deadline().is_some_and(|deadline| deadline.at() <= now) {
          Status::Ended
       } else if self.completed {
          Status::RewardReady
@@ -131,13 +167,13 @@ impl Quest {
    }
 
    #[must_use]
-   pub fn deadline(&self) -> Option<u64> {
+   pub fn deadline(&self) -> Option<Deadline> {
       if self.claimed {
          None
       } else if self.completed {
-         self.reward_expires
+         self.reward_expires.map(Deadline::Claim)
       } else {
-         self.expires
+         self.expires.map(Deadline::Task)
       }
    }
 
@@ -156,8 +192,38 @@ impl Quest {
 }
 
 #[must_use]
-pub fn next_expiry(quests: &[Quest], now: u64) -> Option<u64> {
-   quests.iter().filter_map(Quest::deadline).filter(|&deadline| deadline > now).min()
+pub fn next_redraw(quests: &[Quest], refresh_after: Option<u64>, now: u64) -> Option<u64> {
+   quests.iter().filter_map(Quest::deadline).map(Deadline::at).chain(refresh_after)
+      .filter(|&deadline| deadline > now).min()
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum RefreshControl {
+   Ready,
+   Refreshing,
+   Paused,
+}
+
+impl RefreshControl {
+   #[must_use]
+   pub const fn at(in_flight: bool, refresh_after: u64, now: u64) -> Self {
+      if in_flight {
+         Self::Refreshing
+      } else if now < refresh_after {
+         Self::Paused
+      } else {
+         Self::Ready
+      }
+   }
+
+   #[must_use]
+   pub const fn label(self) -> &'static str {
+      match self {
+         Self::Ready => "Refresh",
+         Self::Refreshing => "Refreshing…",
+         Self::Paused => "Refresh paused",
+      }
+   }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -170,9 +236,9 @@ pub enum Requirement {
 impl Requirement {
    #[must_use]
    pub fn read(operator: Option<&str>) -> Self {
-      match operator.map(str::to_ascii_lowercase).as_deref() {
-         Some("and") => Self::All,
-         Some("or") => Self::Any,
+      match operator {
+         Some(value) if value.eq_ignore_ascii_case("and") => Self::All,
+         Some(value) if value.eq_ignore_ascii_case("or") => Self::Any,
          _ => Self::Unknown,
       }
    }
@@ -189,22 +255,18 @@ pub struct Task {
 impl Task {
    #[must_use]
    #[expect(clippy::cast_possible_truncation, reason = "the ratio is constrained to 0 through 1")]
-   pub fn fraction(&self) -> Option<f32> {
-      let target = valid_amount(self.target?).filter(|target| *target > 0.0)?;
-      let reported = valid_amount(self.reported?)?;
-      Some((reported / target).clamp(0.0, 1.0) as f32)
-   }
-
-   #[must_use]
-   pub fn progress_text(&self) -> String {
-      let target = self.target.and_then(valid_amount);
+   pub fn progress(&self) -> (String, Option<f32>) {
+      let target = self.target.and_then(valid_amount).filter(|&target| target > 0.0);
       let reported = self.reported.and_then(valid_amount);
       let format = |n| self.kind.amount(n);
       match (reported, target) {
-         (Some(done), Some(goal)) if goal > 0.0 => format!("{} of {}", format(done), format(goal)),
-         (None, Some(goal)) if goal > 0.0 => format!("Target {} · No progress reported", format(goal)),
-         (Some(done), _) => format!("{} reported", format(done)),
-         _ => "No progress reported".to_owned(),
+         (Some(done), Some(goal)) => (
+            format!("{} of {}", format(done), format(goal)),
+            Some((done / goal).min(1.0) as f32),
+         ),
+         (None, Some(goal)) => (format!("Target {} · No progress reported", format(goal)), None),
+         (Some(done), None) => (format!("{} reported", format(done)), None),
+         (None, None) => ("No progress reported".to_owned(), None),
       }
    }
 }
@@ -296,7 +358,19 @@ impl TaskKind {
          return format!("{amount} sec");
       };
       let seconds = duration.as_secs();
-      match (seconds / 60, seconds % 60) {
+      let millis = duration.subsec_millis();
+      let (minutes, seconds) = (seconds / 60, seconds % 60);
+      if amount > 0.0 && amount < 0.001 {
+         return "Less than 0.001 sec".to_owned();
+      }
+      if millis > 0 {
+         let seconds = format!("{seconds}.{millis:03}");
+         let seconds = seconds.trim_end_matches('0');
+         return if minutes == 0 { format!("{seconds} sec") } else {
+            format!("{minutes} min {seconds} sec")
+         };
+      }
+      match (minutes, seconds) {
          (0, seconds) => format!("{seconds} sec"),
          (minutes, 0) => format!("{minutes} min"),
          (minutes, seconds) => format!("{minutes} min {seconds} sec"),
@@ -543,7 +617,7 @@ pub fn timestamp_ms(value: &str) -> Option<u64> {
 
 #[cfg(test)]
 mod tests {
-   use super::{self as logic, Quest, Requirement, Status, Task, TaskKind};
+   use super::{self as logic, Deadline, Quest, RefreshControl, Requirement, Status, Task, TaskKind};
 
    fn quest() -> Quest {
       Quest {
@@ -601,6 +675,25 @@ mod tests {
    }
 
    #[test]
+   fn deadline_text_and_actions_follow_the_current_quest_phase() {
+      let mut quest = quest();
+      quest.reward_expires = Some(20_000);
+      assert_eq!(quest.deadline(), Some(Deadline::Task(10_000)));
+      assert_eq!(quest.deadline().unwrap().label(9_999), "Task ends");
+      assert_eq!(quest.status(9_999).ignore_action(false), Some(true));
+      assert_eq!(quest.deadline().unwrap().label(10_000), "Task ended");
+      assert_eq!(quest.status(10_000).ignore_action(false), None);
+      assert_eq!(quest.status(10_000).ignore_action(true), Some(false));
+      quest.completed = true;
+      assert_eq!(quest.deadline(), Some(Deadline::Claim(20_000)));
+      assert_eq!(quest.deadline().unwrap().label(19_999), "Claim by");
+      assert_eq!(quest.deadline().unwrap().label(20_000), "Claim deadline passed");
+      quest.claimed = true;
+      assert_eq!(quest.deadline(), None);
+      assert_eq!(quest.status(20_000).ignore_action(false), None);
+   }
+
+   #[test]
    fn next_local_redraw_tracks_task_and_reward_boundaries() {
       let task = quest();
       let mut reward = quest();
@@ -611,9 +704,19 @@ mod tests {
       claimed.expires = Some(5_000);
       let quests = [task, reward, claimed];
       assert_eq!(logic::polling_delay(0.0), None);
-      assert_eq!(logic::next_expiry(&quests, 0), Some(10_000));
-      assert_eq!(logic::next_expiry(&quests, 10_000), Some(20_000));
-      assert_eq!(logic::next_expiry(&quests, 20_000), None);
+      assert_eq!(logic::next_redraw(&quests, None, 0), Some(10_000));
+      assert_eq!(logic::next_redraw(&quests, Some(15_000), 10_000), Some(15_000));
+      assert_eq!(logic::next_redraw(&quests, Some(15_000), 15_000), Some(20_000));
+      assert_eq!(logic::next_redraw(&quests, None, 20_000), None);
+      assert_eq!(logic::next_redraw(&[], Some(21_000), 20_000), Some(21_000));
+   }
+
+   #[test]
+   fn refresh_is_available_after_backoff_even_without_polling() {
+      assert_eq!(RefreshControl::at(true, 0, 50), RefreshControl::Refreshing);
+      assert_eq!(RefreshControl::at(true, 100, 50).label(), "Refreshing…");
+      assert_eq!(RefreshControl::at(false, 100, 99), RefreshControl::Paused);
+      assert_eq!(RefreshControl::at(false, 100, 100), RefreshControl::Ready);
    }
 
    #[test]
@@ -670,18 +773,28 @@ mod tests {
    fn progress_uses_only_discord_measurements() {
       let mut quest = quest();
       let task = &mut quest.tasks[0];
-      assert_eq!(task.fraction(), None);
-      assert_eq!(task.progress_text(), "Target 15 min · No progress reported");
+      assert_eq!(task.progress(), ("Target 15 min · No progress reported".to_owned(), None));
       task.reported = Some(225.0);
-      assert_eq!(task.fraction(), Some(0.25));
-      assert_eq!(task.progress_text(), "3 min 45 sec of 15 min");
+      assert_eq!(task.progress(), ("3 min 45 sec of 15 min".to_owned(), Some(0.25)));
       task.reported = Some(950.0);
-      assert_eq!(task.fraction(), Some(1.0));
+      assert_eq!(task.progress(), ("15 min 50 sec of 15 min".to_owned(), Some(1.0)));
       task.reported = Some(-1.0);
-      assert_eq!(task.fraction(), None);
+      assert_eq!(task.progress().1, None);
       task.reported = Some(0.0);
       task.target = Some(f64::INFINITY);
-      assert_eq!(task.fraction(), None);
+      assert_eq!(task.progress(), ("0 sec reported".to_owned(), None));
+   }
+
+   #[test]
+   fn timed_progress_distinguishes_zero_from_partial_seconds() {
+      let mut task = Task {
+         kind: TaskKind::Video, applications: Vec::new(), target: Some(2.0), reported: Some(0.0),
+      };
+      assert_eq!(task.progress(), ("0 sec of 2 sec".to_owned(), Some(0.0)));
+      task.reported = Some(0.5);
+      assert_eq!(task.progress(), ("0.5 sec of 2 sec".to_owned(), Some(0.25)));
+      task.reported = Some(60.25);
+      assert_eq!(task.progress().0, "1 min 0.25 sec of 2 sec");
    }
 
    #[test]
@@ -692,7 +805,7 @@ mod tests {
          target: Some(3.0),
          reported: Some(1.0),
       };
-      assert_eq!(task.progress_text(), "1 of 3");
+      assert_eq!(task.progress().0, "1 of 3");
       assert_eq!(task.applications, ["Sample Activity"]);
       assert_eq!(task.kind.label(), "Earn the Discord Activity achievement");
       assert_eq!(TaskKind::read("WATCH_VIDEO_ON_MOBILE"), TaskKind::MobileVideo);

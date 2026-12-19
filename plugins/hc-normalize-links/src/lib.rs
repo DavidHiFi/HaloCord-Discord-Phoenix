@@ -1,6 +1,9 @@
 mod logic;
 
-use std::cell::RefCell;
+use std::{
+   borrow::Cow,
+   cell::RefCell,
+};
 
 use exports::sunbird::plugin::messages_handler::Verdict;
 use sunbird::plugin::{
@@ -48,7 +51,7 @@ struct NormalizeLinks;
    settings: Options,
    grants: [messages],
    description: "Copies stable Discord message links and normalizes Canary and PTB links you send",
-   version: "0.1.1",
+   version: "0.1.2",
    author: "DavidHiFi",
 )]
 impl Plugin for NormalizeLinks {
@@ -81,18 +84,16 @@ impl Plugin for NormalizeLinks {
    }
 
    fn send(_tag: u32, text: String, _place: Place) -> Verdict {
-      if !text.contains("discord") {
+      if !text.contains("://") {
          return Verdict::Keep;
       }
       let options = Options::load();
-      let fixed = logic::normalize(&text, logic::Rules {
+      match logic::normalize(&text, logic::Rules {
          only_messages: options.only_messages,
          old_domain:    options.old_domain,
-      });
-      if fixed == text {
-         Verdict::Keep
-      } else {
-         Verdict::Replace(fixed)
+      }) {
+         Cow::Borrowed(_) => Verdict::Keep,
+         Cow::Owned(fixed) => Verdict::Replace(fixed),
       }
    }
 }

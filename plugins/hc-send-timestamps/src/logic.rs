@@ -31,11 +31,15 @@ fn clock(time: &str) -> Option<(u64, u64, Option<bool>)> {
       return None;
    }
    let suffix = &tail[2..];
-   let half = match suffix.strip_prefix(' ').unwrap_or(suffix).to_ascii_lowercase().as_str() {
-      "" => None,
-      "am" => Some(false),
-      "pm" => Some(true),
-      _ => return None,
+   let suffix = suffix.strip_prefix(' ').unwrap_or(suffix);
+   let half = if suffix.is_empty() {
+      None
+   } else if suffix.eq_ignore_ascii_case("am") {
+      Some(false)
+   } else if suffix.eq_ignore_ascii_case("pm") {
+      Some(true)
+   } else {
+      return None;
    };
    Some((hour.parse().ok()?, minute.parse().ok()?, half))
 }
@@ -49,34 +53,46 @@ fn minutes(hour: u64, minute: u64, half: Option<bool>) -> Option<u64> {
    Some(hour * 60 + minute)
 }
 
-/// Resolve a local wall time like JavaScript Date. A repeated time picks the earlier
-/// occurrence. A skipped time moves forward by the size of the offset change.
-pub fn utc(local: i64, offset: impl Fn(i64) -> i64) -> i64 {
+/// Resolve a local wall time like JavaScript Date, with the later occurrence
+/// also available for shortcuts during a repeated hour. A skipped time moves
+/// forward by the size of the offset change.
+fn occurrences(local: i64, offset: &impl Fn(i64) -> i64) -> (i64, Option<i64>) {
    let before = local - offset(local - DAY);
    let after = local - offset(local + DAY);
-   [before, after]
-      .into_iter()
-      .filter(|&at| at + offset(at) == local)
-      .min()
-      .unwrap_or(before)
+   if before == after {
+      return (before, None);
+   }
+   match (before + offset(before) == local, after + offset(after) == local) {
+      (true, true) => (before.min(after), Some(before.max(after))),
+      (false, true) => (after, None),
+      _ => (before, None),
+   }
 }
 
 pub fn next(minutes: u64, now_ms: u64, offset: impl Fn(i64) -> i64) -> Option<u64> {
    let now = i64::try_from(now_ms / 1_000).ok()?;
    let local = now + offset(now);
    let today = local - local.rem_euclid(DAY);
-   let mut at = utc(today + i64::try_from(minutes).ok()? * 60, &offset);
-   if now_ms > u64::try_from(at).ok()? * 1_000 {
+   let seconds = i64::try_from(minutes).ok()?.checked_mul(60)?;
+   let (first, second) = occurrences(today + seconds, &offset);
+   let upcoming = |at| at > now || (at == now && now_ms.is_multiple_of(1_000));
+   let at = if upcoming(first) {
+      first
+   } else if let Some(second) = second.filter(|&at| upcoming(at)) {
+      second
+   } else {
       // Date.setDate increments the resolved wall date, including any gap adjustment.
-      at = utc(at + offset(at) + DAY, offset);
-   }
+      occurrences(first + offset(first) + DAY, &offset).0
+   };
    u64::try_from(at).ok()
 }
 
 /// Match the original global shortcut pattern. An unmatched backtick can be
 /// the opening backtick of the next candidate.
-pub fn stamp(text: &str, next: impl Fn(u64) -> Option<u64>) -> Option<String> {
-   let mut out = String::with_capacity(text.len());
+pub fn stamp(text: &str, mut next: impl FnMut(u64) -> Option<u64>) -> Option<String> {
+   use std::fmt::Write;
+
+   let mut out = None;
    let mut search = 0;
    let mut copied = 0;
    while let Some(open) = text[search..].find('`').map(|at| search + at) {
@@ -90,15 +106,14 @@ pub fn stamp(text: &str, next: impl Fn(u64) -> Option<u64>) -> Option<String> {
       search = close + 1;
       // V8's legacy date parser ignores out-of-range minutes in this time grammar.
       let minute = if minute < 60 { minute } else { 0 };
-      if let Some(at) = minutes(hour, minute, half).and_then(&next) {
+      if let Some(at) = minutes(hour, minute, half).and_then(&mut next) {
+         let out = out.get_or_insert_with(|| String::with_capacity(text.len()));
          out.push_str(&text[copied..open]);
-         out.push_str(&format!("<t:{at}:t>"));
+         let _ = write!(out, "<t:{at}:t>");
          copied = search;
       }
    }
-   if copied == 0 {
-      return None;
-   }
+   let mut out = out?;
    out.push_str(&text[copied..]);
    Some(out)
 }
@@ -152,13 +167,36 @@ pub fn typed(text: &str) -> Option<i64> {
    Some(since * DAY + i64::try_from(minutes(hour, minute, half)?).ok()? * 60)
 }
 
-/// An empty field follows the current clock. An entered date must be valid.
-pub fn picker_time(text: &str, now_ms: u64, offset: impl Fn(i64) -> i64) -> Option<i64> {
-   if text.trim().is_empty() {
-      i64::try_from(now_ms.saturating_add(500) / 1_000).ok()
-   } else {
-      typed(text).map(|local| utc(local, offset))
+/// An empty field follows the current clock. An entered date fixes the instant.
+pub enum PickerTime {
+   Current,
+   Fixed(i64),
+   Invalid,
+}
+
+impl PickerTime {
+   pub fn parse(text: &str, offset: impl Fn(i64) -> i64) -> Self {
+      if text.trim().is_empty() {
+         Self::Current
+      } else if let Some(local) = typed(text) {
+         Self::Fixed(occurrences(local, &offset).0)
+      } else {
+         Self::Invalid
+      }
    }
+
+   pub fn resolve(&self, now_ms: u64) -> Option<i64> {
+      match *self {
+         Self::Current => Some(i64::try_from(now_ms / 1_000).ok()? + i64::from(now_ms % 1_000 >= 500)),
+         Self::Fixed(at) => Some(at),
+         Self::Invalid => None,
+      }
+   }
+}
+
+#[cfg(test)]
+fn picker_time(text: &str, now_ms: u64, offset: impl Fn(i64) -> i64) -> Option<i64> {
+   PickerTime::parse(text, offset).resolve(now_ms)
 }
 
 pub struct PickerDisplay {
@@ -171,13 +209,17 @@ pub fn picker_display(at: Option<i64>, format: &str, now_ms: u64, offset: impl F
    let now = i64::try_from(now_ms / 1_000).unwrap_or(0);
    let example = at.unwrap_or(now);
    let local = example + offset(example);
-   let away = example - now;
+   // Truncate the difference after subtracting now, so a rounded "now"
+   // timestamp is still zero whole seconds away.
+   let away = example - now - i64::from(example > now && !now_ms.is_multiple_of(1_000));
+   let labels = FORMATS.map(|format| shown(local, away, format));
+   let selected = FORMATS.iter().position(|&value| value == format).unwrap_or(0);
    PickerDisplay {
-      labels: FORMATS.map(|format| shown(local, away, format)),
       preview: match at {
-         Some(at) => format!("{} ({})", shown(local, away, format), tag(at, format)),
+         Some(at) => format!("{} ({})", labels[selected], tag(at, FORMATS[selected])),
          None => "Enter a valid date and time, for example 2026-12-18 1:37 pm.".to_owned(),
       },
+      labels,
       insert_disabled: at.is_none(),
    }
 }
@@ -234,6 +276,72 @@ mod tests {
       assert_eq!(stamp("`code` and `25:00`", at), None);
       assert_eq!(stamp("no ticks 13:37", at), None);
       assert_eq!(stamp("`open 13:37", at), None);
+   }
+
+   #[test]
+   fn unchanged_messages_skip_time_resolution() {
+      for text in ["ordinary text", "🎧 `code` and `25:00`", "`13:37 without a closing tick"] {
+         assert_eq!(stamp(text, |_| panic!("unexpected timestamp lookup")), None);
+      }
+      let mut found = Vec::new();
+      let result = stamp("🎧 `12:00` then `13:00` and `1:30 pm`", |minutes| {
+         found.push(minutes);
+         (minutes != 780).then_some(minutes)
+      });
+      assert_eq!(found, [720, 780, 810]);
+      assert_eq!(result.as_deref(), Some("🎧 <t:720:t> then `13:00` and <t:810:t>"));
+   }
+
+   #[test]
+   fn blank_uses_the_insert_time_and_explicit_input_keeps_the_chosen_instant() {
+      let open = 1_797_699_600_499;
+      let insert = open + 62_001;
+      let current = PickerTime::parse(" ", |_| panic!("blank has no date to convert"));
+      assert_eq!(current.resolve(open), Some(1_797_699_600));
+      assert_eq!(current.resolve(insert), Some(1_797_699_663));
+
+      let fixed = PickerTime::parse("2026-12-19T17:00", |_| 0);
+      assert_eq!(fixed.resolve(open), Some(1_797_699_600));
+      assert_eq!(fixed.resolve(insert), fixed.resolve(open));
+      assert_eq!(PickerTime::parse("2026-02-29", |_| 0).resolve(insert), None);
+   }
+
+   #[test]
+   fn relative_preview_accounts_for_milliseconds() {
+      let now = 1_797_699_600_500;
+      let current = PickerTime::Current.resolve(now);
+      let preview = |at| picker_display(at, "R", now, |_| 0).preview;
+      assert_eq!(preview(current), "in 0 seconds (<t:1797699601:R>)");
+      assert_eq!(preview(Some(1_797_699_660)), "in 59 seconds (<t:1797699660:R>)");
+   }
+
+   #[test]
+   fn next_shortcut_uses_the_second_occurrence_when_the_clock_repeats() {
+      // New York, 1:30 am occurs once at 05:30 UTC and again at 06:30 UTC.
+      let transition = 1_793_512_800;
+      let offset = |at| if at < transition { -14_400 } else { -18_000 };
+      let earlier = 1_793_511_000;
+      let later = 1_793_514_600;
+      let next_at = |now_ms| next(90, now_ms, offset);
+      assert_eq!(next_at(earlier * 1_000), Some(earlier));
+      assert_eq!(next_at(earlier * 1_000 + 1), Some(later));
+      assert_eq!(next_at(later * 1_000), Some(later));
+      assert_eq!(next_at(later * 1_000 + 1), Some(later + 86_400));
+      assert_eq!(picker_time("2026-11-01 1:30 am", later * 1_000, offset), Some(earlier.cast_signed()));
+   }
+
+   #[test]
+   fn ordinary_local_time_needs_only_two_offset_probes() {
+      let calls = std::cell::Cell::new(0);
+      let offset = |_| {
+         calls.set(calls.get() + 1);
+         28_800
+      };
+      let time = PickerTime::parse("1970-01-01T00:00", offset);
+      assert_eq!(time.resolve(0), Some(-28_800));
+      assert_eq!(time.resolve(500), Some(-28_800));
+      assert_eq!(calls.get(), 2);
+      assert_eq!(next(0, 0, offset), Some(57_600));
    }
 
    #[test]

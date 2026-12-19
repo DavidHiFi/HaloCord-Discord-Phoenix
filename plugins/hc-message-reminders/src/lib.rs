@@ -2,13 +2,14 @@
 
 mod logic;
 
-use std::cell::{
-   Cell,
-   RefCell,
-};
+use std::cell::RefCell;
 
 use exports::sunbird::plugin::ui_handler::Event;
-use logic::Reminder;
+use logic::{
+   Reminder,
+   Reminders,
+   Wake,
+};
 use sunbird::plugin::{
    commands::{
       Argument,
@@ -63,32 +64,38 @@ const CLOSE: u32 = 2;
 const WATCH: u32 = 3;
 /// Row buttons are tagged from here: Jump and Cancel per reminder.
 const ROW: u32 = 1000;
-/// The original checked twice a minute; this sleeps until the next one is due, at most this long.
-const CHECK_MS: u64 = 30_000;
 
 #[derive(Default)]
 struct State {
-   action:  Option<Action>,
-   command: Option<Command>,
-   dialog:  Option<Mounted>,
-   shown:   Vec<Reminder>,
+   action:          Option<Action>,
+   command:         Option<Command>,
+   dialog:          Option<Mounted>,
+   shown:           Vec<Reminder>,
+   reminders:       Option<Reminders>,
+   wake:            Wake,
+   delivery_failed: bool,
+}
+
+impl State {
+   fn load_if_missing(&mut self) {
+      if self.reminders.is_none() {
+         self.reminders = load();
+      }
+   }
 }
 
 thread_local! {
    static STATE: RefCell<State> = RefCell::default();
-   static GENERATION: Cell<u64> = const { Cell::new(0) };
 }
 
-fn load() -> Vec<Reminder> {
-   let Some(list) = storage::get(KEY).and_then(|text| Value::parse(&text)) else {
-      return Vec::new();
-   };
+fn load() -> Option<Reminders> {
+   let list = storage::get(KEY).and_then(|text| Value::parse(&text))?;
    let number = |item: &Value, key: &str| {
       let value = item.get(key)?;
       value.unsigned().or_else(|| value.text()?.parse().ok())
    };
    let words = |item: &Value, key: &str| item.get(key).and_then(|value| value.text()).unwrap_or_default();
-   list
+   let reminders = list
       .items()
       .iter()
       .filter_map(|item| {
@@ -101,13 +108,32 @@ fn load() -> Vec<Reminder> {
             remind_at: number(item, "remindAt")?,
          })
       })
-      .collect()
+      .collect();
+   Some(Reminders::new(reminders))
 }
 
-fn store(list: &[Reminder]) {
-   if storage::set(KEY, &logic::save(list)).is_err() {
+fn store(list: &[Reminder]) -> bool {
+   storage::set(KEY, &logic::save(list)).is_ok()
+}
+
+fn edit(change: impl FnOnce(&mut Reminders) -> bool) -> bool {
+   let saved = STATE.with_borrow_mut(|state| {
+      state.load_if_missing();
+      let mut empty = Reminders::default();
+      let reminders = state.reminders.as_mut().unwrap_or(&mut empty);
+      let saved = change(reminders);
+      if !saved {
+         // Sunbird may report an earlier disk error after queuing the new value.
+         let _ = store(reminders.list());
+      } else if state.reminders.is_none() {
+         state.reminders = Some(empty);
+      }
+      saved
+   });
+   if !saved {
       toast("Message Reminders: could not save the list");
    }
+   saved
 }
 
 fn offset(at: u64) -> i64 {
@@ -127,17 +153,32 @@ fn fire(reminder: &Reminder) {
    );
 }
 
-/// Fires what is due and starts a fresh wait for the next one; older waits see the new
-/// generation and stop.
 fn check() {
-   let (due, kept) = logic::split(load(), now());
-   if !due.is_empty() {
-      store(&kept);
+   let time = now();
+   let Some((due, warn, wake)) = STATE.with_borrow_mut(|state| {
+      state.load_if_missing();
+      let reminders = state.reminders.as_mut()?;
+      let due = reminders.take_due(time, store);
+      let failed = due.is_none();
+      let warn = failed && !state.delivery_failed;
+      state.delivery_failed = failed;
+      let next = if failed {
+         let _ = store(reminders.list());
+         Some(time.saturating_add(u64::from(logic::CHECK_MS)))
+      } else {
+         reminders.next()
+      };
+      Some((due, warn, state.wake.plan(time, next)))
+   }) else {
+      return;
+   };
+   if warn {
+      toast("Message Reminders: could not save the list. Trying again shortly.");
+   }
+   if let Some(due) = due {
       due.iter().for_each(fire);
    }
-   let generation = GENERATION.get() + 1;
-   GENERATION.set(generation);
-   if !kept.is_empty() {
+   if let Some(generation) = wake {
       defer(WATCH, generation);
    }
 }
@@ -155,8 +196,9 @@ fn button(tag: u32, label: &str, style: ButtonStyle) -> Result<Node, UiError> {
 }
 
 fn open() -> Result<(), UiError> {
-   let mut list = load();
-   list.sort_by_key(|reminder| reminder.remind_at);
+   let list = STATE.with_borrow(|state| {
+      state.reminders.as_ref().map_or_else(Vec::new, |list| list.list().to_vec())
+   });
    let root = Node::create(ROOT, &Component::Column(stack(Space::Sm, Align::Stretch)))?;
    if list.is_empty() {
       let empty = "No reminders yet. Right-click a message and choose Remind me.".to_owned();
@@ -210,7 +252,7 @@ struct MessageReminders;
    platform: "desktop",
    settings: Options,
    description: "Right-click a message to be reminded about it later. A notification brings you right back to it.",
-   version: "0.1.0",
+   version: "0.1.1",
    author: "HaloCord (from TestCord's MessageReminders by sirphantom89)",
    enabled: false,
 )]
@@ -238,6 +280,7 @@ impl Plugin for MessageReminders {
    }
 
    async fn command_with(_tag: u32, _arguments: Vec<Argument>, _place: Place) -> Outcome {
+      check();
       show();
       Outcome::None
    }
@@ -247,10 +290,7 @@ impl Plugin for MessageReminders {
          toast("Message Reminders: this message has no id yet");
          return;
       };
-      let Some(at) = child.and_then(|pick| {
-         let time = now();
-         logic::preset(pick as usize, time, offset(time))
-      }) else {
+      let Some(at) = child.and_then(|pick| logic::preset(pick as usize, now(), offset)) else {
          return;
       };
       let reminder = Reminder {
@@ -261,19 +301,20 @@ impl Plugin for MessageReminders {
          content: logic::cut(&message.content().unwrap_or_default(), 140),
          remind_at: at,
       };
-      let mut list = load();
-      list.push(reminder);
-      store(&list);
-      toast(&format!("Reminder set for {}.", logic::clock(at, offset(at))));
-      check();
+      if edit(|list| list.add(reminder, store)) {
+         toast(&format!("Reminder set for {}.", logic::clock(at, offset(at))));
+         check();
+      }
    }
 
-   async fn deferred(_tag: u32, generation: u64) {
-      let next = load().iter().map(|reminder| reminder.remind_at).min();
-      let Some(next) = next else { return };
-      let wait = next.saturating_sub(now()).clamp(1_000, CHECK_MS);
-      sleep(u32::try_from(wait).unwrap_or(u32::MAX)).await;
-      if GENERATION.get() == generation {
+   async fn deferred(tag: u32, generation: u64) {
+      if tag != WATCH {
+         return;
+      }
+      let time = now();
+      let Some(wait) = STATE.with_borrow(|state| state.wake.delay(generation, time)) else { return };
+      sleep(wait).await;
+      if STATE.with_borrow_mut(|state| state.wake.finish(generation)) {
          check();
       }
    }
@@ -289,10 +330,7 @@ impl Plugin for MessageReminders {
                if navigate(reminder.guild, reminder.channel, Some(reminder.message)).is_err() {
                   toast("Message Reminders: could not open that message");
                }
-            } else {
-               let mut list = load();
-               list.retain(|kept| kept != &reminder);
-               store(&list);
+            } else if edit(|list| list.cancel(&reminder, store)) {
                check();
                show();
             }

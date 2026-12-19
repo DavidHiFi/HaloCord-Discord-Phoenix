@@ -2,6 +2,7 @@
 //! Sunbird calls, so it tests on the host.
 
 use std::ops::Range;
+use std::sync::LazyLock;
 
 /// The letters the styles below replace, in their order.
 const PLAIN: &str = " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}";
@@ -11,6 +12,15 @@ const FULLWIDTH: &str = "　！＂＃＄％＆＇（）＊＋，－．／０１�
 const UPSIDE_DOWN: &str = " ¡\"#$%℘,)(*+'-˙/0Ɩ↊Ɛ߈ϛ9ㄥ86:;>=<¿@∀ᗺƆᗡƎℲꓨHIՐꓘꓶWNOԀꝹꓤSꓕꓵΛMX⅄Z]\\[^‾,ɐqɔpǝɟᵷɥᴉɾʞꞁɯuodbɹsʇnʌʍxʎz}|{";
 const LEET: &str = " !\"#$%&'()*+,-./0123456789:;<=>?@48CD3FG#IJK1MN0PQЯ57UVWXY2[\\]^_`48cd3fg#ijk1mn0pqЯ57uvwxy2{|}";
 const THICK: &str = "　!\"#$%&'()*+,-./0123456789:;<=>?@卂乃匚刀乇下厶卄工丁长乚从ん口尸㔿尺丂丅凵リ山乂丫乙[\\]^_`卂乃匚刀乇下厶卄工丁长乚从ん口尸㔿尺丂丅凵リ山乂丫乙{|}";
+
+type Alphabet = [char; PLAIN.len()];
+
+static SUPERSCRIPT_MAP: LazyLock<Alphabet> = LazyLock::new(|| alphabet(SUPERSCRIPT));
+static SMALL_CAPS_MAP: LazyLock<Alphabet> = LazyLock::new(|| alphabet(SMALL_CAPS));
+static FULLWIDTH_MAP: LazyLock<Alphabet> = LazyLock::new(|| alphabet(FULLWIDTH));
+static UPSIDE_DOWN_MAP: LazyLock<Alphabet> = LazyLock::new(|| alphabet(UPSIDE_DOWN));
+static LEET_MAP: LazyLock<Alphabet> = LazyLock::new(|| alphabet(LEET));
+static THICK_MAP: LazyLock<Alphabet> = LazyLock::new(|| alphabet(THICK));
 
 /// One letter style, in the order of `MARKS`.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -89,13 +99,21 @@ pub fn rewrite(text: &str, rules: &Rules) -> Option<String> {
       .iter()
       .zip(rules.on.iter().zip(&rules.wrappers))
       .filter_map(|(&(style, _), (&on, pair))| {
-         (on && valid_wrapper(pair)).then_some((style, pair.as_str()))
+         (on && valid_wrapper(pair) && text.contains(pair)).then_some((style, pair.as_str()))
       })
       .collect();
    if marks.is_empty() {
       return None;
    }
-   rewrite_with(text, rules, &marks)
+   let mut done = String::with_capacity(text.len());
+   let code = if rules.skip_code { code_spans(text) } else { Vec::new() };
+   let mut line_start = 0;
+   for line in text.split_inclusive(['\n', '\r']) {
+      let spans = &code[code.partition_point(|span| span.end <= line_start)..];
+      rewrite_line(line, line_start, rules, &marks, spans, &mut done);
+      line_start += line.len();
+   }
+   (done != text).then_some(done)
 }
 
 fn valid_wrapper(pair: &str) -> bool {
@@ -122,7 +140,7 @@ fn code_spans(text: &str) -> Vec<Range<usize>> {
    }
    let mut end = 0;
    runs.retain(|run| {
-      if run.is_empty() || run.start < end {
+      if run.is_empty() || run.start < end || is_escaped(text, run.start) {
          return false;
       }
       end = run.end;
@@ -131,49 +149,85 @@ fn code_spans(text: &str) -> Vec<Range<usize>> {
    runs
 }
 
-fn rewrite_with(text: &str, rules: &Rules, marks: &[(Style, &str)]) -> Option<String> {
-   let mut done = String::with_capacity(text.len());
-   let mut rest = text;
-   let spans = if rules.skip_code { code_spans(text) } else { Vec::new() };
-   let mut spans = spans.into_iter().peekable();
+fn rewrite_line(
+   line: &str,
+   line_start: usize,
+   rules: &Rules,
+   marks: &[(Style, &str)],
+   mut spans: &[Range<usize>],
+   done: &mut String,
+) {
+   let mut rest = line;
+   let mut copied = 0;
    while let Some(first) = rest.chars().next() {
-      let offset = text.len() - rest.len();
-      while spans.next_if(|span| span.start < offset).is_some() {}
-      if let Some(span) = spans.next_if(|span| span.start == offset) {
-         done.push_str(&text[span.clone()]);
-         rest = &text[span.end..];
-      } else if first == '\\'
+      let offset = line.len() - rest.len();
+      let at = line_start + offset;
+      while spans.first().is_some_and(|span| span.end <= at) {
+         spans = &spans[1..];
+      }
+      if let Some(span) = spans.first().filter(|span| span.start <= at) {
+         rest = &line[(span.end - line_start).min(line.len())..];
+         continue;
+      }
+      if first == '\\'
          && rules.escapes
-         && let Some(&(_, pair)) = marks.iter().find(|&&(_, pair)| rest[1..].starts_with(pair))
+         && let Some(&(_, pair)) = marks.iter().find(|&&(_, pair)| {
+            rest[1..].starts_with(pair)
+               && spans.first().is_none_or(|span| at + 1 + pair.len() <= span.start)
+         })
+         && !is_escaped(line, offset)
       {
+         done.push_str(&line[copied..offset]);
          done.push_str(pair);
          rest = &rest[1 + pair.len()..];
+         copied = line.len() - rest.len();
       } else if let Some((style, pair, inner)) = marks.iter().find_map(|&(style, pair)| {
          let after = rest.strip_prefix(pair)?;
-         Some((style, pair, between(after, pair, rules.escapes)?))
+         let start = at + pair.len();
+         if spans.first().is_some_and(|span| span.start < start) {
+            return None;
+         }
+         Some((style, pair, between(after, pair, rules.escapes, start, spans)?))
       }) {
-         let nested = if rules.chain && marks.iter().any(|&(_, pair)| inner.contains(pair)) {
-            rewrite_with(inner, rules, marks)
-         } else {
-            None
-         };
-         done.push_str(&restyle(style, nested.as_deref().unwrap_or(inner), &rules.appearance));
          rest = &rest[pair.len() * 2 + inner.len()..];
+         // Keep an enclosing pair intact when its content includes protected code.
+         if spans.first().is_some_and(|span| span.start < line_start + line.len() - rest.len()) {
+            continue;
+         }
+         done.push_str(&line[copied..offset]);
+         if rules.chain && marks.iter().any(|&(_, pair)| inner.contains(pair)) {
+            let mut nested = String::with_capacity(inner.len());
+            rewrite_line(inner, 0, rules, marks, &[], &mut nested);
+            done.push_str(&restyle(style, &nested, &rules.appearance));
+         } else {
+            done.push_str(&restyle(style, inner, &rules.appearance));
+         }
+         copied = line.len() - rest.len();
       } else {
-         done.push(first);
          rest = &rest[first.len_utf8()..];
       }
    }
-   (done != text).then_some(done)
+   done.push_str(&line[copied..]);
+}
+
+fn is_escaped(text: &str, at: usize) -> bool {
+   text.as_bytes()[..at].iter().rev().take_while(|&&byte| byte == b'\\').count() % 2 != 0
 }
 
 /// The words before the next `pair` on the same line, when there are some.
-fn between<'a>(after: &'a str, pair: &str, escapes: bool) -> Option<&'a str> {
-   let line = after.find('\n').map_or(after, |end| &after[..end]);
-   let (end, _) = line.match_indices(pair).find(|(index, _)| {
-      !escapes || !line[..*index].ends_with('\\')
+fn between<'a>(
+   after: &'a str,
+   pair: &str,
+   escapes: bool,
+   start: usize,
+   spans: &[Range<usize>],
+) -> Option<&'a str> {
+   let (end, _) = after.match_indices(pair).find(|&(index, _)| {
+      let at = start + index;
+      let next = spans.get(spans.partition_point(|span| span.end <= at));
+      next.is_none_or(|span| at + pair.len() <= span.start) && (!escapes || !is_escaped(after, index))
    })?;
-   let inner = &line[..end];
+   let inner = &after[..end];
    (!inner.is_empty()).then_some(inner)
 }
 
@@ -198,18 +252,29 @@ pub fn style_selection(
    let (style, _) = MARKS[index];
    let styled = restyle(style, text, &rules.appearance);
    let pair = &rules.wrappers[index];
-   if rules.on[index] && valid_wrapper(pair) && !text.contains(pair) && !text.contains('\n') {
-      let wrapped = format!("{pair}{text}{pair}");
-      if rewrite(&wrapped, rules).as_deref() == Some(styled.as_str())
-         && (!rules.skip_code
-            || !code_spans(draft)
-               .iter()
-               .any(|code| range.start < code.end && range.end > code.start))
-      {
-         return wrapped;
-      }
+   if !rules.on[index]
+      || !valid_wrapper(pair)
+      || text.contains(pair)
+      || text.contains(['\r', '\n'])
+      || (rules.skip_code
+         && code_spans(draft)
+            .iter()
+            .any(|code| range.start < code.end && range.end > code.start))
+   {
+      return styled;
    }
-   styled
+   let wrapped = format!("{pair}{text}{pair}");
+   let (left, right) = (&draft[..range.start], &draft[range.end..]);
+   let candidate = format!("{left}{wrapped}{right}");
+   // Nearby marks or escapes can consume a delimiter that works in isolation.
+   let rewritten_left = rewrite(left, rules);
+   let rewritten_right = rewrite(right, rules);
+   let expected = format!(
+      "{}{styled}{}",
+      rewritten_left.as_deref().unwrap_or(left),
+      rewritten_right.as_deref().unwrap_or(right),
+   );
+   if rewrite(&candidate, rules).as_deref() == Some(expected.as_str()) { wrapped } else { styled }
 }
 
 /// A Markdown format the menu puts around the selection.
@@ -371,66 +436,71 @@ pub fn code_block(text: &str, language: &str) -> String {
 #[must_use]
 pub fn restyle(style: Style, text: &str, appearance: &Appearance) -> String {
    match style {
-      Style::Superscript => swap(SUPERSCRIPT, text),
-      Style::SmallCaps => swap(SMALL_CAPS, text),
-      Style::Fullwidth if appearance.fullwidth_map => swap(FULLWIDTH, text),
+      Style::Superscript => swap(&SUPERSCRIPT_MAP, text.chars()),
+      Style::SmallCaps => swap(&SMALL_CAPS_MAP, text.chars()),
+      Style::Fullwidth if appearance.fullwidth_map => swap(&FULLWIDTH_MAP, text.chars()),
       Style::Fullwidth => {
-         let mut output = String::new();
+         let mut output = String::with_capacity(text.len());
          let mut letters = text.chars().peekable();
          while let Some(letter) = letters.next() {
             output.push(letter.to_ascii_uppercase());
-            if PLAIN.contains(letter) && letters.peek().is_some() {
+            if alphabet_index(letter).is_some() && letters.peek().is_some() {
                output.push(' ');
             }
          }
          output
       },
-      Style::UpsideDown => {
-         let flipped = swap(UPSIDE_DOWN, text);
-         if appearance.reverse { flipped.chars().rev().collect() } else { flipped }
-      },
+      Style::UpsideDown if appearance.reverse => swap(&UPSIDE_DOWN_MAP, text.chars().rev()),
+      Style::UpsideDown => swap(&UPSIDE_DOWN_MAP, text.chars()),
       Style::Mixed => {
+         let mut output = String::with_capacity(text.len());
          let mut upper = appearance.start_caps;
-         text.chars().map(|letter| {
+         for letter in text.chars() {
             if !letter.is_lowercase() && !letter.is_uppercase() {
-               return letter;
+               output.push(letter);
+               continue;
             }
-            let next = if upper { letter.to_ascii_uppercase() } else { letter.to_ascii_lowercase() };
+            if upper {
+               output.extend(letter.to_uppercase());
+            } else {
+               output.extend(letter.to_lowercase());
+            }
             upper = !upper;
-            next
-         }).collect()
+         }
+         output
       },
-      Style::Leet => swap(LEET, text),
-      Style::Thick => swap(THICK, text),
-      Style::FirstCaps => text
-         .split(' ')
-         .map(|word| {
-            let mut letters = word.chars();
-            letters
-               .next()
-               .map(|first| first.to_uppercase().chain(letters).collect())
-               .unwrap_or_default()
-         })
-         .collect::<Vec<String>>()
-         .join(" "),
+      Style::Leet => swap(&LEET_MAP, text.chars()),
+      Style::Thick => swap(&THICK_MAP, text.chars()),
+      Style::FirstCaps => {
+         let mut output = String::with_capacity(text.len());
+         let mut first = true;
+         for letter in text.chars() {
+            if first {
+               output.extend(letter.to_uppercase());
+            } else {
+               output.push(letter);
+            }
+            first = letter == ' ';
+         }
+         output
+      },
       Style::Upper => text.to_uppercase(),
       Style::Lower => text.to_lowercase(),
    }
 }
 
-/// Each letter `style` has a stand-in for becomes it; the rest stay.
-fn swap(style: &str, text: &str) -> String {
-   let stand_ins: Vec<char> = style.chars().collect();
-   text
-      .chars()
-      .map(|letter| {
-         PLAIN
-            .chars()
-            .position(|plain| plain == letter)
-            .and_then(|at| stand_ins.get(at).copied())
-            .unwrap_or(letter)
-      })
-      .collect()
+fn alphabet(style: &str) -> Alphabet {
+   let mut letters = style.chars();
+   std::array::from_fn(|_| letters.next().expect("every style maps the same ASCII range"))
+}
+
+fn alphabet_index(letter: char) -> Option<usize> {
+   (letter as usize).checked_sub(b' ' as usize).filter(|&index| index < PLAIN.len())
+}
+
+/// Substitutes mapped ASCII letters and keeps the remaining characters.
+fn swap(style: &Alphabet, letters: impl Iterator<Item = char>) -> String {
+   letters.map(|letter| alphabet_index(letter).map_or(letter, |index| style[index])).collect()
 }
 
 #[cfg(test)]
@@ -467,7 +537,7 @@ mod tests {
    fn original_alphabets_and_appearance_switches() {
       assert_eq!(all("^^iV^^ %%AbfS%% &&ABC&&"), "ᶦν AʙꜰS Ɔᗺ∀");
       assert_eq!(all("==hi, world!=="), "Hi, WoRlD!");
-      assert_eq!(all("==éabc=="), "éaBc");
+      assert_eq!(all("==éabc=="), "ÉaBc");
       let rules = Rules {
          appearance: Appearance {
             fullwidth_map: false,
@@ -523,6 +593,46 @@ mod tests {
       assert_eq!(style_selection(8, "` hi", 2..4, "hi", &rules), ">>hi>>");
       rules.skip_code = false;
       assert_eq!(style_selection(8, "`hi`", 1..3, "hi", &rules), ">>hi>>");
+   }
+
+   #[test]
+   fn toolbar_checks_marks_against_the_draft_that_will_be_sent() {
+      let rules = Rules::default();
+      let draft = "😀 \\éclair";
+      let range = selection(draft, 13, 6).unwrap();
+      assert_eq!(style_selection(8, draft, range.clone(), &draft[range], &rules), "ÉCLAIR");
+      assert_eq!(style_selection(8, ">>before hi", 9..11, "hi", &rules), "HI");
+      assert_eq!(style_selection(8, ">>before>> hi", 11..13, "hi", &rules), ">>hi>>");
+      assert_eq!(style_selection(8, ">>before ", 9..9, "sample", &rules), "SAMPLE");
+      assert_eq!(style_selection(8, "hello ", 6..6, "sample", &rules), ">>sample>>");
+   }
+
+   #[test]
+   fn code_boundaries_and_escapes_survive_mixed_input() {
+      assert_eq!(all(">>left `>>code>>` right>> >>outside>>"), ">>left `>>code>>` right>> OUTSIDE");
+      assert_eq!(all(">>left\rright>>\r\n>>next>>"), ">>left\rright>>\r\nNEXT");
+      assert_eq!(all(r"\\>>hi>>"), r"\\HI");
+      assert_eq!(all(r"\\\>>hi>>"), r"\\>>hi>>");
+      assert_eq!(all(r">>hi\\>>"), r"HI\\");
+      assert_eq!(all(r">>hi\>>"), r">>hi>>");
+      assert_eq!(all(r"\`>>x>>` then >>y>>"), r"\`X` then Y");
+   }
+
+   #[test]
+   fn unicode_transforms_keep_unmapped_scalars_and_handle_case_expansion() {
+      assert_eq!(all("==é🙂Ü-ß=="), "É🙂ü-SS");
+      assert_eq!(all("==e\u{0301}CLAIR=="), "E\u{0301}cLaIr");
+      assert_eq!(all("--  élan  ßeta --"), "  Élan  SSeta ");
+      assert_eq!(all("&&a🙂界&&"), "界🙂ɐ");
+      assert_eq!(all("##a🙂界~##"), "ａ🙂界~");
+      assert_eq!(all("<<İ😀<<"), "i\u{0307}😀");
+   }
+
+   #[test]
+   fn repeated_marks_preserve_surrounding_text() {
+      let source = "before >>étude>> ".repeat(220) + "after";
+      let expected = "before ÉTUDE ".repeat(220) + "after";
+      assert_eq!(all(&source), expected);
    }
 
    #[test]
