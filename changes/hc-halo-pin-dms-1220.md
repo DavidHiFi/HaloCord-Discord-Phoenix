@@ -1,0 +1,1 @@
+- **Pin DMs:** Organise pinned conversations into named groups for each account. Browse, reorder or collapse groups with `/pinned`. Existing pins carry over.

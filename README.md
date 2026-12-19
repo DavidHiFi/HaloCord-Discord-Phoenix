@@ -388,7 +388,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **NSFW Gate Bypass:** Treats your account as a verified adult and drops the age gate on channels, servers and invites. Only you see the change. *(off)*
 - **Owner Crown:** Always shows the crown next to the server owner, even in big servers.
 - **People Info:** A Mod View page of what a server knows about a member. *(off)*
-- **Pin DMs:** Pin people's DMs: a pin after their name and `/pinned` to open them.
+- **Pin DMs:** Group pinned DMs and group chats, then open them with `/pinned`.
 - **Profile Badges:** Badges on profiles for someone's voice channel, account age and linked accounts.
 - **Profile Media:** Right-click someone to open or copy their avatar or banner at full size.
 - **Punishment Commands:** Right-click someone to send your mod bot's mute command for them. *(off)*
