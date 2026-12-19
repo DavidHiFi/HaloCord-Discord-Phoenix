@@ -15,9 +15,6 @@ const MAP: [(&str, &[&str]); 7] = [
    ("png", &["ico", "cur"]),
 ];
 
-/// Two-part endings kept whole, like `.tar.gz`.
-const TAR: [&str; 5] = [".tar.gz", ".tar.bz2", ".tar.xz", ".tar.zst", ".tar.lz"];
-
 /// Extra swaps written as `.webp=.png, heic=jpg`.
 pub fn extra(text: &str) -> Vec<(String, String)> {
    text
@@ -37,12 +34,14 @@ pub fn extra(text: &str) -> Vec<(String, String)> {
 
 /// The new name for `name`, or `None` when it is fine as it is.
 pub fn fixed(name: &str, built_in: bool, extra: &[(String, String)]) -> Option<String> {
-   let lower = name.to_ascii_lowercase();
-   if TAR.iter().any(|tar| lower.ends_with(tar)) {
+   let (stem, ext) = name.rsplit_once('.')?;
+   if stem.to_ascii_lowercase().ends_with(".tar")
+      && !ext.is_empty()
+      && ext.bytes().all(|byte| byte.is_ascii_alphanumeric() || byte == b'_')
+   {
       return None;
    }
-   let dot = name.rfind('.')?;
-   let (stem, ext) = (&name[..dot], lower[dot + 1..].to_owned());
+   let ext = ext.to_ascii_lowercase();
    let target = extra
       .iter()
       .find(|(from, _)| *from == ext)
@@ -55,6 +54,17 @@ pub fn fixed(name: &str, built_in: bool, extra: &[(String, String)]) -> Option<S
          })?
       })?;
    (target != ext).then(|| format!("{stem}.{target}"))
+}
+
+/// Only update the display name after the upload key confirms the same swap.
+pub fn confirmed_name(
+   name: &str,
+   uploaded: &str,
+   built_in: bool,
+   extra: &[(String, String)],
+) -> Option<String> {
+   let new = fixed(name, built_in, extra)?;
+   (uploaded.rsplit('/').next() == Some(new.as_str())).then_some(new)
 }
 
 #[cfg(test)]
@@ -83,6 +93,34 @@ mod tests {
       assert_eq!(
          fixed("a.mkv", true, &[("mkv".into(), "webm".into())]).as_deref(),
          Some("a.webm")
+      );
+   }
+
+   #[test]
+   fn preserves_compound_tar_suffixes() {
+      let more = extra("lz4=zip, custom_archive=zip, mkv=webm");
+      assert_eq!(fixed("backup.tar.lz4", true, &more), None);
+      assert_eq!(fixed("backup.tar.custom_archive", true, &more), None);
+      assert_eq!(fixed("backup.TAR.MKV", true, &more), None);
+      assert_eq!(
+         fixed("backup.tar.copy.mkv", true, &more).as_deref(),
+         Some("backup.tar.copy.webm")
+      );
+   }
+
+   #[test]
+   fn follows_only_confirmed_uploads() {
+      assert_eq!(
+         confirmed_name("clip.v2.mkv", "uploads/123/clip.v2.mp4", true, &[]).as_deref(),
+         Some("clip.v2.mp4")
+      );
+      assert_eq!(confirmed_name("clip.mkv", "uploads/123/clip.mkv", true, &[]), None);
+      assert_eq!(confirmed_name("clip.mkv", "uploads/123/other.mp4", true, &[]), None);
+      assert_eq!(confirmed_name("clip.mkv", "uploads/123/", true, &[]), None);
+      let more = extra("mkv=webm");
+      assert_eq!(
+         confirmed_name("clip.mkv", "uploads/123/clip.webm", false, &more).as_deref(),
+         Some("clip.webm")
       );
    }
 }

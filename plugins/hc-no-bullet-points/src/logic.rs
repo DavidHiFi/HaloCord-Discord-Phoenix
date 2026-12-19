@@ -4,11 +4,11 @@
 /// Which list markers to escape.
 #[derive(Clone, Copy, Debug)]
 pub struct Rules {
-   pub dash:      bool,
-   pub star:      bool,
-   pub plus:      bool,
+   pub dash: bool,
+   pub star: bool,
+   pub plus: bool,
    /// `1. ` style numbered lines.
-   pub numbered:  bool,
+   pub numbered: bool,
    /// Leave lines inside a ``` block as typed.
    pub skip_code: bool,
 }
@@ -16,10 +16,10 @@ pub struct Rules {
 impl Default for Rules {
    fn default() -> Self {
       Self {
-         dash:      true,
-         star:      true,
-         plus:      true,
-         numbered:  false,
+         dash: true,
+         star: true,
+         plus: true,
+         numbered: false,
          skip_code: true,
       }
    }
@@ -34,8 +34,8 @@ pub fn rewrite(text: &str, rules: &Rules) -> Option<String> {
    let lines: Vec<String> = text
       .split('\n')
       .map(|line| {
-         if line.trim_start().starts_with("```") {
-            fenced = !fenced;
+         if let Some(after_fence) = line.trim_start().strip_prefix("```") {
+            fenced = !fenced && !after_fence.contains("```");
             return line.to_owned();
          }
          if fenced && rules.skip_code {
@@ -54,13 +54,15 @@ pub fn rewrite(text: &str, rules: &Rules) -> Option<String> {
 /// `line` with its list marker escaped, when Discord would make it a list
 /// item.
 fn escape(line: &str, rules: &Rules) -> Option<String> {
-   let body = line.trim_start();
+   let body = line.trim_start_matches(marker_space);
    let indent = &line[..line.len() - body.len()];
-   let bullet = [("- ", rules.dash), ("* ", rules.star), ("+ ", rules.plus)]
-      .iter()
-      .any(|(marker, on)| *on && body.starts_with(marker));
-   if bullet {
-      return Some(format!("{indent}\\{body}"));
+   for (marker, enabled) in [('-', rules.dash), ('*', rules.star), ('+', rules.plus)] {
+      if let Some(rest) = body.strip_prefix(marker).filter(|_| enabled) {
+         let content = rest.trim_start_matches(marker_space);
+         if content.len() != rest.len() {
+            return Some(format!("{indent}\\{marker} {content}"));
+         }
+      }
    }
    if rules.numbered {
       let digits = body.len() - body.trim_start_matches(|c: char| c.is_ascii_digit()).len();
@@ -69,6 +71,15 @@ fn escape(line: &str, rules: &Rules) -> Option<String> {
       }
    }
    None
+}
+
+// EquiTweaks uses JavaScript whitespace. Keep the source line ending intact.
+fn marker_space(c: char) -> bool {
+   matches!(
+      c,
+      ' ' | '\t' | '\u{000B}' | '\u{000C}' | '\u{00A0}' | '\u{1680}' | '\u{2000}'
+         ..='\u{200A}' | '\u{202F}' | '\u{205F}' | '\u{3000}' | '\u{FEFF}'
+   )
 }
 
 #[cfg(test)]
@@ -81,9 +92,27 @@ mod tests {
 
    #[test]
    fn escapes_each_marker_but_not_in_code() {
-      assert_eq!(on("- one\n* two\n  + three"), "\\- one\n\\* two\n  \\+ three");
+      assert_eq!(
+         on("- one\n* two\n  + three"),
+         "\\- one\n\\* two\n  \\+ three"
+      );
       assert_eq!(on("a - b\n-no"), "a - b\n-no");
       assert_eq!(on("```\n- keep\n```\n- go"), "```\n- keep\n```\n\\- go");
+   }
+
+   #[test]
+   fn same_line_fence_does_not_protect_later_lines() {
+      assert_eq!(on("```sample```\n- item"), "```sample```\n\\- item");
+   }
+
+   #[test]
+   fn normalizes_marker_spacing_and_preserves_crlf() {
+      assert_eq!(
+         on("  -\t one\r\n*   two\r\n+\u{00a0}three"),
+         "  \\- one\r\n\\* two\r\n\\+ three"
+      );
+      assert_eq!(on("-\r\nplain"), "-\r\nplain");
+      assert_eq!(on("\\-   already escaped"), "\\-   already escaped");
    }
 
    #[test]
@@ -106,6 +135,9 @@ mod tests {
          skip_code: false,
          ..Rules::default()
       };
-      assert_eq!(rewrite("```\n- in\n```", &rules).as_deref(), Some("```\n\\- in\n```"));
+      assert_eq!(
+         rewrite("```\n- in\n```", &rules).as_deref(),
+         Some("```\n\\- in\n```")
+      );
    }
 }

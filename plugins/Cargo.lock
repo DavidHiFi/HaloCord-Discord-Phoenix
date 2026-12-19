@@ -669,7 +669,7 @@ dependencies = [
 
 [[package]]
 name = "hc-copy-status-urls"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "hcs-logic",
  "sunbird-sdk",
@@ -677,7 +677,7 @@ dependencies = [
 
 [[package]]
 name = "hc-copy-sticker-link"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "hcs-logic",
  "sunbird-sdk",
@@ -1045,14 +1045,14 @@ dependencies = [
 
 [[package]]
 name = "hc-fix-codeblock-gap"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "sunbird-sdk",
 ]
 
 [[package]]
 name = "hc-fix-file-extensions"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -1983,7 +1983,7 @@ dependencies = [
 
 [[package]]
 name = "hc-no-bullet-points"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -1997,7 +1997,7 @@ dependencies = [
 
 [[package]]
 name = "hc-no-masked-url-paste"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "sunbird-sdk",
 ]

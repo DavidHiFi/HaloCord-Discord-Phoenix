@@ -42,6 +42,7 @@ struct Options {
 enum Hook {
    Upload,
    Message,
+   Edit,
 }
 
 thread_local! {
@@ -71,13 +72,8 @@ fn follow_uploads(body: &Body) {
          else {
             continue;
          };
-         let Some(last) = uploaded.rsplit('/').next().filter(|last| !last.is_empty()) else {
-            continue;
-         };
-         if last != name
-            && logic::fixed(&name, options.built_in, &extra).is_some_and(|new| new == last)
-         {
-            let _ = attachment.set_filename(last);
+         if let Some(new) = logic::confirmed_name(&name, &uploaded, options.built_in, &extra) {
+            let _ = attachment.set_filename(&new);
          }
       }
    }
@@ -91,7 +87,7 @@ struct FixFileExtensions;
    grants: [discord_write],
    enabled: false,
    description: "Renames uploads with endings Discord cannot preview to ones it can",
-   version: "0.1.0",
+   version: "0.1.1",
    author: "HaloCord (from TestCord's FixFileExtensions)",
 )]
 impl Plugin for FixFileExtensions {
@@ -104,14 +100,18 @@ impl Plugin for FixFileExtensions {
          method:   Some(Method::Post),
          endpoint: Api::Messages.into(),
       });
-      HOOKS.set(vec![upload, message]);
+      let edit = intercept_requests(Hook::Edit.into(), &Route {
+         method:   Some(Method::Patch),
+         endpoint: Api::Message.into(),
+      });
+      HOOKS.set(vec![upload, message, edit]);
       Ok(())
    }
 
    fn discord_request(tag: Hook, _request: Request, body: &Body) -> RequestVerdict {
       match tag {
          Hook::Upload => rename_uploads(body),
-         Hook::Message => follow_uploads(body),
+         Hook::Message | Hook::Edit => follow_uploads(body),
       }
       RequestVerdict::Keep
    }
