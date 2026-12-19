@@ -102,7 +102,7 @@ struct State {
 }
 
 thread_local! {
-   static STATE: RefCell<State> = RefCell::new(State {
+   static STATE: RefCell<State> = const { RefCell::new(State {
       hooks: Vec::new(),
       up: None,
       down: None,
@@ -110,7 +110,7 @@ thread_local! {
       channel: None,
       hidden: Vec::new(),
       stepping: false,
-   });
+   }) };
 }
 
 fn snowflake(value: &Value) -> Option<u64> {

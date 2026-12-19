@@ -89,7 +89,7 @@ fn update_header(location: Location) -> Result<(), UiError> {
 
 fn dialog() -> Result<Mounted, UiError> {
    let root = Node::create(
-      FORM,
+      FIELD,
       &Component::Input(Input {
          initial: String::new(),
          placeholder: "Discord user ID".to_owned(),
@@ -196,7 +196,7 @@ struct DirectMessageOpener;
    enabled: false,
    warning: "Opens a DM as you when you submit a user ID",
    description: "Open a DM by ID or mention with a button or /opendm",
-   version: "0.1.3",
+   version: "0.1.4",
    author: "HaloCord (from x2b)",
 )]
 impl Plugin for DirectMessageOpener {
