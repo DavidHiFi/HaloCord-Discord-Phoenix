@@ -1,8 +1,8 @@
-# HaloCord for Sunbird (Stream Deck plugin)
+# HaloCord for Discord Phoenix (Stream Deck plugin)
 
-Stream Deck keys for Discord on Sunbird. It replaces the old HaloCord for Yapfast and Fake Voice plugins with one plugin, and keeps your own key pictures and titles.
+Stream Deck keys for Discord on HaloCord. It replaces the old HaloCord for Yapfast and Fake Voice plugins with one plugin, and keeps your own key pictures and titles.
 
-It works with the Sunbird plugin in [`plugins/hc-deck`](../plugins/hc-deck/README.md). That plugin runs inside Discord; this one runs in Stream Deck and serves a small bridge between the two on `127.0.0.1:47830`.
+It works with the HaloCord plugin in [`plugins/hc-deck`](../plugins/hc-deck/README.md). That plugin runs inside Discord; this one runs in Stream Deck and serves a small bridge between the two on `127.0.0.1:47830`.
 
 ## Keys
 
@@ -18,10 +18,10 @@ It works with the Sunbird plugin in [`plugins/hc-deck`](../plugins/hc-deck/READM
 | Fake Voice | The master switch for every fake key. |
 | Fake Mute, Fake Deafen, Fake Camera | Others see you muted, deafened or on camera; you are not. |
 | Cut Mic | You are muted for real; others still see you unmuted. |
-| Fake Game | Others see you playing a game (name set in Sunbird). |
+| Fake Game | Others see you playing a game (name set in HaloCord). |
 | Fake Stream | Shows N/A. Phoenix gives plugins no way to announce a stream without really sharing a screen. |
 
-While Discord is closed or the Sunbird plugin is off, every key says OFFLINE. Your own pictures stay on the fake keys whenever they can act.
+While Discord is closed or the HaloCord plugin is off, every key says OFFLINE. Your own pictures stay on the fake keys whenever they can act.
 
 ## Install
 
@@ -31,7 +31,7 @@ Close nothing by hand. From this folder:
 powershell -NoProfile -File install.ps1 -WaitForCallEnd
 ```
 
-It copies the Sunbird plugin in, waits until you are out of any voice call, closes Stream Deck, moves the old Yapfast and Fake Voice plugins to `%APPDATA%\Elgato\StreamDeck\RetiredPlugins\<time>` (kept, not deleted), installs this plugin, points your keys at it with a backup of each profile page, and starts Stream Deck again in the tray. Its log is `%APPDATA%\HaloCord-Deck\install.log`.
+It copies the HaloCord plugin in, waits until you are out of any voice call, closes Stream Deck, moves the old Yapfast and Fake Voice plugins to `%APPDATA%\Elgato\StreamDeck\RetiredPlugins\<time>` (kept, not deleted), installs this plugin, points your keys at it with a backup of each profile page, and starts Stream Deck again in the tray. Its log is `%APPDATA%\HaloCord-Deck\install.log`.
 
 To put everything back: `install.ps1 -Undo <time>`, with the time the install log printed.
 
@@ -43,14 +43,14 @@ Pick any HaloCord key in the Stream Deck app; its settings panel holds these, sh
 
 | Setting | Default | What it does |
 |---|---|---|
-| Bridge port | 47830 | Where this plugin listens for Sunbird. Must match the Sunbird plugin. |
-| Bridge header | `X-HaloCord-Deck: 1` | Header every request must carry. Must match the Sunbird plugin. |
-| Key wait | 4000 ms | How long a press waits for Sunbird before the key shows an alert. |
-| Offline after | 20000 ms | Time without word from Sunbird before the keys say OFFLINE. |
+| Bridge port | 47830 | Where this plugin listens for HaloCord. Must match the HaloCord plugin. |
+| Bridge header | `X-HaloCord-Deck: 1` | Header every request must carry. Must match the HaloCord plugin. |
+| Key wait | 4000 ms | How long a press waits for HaloCord before the key shows an alert. |
+| Offline after | 20000 ms | Time without word from HaloCord before the keys say OFFLINE. |
 | Hold repeat | 1000 ms | How often a held push key repeats. 0 turns repeats off. |
-| Redraw check | 1000 ms | How often the keys check whether Sunbird went away. |
+| Redraw check | 1000 ms | How often the keys check whether HaloCord went away. |
 | Alert on a failed press | on | Stream Deck's warning triangle when a press did not work. |
-| Offline word | OFFLINE | What a key says while Sunbird is away. |
+| Offline word | OFFLINE | What a key says while HaloCord is away. |
 | Not available word | N/A | What a key says when Discord cannot do it. |
 | Most waiting presses | 16 | Presses beyond this many are dropped. |
 
@@ -58,13 +58,13 @@ Settings live in Stream Deck's own store; the plugin log is `%APPDATA%\HaloCord-
 
 ## Safety
 
-The bridge answers only `127.0.0.1` or `localhost`, only requests with the header, never a request that carries a web page's `Origin` or `Sec-Fetch` headers, and never a body over 1 MB. The command list Sunbird reports is saved with anything that looks like a token removed.
+The bridge answers only `127.0.0.1` or `localhost`, only requests with the header, never a request that carries a web page's `Origin` or `Sec-Fetch` headers, and never a body over 1 MB. The command list HaloCord reports is saved with anything that looks like a token removed.
 
 ## Development
 
 ```powershell
 node build.js          # write the manifest and default key pictures
-node --test test/      # stand-in Stream Deck and Sunbird; no Discord needed
+node --test test/      # stand-in Stream Deck and HaloCord; no Discord needed
 ```
 
-The tests run the real plugin under a stand-in Stream Deck host and the real `hc-deck.js` against a stand-in Sunbird. They press every key, check what Discord would be told, and save each key's picture to `test/out/`.
+The tests run the real plugin under a stand-in Stream Deck host and the real `hc-deck.js` against a stand-in HaloCord. They press every key, check what Discord would be told, and save each key's picture to `test/out/`.

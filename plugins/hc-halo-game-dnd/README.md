@@ -28,7 +28,7 @@ so it ships off.
 - A hold from before Discord's last start, older than a day, with no game running is forgotten
   without changing anything (Discord was closed for a long time); one set while Discord ran is
   always put back, however long the game ran.
-- What it set aside is saved in the plugin's storage before the change. Sunbird writes storage to
+- What it set aside is saved in the plugin's storage before the change. HaloCord writes storage to
   disk shortly after; if it reports a disk error the plugin changes nothing. If the disk fills
   after that and Discord restarts mid-game, the plugin can't know what to put back and your status
   stays Do Not Disturb until you change it.
@@ -50,8 +50,8 @@ so it ships off.
 
 `rustc --edition 2024 --test plugins/hc-halo-game-dnd/src/logic.rs --crate-name hc_halo_game_dnd --out-dir target/logic && target/logic/hc_halo_game_dnd`
 
-## Sunbird builds and what is proven
+## HaloCord builds and what is proven
 
-Works on stock Sunbird. Loads on
+Works on stock HaloCord. Loads on
 Sunbird 0.8.1 with Discord Phoenix 2.0.100825 on Linux with no plugin errors; ships off. Not yet
 tried with a real game.

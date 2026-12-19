@@ -13,7 +13,7 @@ the badge's tooltip. They go after Discord's own badges, in this order:
 | Connections | each service's logo | "GitHub: name ✓" (the tick when verified); pressing it opens the account's page where one can be found from the profile | Connections (on), Connection icons (logos) |
 
 How it works: the plugin rewrites Discord's `GET /users/{id}/profile` answer, adding entries to its
-`badges` list (`icon` as `phx_u_` plus the picture's address in hex, which Desktop Sunbird's badge
+`badges` list (`icon` as `phx_u_` plus the picture's address in hex, which Desktop HaloCord's badge
 hook fetches). The date comes from the user id. Who is in which voice channel comes from the
 gateway (`READY`, `GUILD_CREATE`, `GUILD_DELETE`, `VOICE_STATE_UPDATE`, `PASSIVE_UPDATE_V2`) and the
 channel's name from Phoenix's cache (`stores.sql`); a plugin switched on after Discord started
@@ -28,11 +28,11 @@ Music) always use their site icon.
 Connections show in Streamer Mode too (Discord's own profile hides them there): switch Connections
 off while streaming if that matters.
 
-## Sunbird builds and what is proven
+## HaloCord builds and what is proven
 
-Works on stock Sunbird: it uses only `intercept-responses`, gateway subscriptions and `stores.sql`.
+Works on stock HaloCord: it uses only `intercept-responses`, gateway subscriptions and `stores.sql`.
 It needs the `http` grant because the badges point Discord at picture and page addresses outside
-Discord; without it Sunbird drops the rewrite. Profile badges are drawn by Desktop Sunbird's badge
+Discord; without it HaloCord drops the rewrite. Profile badges are drawn by Desktop HaloCord's badge
 hook (as `platform-indicators` does); phones draw them through the mobile sink.
 
 Seen on Linux (Sunbird 0.8.1, Discord Phoenix 2.0.100825): loads with no plugin

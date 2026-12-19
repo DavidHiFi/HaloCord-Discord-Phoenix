@@ -31,11 +31,11 @@ cargo hcs build hc-stereo-loader
 cargo hcs install hc-stereo-loader
 ```
 
-`native.sha256` pins the library the plugin will load. Sunbird looks for `native/<sha256>.dll` in
+`native.sha256` pins the library the plugin will load. HaloCord looks for `native/<sha256>.dll` in
 its home first and never downloads it (the URL in `src/lib.rs` is a placeholder), so build it
 yourself: the script builds 99f9's hook from `$PhoenixStereo` (default: the `PhoenixStereo`
 folder beside this repo, or `$env:PHOENIX_STEREO_DIR`), embeds it in the wrapper, writes the hash
-and saves the copy in Sunbird's home. At runtime the wrapper writes the hook and `phoenix_stereo.ini`
+and saves the copy in HaloCord's home. At runtime the wrapper writes the hook and `phoenix_stereo.ini`
 beside itself, and the hook logs to `phoenix_stereo.log` there.
 
 ## Credits and licence

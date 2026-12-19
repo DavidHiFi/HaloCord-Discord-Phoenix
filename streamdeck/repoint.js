@@ -1,5 +1,5 @@
 // Points Stream Deck keys from the retired HaloCord for Yapfast and Fake Voice
-// plugins at HaloCord for Sunbird, keeping each key's own pictures and titles.
+// plugins at HaloCord for Discord Phoenix, keeping each key's own pictures and titles.
 // Stream Deck must be closed: it rewrites its profiles when it quits.
 //
 //   node repoint.js check          list what would change

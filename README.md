@@ -1,10 +1,10 @@
 <div align="center">
 
-<img src="docs/images/preview.png" alt="HaloCord for Sunbird: the Sunbird plugins page with HaloCord plugins switched on" width="100%">
+<img src="docs/images/halocord.png" alt="HaloCord" width="128">
 
-# HaloCord-Sunbird
+# HaloCord for Discord Phoenix
 
-**Every HaloCord plugin Sunbird does not have, and better versions of the ones it does.**
+**Customise chat, voice and appearance in Discord Phoenix.**
 
 <h6>
   <a href="#install">Install</a>
@@ -18,15 +18,15 @@
 
 <br><br>
 
-<a href="https://github.com/DavidHiFi/HaloCord-Sunbird/stargazers"><img src="https://img.shields.io/github/stars/DavidHiFi/HaloCord-Sunbird?style=for-the-badge&label=stars&colorA=313244&colorB=b4befe&logo=data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjU2Ij48cGF0aCBkPSJNMjM1LjI0LDg0LjM4bC0yOC4wNiwyMy42OCw4LjU2LDM1LjM5YTEzLjM0LDEzLjM0LDAsMCwxLTUuMDksMTMuOTEsMTMuNTQwLDEzLjU0MCwwLDAsMS0xNSwuNjlMMTY0LDEzOWwtMzEuNjUsMTkuMDZhMTMuNTEsMTMuNTEsMCwwLDEtMTUtLjY5LDEzLjMyLDEzLjMyMCwwLDAsMS01LjEtMTMuOTFsOC41Ni0zNS4zOUw5Mi43Niw4NC4zOGExMy4zOSwxMy4zOSwwLDAsMSw3LjY2LTIzLjU4bDM2Ljk0LTIuOTIwLDE0LjIxLTMzLjY2YTEzLjUxLDEzLjUxLDAsMCwxLDI0Ljg2LDBsMTQuMjEsMzMuNjYsMzYuOTQsMi45MmExMy4zOSwxMy4zOSwwLDAsMSw3LjY2LDIzLjU4Wk04OC4xMSwxMTEuODlhOCw4LDAsMCwwLTExLjMyLDBMMTguMzQsMTcwLjM0YTgsOCwwLDAsMCwxMS4zMiwxMS4zMmw1OC40NS01OC40NUE4LDgsMCwwLDAsODguMTEsMTExLjg5Wm0tLjUsNjEuMTlMMzQuMzQsMjI2LjM0YTgsOCwwLDAsMCwxMS4zMiwxMS4zMmw1My4yNi01My4yN2E4LDgsMCwwLDAtMTEuMzEtMTEuMzFabTczLTEtNTQuMjksNTQuMjhhOCw4LDAsMCwwLDExLjMyLDExLjMyMGw1NC4yOC01NC4yOGE4LDgsMCwwLDAtMTEuMzEtMTEuMzJaIiBzdHlsZT0iZmlsbDojQ0RENkY0OyIvPjwvc3ZnPg==" alt="GitHub stars"></a>
-<img src="https://img.shields.io/github/license/DavidHiFi/HaloCord-Sunbird?style=for-the-badge&label=license&colorA=313244&colorB=a6e3a1" alt="License">
+<a href="https://github.com/DavidHiFi/HaloCord-Discord-Phoenix/stargazers"><img src="https://img.shields.io/github/stars/DavidHiFi/HaloCord-Discord-Phoenix?style=for-the-badge&label=stars&colorA=313244&colorB=b4befe&logo=data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjU2Ij48cGF0aCBkPSJNMjM1LjI0LDg0LjM4bC0yOC4wNiwyMy42OCw4LjU2LDM1LjM5YTEzLjM0LDEzLjM0LDAsMCwxLTUuMDksMTMuOTEsMTMuNTQwLDEzLjU0MCwwLDAsMS0xNSwuNjlMMTY0LDEzOWwtMzEuNjUsMTkuMDZhMTMuNTEsMTMuNTEsMCwwLDEtMTUtLjY5LDEzLjMyLDEzLjMyMCwwLDAsMS01LjEtMTMuOTFsOC41Ni0zNS4zOUw5Mi43Niw4NC4zOGExMy4zOSwxMy4zOSwwLDAsMSw3LjY2LTIzLjU4bDM2Ljk0LTIuOTIwLDE0LjIxLTMzLjY2YTEzLjUxLDEzLjUxLDAsMCwxLDI0Ljg2LDBsMTQuMjEsMzMuNjYsMzYuOTQsMi45MmExMy4zOSwxMy4zOSwwLDAsMSw3LjY2LDIzLjU4Wk04OC4xMSwxMTEuODlhOCw4LDAsMCwwLTExLjMyLDBMMTguMzQsMTcwLjM0YTgsOCwwLDAsMCwxMS4zMiwxMS4zMmw1OC40NS01OC40NUE4LDgsMCwwLDAsODguMTEsMTExLjg5Wm0tLjUsNjEuMTlMMzQuMzQsMjI2LjM0YTgsOCwwLDAsMCwxMS4zMiwxMS4zMmw1My4yNi01My4yN2E4LDgsMCwwLDAtMTEuMzEtMTEuMzFabTczLTEtNTQuMjksNTQuMjhhOCw4LDAsMCwwLDExLjMyLDExLjMyMGw1NC4yOC01NC4yOGE4LDgsMCwwLDAtMTEuMzEtMTEuMzJaIiBzdHlsZT0iZmlsbDojQ0RENkY0OyIvPjwvc3ZnPg==" alt="GitHub stars"></a>
+<img src="https://img.shields.io/github/license/DavidHiFi/HaloCord-Discord-Phoenix?style=for-the-badge&label=license&colorA=313244&colorB=a6e3a1" alt="License">
 <br>
 <a href="https://discord.gg/PETWgTfS9x"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fdiscord.com%2Fapi%2Fv10%2Finvites%2FPETWgTfS9x%3Fwith_counts%3Dtrue&query=%24.approximate_presence_count&suffix=%20online&label=chat&style=for-the-badge&colorA=313244&color=cba6f7&logo=discord&logoColor=cdd6f4" alt="People online in the Discord server"></a>
 <img src="https://img.shields.io/badge/platform-Windows%20%7C%20Linux-fab387?style=for-the-badge&colorA=313244&logo=data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iI0NERDZGNCIgZD0iTTMgM2g4LjV2OC41SDN6TTEyLjUgM0gyMXY4LjVoLTguNXpNMyAxMi41aDguNVYyMUgzek0xMi41IDEyLjVIMjFWMjFoLTguNXoiLz48L3N2Zz4=" alt="Platforms: Windows and Linux">
 
 <br><br>
 
-<p>Every HaloCord plugin Sunbird does not have, and better versions of the ones it does, in one plugin repository. Add it once and its plugins show up in Sunbird's own catalog, ready to install and update.</p>
+<p>Add the repository once to install and update plugins from the HaloCord catalogue.</p>
 
 <a href="#install"><img src="https://img.shields.io/badge/install-add%20the%20repository-a6e3a1?style=for-the-badge&colorA=313244&logo=github&logoColor=cdd6f4" alt="Install: add the repository" height="40"></a>
 <a href="https://discord.gg/PETWgTfS9x"><img src="https://img.shields.io/badge/join%20the%20discord-Davey%20Jones'%20Locker-b4befe?style=for-the-badge&colorA=313244&logo=discord&logoColor=cdd6f4" alt="Join the Discord server" height="40"></a>
@@ -35,20 +35,20 @@
 
 ## Install
 
-1. In Sunbird, open **User Settings > Sunbird Settings > Plugins**, then the **Plugin Catalog** tab.
+1. In HaloCord, open **User Settings > HaloCord Settings > Plugins**, then the **Plugin Catalog** tab.
 2. Press **+ Repository** and paste this link:
 
    ```
-   https://raw.githubusercontent.com/DavidHiFi/HaloCord-Sunbird/catalog/index.json
+   https://raw.githubusercontent.com/DavidHiFi/HaloCord-Discord-Phoenix/catalog/index.json
    ```
 
-3. Install any plugin from the catalog and turn it on in Sunbird Settings.
+3. Install any plugin from the catalog and turn it on in HaloCord Settings.
 
 Adding the repository once is all it takes. New plugins and updates come from the same link, so there is nothing to download and no release to keep up with.
 
 ## Features
 
-- Plugins from HaloCord, Vencord, Equicord and TestCord, rebuilt for Sunbird.
+- Plugins from HaloCord, Vencord, Equicord and TestCord, rebuilt for HaloCord.
 - The MochaCord look: Catppuccin Mocha colours on every part of Discord.
 - Copy avatars, links, files, stickers and profile colours in one click.
 - Voice extras like Solo Audio, Anti Move, sound meters and mute keys.
@@ -60,11 +60,11 @@ Adding the repository once is all it takes. New plugins and updates come from th
 <!-- plugins:start (made by `cargo hcs readme` from each plugin's [package.metadata.hcs]; edit those, not this list) -->
 
 <details>
-<summary><b>Every plugin (417)</b></summary>
+<summary><b>Every plugin (423)</b></summary>
 
 <br>
 
-One line each. *(off)* means it starts switched off: turn it on in **User Settings > Sunbird Settings > Plugins**.
+One line each. *(off)* means it starts switched off: turn it on in **User Settings > HaloCord Settings > Plugins**.
 
 **Copy things**
 
@@ -75,10 +75,11 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Copy Media Link:** Copies the links to every picture, video and file in a message.
 - **Copy Profile Colors:** Copies the two colours of someone's profile.
 - **Copy Status URLs:** Copies the links behind someone's activity buttons, stream or song.
-- **Copy Sticker Link:** Copies a link to a sticker's picture.
+- **Copy Sticker Link:** Copies or opens a link to a sticker's picture.
 - **Copy User Mention:** Right-click someone to copy their mention.
 - **Copy User URL:** Copies a link to someone's profile.
 - **Decode Base64:** Decodes scrambled base64 text in a message so you can read it.
+- **Direct File Download:** Saves an individual attachment from the message menu.
 - **Download All Attachments:** Downloads every picture, video and sound in a message at once.
 - **Icon Export:** `/icons` copies a list of every emoji and sticker in the server.
 - **Metadata Scanner:** Shows hidden photo details, like the camera and where and when a picture was taken.
@@ -122,6 +123,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Custom Timestamps:** Writes the time on messages in a format you choose, like [Today at] HH:mm:ss. *(off)*
 - **Dead Members:** Marks messages from people who have left the server.
 - **Define:** `/define` looks up what a word means.
+- **Direct Message Opener:** Open a DM by entering a user ID. *(off)*
 - **Draft Navigator:** Lists every unsent draft with a search, a preview and a Jump button, from a chat bar button or `/drafts`. *(off)*
 - **Embed Builder:** `/embedbuild` builds a fancy embed message and copies it for sites like Discohook.
 - **Encrypted Message:** Scrambles your messages so only people with this plugin can read them. It is not real security. *(off)*
@@ -134,8 +136,10 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Fast Ping:** Select a user ID you typed in the chat box and press Ping to turn it into a mention. *(off)*
 - **Femboy Command:** `/femboy` posts a random safe femboy picture. *(off)*
 - **File Preview:** Opens PDF, Office and 3D files from a message in a viewer page.
+- **Find Reply:** Find replies and jump to them from the message menu.
 - **First Message Guard:** Asks you to press Enter twice for your first message in a new channel. *(off)*
 - **Fix Codeblock Gap:** Removes the gap between code blocks and the text below them. *(off)*
+- **Fix File Extensions:** Renames some uploads so Discord can preview them. *(off)*
 - **Flood Panel:** Sends a flood of messages in a channel at a pace you pick. *(off)*
 - **Forward Details:** Shows where a forwarded message came from and when it was first sent.
 - **Freaky:** `/freakytransform` sends your text in curly letters. *(off)*
@@ -182,7 +186,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **No Edited Timestamp:** Hides the "(edited)" label on messages.
 - **No Masked URL Paste:** Pasting a link over selected text pastes the plain link, not a hidden one.
 - **No Unblock to Jump:** Jump to a message by its link, or to the message a reply answers, without unblocking anyone.
-- **Normalize Links:** Turns Canary and PTB message links into normal ones that open for everyone.
+- **Normalize Links:** Copies stable Discord message links and normalizes Canary and PTB links you send.
 - **Nyaaa:** Turns what you send into cute nya speak. *(off)*
 - **Open In App:** Opens music, Steam and Discord links from a message in their own app. *(off)*
 - **Open In Mpv:** Right-click a message with a video and play it in mpv. *(off)*
@@ -232,6 +236,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Summarize AI:** `/summary` sums up a channel's recent chat with AI, using your own key. *(off)*
 - **Super Reactions:** Every reaction you add is a super reaction. *(off)*
 - **Surface Translate:** Channel names in your language, only you see them. *(off)*
+- **TIDAL Embeds:** Opens the TIDAL player for albums and tracks linked in a message.
 - **Time Alog:** `/timealog` makes your messages delete themselves after a set time. *(off)*
 - **Time Delete:** Deletes the messages you send after a delay you set (5 seconds by default). A clock button in the header turns it on or off.
 - **Time Mention:** `/time` turns things like "in 2 hours" or "3pm Berlin" into a timestamp everyone sees in their own time.
@@ -435,7 +440,7 @@ These act as you on your account.
 - **Do Not Disturb While Gaming:** Your status goes to the one you pick while you play, and back after. *(off)*
 - **Expression Manager:** Clone, edit and delete emojis and stickers from a message's menu. *(off)*
 - **Fake URL:** A chat bar button and `/fakeurl` send a link that shows one text but opens another page. *(off)*
-- **Gateway Logger:** Writes every gateway event to the Sunbird log, keeping login data out. *(off)*
+- **Gateway Logger:** Writes every gateway event to the HaloCord log, keeping login data out. *(off)*
 - **Gensokyo Radio RPC:** Shows the song Gensokyo Radio is playing now as your Listening to status. *(off)*
 - **Ghost Typing:** Keeps "is typing" showing under your name until you turn it off. *(off)*
 - **GIF Transfer:** Export, import and check your favourite GIFs as a file, from buttons in the GIF picker. *(off)*
@@ -453,7 +458,7 @@ These act as you on your account.
 - **Mute All Servers:** Mutes every server you're in at once. *(off)*
 - **Navidrome RPC:** Shows the song playing on your Navidrome server as your Listening to status. *(off)*
 - **Pause Invites Forever:** Pause all invites to a server you run, with no end date. *(off)*
-- **Performance and Caches:** `/performance` and `/caches` pages of Sunbird's and Discord's numbers. *(off)*
+- **Performance and Caches:** `/performance` and `/caches` pages of HaloCord's and Discord's numbers. *(off)*
 - **Polish Wording:** Tidies your messages as you send them, like fixing apostrophes and adding full stops. *(off)*
 - **Profile Copy:** Copies someone's avatar, name, bio and colours onto your profile. Undo puts yours back. *(off)*
 - **Profile Sets:** Save your profile as a set and switch back to it later. *(off)*
@@ -477,7 +482,7 @@ These act as you on your account.
 - **Talk In Reverse:** Sends your messages backwards. *(off)*
 - **Testfetch:** `/testfetch` shows a card about your setup, handy for bug reports. *(off)*
 - **Text Commands:** `/clap`, `/bold` and `/annoil` change your text before it's sent. *(off)*
-- **Versions:** `/versions` shows which Sunbird version you run, for bug reports.
+- **Versions:** `/versions` shows which HaloCord version you run, for bug reports.
 - **Wakatime:** Tracks your time on Discord in WakaTime. *(off)*
 - **Write Upper Case:** Starts every sentence you send with a capital letter. *(off)*
 
@@ -498,7 +503,7 @@ These act as you on your account.
 - **IRC Colors:** Gives everyone their own name colour, like an old IRC chat. [How to add it](plugins/hc-irc-colors/README.md).
 - **Jumpscare:** Gives a small chance of a jumpscare picture and sound whenever you open a channel, one in a thousand at first. *(off)*
 - **Media Status:** Shows what your Jellyfin or Plex server is playing as your status. *(off)*
-- **Mocha Look:** MochaCord's Catppuccin Mocha colours on every part of Discord, so nothing flashes white.
+- **Mocha Look:** Catppuccin Mocha colours on every part of Discord, so nothing flashes white.
 - **No Mosaic:** Shows each picture in a message at its own size, one under the other, in place of the packed grid. *(off)*
 - **Panel Clock:** A clock and the date above the account row. *(off)*
 - **Plain Folder Icon:** Shows a plain folder picture on server folders instead of four tiny icons.
@@ -515,6 +520,10 @@ These act as you on your account.
 
 - **PanelLayout:** Moves, sizes, orders, hides and colours the buttons in the account area, with a panel colour and hover colour.
 
+**Utility**
+
+- **Plugins Shortcut:** Open the HaloCord plugin list or a favourite plugin from your account panel.
+
 </details>
 
 <!-- plugins:end -->
@@ -526,7 +535,7 @@ These act as you on your account.
 > Stereo sound is on its way. Its settings will sit in Discord's Voice & Video page.
 
 > [!WARNING]
-> Sunbird and these plugins change how Discord works, which breaks Discord's rules. Use them at your own risk.
+> HaloCord and these plugins change how Discord works, which breaks Discord's rules. Use them at your own risk.
 
 <details>
 <summary><b>Build from source</b></summary>
@@ -539,9 +548,9 @@ You need Rust, installed with `rustup`. The right Rust version installs itself o
 cargo hcs build            # every plugin, packed into dist/
 cargo hcs build --dev      # keeps panic messages, for debugging
 cargo hcs build hc-mocha-look
-cargo hcs install          # load or copy into Sunbird
+cargo hcs install          # load or copy into HaloCord
 cargo hcs index            # writes the catalog index.json for dist/
-cargo hcs status           # is Sunbird's developer shell up?
+cargo hcs status           # is HaloCord's developer shell up?
 cargo test                 # the shared plugin logic
 ```
 
@@ -551,7 +560,7 @@ cargo test                 # the shared plugin logic
 
 ## Contributing
 
-Bug reports with Sunbird's log, ideas for plugins to bring across, and pull requests all help.
+Bug reports with HaloCord's log, ideas for plugins to bring across, and pull requests all help.
 
 <a href="CONTRIBUTING.md"><img src="https://img.shields.io/badge/how%20to-contribute-f5c2e7?style=for-the-badge&colorA=313244&logo=github&logoColor=cdd6f4" alt="How to contribute" height="32"></a>
 
@@ -559,11 +568,11 @@ Bug reports with Sunbird's log, ideas for plugins to bring across, and pull requ
 
 Thanks for every star.
 
-<a href="https://www.star-history.com/?repos=DavidHiFi%2FHaloCord-Sunbird&amp;type=date">
+<a href="https://www.star-history.com/?repos=DavidHiFi%2FHaloCord-Discord-Phoenix&amp;type=date">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=DavidHiFi/HaloCord-Sunbird&amp;type=date&amp;theme=dark&amp;legend=top-left" />
-    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=DavidHiFi/HaloCord-Sunbird&amp;type=date" />
-    <img alt="DavidHiFi/HaloCord-Sunbird GitHub star history" src="https://api.star-history.com/chart?repos=DavidHiFi/HaloCord-Sunbird&amp;type=date" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=DavidHiFi/HaloCord-Discord-Phoenix&amp;type=date&amp;theme=dark&amp;legend=top-left" />
+    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=DavidHiFi/HaloCord-Discord-Phoenix&amp;type=date" />
+    <img alt="DavidHiFi/HaloCord-Discord-Phoenix GitHub star history" src="https://api.star-history.com/chart?repos=DavidHiFi/HaloCord-Discord-Phoenix&amp;type=date" />
   </picture>
 </a>
 
@@ -592,7 +601,7 @@ Thanks for every star.
 
 Built on [Sunbird](https://github.com/sunbird-tools/sunbird) and [Rust](https://www.rust-lang.org), with [Binaryen](https://github.com/WebAssembly/binaryen) and [wit-bindgen](https://github.com/bytecodealliance/wit-bindgen).
 
-> Missing or wrong credit? [Open an issue](https://github.com/DavidHiFi/HaloCord-Sunbird/issues/new) and I'll fix it.
+> Missing or wrong credit? [Open an issue](https://github.com/DavidHiFi/HaloCord-Discord-Phoenix/issues/new) and I'll fix it.
 
 ## Disclaimers
 
@@ -604,6 +613,6 @@ Most of the code was written with AI coding agents (Claude Code), with the team 
 
 <img src="https://raw.githubusercontent.com/DavidHiFi/.github/main/assets/mocha-bar.svg" width="100%" height="6" alt="">
 
-<sub>Made by <a href="https://github.com/DavidHiFi">DavidHiFi</a> · <a href="LICENSE">EUPL-1.2</a> · Not affiliated with Discord Inc. or the Sunbird project. Needs Sunbird and a Discord account.</sub>
+<sub>Made by <a href="https://github.com/DavidHiFi">DavidHiFi</a> · <a href="LICENSE">EUPL-1.2</a> · Requires HaloCord and a Discord account. This project is independent of Discord Inc.</sub>
 
 </div>

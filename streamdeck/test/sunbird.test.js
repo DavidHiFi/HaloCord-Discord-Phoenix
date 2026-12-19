@@ -1,5 +1,5 @@
 'use strict';
-// Sunbird's hc-deck plugin, run against a pretend Discord client and the real
+// HaloCord's hc-deck plugin, run against a pretend Discord client and the real
 // bridge. The pretend client sends a voice state (gateway op 4) through the
 // plugin's hook every time its own state changes, the way Phoenix does, so the
 // test sees exactly what other people would see.
@@ -67,7 +67,7 @@ function pretendClient({ port, commands = COMMANDS, overrides = {}, extraScreens
     { id: 'screen:right', name: 'Right', bounds: { x: 2560, y: 0, width: 1920, height: 1080 } },
     ...extraScreens,
   ];
-  // What Sunbird's loader does: the set source steers the next start only.
+  // What HaloCord's loader does: the set source steers the next start only.
   let nextSource = null;
   const run = {
     hello: () => ({ commands }),
@@ -110,7 +110,7 @@ function pretendClient({ port, commands = COMMANDS, overrides = {}, extraScreens
       me: async () => ({ id: '42' }),
       async command(name, args) {
         calls.push([name, args]);
-        // set_video_source is Sunbird's own, so Discord's list never has it.
+        // set_video_source is HaloCord's own, so Discord's list never has it.
         if (!commands.includes(name) && name !== 'hello' && name !== 'set_video_source') throw new Error(`unknown variant \`${name}\``);
         const fn = run[name];
         if (!fn) throw new Error(`unknown variant \`${name}\``);

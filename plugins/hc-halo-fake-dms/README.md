@@ -1,6 +1,6 @@
 # Fake DMs (hc-halo-fake-dms)
 
-HaloCord's Fake DMs on Sunbird: messages that exist only on your screen, added to any chat
+HaloCord's Fake DMs on HaloCord: messages that exist only on your screen, added to any chat
 as if someone sent them. Nothing is ever sent to Discord.
 
 ## Use it
@@ -23,7 +23,7 @@ as if someone sent them. Nothing is ever sent to Discord.
 - Nothing about a fake reaches Discord: requests that name a fake message (reactions, edits,
   deletes, read marks, pins, threads) and replies to one are dropped before they leave.
 - A small "Local: only on your screen" line sits under each fake message (a setting).
-- Each fake is marked local with `rewrite.mark-local`, so Sunbird drops Discord's own requests
+- Each fake is marked local with `rewrite.mark-local`, so HaloCord drops Discord's own requests
   naming it even while the plugin is off. A fake whose mark is refused at start stays saved but
   hidden: its row is deleted again whenever its chat's history loads, and it is never put back.
 - A removed fake's id is kept (up to 4096, saved before the shorter list) and never given to a new
@@ -41,21 +41,21 @@ as if someone sent them. Nothing is ever sent to Discord.
 ## Not covered
 
 - Search results and the pins list don't show fake messages.
-- A fake message with links asks for the Web requests grant only so Sunbird lets its links through.
+- A fake message with links asks for the Web requests grant only so HaloCord lets its links through.
 - Phoenix keeps the fake in its own message cache, so switching the plugin off leaves fakes on
   screen. Use **Remove all fake messages here** first.
-- Every fake is marked local (`rewrite.mark-local`): Sunbird itself drops any request other than
+- Every fake is marked local (`rewrite.mark-local`): HaloCord itself drops any request other than
   a read that names one (a reply, reaction, edit, delete or read mark), busy or off, until Discord
   quits, also after the fake is removed (its removal is only queued). The plugin still sees a
   Delete of a fake, so it forgets it. The plugin's own request guard stays as a second layer. The
   fake's text is never in any request.
 - Each fake belongs to the account that made it. With two accounts signed in to the same chat,
-  the first showing (Sunbird feeds every signed-in account's store) reaches both; history and the
+  the first showing (HaloCord feeds every signed-in account's store) reaches both; history and the
   guard only ever add or protect it for its own account.
 - At most 500 fake messages; `/fakedm` says so instead of dropping an old one.
 
 ## Needs
 
-A Sunbird with `rewrite.mark-local` (DavidHiFi/sunbird pull request "runtime: add drawn-message,
-save-download and local message marks"). Older Sunbird builds refuse to load it ("unknown
+A HaloCord with `rewrite.mark-local` (DavidHiFi/sunbird pull request "runtime: add drawn-message,
+save-download and local message marks"). Older HaloCord builds refuse to load it ("unknown
 import"). Desktop only.

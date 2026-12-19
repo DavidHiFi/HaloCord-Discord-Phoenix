@@ -1,8 +1,8 @@
 'use strict';
-// The bridge between the keys and Sunbird, on 127.0.0.1 only.
+// The bridge between the keys and HaloCord, on 127.0.0.1 only.
 //
-// A Sunbird plugin can make web requests but cannot listen on a port, so this
-// side serves and Sunbird's hc-deck plugin asks: it holds one long request on
+// A HaloCord plugin can make web requests but cannot listen on a port, so this
+// side serves and HaloCord's hc-deck plugin asks: it holds one long request on
 // /sunbird/next, runs whatever key press comes back, and posts the result and
 // its voice state. The old HaloCord paths (/state, /press/<key> and
 // /fakevoice/...) answer the same way they used to, for anything else on this
@@ -88,28 +88,28 @@ class Bridge extends EventEmitter {
 
   // ---- what the keys use ---------------------------------------------------
 
-  /** True while Sunbird is holding a request or spoke to us recently. */
+  /** True while HaloCord is holding a request or spoke to us recently. */
   connected() {
     return this.waiters.size > 0 || this.now() - this.lastContact < this.config().staleAfter;
   }
 
-  /** Sunbird's last voice state, or null while it is away. */
+  /** HaloCord's last voice state, or null while it is away. */
   view() {
     return this.connected() && this.latest ? this.latest : null;
   }
 
-  /** Hands one key press to Sunbird and waits for its answer. */
+  /** Hands one key press to HaloCord and waits for its answer. */
   press(action) {
     if (!ACTIONS.has(action)) return Promise.resolve({ ok: false, error: `unknown key ${action}` });
     this.stats.presses += 1;
     if (!this.connected()) {
       this.stats.failed += 1;
-      return Promise.resolve({ ok: false, offline: true, error: 'Sunbird is not running, or its hc-deck plugin is off' });
+      return Promise.resolve({ ok: false, offline: true, error: 'HaloCord is not running, or its hc-deck plugin is off' });
     }
     const config = this.config();
     if (this.queue.length >= config.queueLimit) {
       this.stats.failed += 1;
-      return Promise.resolve({ ok: false, error: 'too many presses are waiting for Sunbird' });
+      return Promise.resolve({ ok: false, error: 'too many presses are waiting for HaloCord' });
     }
     return new Promise((resolve) => {
       const job = { id: this.nextId++, action, resolve, timer: null, done: false };
@@ -117,7 +117,7 @@ class Bridge extends EventEmitter {
         this.queue = this.queue.filter((each) => each !== job);
         this.pending.delete(job.id);
         this.stats.failed += 1;
-        this.finish(job, { ok: false, error: 'Sunbird did not answer in time' });
+        this.finish(job, { ok: false, error: 'HaloCord did not answer in time' });
       }, config.jobTimeout);
       this.queue.push(job);
       this.handOut();
@@ -146,17 +146,17 @@ class Bridge extends EventEmitter {
     this.lastContact = this.now();
     if (!this.wasConnected) {
       this.wasConnected = true;
-      this.emit('log', 'Sunbird connected');
+      this.emit('log', 'HaloCord connected');
       this.emit('change');
     }
   }
 
-  /** Called on a timer: notices Sunbird going away. */
+  /** Called on a timer: notices HaloCord going away. */
   tick() {
     const now = this.connected();
     if (this.wasConnected && !now) {
       this.wasConnected = false;
-      this.emit('log', 'Sunbird went away');
+      this.emit('log', 'HaloCord went away');
       this.emit('change');
     }
   }
@@ -241,7 +241,7 @@ class Bridge extends EventEmitter {
 
   stateBody() {
     const state = this.view();
-    return state || { ok: false, error: 'Sunbird is not running, or its hc-deck plugin is off' };
+    return state || { ok: false, error: 'HaloCord is not running, or its hc-deck plugin is off' };
   }
 
   async pressBody(action) {
@@ -260,7 +260,7 @@ class Bridge extends EventEmitter {
   async fakevoice(parts) {
     const [verb, kind, value] = parts;
     if (verb === 'ping') return { ok: this.connected() };
-    if (verb === 'state') return this.fakeState() || { ok: false, error: 'Sunbird is not running, or its hc-deck plugin is off' };
+    if (verb === 'state') return this.fakeState() || { ok: false, error: 'HaloCord is not running, or its hc-deck plugin is off' };
     if (!FAKE_KINDS.includes(kind)) return { ok: false, error: 'unknown fake switch' };
     if (verb === 'toggle') {
       const result = await this.press(`fake-${kind}`);
@@ -331,7 +331,7 @@ class Bridge extends EventEmitter {
         this.pending.delete(job.id);
         const ok = !!data.ok;
         if (!ok) this.stats.failed += 1;
-        this.finish(job, { ok, error: ok ? '' : String(data.error || 'Sunbird could not do that'), via: String(data.via || '') });
+        this.finish(job, { ok, error: ok ? '' : String(data.error || 'HaloCord could not do that'), via: String(data.via || '') });
       }
       this.reply(res, 200, { ok: true });
       return;
@@ -339,7 +339,7 @@ class Bridge extends EventEmitter {
     this.reply(res, 404, { ok: false, error: 'no such path' });
   }
 
-  /** Keeps Sunbird's list of client commands, to check the key routes against. */
+  /** Keeps HaloCord's list of client commands, to check the key routes against. */
   saveHello(text) {
     this.hello = text.length;
     if (!this.dataDir) return;
@@ -351,7 +351,7 @@ class Bridge extends EventEmitter {
       fs.mkdirSync(this.dataDir, { recursive: true });
       fs.writeFileSync(path.join(this.dataDir, 'sunbird-commands.json'), safe, 'utf8');
     } catch (error) {
-      this.emit('log', `could not save Sunbird's command list: ${error.message}`);
+      this.emit('log', `could not save HaloCord's command list: ${error.message}`);
     }
   }
 }

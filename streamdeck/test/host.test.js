@@ -1,6 +1,6 @@
 'use strict';
 // The whole Stream Deck plugin under a stand-in Stream Deck, with a stand-in
-// Sunbird calling its bridge. Saves every key picture it draws to
+// HaloCord calling its bridge. Saves every key picture it draws to
 // test/out/ so they can be looked at.
 
 const test = require('node:test');
@@ -81,7 +81,7 @@ test('the plugin draws, presses and recovers like Stream Deck expects', async (t
   assert.strictEqual(saved.payload.header, DEFAULTS.header);
   await host.waitFor((m) => m.event === 'logMessage' && m.payload.message.includes(`listening on 127.0.0.1:${port}`));
 
-  // Every key appears; Sunbird is away, so every key says OFFLINE.
+  // Every key appears; HaloCord is away, so every key says OFFLINE.
   for (const action of ACTIONS) {
     host.send({ event: 'willAppear', action: PREFIX + action.id, context: `ctx-${action.id}`, payload: { settings: {} } });
   }
@@ -98,7 +98,7 @@ test('the plugin draws, presses and recovers like Stream Deck expects', async (t
   host.send({ event: 'keyDown', action: `${PREFIX}mute`, context: 'ctx-mute', payload: {} });
   await host.waitFor((m) => m.event === 'showAlert' && m.context === 'ctx-mute');
 
-  // Sunbird turns up with its state.
+  // HaloCord turns up with its state.
   mark = host.messages.length;
   assert.strictEqual((await call(port, 'POST', '/sunbird/state', STATE)).status, 200);
   await settle();
@@ -121,7 +121,7 @@ test('the plugin draws, presses and recovers like Stream Deck expects', async (t
     if (image && image.payload.image) save(`online-${action.id}`, image);
   }
 
-  // Pressing Mute: the job reaches Sunbird, Sunbird answers, the key turns red.
+  // Pressing Mute: the job reaches HaloCord, HaloCord answers, the key turns red.
   mark = host.messages.length;
   const next = call(port, 'GET', '/sunbird/next?wait=3000');
   await settle(50);
@@ -179,6 +179,6 @@ test('the plugin draws, presses and recovers like Stream Deck expects', async (t
 
   // The plugin writes its own log in its data folder.
   const logText = fs.readFileSync(path.join(appData, 'HaloCord-Deck', 'deck.log'), 'utf8');
-  assert.match(logText, /Sunbird connected/);
+  assert.match(logText, /HaloCord connected/);
   assert.match(logText, /started 1\.0\.0/);
 });

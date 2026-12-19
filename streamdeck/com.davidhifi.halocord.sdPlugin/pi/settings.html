@@ -56,7 +56,7 @@
   <div class="buttons">
     <button class="primary" id="save">Save</button>
     <button id="reset" title="Put every setting above back to its default">Reset to defaults</button>
-    <button id="refresh" title="Ask Sunbird to read the call and screens again">Refresh from Sunbird</button>
+    <button id="refresh" title="Ask HaloCord to read the call and screens again">Refresh from HaloCord</button>
   </div>
   <p class="muted" id="foot"></p>
 
@@ -115,8 +115,8 @@
     $('dot').className = 'dot' + (status.connected ? ' on' : '');
     var line;
     if (status.listenError) line = 'The bridge could not start: ' + status.listenError;
-    else if (status.connected) line = 'Sunbird is connected' + (status.sunbirdVersion ? ' (hc-deck ' + status.sunbirdVersion + ')' : '') + '.';
-    else line = 'Sunbird is not connected. Start Discord with the hc-deck plugin on.';
+    else if (status.connected) line = 'HaloCord is connected' + (status.sunbirdVersion ? ' (hc-deck ' + status.sunbirdVersion + ')' : '') + '.';
+    else line = 'HaloCord is not connected. Start Discord with the hc-deck plugin on.';
     $('line').textContent = line;
     $('line').className = status.listenError ? 'bad' : '';
     var why = status.key && status.key.why;

@@ -2,11 +2,11 @@
 
 Uncovers every spoiler in a message at once, text and images. Ported from Vencord's RevealAllSpoilers.
 
-This plugin is JavaScript, not Rust. Sunbird's script plugins can redraw a message on this device, which the Rust plugin interface cannot do yet.
+This plugin is JavaScript, not Rust. HaloCord's script plugins can redraw a message on this device, which the Rust plugin interface cannot do yet.
 
 ## Install
 
-Copy `hc-reveal-all-spoilers.js` into Sunbird's plugin folder (`%LOCALAPPDATA%\DiscordPhoenix\sunbird\plugins`) and start Discord.
+Copy `hc-reveal-all-spoilers.js` into HaloCord's plugin folder (`%LOCALAPPDATA%\DiscordPhoenix\sunbird\plugins`) and start Discord.
 
 ## Use
 

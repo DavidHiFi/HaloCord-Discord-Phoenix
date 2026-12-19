@@ -4,7 +4,7 @@ Ctrl+Tab and Ctrl+Shift+Tab step through your most recent DMs. Ported from
 Equicord's RecentDMSwitcher by mmeta, keeping its settings (picker style,
 row or current only, how many to keep, row length, avatars).
 
-Rebuilt around how Sunbird shortcuts work: they fire on press only, with
+Rebuilt around how HaloCord shortcuts work: they fire on press only, with
 no key-release event to end a held Ctrl+Tab. So each press steps one DM
 and lands on it at once, the picker shows where you are, and a pause of
 1500 ms ends the run (the next press starts again from the top). The

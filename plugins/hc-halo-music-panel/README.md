@@ -13,17 +13,17 @@ HaloCord PanelLayout's music and ping monitor modules, as two panels above the a
   memory and how long it has run. Each part has its own switch, as in HaloCord; Refresh picks 1, 2
   or 5 seconds (HaloCord's choices, Normal).
 
-Both panels keep their text to one line: Sunbird sizes a panel for its title and subtitle at the
+Both panels keep their text to one line: HaloCord sizes a panel for its title and subtitle at the
 default text size, so a second line is cut off when Discord's text is larger.
 
-## Stock Sunbird and the desktop helper
+## Stock HaloCord and the desktop helper
 
-- **On stock Sunbird alone** the plugin loads and the monitor row shows the ping (the voice
+- **On stock HaloCord alone** the plugin loads and the monitor row shows the ping (the voice
   server's through the fork's `voice` interface, Discord's response time otherwise). It uses the
   `http`, `discord_read` and `voice` grants and two user panels.
 - **The music, Discord's memory and its uptime need HaloBridge's desktop helper** (the same helper
   `hc-halo-bridge` talks to) on `127.0.0.1` at the "Helper port" (47836, the same as
-  HaloBridge's). Sunbird can't read the desktop's media players, so the helper does: on Linux it
+  HaloBridge's). HaloCord can't read the desktop's media players, so the helper does: on Linux it
   reads them over MPRIS and reads Discord's memory and uptime from the system. Without it the music
   panel stays hidden and the row shows only the ping. The helper is part of a Linux desktop setup
   and is not in this repo; "The helper's side" below is what one has to answer.
@@ -38,8 +38,8 @@ The plugin speaks HTTP to `127.0.0.1:<Helper port>` and nothing else, with the h
 | `GET /sunbird/media` (`?others=1` with "Other players too") | `playing`: the player to show (`player`, its bus name; `name`; `title`; `artist`; `artUrl`; `length` and `position` in ms; `status`, `Playing` or `Paused`), or nothing. `discord`: `memoryMb` and `uptime` in seconds. |
 | `POST /sunbird/media/previous`, `/play-pause`, `/next` | Presses that button on the player named in the body (`{"player": "<bus name>"}`). Any 200 will do. |
 
-Pairing, as HaloBridge does it: at start the plugin leaves a fresh challenge in its own Sunbird
-storage file (`storage/hc-halo-music-panel.json` in Sunbird's home, readable only by you). The
+Pairing, as HaloBridge does it: at start the plugin leaves a fresh challenge in its own HaloCord
+storage file (`storage/hc-halo-music-panel.json` in HaloCord's home, readable only by you). The
 `GET` answer has to carry that challenge as `proof` and the port asked as `port`, or the plugin
 shows nothing from it, so another program on the port can't put a song up. The helper should
 answer only your own Phoenix process and turn away web pages, as in HaloBridge's README.
@@ -50,12 +50,12 @@ one; `https` covers (Spotify's, TIDAL's) show. HaloCord's synced lyrics are not 
 ## Next to David's plugins
 
 `hc-spotify-controls` (Spotify only, through the Spotify account linked to Discord) and `hc-top-bar`
-(clock, date, ping) cover parts of this on stock Sunbird. This one covers any local media player,
+(clock, date, ping) cover parts of this on stock HaloCord. This one covers any local media player,
 and adds Discord's memory and uptime; don't run it beside them.
 
 ## What was seen working
 
-The plugin loads on Sunbird with Discord Phoenix 2.0.100825 on Linux. The music panel, its buttons
+The plugin loads on HaloCord with Discord Phoenix 2.0.100825 on Linux. The music panel, its buttons
 and the monitor row have not yet been seen working live.
 
 ## Checks

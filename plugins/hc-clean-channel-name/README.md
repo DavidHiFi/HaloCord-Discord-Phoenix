@@ -1,7 +1,7 @@
 # Clean Channel Name
 
 Takes emoji and decoration out of channel names in the channel list, only
-on this device, using Sunbird's local rename override. Ported from
+on this device, using HaloCord's local rename override. Ported from
 Equicord's CleanChannelName by AutumnVN, keeping its cleaning steps
 (small caps and fullwidth letters folded, emoji out, pipes and odd
 characters to the separator, voice and category names spaced).

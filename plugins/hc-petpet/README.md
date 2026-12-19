@@ -1,6 +1,6 @@
 # PetPet (hc-petpet)
 
-Vencord's PetPet on Sunbird: pat a picture and send the looping GIF.
+Vencord's PetPet on HaloCord: pat a picture and send the looping GIF.
 
 - `/petpet` takes one picture to pat, the original's way:
   - `user:` a person, whose avatar is patted (their server avatar in the open server,
@@ -19,7 +19,7 @@ Vencord's PetPet on Sunbird: pat a picture and send the looping GIF.
 ## Why it sends straight away
 
 The original puts the GIF into your message box, ready for you to send with text or
-edit first. Sunbird has no way for a plugin to add a file to the message box, so this
+edit first. HaloCord has no way for a plugin to add a file to the message box, so this
 asks "Send a petpet GIF … here?" and sends it to the open chat as you. The missing
 hook: something like `ui.stage-file(name, bytes)`.
 
@@ -31,7 +31,7 @@ hook: something like `ui.stage-file(name, bytes)`.
 
 Ships off.
 
-## Sunbird builds and what is proven
+## HaloCord builds and what is proven
 
 Builds against the current pin, with the `image` crate doing the picture work in
 `src/making.rs` (host tests make a ten-frame GIF from generated pictures and check

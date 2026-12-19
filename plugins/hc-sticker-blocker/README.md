@@ -2,11 +2,11 @@
 
 Hides stickers you block. Ported from Equicord's StickerBlocker.
 
-This plugin is JavaScript, not Rust. Hiding a sticker means changing a message before Discord draws it, in new messages and in loaded history, and only Sunbird's script plugins can do that today.
+This plugin is JavaScript, not Rust. Hiding a sticker means changing a message before Discord draws it, in new messages and in loaded history, and only HaloCord's script plugins can do that today.
 
 ## Install
 
-Copy `hc-sticker-blocker.js` into Sunbird's plugin folder (`%LOCALAPPDATA%\DiscordPhoenix\sunbird\plugins`) and start Discord.
+Copy `hc-sticker-blocker.js` into HaloCord's plugin folder (`%LOCALAPPDATA%\DiscordPhoenix\sunbird\plugins`) and start Discord.
 
 ## Use
 

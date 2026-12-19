@@ -1,6 +1,6 @@
 'use strict';
-// HaloCord's Stream Deck keys for Sunbird. Stream Deck starts this with its
-// own Node and talks to it over a websocket. Sunbird's hc-deck plugin talks
+// HaloCord's Stream Deck keys for HaloCord. Stream Deck starts this with its
+// own Node and talks to it over a websocket. HaloCord's hc-deck plugin talks
 // to the bridge this file starts on 127.0.0.1 (see bridge.js).
 
 const fs = require('node:fs');

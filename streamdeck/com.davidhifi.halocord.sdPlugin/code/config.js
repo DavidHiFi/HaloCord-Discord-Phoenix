@@ -27,16 +27,16 @@ const LIMITS = {
 
 /** Every setting, in the order the settings page shows them. */
 const DESCRIBE = [
-  ['port', 'Bridge port', 'Where this plugin listens for Sunbird on this computer. Sunbird\'s hc-deck plugin must use the same port.'],
-  ['header', 'Bridge header', 'Header every request must carry, as Name: value. Must match the hc-deck plugin in Sunbird.'],
-  ['jobTimeout', 'Key wait (ms)', 'How long a key press waits for Sunbird before the key shows an alert.'],
-  ['staleAfter', 'Offline after (ms)', 'How long without word from Sunbird before the keys show OFFLINE.'],
+  ['port', 'Bridge port', 'Where this plugin listens for HaloCord on this computer. HaloCord\'s hc-deck plugin must use the same port.'],
+  ['header', 'Bridge header', 'Header every request must carry, as Name: value. Must match the hc-deck plugin in HaloCord.'],
+  ['jobTimeout', 'Key wait (ms)', 'How long a key press waits for HaloCord before the key shows an alert.'],
+  ['staleAfter', 'Offline after (ms)', 'How long without word from HaloCord before the keys show OFFLINE.'],
   ['holdRepeat', 'Hold repeat (ms)', 'How often a held Push to Talk or Push to Mute key repeats itself. 0 turns repeats off.'],
-  ['redrawEvery', 'Redraw check (ms)', 'How often the keys check whether Sunbird went away.'],
+  ['redrawEvery', 'Redraw check (ms)', 'How often the keys check whether HaloCord went away.'],
   ['alertOnFail', 'Alert on a failed press', 'Show Stream Deck\'s warning triangle when a press did not work.'],
-  ['offlineLabel', 'Offline word', 'What a key says while Sunbird is closed or its plugin is off.'],
+  ['offlineLabel', 'Offline word', 'What a key says while HaloCord is closed or its plugin is off.'],
   ['naLabel', 'Not available word', 'What a key says when Discord Phoenix has no way to do it.'],
-  ['queueLimit', 'Most waiting presses', 'Presses beyond this many, waiting for Sunbird, are dropped.'],
+  ['queueLimit', 'Most waiting presses', 'Presses beyond this many, waiting for HaloCord, are dropped.'],
 ];
 
 function clean(raw) {

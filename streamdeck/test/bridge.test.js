@@ -1,6 +1,6 @@
 'use strict';
 // The bridge on its own: who may call it, and a key press going to a
-// stand-in Sunbird and back.
+// stand-in HaloCord and back.
 
 const test = require('node:test');
 const assert = require('node:assert');
@@ -63,8 +63,8 @@ test('a custom header from the settings is the one required', () => withBridge({
   assert.strictEqual((await call(port, 'GET', '/state', { 'X-My-Deck': 'yes' })).status, 200);
 }));
 
-test('a press waits for Sunbird, then returns its answer and state', () => withBridge({}, async (bridge, port) => {
-  // Sunbird holds a request open, as hc-deck does.
+test('a press waits for HaloCord, then returns its answer and state', () => withBridge({}, async (bridge, port) => {
+  // HaloCord holds a request open, as hc-deck does.
   const next = call(port, 'GET', '/sunbird/next?wait=5000', HEADER);
   await new Promise((resolve) => setTimeout(resolve, 50));
   assert.ok(bridge.connected());
@@ -90,7 +90,7 @@ test('a press nobody picks up times out', () => withBridge({ jobTimeout: 500 }, 
   assert.ok(Date.now() - started >= 450);
 }));
 
-test('with Sunbird away a press fails at once and says so', () => withBridge({}, async (bridge, port) => {
+test('with HaloCord away a press fails at once and says so', () => withBridge({}, async (bridge, port) => {
   const result = await bridge.press('mute');
   assert.strictEqual(result.offline, true);
   const state = await call(port, 'GET', '/state', HEADER);
@@ -98,7 +98,7 @@ test('with Sunbird away a press fails at once and says so', () => withBridge({},
   assert.strictEqual(bridge.view(), null);
 }));
 
-test('Sunbird counts as gone once it stops asking', async () => {
+test('HaloCord counts as gone once it stops asking', async () => {
   let now = 1000;
   const config = { ...DEFAULTS, staleAfter: 3000 };
   const bridge = new Bridge({ config: () => config, now: () => now });
@@ -128,10 +128,10 @@ test('the old fake voice paths still answer', () => withBridge({}, async (_bridg
   await call(port, 'POST', '/sunbird/state', HEADER, { fakeEnabled: true, fakeMute: true, fakeGame: false });
   const state = await call(port, 'GET', '/fakevoice/state', HEADER);
   assert.deepStrictEqual(state.body, { enabled: true, mute: true, deafen: false, camera: false, stream: false, game: false, cutmic: false });
-  // Already on: set answers without asking Sunbird.
+  // Already on: set answers without asking HaloCord.
   const same = await call(port, 'GET', '/fakevoice/set/mute/1', HEADER);
   assert.strictEqual(same.body.ok, true);
-  // A change goes to Sunbird as a toggle.
+  // A change goes to HaloCord as a toggle.
   const next = call(port, 'GET', '/sunbird/next?wait=3000', HEADER);
   const flip = call(port, 'GET', '/fakevoice/set/game/1', HEADER);
   const job = await next;
