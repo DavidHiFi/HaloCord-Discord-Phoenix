@@ -93,7 +93,7 @@ struct State {
    hooks:            Vec<Subscription>,
    rules:            Option<Rules>,
    friends:          Cache<u64, bool>,
-   channels:         Cache<(u64, u64), Channel>,
+   channels:         Cache<(u64, u64), Option<Channel>>,
    /// Whether you are on Do Not Disturb, once Discord has said.
    dnd:              Option<bool>,
    saved_dnd:        Option<(u64, bool)>,
@@ -379,8 +379,8 @@ async fn channel_settings(guild: u64, channel: u64) -> Option<Channel> {
          state.channel_revision,
       )
    });
-   if known.is_some() {
-      return known;
+   if let Some(channel) = known {
+      return channel;
    }
    let cells = row(CHANNEL_SQL, vec![
       format!("{guild:020}"),
@@ -388,27 +388,27 @@ async fn channel_settings(guild: u64, channel: u64) -> Option<Channel> {
       format!("{guild:020}:{channel:020}"),
       format!("{channel:020}"),
    ])
-   .await?;
-   let fresh = Channel {
+   .await;
+   let fresh = cells.map(|cells| Channel {
       kind:   integer(cells.first()).and_then(|kind| u64::try_from(kind).ok()),
       name:   words(cells.get(1)),
       server: words(cells.get(2)),
       muted:  integer(cells.get(3)) == Some(1),
       level:  Level::of(integer(cells.get(4)), integer(cells.get(5))),
-   };
+   });
    STATE.with_borrow_mut(|state| {
       if state.account != account || state.channel_revision != revision {
          return None;
       }
-      let ttl = if guild == 0 && fresh.kind.is_none() {
-         1_000
-      } else {
-         CHANNEL_MS
+      let ttl = match &fresh {
+         None => 500,
+         Some(channel) if guild == 0 && channel.kind.is_none() => 1_000,
+         Some(_) => CHANNEL_MS,
       };
       state
          .channels
          .insert(key, fresh.clone(), time.saturating_add(ttl));
-      Some(fresh)
+      fresh
    })
 }
 

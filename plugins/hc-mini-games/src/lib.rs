@@ -458,7 +458,7 @@ struct MiniGames;
    settings: Options,
    grants: [gateway, discord_write],
    description: "Play tic-tac-toe and rock, paper, scissors in DMs, with HaloCord or TestCord users",
-   version: "0.1.0",
+   version: "0.1.1",
    author: "DavidHiFi",
    enabled: false,
 )]
