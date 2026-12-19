@@ -444,7 +444,7 @@ struct PinDms;
 impl Plugin for PinDms {
    async fn init() -> Result<(), String> {
       let none = Filter { channel: None, guild: None, author: None };
-      let hook = subscribe(CHANNELS, Event::ChannelCreate.name(), none.clone())
+      let hook = subscribe(CHANNELS, Event::ChannelCreate.name(), none)
          .map_err(|err| format!("CHANNEL_CREATE: {}", err.name()))?;
       let deleted = subscribe(DELETED, Event::ChannelDelete.name(), none)
          .map_err(|err| format!("CHANNEL_DELETE: {}", err.name()))?;
