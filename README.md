@@ -1,6 +1,7 @@
 <div align="center">
 
-<img src="docs/images/preview.png" alt="HaloCord for HaloCord: the HaloCord plugins page with HaloCord plugins switched on" width="100%">
+<img src="docs/images/preview.png" alt="The Quests plugin showing tasks, deadlines and rewards in Discord" width="840">
+<br><sub>Quests in the development build. Features in the published catalogue may differ.</sub>
 
 # HaloCord plugins for Discord Phoenix
 
@@ -26,7 +27,7 @@
 
 <br><br>
 
-<p><a href="https://github.com/DavidHiFi/HaloCordPhoenix/releases/latest">Stable installer</a> · <a href="https://github.com/DavidHiFi/HaloCordPhoenix/releases">Nightly builds</a> · <a href="CHANGELOG.md">Plugin changes</a></p>
+<p><a href="https://github.com/DavidHiFi/HaloCordPhoenix#install">Windows install status</a> · <a href="CHANGELOG.md">Plugin changes</a></p>
 
 <a href="#install"><img src="https://img.shields.io/badge/install-add%20the%20repository-a6e3a1?style=for-the-badge&colorA=313244&logo=github&logoColor=cdd6f4" alt="Install: add the repository" height="40"></a>
 <a href="https://discord.gg/PETWgTfS9x"><img src="https://img.shields.io/badge/join%20the%20discord-HaloCord-b4befe?style=for-the-badge&colorA=313244&logo=discord&logoColor=cdd6f4" alt="Join the Discord server" height="40"></a>
@@ -34,6 +35,8 @@
 </div>
 
 ## Install
+
+These are plugins for people already running HaloCord. They do not install Discord. New Windows installations are being checked after reports of startup failures.
 
 1. In HaloCord Phoenix, open **User Settings > HaloCord Settings > Plugins**, then the **Plugin Catalog** tab.
 2. Press **+ Repository** and paste this link:
@@ -48,7 +51,7 @@
 
 Add the repository once. Check the Plugin Catalog for new versions and review the [plugin changelog](CHANGELOG.md). The list below comes from plugin manifests. A listing means the package is available, not that every feature has been verified in Discord.
 
-For desktop updates, use **HaloCord Phoenix Updates** from Start. Choose **Stable** for everyday use or **Nightly** to try recent changes. Pick Stable again to switch back. Older installations need the [current Setup](https://github.com/DavidHiFi/HaloCordPhoenix/releases/latest) once.
+**Having trouble starting Discord?** Leave the plugins alone for now. Open regular Discord from its own shortcut. If the shortcut opens HaloCord, use the original Discord app in the Windows Start menu or reinstall it from [Discord](https://discord.com/download). Keep your profile folders.
 
 On [Discord](https://discord.gg/PETWgTfS9x), follow **#announcements** for Stable and **#changelog** for Nightly and plugin changes.
 
