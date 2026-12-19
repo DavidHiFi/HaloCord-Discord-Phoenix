@@ -52,10 +52,17 @@ fn matches(after: &str, host: &str, rules: Rules) -> bool {
    if !path.is_empty() && !path.starts_with('/') {
       return false;
    }
-   if host == "discordapp.com" && !rules.old_domain {
+   if host.ends_with("discordapp.com") && !rules.old_domain {
       return false;
    }
    !rules.only_messages || path.starts_with("/channels/")
+}
+
+/// Create the stable Discord link for a guild message or direct message.
+#[must_use]
+pub fn message_link(guild: Option<u64>, channel: u64, message: u64) -> String {
+   let guild = guild.map_or_else(|| "@me".to_owned(), |id| id.to_string());
+   format!("https://discord.com/channels/{guild}/{channel}/{message}")
 }
 
 #[cfg(test)]
@@ -70,6 +77,12 @@ mod tests {
       only_messages: false,
       old_domain:    false,
    };
+
+   #[test]
+   fn copies_stable_links_for_guilds_and_direct_messages() {
+      assert_eq!(message_link(Some(1), 2, 3), "https://discord.com/channels/1/2/3");
+      assert_eq!(message_link(None, 2, 3), "https://discord.com/channels/@me/2/3");
+   }
 
    #[test]
    fn message_links() {
@@ -92,6 +105,9 @@ mod tests {
 
    #[test]
    fn every_link_when_asked() {
+      for url in ["https://ptb.discordapp.com/channels/1", "https://canary.discordapp.com/channels/2"] {
+         assert_eq!(normalize(url, ALL), url);
+      }
       assert_eq!(
          normalize("https://ptb.discord.com/download", ALL),
          "https://discord.com/download"

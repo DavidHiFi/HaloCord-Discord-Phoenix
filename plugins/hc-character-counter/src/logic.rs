@@ -23,13 +23,13 @@ pub struct Shape {
    pub left:     bool,
 }
 
-/// Characters in `text`, counted as Discord counts them against the limit.
+/// Characters in `text`, measured in UTF-16 code units like the original counter.
 #[must_use]
 pub fn count(text: &str) -> usize {
-   text.chars().count()
+   text.encode_utf16().count()
 }
 
-/// Characters between the byte offsets `start` and `end` of `text`, or 0 when
+/// UTF-16 code units between the byte offsets `start` and `end` of `text`, or 0 when
 /// they are not a range on char boundaries.
 #[must_use]
 pub fn selected(text: &str, start: u32, end: u32) -> usize {
@@ -96,8 +96,9 @@ mod tests {
    };
 
    #[test]
-   fn counts_letters_not_bytes() {
-      assert_eq!(count("héllo 👋"), 7);
+   fn counts_as_javascript_string_length() {
+      assert_eq!(count("héllo 👋"), 8);
+      assert_eq!(count("e\u{301}"), 2);
       assert_eq!(count(""), 0);
    }
 
@@ -108,6 +109,9 @@ mod tests {
       assert_eq!(selected("héllo", 2, 3), 0);
       assert_eq!(selected("abc", 1, 1), 0);
       assert_eq!(selected("abc", 1, 99), 0);
+      assert_eq!(selected("a👋b", 1, 5), 2);
+      assert_eq!(selected("a👋b", 5, 1), 2);
+      assert_eq!(selected("a👋b", 2, 5), 0);
    }
 
    #[test]
@@ -135,6 +139,16 @@ mod tests {
          }),
          "-10 left"
       );
+   }
+
+   #[test]
+   fn emoji_draft_and_selection_use_the_same_units_as_the_limit() {
+      let draft = "👋".repeat(1001);
+      let used = count(&draft);
+      let selected = selected(&draft, 0, 4);
+
+      assert_eq!(label(used, selected, 2000, FULL), "2/2002/2000");
+      assert_eq!(tier(used, 2000, 75.0, 90.0), Tier::Full);
    }
 
    #[test]

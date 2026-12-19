@@ -67,7 +67,7 @@ struct FixCodeblockGap;
    grants: [rewrite, discord_write],
    enabled: false,
    description: "Removes the gap between codeblocks and text below it",
-   version: "0.1.0",
+   version: "0.1.1",
    author: "HaloCord (from Vencord's FixCodeblockGap by Grzesiek11)",
    tags: Hook,
 )]

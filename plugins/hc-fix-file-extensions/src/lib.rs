@@ -28,9 +28,17 @@ thread_local! {
    static HOOKS: RefCell<Vec<Interceptor>> = const { RefCell::new(Vec::new()) };
 }
 
-fn rename(attachment: &Attachment) {
+#[derive(sunbird_sdk::Settings)]
+struct Options {
+   #[setting(key = "builtIn", title = "Use the usual swaps", description = "Rename familiar media extensions such as .mkv to .mp4. This does not convert the file.", default = true)]
+   built_in: bool,
+   #[setting(key = "extra", title = "Your own swaps", description = "Enter .webp=.png, .heic=.jpg or one pair per line. These take priority.", default = "")]
+   extra: String,
+}
+
+fn rename(attachment: &Attachment, options: &Options) {
    if let Some(filename) = attachment.filename()
-      && let Some(fixed) = logic::fixed_filename(&filename)
+      && let Some(fixed) = logic::mapped(&filename, options.built_in, &options.extra)
    {
       let _ = attachment.set_filename(&fixed);
    }
@@ -40,9 +48,10 @@ struct FixFileExtensions;
 
 #[sunbird_sdk::plugin(
    grants: [discord_write],
+   settings: Options,
    enabled: false,
    description: "Renames some uploads so Discord can preview them",
-   version: "0.1.0",
+   version: "0.1.2",
    author: "HaloCord (from Equicord's FixFileExtensions by thororen)",
    tags: Hook,
 )]
@@ -67,10 +76,11 @@ impl Plugin for FixFileExtensions {
    }
 
    fn discord_request(tag: Hook, _request: Request, body: &Body) -> RequestVerdict {
+      let options = Options::load();
       match tag {
          Hook::Upload => {
             for attachment in body.uploads() {
-               rename(&attachment);
+               rename(&attachment, &options);
             }
          },
          Hook::Message => {
@@ -78,7 +88,7 @@ impl Plugin for FixFileExtensions {
                for attachment in message.attachments() {
                   // A message edit can also carry attachments that were already sent.
                   if attachment.uploaded_filename().is_some() {
-                     rename(&attachment);
+                     rename(&attachment, &options);
                   }
                }
             }

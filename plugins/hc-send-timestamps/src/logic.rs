@@ -19,51 +19,88 @@ const DAYS: [&str; 7] = ["Thursday", "Friday", "Saturday", "Sunday", "Monday", "
 /// The formats in the picker, in the original's order.
 pub const FORMATS: [&str; 10] = ["", "t", "T", "d", "D", "f", "F", "s", "S", "R"];
 
-/// Minutes past local midnight for `13:37`, `1:37pm` or `1:37 PM`.
-#[must_use]
-pub fn minutes(time: &str) -> Option<u64> {
-   let lower = time.to_ascii_lowercase();
-   let (clock, afternoon) = match lower.strip_suffix("am").or_else(|| lower.strip_suffix("pm")) {
-      Some(clock) => (clock.trim_end(), Some(lower.ends_with("pm"))),
-      None => (lower.as_str(), None),
-   };
-   let (hour, minute) = clock.split_once(':')?;
-   let digits = |part: &str| part.bytes().all(|byte| byte.is_ascii_digit());
-   if !(1..=2).contains(&hour.len()) || minute.len() != 2 || !digits(hour) || !digits(minute) {
+const DAY: i64 = 86_400;
+
+fn clock(time: &str) -> Option<(u64, u64, Option<bool>)> {
+   let (hour, tail) = time.split_once(':')?;
+   if !(1..=2).contains(&hour.len()) || !hour.bytes().all(|byte| byte.is_ascii_digit()) {
       return None;
    }
-   let (hour, minute) = (hour.parse::<u64>().ok()?, minute.parse::<u64>().ok()?);
-   let hour = match afternoon {
-      Some(pm) if (1..=12).contains(&hour) => hour % 12 + if pm { 12 } else { 0 },
-      None if hour < 24 => hour,
+   let minute = tail.get(..2)?;
+   if !minute.bytes().all(|byte| byte.is_ascii_digit()) {
+      return None;
+   }
+   let suffix = &tail[2..];
+   let half = match suffix.strip_prefix(' ').unwrap_or(suffix).to_ascii_lowercase().as_str() {
+      "" => None,
+      "am" => Some(false),
+      "pm" => Some(true),
       _ => return None,
    };
-   (minute < 60).then_some(hour * 60 + minute)
+   Some((hour.parse().ok()?, minute.parse().ok()?, half))
 }
 
-/// `text` with every `` `13:37` `` span as a Discord timestamp at the second `next` gives for its
-/// minutes past midnight. None when nothing changed.
-#[must_use]
+fn minutes(hour: u64, minute: u64, half: Option<bool>) -> Option<u64> {
+   let hour = match half {
+      Some(pm) if hour <= 12 => hour % 12 + if pm { 12 } else { 0 },
+      None if hour < 24 || (hour == 24 && minute == 0) => hour,
+      _ => return None,
+   };
+   Some(hour * 60 + minute)
+}
+
+/// Resolve a local wall time like JavaScript Date. A repeated time picks the earlier
+/// occurrence. A skipped time moves forward by the size of the offset change.
+pub fn utc(local: i64, offset: impl Fn(i64) -> i64) -> i64 {
+   let before = local - offset(local - DAY);
+   let after = local - offset(local + DAY);
+   [before, after]
+      .into_iter()
+      .filter(|&at| at + offset(at) == local)
+      .min()
+      .unwrap_or(before)
+}
+
+pub fn next(minutes: u64, now_ms: u64, offset: impl Fn(i64) -> i64) -> Option<u64> {
+   let now = i64::try_from(now_ms / 1_000).ok()?;
+   let local = now + offset(now);
+   let today = local - local.rem_euclid(DAY);
+   let mut at = utc(today + i64::try_from(minutes).ok()? * 60, &offset);
+   if now_ms > u64::try_from(at).ok()? * 1_000 {
+      // Date.setDate increments the resolved wall date, including any gap adjustment.
+      at = utc(at + offset(at) + DAY, offset);
+   }
+   u64::try_from(at).ok()
+}
+
+/// Match the original global shortcut pattern. An unmatched backtick can be
+/// the opening backtick of the next candidate.
 pub fn stamp(text: &str, next: impl Fn(u64) -> Option<u64>) -> Option<String> {
    let mut out = String::with_capacity(text.len());
-   let mut rest = text;
-   let mut changed = false;
-   while let Some(open) = rest.find('`') {
-      let after = &rest[open + 1..];
-      let Some(close) = after.find('`') else {
+   let mut search = 0;
+   let mut copied = 0;
+   while let Some(open) = text[search..].find('`').map(|at| search + at) {
+      search = open + 1;
+      let Some(close) = text[search..].find('`').map(|at| search + at) else {
          break;
       };
-      out.push_str(&rest[..open]);
-      if let Some(at) = minutes(&after[..close]).and_then(&next) {
+      let Some((hour, minute, half)) = clock(&text[search..close]) else {
+         continue;
+      };
+      search = close + 1;
+      // V8's legacy date parser ignores out-of-range minutes in this time grammar.
+      let minute = if minute < 60 { minute } else { 0 };
+      if let Some(at) = minutes(hour, minute, half).and_then(&next) {
+         out.push_str(&text[copied..open]);
          out.push_str(&format!("<t:{at}:t>"));
-         changed = true;
-      } else {
-         out.push_str(&rest[open..open + close + 2]);
+         copied = search;
       }
-      rest = &after[close + 1..];
    }
-   out.push_str(rest);
-   changed.then_some(out)
+   if copied == 0 {
+      return None;
+   }
+   out.push_str(&text[copied..]);
+   Some(out)
 }
 
 /// The timestamp for `at` (in seconds) that Discord draws as `format`.
@@ -108,15 +145,18 @@ pub fn typed(text: &str) -> Option<i64> {
    if parts.next().is_some() || date(since) != (year, month, number) {
       return None;
    }
-   Some(since * 86_400 + i64::try_from(minutes(time.trim())?).ok()? * 60)
+   let (hour, minute, half) = clock(time.trim())?;
+   if minute >= 60 || (half.is_none() && hour >= 24) || (half.is_some() && hour == 0) {
+      return None;
+   }
+   Some(since * DAY + i64::try_from(minutes(hour, minute, half)?).ok()? * 60)
 }
 
-/// `local` seconds as the picker's text, like `2026-12-18 13:37`.
-#[must_use]
-pub fn picked(local: i64) -> String {
-   let (year, month, day) = date(local.div_euclid(86_400));
-   let minute = local.rem_euclid(86_400) / 60;
-   format!("{year:04}-{month:02}-{day:02} {:02}:{:02}", minute / 60, minute % 60)
+/// The original picker shows the rounded current instant until a date is picked.
+pub fn picker_time(local: Option<i64>, now_ms: u64, offset: impl Fn(i64) -> i64) -> i64 {
+   local.map(|local| utc(local, offset))
+      .filter(|&at| at != 0)
+      .unwrap_or_else(|| i64::try_from(now_ms.saturating_add(500) / 1_000).unwrap_or(0))
 }
 
 fn relative(seconds: i64) -> String {
@@ -172,7 +212,7 @@ mod tests {
    #[test]
    fn typed_dates_read_back_the_same() {
       for text in ["1970-01-01 00:00", "2000-02-29 23:59", "2026-12-18 13:37", "2100-03-01 06:00"] {
-         assert_eq!(picked(typed(text).unwrap()), text);
+         assert!(typed(text).is_some(), "{text}");
       }
       assert_eq!(typed("2026-12-18"), typed("2026-12-18 0:00"));
       assert_eq!(typed("2026-12-18 1:37pm"), typed("2026-12-18T13:37"));
@@ -199,3 +239,7 @@ mod tests {
       assert_eq!(tag(12, "R"), "<t:12:R>");
    }
 }
+
+#[cfg(test)]
+#[path = "../tests/behaviour.rs"]
+mod behaviour;

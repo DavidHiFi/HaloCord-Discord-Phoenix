@@ -112,6 +112,12 @@ fn between<'a>(after: &'a str, pair: &str) -> Option<&'a str> {
    (!inner.is_empty()).then_some(inner)
 }
 
+/// Returns the editor's selected text for a valid, non-empty UTF-8 range.
+pub fn selection(text: &str, start: u32, end: u32) -> Option<&str> {
+   let (start, end) = (usize::try_from(start).ok()?, usize::try_from(end).ok()?);
+   text.get(start.min(end)..start.max(end)).filter(|selected| !selected.is_empty())
+}
+
 /// A Markdown format the menu puts around the selection.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Markdown {
@@ -149,8 +155,7 @@ impl Markdown {
          Self::Strikethrough => Some(("~~", "~~")),
          Self::Spoiler => Some(("||", "||")),
          Self::Code => Some(("`", "`")),
-         Self::CodeBlock => Some(("```\n", "\n```")),
-         Self::Quote | Self::List => None,
+         Self::CodeBlock | Self::Quote | Self::List => None,
       }
    }
 
@@ -167,6 +172,12 @@ impl Markdown {
 /// `text` with `format` put on, or taken off when it already has it.
 #[must_use]
 pub fn markdown(format: Markdown, text: &str) -> String {
+   if format == Markdown::CodeBlock {
+      return text
+         .strip_prefix("```")
+         .and_then(|rest| rest.strip_suffix("```"))
+         .map_or_else(|| format!("```\n{text}\n```"), |inner| inner.trim().to_owned());
+   }
    if let Some((open, close)) = format.wrapper() {
       return match text
          .strip_prefix(open)
@@ -177,20 +188,13 @@ pub fn markdown(format: Markdown, text: &str) -> String {
       };
    }
    let prefix = format.prefix().unwrap_or_default();
-   let lines: Vec<&str> = text.split('\n').collect();
-   if lines.iter().all(|line| line.starts_with(prefix)) {
-      lines
-         .iter()
-         .map(|line| &line[prefix.len()..])
-         .collect::<Vec<_>>()
-         .join("\n")
-   } else {
-      lines
-         .iter()
-         .map(|line| format!("{prefix}{line}"))
-         .collect::<Vec<_>>()
-         .join("\n")
-   }
+   text.split('\n')
+      .map(|line| {
+         line.strip_prefix(prefix)
+            .map_or_else(|| format!("{prefix}{line}"), str::to_owned)
+      })
+      .collect::<Vec<_>>()
+      .join("\n")
 }
 
 /// `text` in `style`.
@@ -316,6 +320,14 @@ mod tests {
    }
 
    #[test]
+   fn selection_handles_utf8_and_rejects_empty_or_invalid_ranges() {
+      assert_eq!(selection("a😀b", 1, 5), Some("😀"));
+      assert_eq!(selection("a😀b", 1, 4), None);
+      assert_eq!(selection("a😀b", 5, 5), None);
+      assert_eq!(selection("a😀b", 5, 1), Some("😀"));
+   }
+
+   #[test]
    fn markdown_wraps_and_unwraps() {
       assert_eq!(markdown(Markdown::Bold, "hi"), "**hi**");
       assert_eq!(markdown(Markdown::Bold, "**hi**"), "hi");
@@ -325,7 +337,9 @@ mod tests {
       assert_eq!(markdown(Markdown::CodeBlock, "```\na\n```"), "a");
       assert_eq!(markdown(Markdown::Quote, "a\nb"), "> a\n> b");
       assert_eq!(markdown(Markdown::Quote, "> a\n> b"), "a\nb");
-      assert_eq!(markdown(Markdown::List, "a\n- b"), "- a\n- - b");
+      assert_eq!(markdown(Markdown::Quote, "> a\nb"), "a\n> b");
+      assert_eq!(markdown(Markdown::CodeBlock, "```    line  \n```"), "line");
+      assert_eq!(markdown(Markdown::List, "a\n- b"), "- a\nb");
       assert_eq!(markdown(Markdown::Underline, ""), "____");
    }
 }
