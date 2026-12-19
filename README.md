@@ -57,7 +57,7 @@ On [Discord](https://discord.gg/PETWgTfS9x), follow **#announcements** for Stabl
 
 <!-- development:start -->
 
-### In development (6)
+### In development (7)
 
 These plugins are being tested separately. They are not in the published catalogue yet.
 
@@ -66,6 +66,7 @@ These plugins are being tested separately. They are not in the published catalog
 - [Find Reply](https://github.com/DavidHiFi/HaloCord-Discord-Phoenix/tree/fix/halo-ports-1219/plugins/hc-find-reply)
 - [Fix File Extensions](https://github.com/DavidHiFi/HaloCord-Discord-Phoenix/tree/fix/halo-ports-1219/plugins/hc-fix-file-extensions)
 - [Plugins Shortcut](https://github.com/DavidHiFi/HaloCord-Discord-Phoenix/tree/fix/halo-ports-1219/plugins/hc-plugins-shortcut)
+- [Quest Completer](https://github.com/DavidHiFi/HaloCord-Discord-Phoenix/tree/fix/halo-ports-1219/plugins/hc-quest-completer)
 - [TIDAL Embeds](https://github.com/DavidHiFi/HaloCord-Discord-Phoenix/tree/fix/halo-ports-1219/plugins/hc-tidal-embeds)
 
 <!-- development:end -->
