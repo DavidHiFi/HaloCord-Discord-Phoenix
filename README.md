@@ -2,7 +2,7 @@
 
 <img src="docs/images/preview.png" alt="HaloCord plugins enabled in Discord" width="100%">
 
-# HaloCord
+# HaloCord for Discord Phoenix
 
 **Plugins for Discord's native Phoenix desktop client.**
 

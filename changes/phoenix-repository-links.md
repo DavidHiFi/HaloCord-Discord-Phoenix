@@ -1,0 +1,1 @@
+- **Windows installer** Download HaloCord for Discord Phoenix from the README. The catalogue link now uses the renamed repository.
