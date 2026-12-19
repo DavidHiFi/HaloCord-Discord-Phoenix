@@ -67,8 +67,8 @@ mod tests {
 
     #[test]
     fn named_notes_say_who() {
-        assert_eq!(named_note(false, Some("Biszare")), "Unmuted Biszare locally.");
-        assert_eq!(named_note(true, Some("Biszare")), "Muted Biszare locally.");
+        assert_eq!(named_note(false, Some("Alex")), "Unmuted Alex locally.");
+        assert_eq!(named_note(true, Some("Alex")), "Muted Alex locally.");
         assert_eq!(named_note(false, None), "Unmuted user locally.");
         assert_eq!(named_note(false, Some("  ")), "Unmuted user locally.");
     }

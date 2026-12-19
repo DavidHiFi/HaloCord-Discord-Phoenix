@@ -637,7 +637,7 @@ async fn download() {
       Ok(data) => data,
       Err(message) => return toast(&message),
    };
-   match save_file(name.clone(), data).await {
+   match save_file(name.to_owned(), data).await {
       Ok(true) => toast(&format!("Saved {name}")),
       Ok(false) => {},
       Err(err) => {
@@ -668,7 +668,7 @@ struct ZipPreview;
    settings: Options,
    grants: [http],
    description: "Previews ZIP contents inside file attachments.",
-   version: "0.1.1",
+   version: "0.1.2",
    author: "DavidHiFi",
 )]
 impl Plugin for ZipPreview {

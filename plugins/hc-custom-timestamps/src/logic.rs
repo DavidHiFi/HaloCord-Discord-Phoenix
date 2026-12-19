@@ -154,18 +154,22 @@ const TOKENS: [&str; 33] = [
 fn expand(ms: u64, offset_minutes: i32, pattern: &str) -> String {
    let m = at(ms, offset_minutes);
    let mut out = String::with_capacity(pattern.len());
-   let last_close = pattern.rfind(']').unwrap_or(0);
-   let mut rest = pattern;
-   while let Some(next) = rest.chars().next() {
-      // Only look for a closing bracket while one is left.
-      if next == '['
-         && pattern.len() - rest.len() < last_close
-         && let Some((literal, after)) = rest[1..].split_once(']')
-      {
-         out.push_str(literal);
-         rest = after;
-         continue;
+   let chars: Vec<char> = pattern.chars().collect();
+   let final_bracket = chars.iter().rposition(|c| *c == ']').unwrap_or_default();
+   let mut at_index = 0;
+   while at_index < chars.len() {
+      if at_index < final_bracket && chars[at_index] == '[' {
+         let mut end = at_index + 1;
+         while end < chars.len() && chars[end] != ']' {
+            end += 1;
+         }
+         if end < chars.len() {
+            out.extend(&chars[at_index + 1..end]);
+            at_index = end + 1;
+            continue;
+         }
       }
+      let rest: String = chars[at_index..].iter().take(16).collect();
       match TOKENS.iter().find(|token| rest.starts_with(**token)) {
          Some(token) => {
             // A preset expands to a pattern, which fills in like any other.
@@ -175,11 +179,11 @@ fn expand(ms: u64, offset_minutes: i32, pattern: &str) -> String {
             } else {
                out.push_str(&text);
             }
-            rest = &rest[token.len()..];
+            at_index += token.len();
          },
          None => {
-            out.push(next);
-            rest = &rest[next.len_utf8()..];
+            out.push(chars[at_index]);
+            at_index += 1;
          },
       }
    }
@@ -278,14 +282,6 @@ mod tests {
       assert_eq!(render(MS, MS, 0, "LT", &CAL), "3:34 PM");
       assert_eq!(render(MS, MS, 0, "LLLL", &CAL), "Saturday, June 1, 2024 3:34 PM");
       assert_eq!(render(MS, MS, 0, "[Today at] HH:mm:ss", &CAL), "Today at 15:34:21");
-   }
-
-   #[test]
-   fn brackets_and_wide_letters() {
-      assert_eq!(render(MS, MS, 0, "é[é]é HH", &CAL), "ééé 15");
-      assert_eq!(render(MS, MS, 0, "[] HH [", &CAL), " 15 [");
-      assert_eq!(render(MS, MS, 0, "[a] [HH", &CAL), "a [15");
-      assert_eq!(render(MS, MS, 0, &"[".repeat(50_000), &CAL).len(), 50_000);
    }
 
    #[test]

@@ -1447,8 +1447,7 @@ fn song_card(
    Ok(card)
 }
 
-/// `signed_in` comes from the caller: it borrows the state, which is already held here.
-fn draw_profile(state: &mut State, signed_in: bool) -> Result<(), UiError> {
+fn draw_profile(state: &mut State) -> Result<(), UiError> {
    let State {
       profile, targets, ..
    } = state;
@@ -1456,7 +1455,7 @@ fn draw_profile(state: &mut State, signed_in: bool) -> Result<(), UiError> {
       return Ok(());
    };
    let body = column(TAB, Space::Md)?;
-   if !signed_in {
+   if !current_user().is_some_and(|uid| state.tokens.contains_key(&uid.to_string())) {
       body.insert(
          &text(
             TAB,
@@ -1550,12 +1549,8 @@ fn open_list(state: &mut State) -> Result<(), UiError> {
    Ok(())
 }
 
-/// `signed_in` and `saved` come from the caller, as in [`draw_profile`].
-fn draw_manager(
-   state: &mut State,
-   signed_in: bool,
-   saved: Option<&UserData>,
-) -> Result<(), UiError> {
+fn draw_manager(state: &mut State) -> Result<(), UiError> {
+   let saved = state.me.as_ref().filter(|(who, _)| Some(*who) == current_user()).map(|(_, profile)| profile.clone());
    let State {
       manager, renders, ..
    } = state;
@@ -1563,7 +1558,7 @@ fn draw_manager(
       return Ok(());
    };
    let body = column(MANAGER, Space::Md)?;
-   if !signed_in {
+   if !current_user().is_some_and(|uid| state.tokens.contains_key(&uid.to_string())) {
       body.insert(
          &text(
             MANAGER,
@@ -1606,6 +1601,7 @@ fn draw_manager(
       None,
    );
    if let Some(date) = saved
+      .as_ref()
       .and_then(|data| data.at.as_deref())
       .and_then(logic::date_part)
    {
@@ -1713,7 +1709,7 @@ fn draw_manager(
       None,
    );
    body.insert(&sharing, None);
-   let changed = saved.map_or(!manager.songs.is_empty(), |data| {
+   let changed = saved.as_ref().map_or(!manager.songs.is_empty(), |data| {
       data.songs != manager.songs
    });
    let account = row(MANAGER)?;
@@ -1746,13 +1742,11 @@ fn report(result: Result<(), UiError>) {
 }
 
 fn redraw_profile() {
-   let signed_in = signed_in();
-   report(STATE.with_borrow_mut(|state| draw_profile(state, signed_in)));
+   report(STATE.with_borrow_mut(draw_profile));
 }
 
 fn redraw_manager() {
-   let (signed_in, saved) = (signed_in(), my_data());
-   report(STATE.with_borrow_mut(|state| draw_manager(state, signed_in, saved.as_ref())));
+   report(STATE.with_borrow_mut(draw_manager));
 }
 
 fn redraw_all() {
@@ -2081,7 +2075,7 @@ struct SongSpotlight;
    warning: "Signs in to dc.songspotlight.nexpid.xyz with your Discord account, sends it your \
              song list, and asks Spotify, Apple Music, SoundCloud and Tidal for song details",
    description: "Show off songs on your profile",
-   version: "0.1.1",
+   version: "0.1.2",
    author: "DavidHiFi",
 )]
 impl Plugin for SongSpotlight {

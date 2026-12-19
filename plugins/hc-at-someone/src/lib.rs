@@ -147,8 +147,8 @@ async fn read_pool(guild: Option<u64>, channel: u64, options: &Options) -> Vec<u
          })
          .unwrap_or_default()
    } else {
-      let query = "SELECT CAST(v AS TEXT) FROM channels WHERE k LIKE ? LIMIT 1".to_owned();
-      let json = sql(query, vec![format!("%:{channel:020}")])
+      let query = "SELECT CAST(v AS TEXT) FROM channels WHERE substr(k, -20) = ? LIMIT 1".to_owned();
+      let json = sql(query, vec![format!("{channel:020}")])
          .await
          .ok()
          .and_then(|rows| text_of(rows.rows.first()?.first()))
@@ -217,7 +217,7 @@ struct AtSomeone;
    settings: Options,
    grants: [gateway, messages, discord_write],
    description: "Turns @someone in a message you send into a mention of a random person in the channel",
-   version: "0.1.1",
+   version: "0.1.2",
    author: "DavidHiFi",
    enabled: false,
    warning: "Changes the messages you send: each @someone becomes a real mention that pings a random person.",
@@ -285,8 +285,8 @@ impl Plugin for AtSomeone {
          Some(guild) => Some(guild),
          None => {
             // A refresh for a pool that is out of date: its key is the server, found from the channel.
-            let query = "SELECT CAST(v AS TEXT) FROM channels WHERE k LIKE ? LIMIT 1".to_owned();
-            sql(query, vec![format!("%:{channel:020}")])
+            let query = "SELECT CAST(v AS TEXT) FROM channels WHERE substr(k, -20) = ? LIMIT 1".to_owned();
+            sql(query, vec![format!("{channel:020}")])
                .await
                .ok()
                .and_then(|rows| text_of(rows.rows.first()?.first()))

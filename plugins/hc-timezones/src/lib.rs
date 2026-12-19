@@ -786,16 +786,15 @@ fn profile_text(user: u64) -> Option<String> {
 // ----------------------------------------------------------------------------------
 
 fn refresh_page() {
-   // `profile_text` borrows the state itself, so it runs before the page is.
-   let Some(user) = STATE.with_borrow(|state| state.page.as_ref().map(|page| page.user)) else {
-      return;
-   };
-   let value = profile_text(user).unwrap_or_else(|| "No timezone set".to_owned());
-   STATE.with_borrow(|state| {
-      if let Some(page) = &state.page {
-         let _ = page.text.update(&text(value, TextStyle::Heading));
-      }
-   });
+   let selected = STATE.with_borrow(|s| s.page.as_ref().map(|p| p.user));
+   if let Some(id) = selected {
+      let heading = text(profile_text(id).unwrap_or_else(|| String::from("No timezone set")), TextStyle::Heading);
+      STATE.with_borrow(|s| {
+         if let Some(p) = s.page.as_ref().filter(|p| p.user == id) {
+            let _ = p.text.update(&heading);
+         }
+      });
+   }
 }
 
 fn text(value: String, style: TextStyle) -> Component {
@@ -1127,7 +1126,7 @@ struct Timezones;
    warning: "Loads everyone's saved timezones from timezone.creations.works, and signs in there \
              with your Discord account when you set yours on the database",
    description: "Shows the local time of users in profiles and message headers",
-   version: "0.1.1",
+   version: "0.1.2",
    author: "DavidHiFi",
 )]
 impl Plugin for Timezones {

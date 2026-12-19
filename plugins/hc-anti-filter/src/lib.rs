@@ -256,7 +256,7 @@ struct AntiFilter;
    settings: Options,
    grants: [messages],
    description: "Sends your words in lookalike letters or with hidden invisible marks",
-   version: "0.1.3",
+   version: "0.1.4",
    author: "HaloCord (from TestCord's AntiFilter)",
 )]
 impl Plugin for AntiFilter {

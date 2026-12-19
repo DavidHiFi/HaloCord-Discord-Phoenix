@@ -221,10 +221,6 @@ fn id(value: &Value) -> Option<u64> {
    value.text().and_then(|text| text.parse().ok()).or_else(|| value.unsigned())
 }
 
-fn user_id(user: &Value) -> Option<u64> {
-   user.get("id").as_ref().and_then(id)
-}
-
 fn text(cell: Option<&Cell>) -> Option<String> {
    match cell? {
       Cell::Text(text) => Some(text.clone()),
@@ -238,9 +234,8 @@ async fn row_json(query: &str, key: String) -> Option<Value> {
    Value::parse(&text(rows.rows.first()?.first())?)
 }
 
-/// Discord stores a channel under its server and itself.
 async fn channel(channel: u64) -> Option<Value> {
-   row_json("SELECT CAST(v AS TEXT) FROM channels WHERE k LIKE ? LIMIT 1", format!("%:{channel:020}")).await
+   row_json("SELECT CAST(v AS TEXT) FROM channels WHERE substr(k, -20) = ? LIMIT 1", format!("{channel:020}")).await
 }
 
 /// Your roles in a server, from the member cache.
@@ -271,7 +266,7 @@ async fn message(json: Value) {
    let Some(author) = json.get("author") else {
       return;
    };
-   let Some(author_id) = user_id(&author) else {
+   let Some(author_id) = author.get("id").as_ref().and_then(id) else {
       return;
    };
    let Some(channel_id) = json.get("channel_id").as_ref().and_then(id) else {
@@ -283,7 +278,7 @@ async fn message(json: Value) {
    let mentions = json.get("mentions").map(|list| list.items()).unwrap_or_default();
    let (status, picked) = STATE.with_borrow(|state| (state.status, state.picked.clone()));
    let lists = typed(&options).with(&picked);
-   let mut mentions_me = mentions.iter().any(|user| user_id(user) == Some(me))
+   let mut mentions_me = mentions.iter().any(|user| user.get("id").as_ref().and_then(id) == Some(me))
       || json.get("mention_everyone").and_then(|all| all.boolean()).unwrap_or(false);
    let place = guild.is_some_and(|guild| lists.guilds.contains(&guild)) || lists.channels.contains(&channel_id);
    if !mentions_me && let Some(guild) = guild.filter(|_| place || options.outside_dms) {
@@ -319,7 +314,7 @@ async fn message(json: Value) {
       }
    }
    let people: HashMap<u64, String> =
-      mentions.iter().filter_map(|user| Some((user_id(user)?, person_name(user)?))).collect();
+      mentions.iter().filter_map(|user| Some((user.get("id").as_ref().and_then(id)?, person_name(user)?))).collect();
    let body = logic::readable(&content, &|id| channels.get(&id).cloned(), &|id| people.get(&id).cloned());
    let mut title = person_name(&author).unwrap_or_else(|| "Someone".to_owned());
    if guild.is_some() {
@@ -341,7 +336,7 @@ struct BypassStatus;
    settings: Options,
    grants: [gateway],
    description: "Still get a banner from chosen people, channels and servers while you are on Do Not Disturb. Right-click one to let it through",
-   version: "0.1.1",
+   version: "0.1.2",
    author: "DavidHiFi",
 )]
 impl Plugin for BypassStatus {

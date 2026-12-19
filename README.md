@@ -60,7 +60,7 @@ Adding the repository once is all it takes. New plugins and updates come from th
 <!-- plugins:start (made by `cargo hcs readme` from each plugin's [package.metadata.hcs]; edit those, not this list) -->
 
 <details>
-<summary><b>Every plugin (458)</b></summary>
+<summary><b>Every plugin (417)</b></summary>
 
 <br>
 
@@ -92,7 +92,6 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Add Attachments:** Adds files to a message you already sent, from its right-click menu (a file picker) or `/addfiles`. *(off)*
 - **AI Chat:** `/ai` chats with an AI, using your own key. Only you see the answers. *(off)*
 - **AI Translate:** Rewrites your messages in another language before they send, with free OpenCode Zen models. *(off)*
-- **Always Trust:** Opens links without the "Leaving Discord" popup and the suspicious file popup. Off at first. Windows only.
 - **Animalese:** Yaps the Animalese sound under each new message in the channel open on screen. *(off)*
 - **Anti Rickroll:** Warns under a message when a link is a known rickroll or matches your own list.
 - **Anti-Antilog:** Keeps deleted messages' embeds and attachments visible when someone edits them away to hide them from loggers.
@@ -102,15 +101,12 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Auto Jump to Message:** Opens the chat a desktop notification came from.
 - **Auto Message Repeater:** Sends your messages over and over on a timer. *(off)*
 - **Auto Reply:** Answers DMs for you from a list of messages you write. *(off)*
-- **Auto Zipper:** `/zip` packs files you pick into one zip and sends it to the chat. *(off)*
 - **AutoResponder:** Answers DMs for you in your style, using an AI service. *(off)*
 - **Better Formatting:** Wrap text in marks like `^^small^^`, or style selected text from a button menu.
 - **Better Forwards:** Sends a failed forward again as text, and lets you stay put, forward here or forward only some parts.
 - **Better GIF Alt Text:** A GIF's alt text says what is in it, taken from its file name, in place of plain "GIF". On at first.
-- **Better GIF Load:** The GIF picker loads smaller GIFs, so it uses less data and memory. Pick how small in its settings. Off at first. Windows only.
 - **Better Gif Picker:** Opens the GIF picker on your favourites instead of trending. *(off)*
 - **Better Invites:** Shows who sent an invite and when it runs out, and lets you peek at the server first. *(off)*
-- **Better Upload Button:** Opens the file picker when you click "+", and the menu when you right click it. Off at first. Windows only.
 - **Big File Upload:** `/bigupload` puts a file too big for Discord on Catbox or Litterbox. *(off)*
 - **Bookmarks:** Save messages privately with no 50-pin limit, and find them again with `/bookmarks`.
 - **Character Counter:** Shows how long your message is beside the box, turning red near the limit.
@@ -119,7 +115,6 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **ChatGPT:** `/chatgpt` asks ChatGPT a question using your own key.
 - **Chinese Whispers:** `/whisper` runs your text through a chain of languages for a garbled result.
 - **Client Side Block:** Hides messages from blocked people and from people you list, on your screen only.
-- **Clip Upload:** `/clipupload` sends a video file to the chat as a Discord clip. *(off)*
 - **Compose Mode:** Enter starts a new line instead of sending. Ctrl+Enter sends.
 - **Content Warning:** Hides messages with words you pick behind a spoiler.
 - **Custom Commands:** Make your own slash commands that send a saved message. *(off)*
@@ -127,8 +122,6 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Custom Timestamps:** Writes the time on messages in a format you choose, like [Today at] HH:mm:ss. *(off)*
 - **Dead Members:** Marks messages from people who have left the server.
 - **Define:** `/define` looks up what a word means.
-- **Disable Compression:** `/sendraw` sends files you pick exactly as they are, never shrunk or converted. *(off)*
-- **DM Read Receipt:** Shows Seen under your last DM once the other person writes back.
 - **Draft Navigator:** Lists every unsent draft with a search, a preview and a Jump button, from a chat bar button or `/drafts`. *(off)*
 - **Embed Builder:** `/embedbuild` builds a fancy embed message and copies it for sites like Discohook.
 - **Encrypted Message:** Scrambles your messages so only people with this plugin can read them. It is not real security. *(off)*
@@ -141,15 +134,11 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Fast Ping:** Select a user ID you typed in the chat box and press Ping to turn it into a mention. *(off)*
 - **Femboy Command:** `/femboy` posts a random safe femboy picture. *(off)*
 - **File Preview:** Opens PDF, Office and 3D files from a message in a viewer page.
-- **Find Reply:** A Find reply row on messages that jumps to the first reply to it, so you can follow old conversations.
 - **First Message Guard:** Asks you to press Enter twice for your first message in a new channel. *(off)*
 - **Fix Codeblock Gap:** Removes the gap between code blocks and the text below them. *(off)*
-- **Fix File Extensions:** Renames files with odd endings like .mkv or .bmp before they upload, so Discord can preview them. *(off)*
-- **Fix Images Quality:** Loads chat images sharp instead of scaled down, or as the original file if you pick that. Off at first. Windows only.
 - **Flood Panel:** Sends a flood of messages in a channel at a pace you pick. *(off)*
 - **Forward Details:** Shows where a forwarded message came from and when it was first sent.
 - **Freaky:** `/freakytransform` sends your text in curly letters. *(off)*
-- **Full Search Context:** Right-click a search result to get your plugins' message options, plus Copy Text. *(off)*
 - **Ghosted:** Shows a ghost next to people whose DMs you haven't answered.
 - **GIF Collections:** Sort your GIFs into your own collections. *(off)*
 - **GIF Maker:** `/gifmaker` turns pictures you pick into one looping GIF and sends it. *(off)*
@@ -164,15 +153,11 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **I Love Spam:** Shows messages Discord hides as likely spam.
 - **ID Translater:** Turns bare ID numbers in messages into names and links you can click.
 - **Image Filename:** Shows each picture's file name under its message, instead of only on hover.
-- **Image Zoom:** Zooms an opened picture with the mouse wheel alone. Ctrl and the wheel moves it. Off at first. Windows only.
 - **Invisible Chat:** Hide a secret message inside a normal one, locked with a password. Works with Vencord's InvisibleChat.
 - **Invite Size Filter:** Hides invites to big servers so invites to small ones stand out. *(off)*
 - **JS Text Replace:** Rewrites what you send with your own find and replace rules, plain or regex. *(off)*
 - **Jump to Start:** A button or `/jumptostart` takes you to the first message in a chat.
-- **Jump To:** Right-click a channel or a person to jump to the first or last message there, or a message to jump to that person's first or last message in the channel.
-- **Keep Current Channel:** Opens the channel you were in when Discord starts again or you switch accounts, each account its own. *(off)*
 - **Keyboard Sounds:** Plays a click as you type in the message box. Off at first. Windows only.
-- **Last Active:** Right-click someone or a channel to jump to the last message they or you sent there.
 - **Leet Text:** `/leet` sends your text in 1337 speak. *(off)*
 - **Local Message Edit:** Changes or hides a message on your screen only, like a demo. *(off)*
 - **Long Message to File:** A message too long for Discord goes out as a .txt file instead. *(off)*
@@ -198,7 +183,6 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **No Masked URL Paste:** Pasting a link over selected text pastes the plain link, not a hidden one.
 - **No Unblock to Jump:** Jump to a message by its link, or to the message a reply answers, without unblocking anyone.
 - **Normalize Links:** Turns Canary and PTB message links into normal ones that open for everyone.
-- **Notification Title:** Desktop notifications say who wrote, who they replied to, and the channel and server. *(off)*
 - **Nyaaa:** Turns what you send into cute nya speak. *(off)*
 - **Open In App:** Opens music, Steam and Discord links from a message in their own app. *(off)*
 - **Open In Mpv:** Right-click a message with a video and play it in mpv. *(off)*
@@ -264,7 +248,6 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **VAnalyzer:** Checks the links and files in a message for scams. *(off)*
 - **Vaporwave Text:** `/vaporwave` writes your message in wide letters. *(off)*
 - **Vibe Check:** `/vibe` picks a random mood. *(off)*
-- **Voice Messages:** `/voicemessage` sends a WAV, Ogg or MP3 file you pick as a Discord voice message. *(off)*
 - **Webhook Send:** Post messages through a webhook link. *(off)*
 - **Who Reacted:** Names the people who reacted under each reacted message. *(off)*
 - **Wiki Lookup:** `/wiki` shows the Wikipedia summary for a topic. *(off)*
@@ -276,7 +259,6 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 
 **Voice**
 
-- **Anti Move:** Takes you back when someone else moves you or kicks you out of voice. *(off)*
 - **Auto Mute:** Mutes you in voice after the silence timeout you set, or when someone who is not your friend joins your channel. *(off)*
 - **AutoDeco:** Disconnects you from voice when a person you pick joins your channel. *(off)*
 - **Better User Tools:** Adds mic test and go quiet buttons beside your mute and deafen buttons. *(off)*
@@ -290,13 +272,10 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Disconnect User:** Disconnects a chosen person from voice every time they join one, where you can move people. *(off)*
 - **Exit Sounds:** `/leavevoice` plays your chosen soundboard sound in your voice channel, then leaves. Set the sound and server IDs in its settings. *(off)*
 - **Fake Voice:** Others see you as muted, deafened, on camera, sharing or in an activity while you are not. *(off)*
-- **Follow Majority:** When most of the people in your voice channel move to another channel, it moves you with them. *(off)*
 - **Follow Me:** Right-click someone and pick Follow Me, and they come with you when you change voice channel. *(off)*
-- **Follow User:** Right-click someone and pick Follow to join every voice channel they go to. *(off)*
 - **Force Mono:** A button by your name that plays everyone in mono, the same in both ears. Windows only. *(off)*
 - **Friends In Voice:** A top bar button lists which voice channel your friends are in, with Join beside each. Right-click someone and pick Watch in voice to keep them on the list. *(off)*
 - **Halo Calls:** Fills voice call tiles with full-size profile pictures and banners, rounded, with a speaking glow.
-- **Halo Keybinds:** Keys that mute, deafen or leave your call even while another program is in front.
 - **HaloBridge:** Lets desktop tools (a mute key, a bar mic, a voice overlay) drive Discord through a local helper.
 - **HaloCord Engine:** Higher microphone quality, an equalizer and loudness guards inside Discord's voice. Linux only.
 - **Hook:** Brings a hooked person back to your voice channel when they leave it, and returns you to an anchored person's channel when you are moved. *(off)*
@@ -307,39 +286,31 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Mute When Server Muted:** When a moderator server mutes you, mutes your own mic too, so you are not suddenly live when they lift it. *(off)*
 - **Pin to Voice Channel:** Stay in one voice channel. It puts you back if you are moved or dropped.
 - **Ping Under Name:** Moves the call ping from under the call timer to underneath your name.
-- **Random Voice:** A dice button that joins a random voice channel with people in it. *(off)*
 - **Share VC Ban:** Lets people you trust post a voice ban command with one short message. *(off)*
 - **Silent Call:** Starts DM and group DM calls without ringing anyone. A phone button in the chat bar, a person menu row and /silentcall switch it.
-- **Solo Audio:** A button near mute and deafen that opens a panel to solo one person or a saved group in your call.
 - **Sound Triggers:** Plays a sound when a watched word appears in the chat you are reading.
 - **SoundCloud RPC:** Shows the track SoundCloud says you played last as a listening activity. *(off)*
 - **Status While Active:** Changes your status while you're in voice and puts it back after. *(off)*
 - **Stereo Guard:** Silences people in your call whose audio is not centred mono, and brings them back once it is. Only what you hear changes. Its button opens live scores. Windows only. *(off)*
 - **Stereo Loader:** True stereo microphone audio at up to 384 kbit/s, from 99f9's PhoenixStereo. Windows only. *(off)*
-- **Stereo Mode:** A button by your name that turns your mic's voice processing off and back on. *(off)*
 - **StreamEnhancer:** Your own Go Live preview picture, a higher bit rate cap and frame rate, a send format your viewers can play, and per-streamer picture settings. Linux only. *(off)*
 - **Toggle Video Bind:** A key that turns your camera on and off while you are in a call.
 - **Universal Volume:** Sets everyone in your voice channel to the same volume, new people too. *(off)*
 - **VC Narrator:** Says who joins, leaves and moves in your voice channel. *(off)*
 - **VCOwnerDetector:** Finds who owns the voice channel from the permissions a voice bot gives its owner. Right-click a voice channel and pick Check VC Owner, or join one. Alt+V opens the list of servers and the permissions to look for.
 - **Voice Blacklist:** Server mutes, deafens and disconnects people you blacklist from a voice channel. *(off)*
-- **Voice Buttons:** Chat, mute and deafen icons on each person under a voice channel. `/voicebuttons` lists your call. *(off)*
 - **Voice Channel Log:** Keeps a list of who joined, left and moved in voice channels.
 - **Voice Channel Search:** `/vcsearch` finds voice channels across all your servers.
 - **Voice Chat Utilities:** Mute, move or disconnect everyone in a voice channel at once. *(off)*
 - **Voice Count:** Shows how many people are in each voice channel.
-- **Voice Fake Detector:** Marks people in your voice channel who show as muted or deafened but are still talking. *(off)*
 - **Voice Guards:** Fixes a stuck mute, turns your camera off when staff join, spots fake mutes. *(off)*
 - **Voice Quality Readout:** Shows your call's ping, who is speaking and your mic level above the account row.
-- **Voice Rejoin:** Puts you back in your voice channel if Discord closes or reloads. *(off)*
 - **Voice Server Info:** Shows where the voice server you're on is. *(off)*
 - **Voice Spam Ban:** Bans people who keep rejoining a voice channel by posting your ban command. *(off)*
 - **Voice Stats:** Shows how long you've spent in voice with each person.
 - **Voice VU Meters:** Adds live left and right voice meters to everyone in your voice channel and to call tiles.
-- **Volume Booster:** Lets the User Volume slider in a person's menu go to 400%, and adds a Reset volume row to a person's menu. Off at first, because loud voices clip.
 - **Wait for Slot:** Join the queue for a full voice channel, and get in when a spot opens. *(off)*
 - **Webcam Start Notifier:** Tells you when someone in your call turns their camera on or off. *(off)*
-- **Who's Watching:** Shows who is watching your stream and tells you when someone joins. *(off)*
 
 **Notifications**
 
@@ -350,7 +321,6 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Event Logs:** One searchable log of pings, edited and deleted messages, voice joins and mutes, friend changes and server joins, bans and timeouts, from a title bar button that counts what is new.
 - **Friend joins note:** Tells you when a friend joins a voice channel.
 - **Ghost Ping:** Tells you when someone pings you and then deletes the message.
-- **Home Typing:** Shows typing dots under Home when someone is typing to you in your DMs. *(off)*
 - **Ignore Calls:** Stops calls from people you pick from ringing. You can still join from the chat. [How to add it](plugins/hc-ignore-calls/README.md).
 - **Last Online:** Shows how long ago someone went offline, in your DM list.
 - **Message Notifier:** A banner with a Jump button when the people you pick send a message somewhere you are not looking. *(off)*
@@ -375,13 +345,11 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 **People and servers**
 
 - **Account Panel Server Profile:** In a server where you set a nickname or server picture, shows them above your account row.
-- **Advanced Permissions:** Opens a channel's permissions in the advanced view and lists what you can do there. *(off)*
 - **All Connections Enabled:** Shows every connection on a profile as usable, and marks the ones Discord had switched off.
 - **AntiGroup:** Leaves group chats as soon as someone else adds you to them. *(off)*
 - **Audit Log Channel:** Right-click a server to open its audit log as a page, with search and loading older entries.
 - **Better Ban Reasons:** Ban from /betterban with your own saved reasons, each deleting messages for the time you pick. *(off)*
 - **Better Bios:** Right-click a person to see when they joined this server, and when their account was made.
-- **Better Joined Date:** Right-click someone to see the exact day and time they joined Discord.
 - **Blocked List:** A searchable list of everyone you blocked.
 - **Boost Counts:** Right-click a server to see who boosts it and how many times.
 - **Cancel Friend Request:** Right-click someone to cancel a friend request you sent. *(off)*
@@ -389,14 +357,12 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Copy Server:** Copies a server's info, roles and channels, or its emoji.
 - **Custom Folder Icons:** Set your own picture on any server folder.
 - **Detect Block:** Guesses who has blocked you and warns when they join your voice channel. *(off)*
-- **Direct Message Opener:** A button or `/opendm` opens a DM with anyone from their user ID.
 - **Disguise:** Your own names for people and made-up connections on your profile, only you see them. *(off)*
 - **Duplicate Category:** Copies a channel category, with its permissions if you want. *(off)*
 - **Edit Channels:** Rename a channel or thread so only you see the new name.
 - **Edit Users:** Give people a name, pronouns, banner colour and tag only you see, and hide their server nicknames, avatars or banners. Right-click a person and pick Edit User.
 - **Event Pinner:** Brings back a server event if someone deletes or changes it. *(off)*
 - **Fake Connections:** Adds made-up connections like GitHub or Steam to your own profile, only on your screen. *(off)*
-- **Fake Friends:** Shows anyone as your friend or as a friend request, on your screen only, from `/fakefriend` or a person's menu. Nothing is sent. *(off)*
 - **Fast Delete Channels:** Delete a channel without the "are you sure" box. *(off)*
 - **Fast PFP:** Right-click a picture in chat to make it your profile picture or banner. *(off)*
 - **Freeze Presence:** Freezes everyone's status so the member list stops jumping while you read it.
@@ -407,14 +373,13 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Guild Picker Dumper:** Right-click a server to download all its emojis or all its stickers as one zip file.
 - **I Remember You:** Keeps a list of the people you talk to, so you still have their names if you lose a server.
 - **Implicit Relationships:** `/implicit` lists people you talk to a lot who aren't on your friends list.
-- **In Role:** See who has a role, with `/inrole`, a person's menu or a click on a role.
+- **In Role:** See who has a role with `/inrole`.
 - **Invite Defaults:** The invite dialog's first link never expires and has no use limit. *(off)*
 - **Leave All Groups:** Leaves all your group DMs at once, after asking first. *(off)*
 - **More User Tags:** Owner, Admin, Staff, Mod, VC Mod or Chat Mod after member names and in voice channels. *(off)*
 - **Mutual Group DMs:** Shows the group chats you share with someone.
 - **Mutual Server Members:** Lists everyone who is in both of two servers you pick.
 - **Mutual Servers:** Right-click someone to see the servers you share, with their join date and top roles.
-- **No Onboarding:** Answers a server's welcome questions for you, so you get straight in. *(off)*
 - **NSFW Gate Bypass:** Treats your account as a verified adult and drops the age gate on channels, servers and invites. Only you see the change. *(off)*
 - **Owner Crown:** Always shows the crown next to the server owner, even in big servers.
 - **People Info:** A Mod View page of what a server knows about a member. *(off)*
@@ -436,7 +401,6 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Show Hidden Things:** Paused invites in server tooltips, and a page of hidden and resource channels. *(off)*
 - **Show Song Name:** Shows the song people listen to in place of "Spotify" under their name.
 - **Song Spotlight:** Shows the songs people pick for their profile. *(off)*
-- **Sort Friends:** `/friendrequests` lists your open friend requests, newest first, with dates. *(off)*
 - **Staff Tag:** A crown after the names of a server's owner, admins and moderators.
 - **Status Command:** /status sets your status for a while, then puts the old one back. *(off)*
 - **Steam Status Sync:** Your Discord status sets your Steam chat status too. *(off)*
@@ -459,16 +423,14 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 These act as you on your account.
 
 - **Abbreviation:** Writes out short forms like brb and idk in full when you send. You can add your own. *(off)*
-- **Animated Status:** Cycles your custom status through statuses and presets you write. *(off)*
 - **AntiLog Premium:** Swaps a message for harmless text before deleting it, so loggers keep nothing. *(off)*
 - **AudioBookShelf RPC:** Shows the book you are listening to on your AudioBookShelf server as your Listening to status. *(off)*
 - **Auto Vaporwave:** Sends every message in wide letters. *(off)*
 - **Bring Them Along:** When you join a voice channel, moves the friends you pick in with you. *(off)*
 - **Bulk Friend Remove:** Tick friends from a list and remove them all at once. *(off)*
 - **Clear My Server Mute:** Undoes a server mute or deafen on you straight away, if you have the right to. *(off)*
-- **Close All DMs:** Closes every one-to-one DM at once from a button, keeping people you pick. *(off)*
+- **Close All DMs:** Closes every one-to-one DM at once. Your messages stay. *(off)*
 - **Custom Idle:** Sets how long before you go idle, or turns auto-idle off, and can keep you idle until you press Exit idle. *(off)*
-- **Custom RPC:** Shows an activity you write yourself on your profile. Needs a Discord app ID. *(off)*
 - **Custom Status Timeouts:** Adds more "for how long" choices when you set Idle, Do Not Disturb or Invisible. *(off)*
 - **Do Not Disturb While Gaming:** Your status goes to the one you pick while you play, and back after. *(off)*
 - **Expression Manager:** Clone, edit and delete emojis and stickers from a message's menu. *(off)*
@@ -497,7 +459,6 @@ These act as you on your account.
 - **Profile Sets:** Save your profile as a set and switch back to it later. *(off)*
 - **Purge DMs:** Deletes every message you sent in a DM with someone. *(off)*
 - **Purge Messages:** `/purge amount [channel] [delay]` deletes your own last messages in a channel, newest first. *(off)*
-- **Quest Completer:** Finishes quests from its button under Home and plays a sound when each is ready. *(off)*
 - **Questify:** Sort, colour, hide and ignore quests on the Quests page, and turn off quest promos. *(off)*
 - **Quick Msg:** `/quickmsg` sends a message that deletes itself after a while. *(off)*
 - **Quick React:** Your own quick list of emoji to react with from a message's right-click menu. *(off)*
@@ -539,10 +500,8 @@ These act as you on your account.
 - **Media Status:** Shows what your Jellyfin or Plex server is playing as your status. *(off)*
 - **Mocha Look:** MochaCord's Catppuccin Mocha colours on every part of Discord, so nothing flashes white.
 - **No Mosaic:** Shows each picture in a message at its own size, one under the other, in place of the packed grid. *(off)*
-- **No Typing Animation:** The three dots that show someone is typing stay still instead of bouncing.
 - **Panel Clock:** A clock and the date above the account row. *(off)*
 - **Plain Folder Icon:** Shows a plain folder picture on server folders instead of four tiny icons.
-- **Plugins Shortcut:** A button above your name that opens the Sunbird plugin list in one click.
 - **Quick Theme Switcher:** Flick between your themes with a shortcut or `/theme`. *(off)*
 - **Restart Button:** A button in the top corner that restarts Discord.
 - **Top Bar:** A small bar with a clock, the date and your ping. *(off)*
@@ -613,7 +572,7 @@ Thanks for every star.
 - **Author:** Myself, [DavidHiFi](https://github.com/DavidHiFi)
 
 <!-- contributors:start -->
-- **Contributors:** [SickoHours](https://github.com/SickoHours), [Zak](https://github.com/ZakJavaScript), [Kurtzon](https://github.com/kurtzonaudio), [Biszare](https://github.com/Biszare) and [sirseags-dev](https://github.com/sirseags-dev). Who does what is in [CONTRIBUTORS.md](CONTRIBUTORS.md).
+- **Contributors:** [SickoHours](https://github.com/SickoHours), [Zak](https://github.com/ZakJavaScript), [Kurtzon](https://github.com/kurtzonaudio) and [sirseags-dev](https://github.com/sirseags-dev). Who does what is in [CONTRIBUTORS.md](CONTRIBUTORS.md).
 - **AI coding agents:** [Claude Code](https://github.com/anthropics/claude-code)
 
 <p>
@@ -621,7 +580,6 @@ Thanks for every star.
   <a href="https://github.com/SickoHours"><img src="https://github.com/SickoHours.png?size=96" width="48" height="48" alt="SickoHours" title="SickoHours"></a>
   <a href="https://github.com/ZakJavaScript"><img src="https://github.com/ZakJavaScript.png?size=96" width="48" height="48" alt="Zak" title="Zak"></a>
   <a href="https://github.com/kurtzonaudio"><img src="https://github.com/kurtzonaudio.png?size=96" width="48" height="48" alt="Kurtzon" title="Kurtzon"></a>
-  <a href="https://github.com/Biszare"><img src="https://github.com/Biszare.png?size=96" width="48" height="48" alt="Biszare" title="Biszare"></a>
   <a href="https://github.com/sirseags-dev"><img src="https://github.com/sirseags-dev.png?size=96" width="48" height="48" alt="sirseags-dev" title="sirseags-dev"></a>
   <a href="https://github.com/anthropics/claude-code"><img src="https://github.com/claude.png?size=96" width="48" height="48" alt="Claude Code" title="Claude Code"></a>
 </p>

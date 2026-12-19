@@ -20,12 +20,10 @@ On top of that: the Stereo Loader plugin, the Stream Deck functions, a native ti
 ## Where it stands
 
 Updated 13 December 2026.
-
 - `main` has 371 plugin folders (362 Rust plugins, 9 script plugins), all building and passing the checks.
 - The plugins still missing are in [still-missing.tsv](still-missing.tsv). The triage in [triage-2026-12-10.md](triage-2026-12-10.md) sorts each row into buildable now, partly buildable, or needs a new fork hook (and names the hook).
 - [queue-x.tsv](queue-x.tsv) and [queue-y.tsv](queue-y.tsv) are the next two work queues, split so two people or agents can work side by side without touching the same files.
 - The plugins build against one commit of the fork `DavidHiFi/sunbird`, pinned in `plugins/Cargo.toml` and `crates/hcs/src/main.rs`. A new hook lands in the fork first, then the pin moves in its own pull request.
-- Server Search is held out of the installed set until its startup crash is proven fixed.
 
 ## Before you start: claims and duplicates
 
@@ -39,7 +37,6 @@ The port moves fast and several people or agents work at once.
 When you claim one, say so in your PR description and keep it to one plugin (or one hook group) per PR.
 
 ## The two repos
-
 - This repo, [DavidHiFi/HaloCord-Sunbird](https://github.com/DavidHiFi/HaloCord-Sunbird): the plugins, themes and the Stream Deck plugin.
 - The fork, [DavidHiFi/sunbird](https://github.com/DavidHiFi/sunbird): Sunbird itself with the extra hooks plugins need. Real Sunbird bugs go upstream to `sunbird-tools/sunbird`.
 

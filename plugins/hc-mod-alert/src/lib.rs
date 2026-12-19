@@ -77,13 +77,6 @@ struct Options {
    #[setting(key = "sticky", title = "Keep notices open", description = "Leave each notice up until you close it", default = false)]
    sticky:   bool,
    #[setting(
-      key = "cameraOff",
-      title = "Turn my camera off",
-      description = "When staff you get notices for joins, turn your camera off if it is on",
-      default = false
-   )]
-   camera:   bool,
-   #[setting(
       key = "sound",
       title = "Play an alarm",
       description = "Play AntiMod's alarm sound with each notice",
@@ -241,14 +234,6 @@ fn avatar_url(user: u64, hash: Option<&str>) -> String {
 }
 
 /// Checks one person who is now in the caller's channel, and shows a notice if they're staff.
-/// Turns the account's camera off when it is on.
-async fn camera_off() {
-   use sunbird::plugin::voice as engine;
-   if engine::state().await.is_ok_and(|state| state.self_video) && engine::camera_off().await.is_err() {
-      notify("Mod alert", Some("Could not turn your camera off"), false);
-   }
-}
-
 async fn check(guild: u64, user: u64, joined: bool) {
    let options = Options::load();
    let Some(info) = server_info(guild).await else {
@@ -264,9 +249,6 @@ async fn check(guild: u64, user: u64, joined: bool) {
    };
    if !logic::wanted(rank, options.owner, options.admins, options.mods) {
       return;
-   }
-   if options.camera && joined {
-      camera_off().await;
    }
    #[expect(clippy::cast_possible_truncation, clippy::cast_sign_loss, reason = "clamped to a day")]
    let gap = (options.cooldown.clamp(0.0, 86_400.0) * 1000.0) as u64;
@@ -352,9 +334,9 @@ struct ModAlert;
 
 #[sunbird_sdk::plugin(
    settings: Options,
-   grants: [gateway, voice],
+   grants: [gateway],
    description: "Shows a notice when the server's owner, an admin or a moderator joins the voice channel you're in",
-   version: "0.3.0",
+   version: "0.3.1",
    author: "DavidHiFi",
    tags: Hook,
 )]
