@@ -10,7 +10,9 @@ Copy `hc-reveal-all-spoilers.js` into Sunbird's plugin folder (`%LOCALAPPDATA%\D
 
 ## Use
 
-Open a message's menu and pick Reveal Spoilers, or Reveal Spoilers in Chat to uncover the chat's newest 500 messages. The rows only show on messages that have a spoiler.
+Open a message's menu and pick Reveal Spoilers to uncover that message. Reveal Spoilers in Chat is available from any message in the chat and checks its newest 500 cached messages.
+
+On desktop, turn on the double-click shortcut to reveal spoilers by double-clicking a message.
 
 ## Settings
 
@@ -18,10 +20,11 @@ Open a message's menu and pick Reveal Spoilers, or Reveal Spoilers in Chat to un
 |---|---|---|
 | Menu row name | Reveal Spoilers | What the row on the message menu says. |
 | Reveal images and files too | on | Also uncovers attachments marked as spoilers. |
-| Reveal all spoilers automatically | off | No spoilers at all when enabled. A chat already on screen changes once it is reopened. |
+| Reveal all spoilers automatically | off | Reveal spoilers as chat messages load, arrive or are edited. Reopen a chat already on screen. |
+| Double-click a message to reveal spoilers | off | Reveal that message's spoilers on desktop. |
 
 Nothing is sent to Discord. Reloading the channel brings the spoilers back.
 
 ## What differs from Vencord
 
-Vencord revealed a message's spoilers on Ctrl-click, and the whole chat's on Ctrl+Shift-click. Phoenix gives plugins no click on a spoiler, so both are menu rows.
+The original Ctrl-click and Ctrl+Shift-click gestures require a spoiler-specific click event with modifier keys. The HaloCord script host exposes a desktop message double-click without those details. Automatic reveal covers chat messages. Spoilers in profiles and popouts are outside the message hooks.

@@ -1,14 +1,10 @@
-// @description Reveals every spoiler in a message from its menu, or in the whole chat, and can reveal every spoiler by itself. Only this device changes.
-// @version 0.2.0
+// @description Reveal spoilers from the message menu, with an optional double-click shortcut and automatic reveal. Only this device changes.
+// @version 0.3.0
 // @author DavidHiFi
 // @permissions gateway messages discord
 
-// Ported from Vencord's RevealAllSpoilers. Vencord revealed every spoiler in a
-// message on Ctrl-click; Phoenix gives plugins no click on a spoiler, so the
-// reveal is a row on the message menu instead, with a second row for the whole
-// chat where Vencord had Ctrl+Shift-click. The message is shown again on
-// this device with the spoiler marks taken out of its text and its attachments.
-// Nothing is sent to Discord, and reloading the channel brings the spoilers back.
+// Ported from Vencord's RevealAllSpoilers. The script host exposes message
+// double-clicks without a spoiler target or modifier keys.
 
 (() => {
   "use strict";
@@ -29,8 +25,15 @@
     revealNew: {
       type: "switch",
       title: "Reveal all spoilers automatically",
-      description: "Automatically reveal all spoilers. No spoilers at all when enabled. Reopen a chat that is already on screen.",
+      description: "Reveal spoilers as chat messages load, arrive or are edited. Reopen a chat that is already on screen.",
       default: false,
+    },
+    doubleClick: {
+      type: "switch",
+      title: "Double-click a message to reveal spoilers",
+      description: "Reveal spoilers in the message you double-click on desktop.",
+      default: false,
+      onChange: () => syncDoubleClick(),
     },
   });
 
@@ -72,6 +75,29 @@
   const CHAT_MESSAGES = 500;
 
   let removeRow = null;
+  let removeDoubleClick = null;
+
+  function revealMessage(message) {
+    const shown = uncover(message);
+    if (shown && !phoenix.messages.updateLocal(shown)) {
+      phoenix.ui.toast("Reveal All Spoilers: this Discord build cannot redraw messages");
+    }
+  }
+
+  function syncDoubleClick() {
+    if (settings.doubleClick && typeof phoenix.ui.onEvent === "function") {
+      if (!removeDoubleClick) {
+        removeDoubleClick = phoenix.ui.onEvent("rowDoubleTap", (ctx) => revealMessage(ctx.message));
+      }
+    } else if (removeDoubleClick) {
+      removeDoubleClick();
+      removeDoubleClick = null;
+    }
+  }
+
+  function channelFor(ctx) {
+    return ctx.channelId || ctx.message?.channel_id;
+  }
 
   async function revealChat(channelId) {
     if (!channelId || !phoenix.stores) return;
@@ -106,22 +132,16 @@
     removeRow = phoenix.ui.addMessageAction({
       label,
       visible: (ctx) => hasSpoiler(ctx.message),
-      onPress: (ctx) => {
-        const shown = uncover(ctx.message);
-        if (!shown) {
-          phoenix.ui.toast("Reveal All Spoilers: no spoilers found in this message");
-          return;
-        }
-        if (!phoenix.messages.updateLocal(shown)) phoenix.ui.toast("Reveal All Spoilers: this Discord build cannot redraw messages");
-      },
+      onPress: (ctx) => revealMessage(ctx.message),
     });
   }
 
   addRow();
+  syncDoubleClick();
   phoenix.ui.addMessageAction({
     label: "Reveal Spoilers in Chat",
-    visible: (ctx) => hasSpoiler(ctx.message),
-    onPress: (ctx) => revealChat(ctx.channelId || (ctx.message && ctx.message.channel_id)),
+    visible: (ctx) => !!phoenix.stores && !!channelFor(ctx),
+    onPress: (ctx) => revealChat(channelFor(ctx)),
   });
 
   /// Older messages are uncovered as Discord loads them.
@@ -132,10 +152,11 @@
     return { body: JSON.stringify(list.map((message) => uncover(message) || message)) };
   });
 
-  const created = phoenix.gateway.messageCreate;
-  if (created) {
-    phoenix.hook(created, {
-      before: (message) => (settings.revealNew ? uncover(message) : undefined),
-    });
+  for (const event of [phoenix.gateway.messageCreate, phoenix.gateway.messageUpdate]) {
+    if (event) {
+      phoenix.hook(event, {
+        before: (message) => (settings.revealNew ? uncover(message) : undefined),
+      });
+    }
   }
 })();
