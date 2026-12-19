@@ -235,16 +235,19 @@ fn build(root: &Path, args: &[String]) -> Result {
    let wasm_opt = wasm_opt(&tools)?;
    let dist = root.join("dist");
    fs::create_dir_all(&dist).map_err(|err| err.to_string())?;
-   let mut command = quiet(pack);
-   command
-      .env_remove("RUSTUP_TOOLCHAIN")
-      .env_remove("CARGO")
-      .env_remove("CARGO_TARGET_DIR")
-      .env("WASM_OPT", wasm_opt);
-   if dev {
-      command.arg("--dev");
+   // Windows limits the whole command line to 32,767 UTF-16 code units.
+   for batch in found.chunks(64) {
+      let mut command = quiet(&pack);
+      command
+         .env_remove("RUSTUP_TOOLCHAIN")
+         .env_remove("CARGO")
+         .env_remove("CARGO_TARGET_DIR")
+         .env("WASM_OPT", &wasm_opt);
+      if dev {
+         command.arg("--dev");
+      }
+      run(command.args(batch).arg("--out").arg(&dist), "plugin-pack")?;
    }
-   run(command.args(&found).arg("--out").arg(&dist), "plugin-pack")?;
    for plugin in &found {
       let built = dist.join(format!("{}.wasm", name(plugin)));
       let size = fs::metadata(&built).map(|meta| meta.len()).unwrap_or(0);

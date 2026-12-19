@@ -1,6 +1,9 @@
+mod logic;
+
 use std::cell::RefCell;
 
 use hcs_logic::Separator;
+use logic::standalone_link;
 use sunbird::plugin::{
    entities::Message,
    ui::{
@@ -8,6 +11,7 @@ use sunbird::plugin::{
       Choice,
       MessageAction,
       add_message_action,
+      choose,
       copy,
       toast,
    },
@@ -60,12 +64,23 @@ struct Options {
    toast:   bool,
 }
 
+const MEDIA: u32 = 0;
+const LINK: u32 = 1;
+const PICK: u32 = 2;
+
 thread_local! {
+   static PICK_ROW: RefCell<Option<Action>> = const { RefCell::new(None) };
+   static LINK_ROW: RefCell<Option<Action>> = const { RefCell::new(None) };
    static ROW: RefCell<Option<Action>> = const { RefCell::new(None) };
 }
 
-fn add_row(label: String) -> Result<(), String> {
+fn add_media_row(label: String) -> Result<(), String> {
    ROW.set(None);
+   ROW.set(Some(add_row(MEDIA, label)?));
+   Ok(())
+}
+
+fn add_row(tag: u32, label: String) -> Result<Action, String> {
    let row = MessageAction {
       row:         Choice {
          label,
@@ -76,9 +91,7 @@ fn add_row(label: String) -> Result<(), String> {
       conditional: true,
       children:    Vec::new(),
    };
-   let action = add_message_action(0, &row).map_err(|err| format!("message row: {}", err.name()))?;
-   ROW.set(Some(action));
-   Ok(())
+   add_message_action(tag, &row).map_err(|err| format!("message row: {}", err.name()))
 }
 
 fn links(message: &Message, options: &Options) -> Vec<String> {
@@ -112,27 +125,65 @@ struct CopyMediaLink;
    platform: "desktop",
    settings: Options,
    grants: [],
-   description: "Adds Copy Media Link to messages with pictures, videos or files",
-   version: "0.1.0",
+   description: "Copies media links and standalone web links from messages",
+   version: "0.1.1",
    author: "DavidHiFi",
 )]
 impl Plugin for CopyMediaLink {
    async fn init() -> Result<(), String> {
-      add_row(Options::load().label)
+      PICK_ROW.set(Some(add_row(PICK, "Copy One Media Link".to_owned())?));
+      let link_row = add_row(LINK, "Copy Link".to_owned())?;
+      add_media_row(Options::load().label)?;
+      LINK_ROW.set(Some(link_row));
+      Ok(())
    }
 
    async fn setting_changed(key: OptionsKey, settings: Options) {
       if matches!(key, OptionsKey::Label) {
-         let _ = add_row(settings.label);
+         let _ = add_media_row(settings.label);
       }
    }
 
-   fn action_visible(_tag: u32, message: &Message) -> bool {
-      !links(message, &Options::load()).is_empty()
+   fn action_visible(tag: u32, message: &Message) -> bool {
+      match tag {
+         PICK => links(message, &Options::load()).len() > 1,
+         MEDIA => !links(message, &Options::load()).is_empty(),
+         LINK => message.content().as_deref().and_then(standalone_link).is_some(),
+         _ => false,
+      }
    }
 
-   async fn message_action(_tag: u32, _child: Option<u32>, message: &Message) {
+   async fn message_action(tag: u32, _child: Option<u32>, message: &Message) {
       let options = Options::load();
+      if tag == LINK {
+         if let Some(url) = message.content().as_deref().and_then(standalone_link) {
+            copy(url);
+            if options.toast {
+               toast("Link copied!");
+            }
+         }
+         return;
+      }
+      if tag == PICK {
+         let found = links(message, &options);
+         let rows = found.iter().enumerate().map(|(index, link)| Choice {
+            label: format!("{}. {}", index + 1, logic::file_label(link)),
+            icon: None,
+            danger: false,
+         }).collect();
+         if let Some(index) = choose(Some("Copy one media link".to_owned()), None, rows).await
+            && let Some(url) = found.get(index as usize)
+         {
+            copy(url);
+            if options.toast {
+               toast("Media link copied!");
+            }
+         }
+         return;
+      }
+      if tag != MEDIA {
+         return;
+      }
       let found = links(message, &options);
       let separator = match options.join {
          Join::NewLine => Separator::NewLine,
@@ -144,7 +195,7 @@ impl Plugin for CopyMediaLink {
             copy(&text);
             if options.toast {
                toast(&if count == 1 {
-                  "Media link copied".to_owned()
+                  "Media link copied!".to_owned()
                } else {
                   format!("{count} media links copied")
                });

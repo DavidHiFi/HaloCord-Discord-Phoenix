@@ -35,8 +35,10 @@ use sunbird::plugin::{
       Node,
       choose,
       composer,
+      current_place,
       insert_composer,
       mount,
+      toast,
    },
 };
 use sunbird_sdk::Slot;
@@ -170,8 +172,8 @@ struct Options {
    #[setting(
       key = "placeholder",
       title = "Button's sample text",
-      description = "The word the button puts between the marks, ready to type over",
-      default = "text"
+      description = "Leave this blank to format selected text only",
+      default = ""
    )]
    placeholder: String,
 }
@@ -295,6 +297,11 @@ enum Pick {
 /// sample word when nothing is selected.
 async fn pick_style() {
    let options = Options::load();
+   let place = current_place();
+   let Some(before) = composer() else {
+      return;
+   };
+   let selected = logic::selection(&before.text, before.start, before.end);
    let mut offered: Vec<Pick> = Vec::new();
    if options.markdown {
       offered.extend(MARKDOWN.iter().map(|format| Pick::Markdown(*format)));
@@ -311,6 +318,9 @@ async fn pick_style() {
          .zip(on)
          .filter_map(|((style, pair), on)| on.then_some(Pick::Style(*style, pair))),
    );
+   if offered.is_empty() {
+      return;
+   }
    let rows = offered
       .iter()
       .map(|pick| Choice {
@@ -328,12 +338,20 @@ async fn pick_style() {
    let Some(pick) = usize::try_from(picked).ok().and_then(|at| offered.get(at)) else {
       return;
    };
-   let selected = composer()
-      .and_then(|shown| {
-         let (start, end) = (usize::try_from(shown.start).ok()?, usize::try_from(shown.end).ok()?);
-         shown.text.get(start..end).map(str::to_owned)
-      })
-      .filter(|text| !text.is_empty());
+   if selected.is_none() && options.placeholder.is_empty() {
+      toast("Select the text you want to format first.");
+      return;
+   }
+   if current_place().channel != place.channel {
+      return;
+   }
+   // The picker is asynchronous. Avoid replacing a different draft or range.
+   let Some(after) = composer() else {
+      return;
+   };
+   if before.text != after.text || before.start != after.start || before.end != after.end {
+      return;
+   }
    let text = match (pick, selected) {
       (Pick::Markdown(format), Some(text)) => logic::markdown(*format, &text),
       (Pick::Markdown(format), None) => logic::markdown(*format, &options.placeholder),
@@ -345,7 +363,7 @@ async fn pick_style() {
       (Pick::Style(_, pair), None) => format!("{pair}{}{pair}", options.placeholder),
    };
    if let Err(err) = insert_composer(&text) {
-      write(Level::Info, &format!("hc-better-formatting: insert: {}", err.name()));
+      toast(&format!("Could not format the selection: {}", err.name()));
    }
 }
 
@@ -356,7 +374,7 @@ struct BetterFormatting;
    settings: Options,
    grants: [messages],
    description: "Write ^^small^^, %%caps%%, ##wide##, &&flip&& and more, or pick a format from the button for the selected text",
-   version: "0.2.2",
+   version: "0.2.3",
    author: "DavidHiFi",
 )]
 impl Plugin for BetterFormatting {

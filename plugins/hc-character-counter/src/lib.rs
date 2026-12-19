@@ -164,13 +164,13 @@ async fn max(options: &Options) -> usize {
 /// Draws the counter for `box_text`, or takes it away when there is nothing to show.
 async fn show(box_text: Option<ComposerText>) {
    let options = Options::load();
-   let max = max(&options).await;
    let text = box_text.as_ref().map_or("", |shown| shown.text.as_str());
    let count = logic::count(text);
    if count == 0 && options.hide_when_empty {
       STATE.with_borrow_mut(|state| state.shown = None);
       return;
    }
+   let max = max(&options).await;
    let selected = box_text
       .as_ref()
       .map_or(0, |shown| logic::selected(&shown.text, shown.start, shown.end));
@@ -227,12 +227,17 @@ struct CharacterCounter;
    settings: Options,
    grants: [messages, discord_read],
    description: "Shows how many characters the message has beside the message box, coloured as it nears the limit",
-   version: "0.1.0",
+   version: "0.1.1",
    author: "DavidHiFi",
 )]
 impl Plugin for CharacterCounter {
    async fn init() -> Result<(), String> {
-      STATE.with_borrow_mut(|state| state._hook = Some(hook_composer_changes(0)));
+      let initial = composer();
+      STATE.with_borrow_mut(|state| {
+         state._hook = Some(hook_composer_changes(0));
+         state.last = initial.clone();
+      });
+      show(initial).await;
       Ok(())
    }
 

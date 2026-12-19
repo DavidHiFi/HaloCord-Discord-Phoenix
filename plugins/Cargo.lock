@@ -352,7 +352,7 @@ dependencies = [
 
 [[package]]
 name = "hc-better-formatting"
-version = "0.2.2"
+version = "0.2.3"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -535,7 +535,7 @@ dependencies = [
 
 [[package]]
 name = "hc-character-counter"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -647,7 +647,7 @@ dependencies = [
 
 [[package]]
 name = "hc-copy-media-link"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "hcs-logic",
  "sunbird-sdk",
@@ -2025,7 +2025,7 @@ dependencies = [
 
 [[package]]
 name = "hc-normalize-links"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -2437,7 +2437,7 @@ dependencies = [
 
 [[package]]
 name = "hc-send-timestamps"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "sunbird-sdk",
 ]

@@ -4,11 +4,19 @@ use std::cell::RefCell;
 
 use exports::sunbird::plugin::messages_handler::Verdict;
 use sunbird::plugin::{
+   entities::Message,
    messages::{
       SendHook,
       hook_send,
    },
    types::Place,
+   ui::{
+      Action,
+      Choice,
+      MessageAction,
+      add_message_action,
+      copy,
+   },
 };
 
 #[derive(sunbird_sdk::Settings)]
@@ -30,6 +38,7 @@ struct Options {
 }
 
 thread_local! {
+   static COPY_ROW: RefCell<Option<Action>> = const { RefCell::new(None) };
    static HOOK: RefCell<Option<SendHook>> = const { RefCell::new(None) };
 }
 
@@ -38,14 +47,37 @@ struct NormalizeLinks;
 #[sunbird_sdk::plugin(
    settings: Options,
    grants: [messages],
-   description: "Points Canary and PTB message links you send at discord.com, so they open for everyone",
-   version: "0.1.0",
+   description: "Copies stable Discord message links and normalizes Canary and PTB links you send",
+   version: "0.1.1",
    author: "DavidHiFi",
 )]
 impl Plugin for NormalizeLinks {
    async fn init() -> Result<(), String> {
+      let row = MessageAction {
+         row:         Choice {
+            label:  "Copy Normalized Message Link".to_owned(),
+            icon:   None,
+            danger: false,
+         },
+         priority:    0,
+         conditional: true,
+         children:    Vec::new(),
+      };
+      let action = add_message_action(0, &row)
+         .map_err(|err| format!("message action: {}", err.name()))?;
+      COPY_ROW.set(Some(action));
       HOOK.set(Some(hook_send(0)));
       Ok(())
+   }
+
+   fn action_visible(_tag: u32, message: &Message) -> bool {
+      message.id().is_some() && message.channel().is_some()
+   }
+
+   async fn message_action(_tag: u32, _child: Option<u32>, message: &Message) {
+      if let (Some(channel), Some(id)) = (message.channel(), message.id()) {
+         copy(&logic::message_link(message.guild(), channel, id));
+      }
    }
 
    fn send(_tag: u32, text: String, _place: Place) -> Verdict {
