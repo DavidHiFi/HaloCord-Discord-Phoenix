@@ -17,10 +17,7 @@ channel), so the plugin finds the open server from the channel's row in Phoenix'
 
 ## HaloCord builds and what is proven
 
-The existing picture panel was seen working on Sunbird 0.8.1 with Discord Phoenix
-2.0.100825 on Linux. The desktop SDK has no account-row right-click hook or native
-server-profile opener. The regular account row keeps Discord’s native left-click behavior.
-The new menu, Discord profile link and server dialog still need desktop verification.
+On supported HaloCord desktop builds, right-click your account avatar to open Profiles. Left-click still belongs to Discord. The Profiles button remains available on older builds. Server details use a read-only dialog because the client has no public server-profile opener.
 
 ## Tests
 

@@ -15,8 +15,7 @@ half needs a fork hook: expose the chat pane's edit command to plugins
 (the sigscan for it already exists for double-click-to-edit).
 
 Also: the "Follow the No Reply Mention plugin" choice matches Enabled,
-because HaloCord has no No Reply Mention plugin to follow yet. Messages are
-read as the newest 100 rather than only those loaded on screen. The host
+because HaloCord has no No Reply Mention plugin to follow yet. The shortcut reads the newest 100 cached message IDs and authors, falling back to Discord on a missing or unreadable cache. Guild channel checks are reused for up to three seconds in the same channel. The host
 can set the composer reply but does not expose the reply picker state,
 so manually selected or cancelled replies do not update the shortcut's cursor.
 

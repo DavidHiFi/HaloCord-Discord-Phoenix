@@ -2,6 +2,44 @@
 //! the message being replied to, one step older or newer, wrapping to the
 //! newest when there is no current one.
 
+/// Phoenix uses fixed-width keys. A bounded range can use the primary key
+/// index. Only the fields needed for navigation cross the plugin boundary.
+pub const RECENT: &str = "SELECT k, CAST(json_extract(CAST(v AS TEXT), '$.author.id') AS TEXT), \
+                          COALESCE(json_extract(CAST(v AS TEXT), '$.type'), 0), \
+                          COALESCE(json_extract(CAST(v AS TEXT), '$.flags'), 0), \
+                          COALESCE(json_extract(CAST(v AS TEXT), '$.deleted'), 0) FROM messages \
+                          WHERE k > ? AND k < ? ORDER BY k DESC LIMIT 100";
+
+#[must_use]
+pub fn bounds(channel: u64) -> (String, String) {
+   (format!("{channel:020}:"), format!("{channel:020};"))
+}
+
+#[must_use]
+pub fn cached_id(key: &str, prefix: &str) -> Option<u64> {
+   let id = key.strip_prefix(prefix)?;
+   if id.len() != 20 || !id.bytes().all(|b| b.is_ascii_digit()) {
+      return None;
+   }
+   id.parse().ok().filter(|n| *n != 0)
+}
+
+#[must_use]
+pub fn permission_fresh(saved: Option<(u64, u64)>, channel: u64, now: u64) -> bool {
+   saved.is_some_and(|(id, at)| id == channel && now.checked_sub(at).is_some_and(|age| age < 3000))
+}
+
+/// A removal event may still carry the previous relationship type.
+#[must_use]
+pub fn hidden_relationship(removed: bool, kind: Option<u64>) -> bool {
+   !removed && matches!(kind, Some(2 | 5))
+}
+
+#[must_use]
+pub fn eligible(kind: u64, flags: u64, deleted: bool) -> bool {
+   !deleted && replyable(kind) && !ephemeral(flags)
+}
+
 /// Result of looking up a step in the oldest-to-newest message list.
 #[derive(Debug, PartialEq, Eq)]
 pub enum ReplyStep {
@@ -82,13 +120,42 @@ mod tests {
    use super::*;
 
    #[test]
+   fn strict_channel_bounds_and_keys() {
+      let (begin, end) = bounds(42);
+      let key = format!("{begin}{:020}", u64::MAX);
+      assert!(begin < key && key < end);
+      assert_eq!(cached_id(&key, &begin), Some(u64::MAX));
+      assert_eq!(cached_id(&key, &bounds(43).0), None);
+      assert_eq!(cached_id(&format!("{begin}0"), &begin), None);
+      assert_eq!(cached_id(&format!("{begin}{:020}", 0), &begin), None);
+      assert_eq!(cached_id(&format!("{key}x"), &begin), None);
+   }
+
+   #[test]
+   fn permissions_expire_and_do_not_cross_channels() {
+      let stamp = Some((4, 5000));
+      assert!(permission_fresh(stamp, 4, 7999));
+      assert!(!permission_fresh(stamp, 4, 8000));
+      assert!(!permission_fresh(stamp, 5, 5001));
+      assert!(!permission_fresh(stamp, 4, 4999));
+      assert!(!permission_fresh(None, 4, 5001));
+      assert!(RECENT.contains("LIMIT 100"));
+   }
+
+   #[test]
    fn walking() {
       let messages = Some([(10, 1), (20, 2), (30, 3)].as_slice());
-      let newest = ReplyStep::Select { message: 30, author: 3 };
+      let newest = ReplyStep::Select {
+         message: 30,
+         author:  3,
+      };
       assert_eq!(next_reply(None, messages, true), newest);
       assert_eq!(next_reply(None, messages, false), newest);
       assert_eq!(next_reply(Some(99), messages, true), newest);
-      assert_eq!(next_reply(Some(30), messages, true), ReplyStep::Select { message: 20, author: 2 });
+      assert_eq!(next_reply(Some(30), messages, true), ReplyStep::Select {
+         message: 20,
+         author:  2,
+      });
       assert_eq!(next_reply(Some(20), messages, false), newest);
       assert_eq!(next_reply(Some(10), messages, true), ReplyStep::Clear);
       assert_eq!(next_reply(Some(30), messages, false), ReplyStep::Clear);
@@ -99,6 +166,26 @@ mod tests {
       assert_eq!(next_reply(Some(30), None, true), ReplyStep::Keep);
       assert_eq!(next_reply(Some(30), Some(&[]), true), ReplyStep::Keep);
       assert_eq!(next_reply(None, Some(&[]), false), ReplyStep::Keep);
+   }
+
+   #[test]
+   fn removals_never_restore_a_block() {
+      for kind in [Some(2), Some(5)] {
+         assert!(hidden_relationship(false, kind));
+         assert!(!hidden_relationship(true, kind));
+      }
+      assert!(!hidden_relationship(false, Some(1)));
+      assert!(!hidden_relationship(true, None));
+   }
+
+   #[test]
+   fn skip_deleted_and_ephemeral_replies() {
+      for kind in [0, 19] {
+         assert!(eligible(kind, 0, false));
+         assert!(!eligible(kind, 0, true));
+         assert!(!eligible(kind, 65, false));
+      }
+      assert!(!eligible(18, 0, false));
    }
 
    #[test]

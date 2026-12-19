@@ -21,7 +21,7 @@ The desktop shortcuts start off. Ctrl-click a supported add-on's hidden spoiler 
 | Menu row name | Reveal Spoilers | What the row on the message menu says. |
 | Reveal images and files too | on | Also uncovers attachments marked as spoilers. |
 | Reveal all spoilers automatically | off | Reveal spoilers as chat messages load, arrive or are edited. Reopen a chat already on screen. |
-| Ctrl-click a spoiler to reveal more | off | Starts on hidden text spoilers drawn by supported add-ons. |
+| Ctrl-click a spoiler to reveal more | on | Starts on hidden text spoilers drawn by supported add-ons. |
 | Ctrl-click anywhere on a message with spoilers | off | Starts on the desktop message row, including regular Discord messages. |
 | Double-click a message to reveal spoilers | off | Reveal that message's spoilers on desktop. |
 

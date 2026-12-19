@@ -31,7 +31,7 @@
       type: "switch",
       title: "Ctrl-click a spoiler to reveal more",
       description: "Works on spoilers drawn by supported message add-ons. Hold Shift too to reveal spoilers in the chat.",
-      default: false,
+      default: true,
       onChange: () => syncCtrlClick(),
     },
     ctrlClickRow: {
@@ -147,13 +147,29 @@
     return ctx.channelId || ctx.message?.channel_id;
   }
 
+  const revealing = new Set();
+
   async function revealChat(channelId) {
-    if (!channelId || !phoenix.stores) return;
+    if (!channelId || !phoenix.stores || revealing.has(channelId)) return;
+    revealing.add(channelId);
+    try {
+      await revealCached(channelId);
+    } finally {
+      revealing.delete(channelId);
+    }
+  }
+
+  async function revealCached(channelId) {
     const start = String(channelId).padStart(20, "0");
     let rows = [];
     try {
       rows = await phoenix.stores.sql(
-        `select cast(v as text) as v from messages where k >= ? and k < ? order by k desc limit ${CHAT_MESSAGES}`,
+        // Bound the read before filtering. Plain messages never enter the script engine.
+        `select v from (
+           select cast(v as text) as v from messages where k >= ? and k < ? order by k desc limit ${CHAT_MESSAGES}
+         ) where case when json_valid(v) then
+           instr(json_extract(v, '$.content'), '||') > 0 or json_array_length(v, '$.attachments') > 0
+         end`,
         `${start}:`,
         `${start};`,
       );
@@ -167,7 +183,7 @@
       let message;
       try {
         const cached = JSON.parse(row.v);
-        if (cached?.channel_id !== channelId || typeof cached.id !== "string") continue;
+        if (cached?.channel_id !== channelId || cached.deleted || typeof cached.id !== "string") continue;
         message = revealPatch(cached);
       } catch {
         continue;

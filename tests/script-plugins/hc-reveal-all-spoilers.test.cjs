@@ -89,6 +89,7 @@ t("double-click is opt-in, targets only its row, respects the attachment setting
     ui: {
       addMessageAction: () => () => {},
       onEvent(name, handler) {
+        if (name === "spoilerCtrlClick") return () => {};
         assert.strictEqual(name, "rowDoubleTap");
         taps.add(handler);
         return () => taps.delete(handler);
@@ -118,7 +119,7 @@ t("double-click is opt-in, targets only its row, respects the attachment setting
 });
 
 
-t("Ctrl-click shortcuts are independent and opt-in, and only act on a message with spoilers", async () => {
+t("Ctrl-click starts on spoiler elements only and the broader row action is optional", async () => {
   const handlers = new Map();
   const updates = [];
   const queried = [];
@@ -148,7 +149,7 @@ t("Ctrl-click shortcuts are independent and opt-in, and only act on a message wi
     } },
   };
   vm.runInNewContext(fs.readFileSync(FILE, "utf8"), { phoenix });
-  assert.strictEqual(handlers.size, 0);
+  assert.deepStrictEqual([...handlers.keys()], ["spoilerCtrlClick"]);
   values.ctrlClickSpoiler = true;
   schema.ctrlClickSpoiler.onChange();
   schema.ctrlClickSpoiler.onChange();
@@ -174,4 +175,22 @@ t("Ctrl-click shortcuts are independent and opt-in, and only act on a message wi
   values.ctrlClickRow = false;
   schema.ctrlClickRow.onChange();
   assert.strictEqual(handlers.size, 0);
+});
+
+t("repeated reveal requests share a pending scan and recover after failure", async () => {
+  let count = 0;
+  let release;
+  const rec = load(FILE, { sql: () => {
+    if (++count === 1) return new Promise((_, reject) => { release = reject; });
+    return [{ v: "bad json" }, { v: JSON.stringify({ ...hidden, deleted: true }) }, { v: JSON.stringify(hidden) }];
+  } });
+  const row = rec.actions.find((a) => a.label === "Reveal Spoilers in Chat");
+  const first = row.onPress({ channelId: "9" });
+  await row.onPress({ message: hidden });
+  assert.strictEqual(count, 1);
+  release(new Error("busy"));
+  await first;
+  await row.onPress({ message: hidden });
+  assert.strictEqual(count, 2);
+  assert.deepStrictEqual(rec.updates.map((m) => m.id), ["1"]);
 });
