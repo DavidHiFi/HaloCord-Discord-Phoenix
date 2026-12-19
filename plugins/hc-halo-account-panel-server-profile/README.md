@@ -4,9 +4,12 @@ HaloCord's AccountPanelServerProfile on Sunbird. In a server where you set a nic
 picture, a one-line panel above your account row shows them. Where you have no server profile it
 shows nothing, as HaloCord did. The picture is a setting.
 
-The original swapped the profile popout a click on the account panel opened, and
-put the other choice on a right click of it. Phoenix has no hook for either, so
-this keeps the server name and picture as a panel just above the account row.
+The original let you switch between your account and server profiles from the
+account row's right-click menu. The desktop SDK exposes a button on the plugin's
+panel, which has a **View Server Profile** action when the panel is visible.
+It reads your nickname, pronouns and bio for the current server and shows them
+in a read-only dialog. Your server picture is still shown on the panel if
+enabled. The regular account row still opens Discord's account profile.
 
 `current_place()` names no server on desktop Sunbird (its `Platform::here` fills only the
 channel), so the plugin finds the open server from the channel's row in Phoenix's cache (its key is
@@ -14,8 +17,9 @@ channel), so the plugin finds the open server from the channel's row in Phoenix'
 
 ## Sunbird builds and what is proven
 
-Works on stock Sunbird. Seen working on Sunbird 0.8.1 with Discord Phoenix
-2.0.100825 on Linux: the panel showed with the server picture.
+The existing picture panel was seen working on Sunbird 0.8.1 with Discord Phoenix
+2.0.100825 on Linux. The desktop SDK has no account-row right-click hook or native
+server-profile opener. The button and dialog still need desktop verification.
 
 ## Tests
 

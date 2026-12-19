@@ -27,6 +27,22 @@ fn filled(text: Option<&str>) -> Option<&str> {
    text.map(str::trim).filter(|text| !text.is_empty())
 }
 
+pub fn profile_route(guild: u64, user: u64) -> String {
+   format!("/users/{user}/profile?guild_id={guild}")
+}
+
+pub fn profile_text(nick: Option<&str>, pronouns: Option<&str>, bio: Option<&str>) -> String {
+   let fields = [("Nickname", nick), ("Pronouns", pronouns), ("About me", bio)]
+      .into_iter()
+      .filter_map(|(label, value)| filled(value).map(|value| format!("{label}\n{value}")))
+      .collect::<Vec<_>>();
+   if fields.is_empty() {
+      "You haven't added any profile text for this server.".to_owned()
+   } else {
+      fields.join("\n\n")
+   }
+}
+
 /// The panel for `account` in the server `guild`, or none where the account has no server profile
 /// there (neither a nickname nor a server picture), as HaloCord showed it only where one existed.
 #[must_use]
@@ -113,6 +129,24 @@ pub fn guild_in_key(key: &str) -> Option<u64> {
 #[cfg(test)]
 mod tests {
    use super::*;
+
+   #[test]
+   fn profile_request_names_the_account_and_server() {
+      assert_eq!(profile_route(42, 123), "/users/123/profile?guild_id=42");
+   }
+
+   #[test]
+   fn profile_text_omits_blank_fields_and_keeps_bio_line_breaks() {
+      assert_eq!(
+         profile_text(Some("  Halo  "), Some(" "), Some("First line\nSecond line")),
+         "Nickname\nHalo\n\nAbout me\nFirst line\nSecond line"
+      );
+      assert_eq!(profile_text(None, Some("they/them"), None), "Pronouns\nthey/them");
+      assert_eq!(
+         profile_text(None, None, Some(" ")),
+         "You haven't added any profile text for this server."
+      );
+   }
 
    #[test]
    fn the_server_comes_from_the_channel_key() {

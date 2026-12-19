@@ -2,11 +2,13 @@ mod logic;
 
 use std::cell::RefCell;
 
+use exports::sunbird::plugin::ui_handler::Event;
 use logic::{
    Account,
    Member,
 };
 use sunbird::plugin::{
+   discord::get,
    gateway::{
       Filter,
       Payload,
@@ -28,10 +30,14 @@ use sunbird::plugin::{
       sql,
    },
    ui::{
+      Choice,
       Panel,
+      PanelButton,
       UserPanel,
       add_user_panel,
+      choose,
       current_place,
+      toast,
    },
 };
 
@@ -58,6 +64,7 @@ struct Options {
 enum Hook {
    Watch,
    MemberUpdate,
+   ViewProfile,
 }
 
 /// How often the open server is looked at. `place_changed` tells of another chat at once; this
@@ -70,6 +77,7 @@ struct State {
    hooks:   Vec<Subscription>,
    /// The server the panel was last drawn for, and whether a redraw is due.
    drawn:   Option<u64>,
+   visible: Option<(u64, u64)>,
    stale:   bool,
    running: bool,
 }
@@ -147,15 +155,22 @@ async fn draw(guild: Option<u64>) {
          let account = account(user).await;
          let member = member(guild, user).await;
          logic::shown(&account, &member, guild, options.picture)
+            .map(|shown| (guild, user, shown))
       },
       _ => None,
    };
-   let panel = shown.map(|shown| Panel {
+   let visible = shown.as_ref().map(|(guild, user, _)| (*guild, *user));
+   let panel = shown.map(|(_, _, shown)| Panel {
       image:    shown.image,
       title:    shown.title,
       subtitle: String::new(),
       progress: None,
-      buttons:  Vec::new(),
+      buttons:  vec![PanelButton {
+         tag:    Hook::ViewProfile.into(),
+         label:  "View Server Profile".to_owned(),
+         icon:   None,
+         active: false,
+      }],
    });
    let what = match (&panel, guild) {
       (Some(panel), _) if panel.image.is_some() => "shown with a picture",
@@ -164,12 +179,13 @@ async fn draw(guild: Option<u64>) {
       (None, None) => "hidden outside servers",
    };
    write(Level::Info, &format!("account-panel-server-profile: panel {what}"));
-   STATE.with_borrow(|state| {
+   STATE.with_borrow_mut(|state| {
       // Another server may have opened while the cache answered; its own draw shows it.
       if state.drawn == guild
          && let Some(user_panel) = &state.panel
       {
          user_panel.update(panel.as_ref());
+         state.visible = visible;
       }
    });
 }
@@ -249,15 +265,63 @@ async fn place_with_guild() -> sunbird::plugin::types::Place {
    place
 }
 
+async fn view_profile() {
+   let Some((guild, user)) = STATE.with_borrow(|state| state.visible) else {
+      return;
+   };
+   let place = place_with_guild().await;
+   if !Options::load().show || place.guild != Some(guild) || current_user() != Some(user) {
+      return;
+   }
+   let response = get(logic::profile_route(guild, user)).await;
+   let now = place_with_guild().await;
+   if !Options::load().show || now.guild != Some(guild) || current_user() != Some(user) {
+      return;
+   }
+   let Some(profile) = response
+      .ok()
+      .filter(|response| response.status == 200)
+      .and_then(|response| Value::parse(&response.body))
+   else {
+      toast("Couldn't load your server profile");
+      return;
+   };
+   let Some(member) = profile.get("guild_member") else {
+      toast("Couldn't load your server profile");
+      return;
+   };
+   let details = profile.get("guild_member_profile");
+   let nick = string(&member, "nick");
+   let field = |key| {
+      details
+         .as_ref()
+         .and_then(|details| string(details, key))
+         .or_else(|| string(&member, key))
+   };
+   let pronouns = field("pronouns");
+   let bio = field("bio");
+   let body = logic::profile_text(nick.as_deref(), pronouns.as_deref(), bio.as_deref());
+   choose(
+      Some("Your Server Profile".to_owned()),
+      Some(body),
+      vec![Choice {
+         label:  "Close".to_owned(),
+         icon:   None,
+         danger: false,
+      }],
+   )
+   .await;
+}
+
 struct AccountPanelServerProfile;
 
 #[sunbird_sdk::plugin(
    platform: "desktop",
    settings: Options,
    tags: Hook,
-   grants: [gateway],
+   grants: [discord_read, gateway],
    description: "In a server where you set a nickname or server picture, shows them above your account row",
-   version: "0.1.1",
+   version: "0.1.2",
    author: "Halo",
 )]
 impl Plugin for AccountPanelServerProfile {
@@ -287,6 +351,12 @@ impl Plugin for AccountPanelServerProfile {
 
    async fn place_changed(_place: sunbird::plugin::types::Place) {
       look().await;
+   }
+
+   async fn ui_event(tag: Hook, event: Event, _place: sunbird::plugin::types::Place) {
+      if matches!((tag, event), (Hook::ViewProfile, Event::Press)) {
+         view_profile().await;
+      }
    }
 
    async fn gateway_event(_tag: Hook, payload: &Payload) {
