@@ -35,6 +35,12 @@
 
 ## Install
 
+[Download HaloCord for Windows](https://github.com/DavidHiFi/HaloCordPhoenix/releases/latest/download/HaloCordPhoenix-Setup.exe) · [Release notes and checksums](https://github.com/DavidHiFi/HaloCordPhoenix/releases/latest)
+
+Close Discord Phoenix, run Setup and choose **Install**. Start Discord from the **HaloCord Phoenix** shortcut. Run Setup again to update or uninstall.
+
+### Add the plugin catalogue
+
 1. In Sunbird, open **User Settings > Sunbird Settings > Plugins**, then the **Plugin Catalog** tab.
 2. Press **+ Repository** and paste this link:
 
