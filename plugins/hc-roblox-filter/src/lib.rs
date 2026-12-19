@@ -95,7 +95,7 @@ struct Options {
    #[setting(
       key = "logBlockedMessages",
       title = "Log it",
-      description = "Write the categories to Sunbird's log. Never the message itself",
+      description = "Write the categories to HaloCord's log. Never the message itself",
       default = true
    )]
    log:      bool,

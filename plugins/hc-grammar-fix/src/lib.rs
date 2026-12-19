@@ -51,7 +51,7 @@ struct Options {
    #[setting(
       key = "dictionaryUrl",
       title = "Dictionary link",
-      description = "A JSON file of wrong to right words, fetched once at start. TestCord's old one is gone, so empty means your list only",
+      description = "A JSON file of wrong to right words, fetched once at start. Leave empty to use your own list",
       default = ""
    )]
    dictionary_url:        String,

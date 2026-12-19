@@ -303,7 +303,7 @@ struct TranslatePlus;
    enabled: false,
    warning: "Sends the messages you translate to Google Translate, and Toki Pona to \
              aiapi.serversmp.xyz",
-   description: "Vencord's translate plugin but with support for artistic languages!",
+   description: "Translate messages, with support for artistic languages.",
    version: "0.1.0",
    author: "DavidHiFi",
 )]

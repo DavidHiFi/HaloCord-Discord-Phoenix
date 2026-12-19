@@ -158,7 +158,7 @@ impl FrameRate {
 enum Format {
    #[choice(value = "server", label = "Auto: one everyone watching can play")]
    Server,
-   #[choice(value = "phoenix", label = "Phoenix's own pick")]
+   #[choice(value = "phoenix", label = "HaloCord's own pick")]
    Phoenix,
 }
 
@@ -168,7 +168,7 @@ struct Options {
       key = "raiseCap",
       title = "Raise Go Live's bit rate cap",
       description = "Lets a stream's video climb past Discord's own 9 Mbit/s (10 at most) to the \
-                     cap below, while your connection keeps up. Hooks Phoenix's media engine. \
+                     cap below, while your connection keeps up. Hooks HaloCord's media engine. \
                      Takes effect on the next stream",
       default = false
    )]
@@ -193,7 +193,7 @@ struct Options {
       key = "frameRate",
       title = "Go Live frame rate",
       description = "When you pick 60 fps in Go Live's menu, stream at this rate instead (your \
-                     screen gives at most its refresh rate). Hooks Phoenix's media engine. Takes \
+                     screen gives at most its refresh rate). Hooks HaloCord's media engine. Takes \
                      effect on the next stream",
       default = FrameRate::Discords
    )]
@@ -219,7 +219,7 @@ struct Options {
       title = "Stream picture",
       description = "Adds Stream picture to a person's right-click menu: brightness, contrast, \
                      saturation, hue and warmth for their Go Live, kept per streamer and drawn \
-                     while you watch them. Hooks Phoenix's video drawing once a picture is changed",
+                     while you watch them. Hooks HaloCord's video drawing once a picture is changed",
       default = true
    )]
    stream_picture: bool,
@@ -228,7 +228,7 @@ struct Options {
       title = "Camera check (logs only)",
       description = "Logs where your camera's 720p at 30 fps comes from, each time you turn your \
                      camera on or off in a call: numbers the media engine works the camera's size \
-                     out from. Reads Phoenix's media engine, changes nothing",
+                     out from. Reads HaloCord's media engine, changes nothing",
       default = false
    )]
    camera_check:   bool,
@@ -237,8 +237,8 @@ struct Options {
       title = "Stream video format",
       description = "Auto sends the format (AV1, H.265 or H.264) Discord picks for everyone \
                      watching, and switches when someone whose Discord can't play AV1 joins or \
-                     leaves, as the official apps do. Phoenix's own pick can keep AV1 for them, \
-                     and they see \"failed to start stream\". Hooks Phoenix's media engine",
+                     leaves, as the official apps do. HaloCord's own pick can keep AV1 for them, \
+                     and they see \"failed to start stream\". Hooks HaloCord's media engine",
       default = Format::Server
    )]
    stream_format:  Format,
@@ -728,9 +728,9 @@ struct StreamEnhancer;
    tags: Hook,
    grants: [discord_write, gateway, native],
    enabled: false,
-   warning: "Runs its own native library to read your preview picture and to hook Phoenix's media \
+   warning: "Runs its own native library to read your preview picture and to hook HaloCord's media \
              engine (the stream video format, and the cap, frame rate and camera check when on) \
-             or its video drawing when a stream's picture changes (Sunbird asks first)",
+             or its video drawing when a stream's picture changes (HaloCord asks first)",
    description: "Your own picture as your Go Live preview, a stream format every viewer can play, a higher Go Live bit rate cap, frame rates above 60, each streamer's picture and a camera check",
    version: "0.4.0",
    author: "Halo",

@@ -76,7 +76,7 @@ struct Options {
       key = "headerShield",
       title = "Shield in the title bar",
       description = "A shield button in the title bar that turns Discord's Streamer Mode on, and \
-                     back off on a second press. Needs a Sunbird with the Streamer Mode switch for \
+                     back off on a second press. Needs a HaloCord with the Streamer Mode switch for \
                      plugins",
       default = true
    )]

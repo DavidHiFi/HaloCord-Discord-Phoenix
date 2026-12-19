@@ -21,7 +21,7 @@ struct Options {
    #[setting(
       key = "format",
       title = "Message time format",
-      description = "How the time under each message is written, in moment format like HH:mm:ss or [Today at] HH:mm:ss. [calendar] picks a format by the day, [relative] writes things like 4 hours ago. Phoenix shows this under the message, so hover times stay Discord's own",
+      description = "How the time under each message is written, in moment format like HH:mm:ss or [Today at] HH:mm:ss. [calendar] picks a format by the day, [relative] writes things like 4 hours ago. HaloCord shows this under the message, so hover times stay Discord's own",
       default = "[calendar]"
    )]
    format:      String,

@@ -37,7 +37,7 @@ impl Plugin for NoMosaic {
       match take(TWEAK) {
          Ok(held) => HELD.set(Some(held)),
          Err(UiError::NotFoundInThisBuild) => {
-            write(Level::Warn, "no-mosaic: pictures stay in a grid: needs the newer Sunbird build");
+            write(Level::Warn, "no-mosaic: pictures stay in a grid: needs the newer HaloCord build");
          },
          Err(err) => write(Level::Warn, &format!("no-mosaic: pictures stay in a grid ({})", err.name())),
       }

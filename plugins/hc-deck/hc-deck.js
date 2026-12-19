@@ -32,7 +32,7 @@
     jumpGap: { type: "number", title: "Screen jump gap (ms)", description: "When swapping is off or fails: after stopping one screen, wait this long before sharing the next, so Discord's late stop does not end the new share too.", default: 900 },
     jumpCheck: { type: "number", title: "Screen jump check (ms)", description: "How long after a jump to check the new share is still up, and start it again if Discord ended it. 0 turns the check off.", default: 1500 },
     screenOrder: { type: "text", title: "Screen order", description: "auto, or four screen numbers from Discord's list for slots 1 to 4 (left, main, right, top), like 2,1,3,4.", default: "auto" },
-    verbose: { type: "switch", title: "Log every press", description: "Write each key press and its result to the Sunbird console.", default: false },
+    verbose: { type: "switch", title: "Log every press", description: "Write each key press and its result to the HaloCord console.", default: false },
     status: { type: "notice", title: "Status", description: "Starts with Discord. The Stream Deck plugin must be running." },
   });
 
@@ -382,7 +382,7 @@
     return op4Sent !== seen;
   }
 
-  const NO_FAKE_STREAM = "Phoenix gives plugins no way to announce a stream without really sharing a screen";
+  const NO_FAKE_STREAM = "HaloCord gives plugins no way to announce a stream without really sharing a screen";
   support["fake-stream"] = NO_FAKE_STREAM;
 
   async function setFake(kind, on) {
@@ -430,7 +430,7 @@
       // screen. When the source cannot be set, a screen key shares nothing:
       // showing a call the wrong monitor is worse than a key that fails.
       if (id != null && !(await trySetStreamSource(source)) && slot) {
-        return { ok: false, error: "this Sunbird build cannot choose a screen, so nothing was shared" };
+        return { ok: false, error: "this HaloCord build cannot choose a screen, so nothing was shared" };
       }
       const done = await attempt(routeKey, [
         ["start_stream", {}],
