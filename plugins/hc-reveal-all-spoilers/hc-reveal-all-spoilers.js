@@ -1,5 +1,5 @@
 // @description Reveal spoilers from the message menu, with an optional double-click shortcut and automatic reveal. Only this device changes.
-// @version 0.3.0
+// @version 0.3.1
 // @author DavidHiFi
 // @permissions gateway messages discord
 
@@ -62,13 +62,20 @@
     return copy;
   }
 
-  /// The message with its spoilers uncovered, or nothing when it had none.
-  function uncover(message) {
+  /// Send only changed fields so a stale cached message cannot overwrite other fields.
+  function revealPatch(message) {
     if (!hasSpoiler(message)) return undefined;
-    const copy = { ...message };
-    if (typeof copy.content === "string") copy.content = copy.content.replace(SPOILER_TEXT, "$1");
-    if (settings.attachments && Array.isArray(copy.attachments)) copy.attachments = copy.attachments.map(uncoverAttachment);
-    return copy;
+    const patch = { id: message.id, channel_id: message.channel_id };
+    if (hasSpoilerText(message.content)) patch.content = message.content.replace(SPOILER_TEXT, "$1");
+    if (settings.attachments && Array.isArray(message.attachments) && message.attachments.some(isSpoilerAttachment)) {
+      patch.attachments = message.attachments.map(uncoverAttachment);
+    }
+    return patch;
+  }
+
+  function uncover(message) {
+    const patch = revealPatch(message);
+    return patch && { ...message, ...patch };
   }
 
   /// How many of a chat's newest messages the whole-chat row goes through.
@@ -78,7 +85,7 @@
   let removeDoubleClick = null;
 
   function revealMessage(message) {
-    const shown = uncover(message);
+    const shown = revealPatch(message);
     if (shown && !phoenix.messages.updateLocal(shown)) {
       phoenix.ui.toast("Reveal All Spoilers: this Discord build cannot redraw messages");
     }
@@ -114,14 +121,27 @@
       return;
     }
     let shown = 0;
+    let failed = 0;
     for (const row of rows || []) {
       let message;
       try {
-        message = uncover(JSON.parse(row.v));
+        const cached = JSON.parse(row.v);
+        if (cached?.channel_id !== channelId || typeof cached.id !== "string") continue;
+        message = revealPatch(cached);
       } catch {
         continue;
       }
-      if (message && phoenix.messages.updateLocal(message)) shown++;
+      if (!message) continue;
+      if (phoenix.messages.updateLocal(message)) shown++;
+      else failed++;
+    }
+    if (failed && !shown) {
+      phoenix.ui.toast("Reveal All Spoilers: this Discord build cannot redraw messages");
+      return;
+    }
+    if (failed) {
+      phoenix.ui.toast(`Revealed spoilers in ${shown} messages. Could not redraw ${failed}.`);
+      return;
     }
     phoenix.ui.toast(shown ? `Revealed spoilers in ${shown} message${shown === 1 ? "" : "s"}` : "Reveal All Spoilers: no spoilers found in this chat");
   }
@@ -145,8 +165,8 @@
   });
 
   /// Older messages are uncovered as Discord loads them.
-  phoenix.discord.onResponse({ method: "GET", pathSuffix: "/messages" }, (res) => {
-    if (!settings.revealNew) return undefined;
+  phoenix.discord.onResponse({ method: "GET", pathPrefix: "/channels/", pathSuffix: "/messages" }, (res) => {
+    if (!settings.revealNew || res.status !== 200 || !/^\/channels\/\d+\/messages(?:\?|$)/.test(res.path)) return undefined;
     const list = res.json();
     if (!Array.isArray(list) || !list.some(hasSpoiler)) return undefined;
     return { body: JSON.stringify(list.map((message) => uncover(message) || message)) };
