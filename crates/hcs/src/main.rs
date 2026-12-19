@@ -1,4 +1,4 @@
-//! `cargo hcs <command>`: builds, packs and installs the HaloCord-Sunbird plugins.
+//! `cargo hcs <command>`: builds, packs and installs the HaloCord plugins.
 //!
 //! - `build [--dev] [plugin...]` packs every plugin (or the named ones) into `dist/`.
 //! - `install [plugin...]` hot-loads them through Sunbird's debug shell when it runs,

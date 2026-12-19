@@ -1,4 +1,4 @@
-# Contributing to HaloCord-Sunbird
+# Contributing to HaloCord
 
 Thanks for helping. Bug reports, ideas for plugins to bring across, and pull requests are all welcome.
 
@@ -47,7 +47,7 @@ Pull requests merge as a real merge commit once every check passes, and the bran
 
 ## Reporting a bug
 
-[Open an issue](https://github.com/DavidHiFi/HaloCord-Sunbird/issues/new) with what you did, what you expected, your Sunbird and Discord Phoenix versions, the plugin's lines from the Runtime Console or a screenshot, and Phoenix's log (`discord-desktop.log` in `%LOCALAPPDATA%\DiscordPhoenix\logs`) if it crashed.
+[Open an issue](https://github.com/DavidHiFi/HaloCord-Discord-Phoenix/issues/new) with what you did, what you expected, your Sunbird and Discord Phoenix versions, the plugin's lines from the Runtime Console or a screenshot, and Phoenix's log (`discord-desktop.log` in `%LOCALAPPDATA%\DiscordPhoenix\logs`) if it crashed.
 
 Never attach anything that holds your Discord token: request headers, cookies, Sunbird's `debug-shell-token` or Discord's local storage. If a token ever lands in an issue, change your Discord password at once.
 
@@ -57,4 +57,4 @@ Open an issue that says what you want and why. Name and link any HaloCord, Venco
 
 ## License
 
-HaloCord-Sunbird is released under the [EUPL-1.2](LICENSE), the same license as Sunbird. By contributing, you agree that your work is released under it too. Be kind and assume good intent.
+HaloCord is released under the [EUPL-1.2](LICENSE), the same license as Sunbird. By contributing, you agree that your work is released under it too. Be kind and assume good intent.

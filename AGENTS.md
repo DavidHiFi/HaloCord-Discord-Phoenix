@@ -4,7 +4,7 @@ Rules for coding agents working in this repo. Read all of it before you change a
 
 ## What this project is
 
-HaloCord-Sunbird is a plugin repository for [Sunbird](https://github.com/sunbird-tools/sunbird), the mod for Discord Phoenix, Discord's own native desktop client written in Rust with the GPUI toolkit. It holds every HaloCord plugin Sunbird lacks, and enhanced versions of the ones it has, and DavidHiFi is the main author. There are no releases: Sunbird reads the repository from an index on the `catalog` branch, added once with + Repository in its Plugin Catalog. [VISION.md](VISION.md) is the short version.
+HaloCord is a plugin repository for [Sunbird](https://github.com/sunbird-tools/sunbird), the mod for Discord Phoenix, Discord's own native desktop client written in Rust with the GPUI toolkit. It holds every HaloCord plugin Sunbird lacks, and enhanced versions of the ones it has, and DavidHiFi is the main author. There are no releases: Sunbird reads the repository from an index on the `catalog` branch, added once with + Repository in its Plugin Catalog. [VISION.md](VISION.md) is the short version.
 
 Phoenix is not Electron: there is no web page, no React and no CSS, so nothing from the old HaloCord copies over as it was. Every plugin is rewritten against Sunbird's plugin interface.
 
@@ -222,7 +222,7 @@ Sunbird's catalog reads the plugins from this repository's `catalog` branch, whi
 
 - `catalog` holds build output only: every packed plugin and `index.json`, nothing from the source tree.
 - `index.json` is a JSON array, one entry per plugin: `name`, `title` (the human name from the blurb), `description`, `source` and `developer` (from `[package.metadata.hcs]`), `platform` (left out when the plugin runs everywhere), `format` (`wasm`), `url` (relative to the index) and `sha256`. `cargo hcs index` writes it and fails when a plugin has no source or developer. Sunbird's `crates/runtime/src/repos.rs` reads it.
-- An address of `owner/repo` in Sunbird means that GitHub repo's latest release `external.json`. This repo never uses that form; its link is the full `https://raw.githubusercontent.com/DavidHiFi/HaloCord-Sunbird/catalog/index.json`.
+- An address of `owner/repo` in Sunbird means that GitHub repo's latest release `external.json`. This repo never uses that form; its link is the full `https://raw.githubusercontent.com/DavidHiFi/HaloCord-Discord-Phoenix/catalog/index.json`.
 - Users add that link once with + Repository in Sunbird's Plugin Catalog, and every plugin and update comes from it.
 - The weekly `Catalog health` workflow rebuilds against the newest commit of [DavidHiFi/sunbird](https://github.com/DavidHiFi/sunbird) and opens an issue when a plugin fails to build or the published index no longer matches the source.
 

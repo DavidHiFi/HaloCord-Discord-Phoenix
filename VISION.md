@@ -1,6 +1,6 @@
-# What HaloCord-Sunbird is
+# What HaloCord is
 
-HaloCord-Sunbird is a plugin repository for [Sunbird](https://github.com/sunbird-tools/sunbird), the mod for Discord's native desktop client. It is not a Discord client of its own.
+HaloCord develops plugins for Discord’s native Phoenix desktop client. This repository publishes the plugins through the [Sunbird](https://github.com/sunbird-tools/sunbird) interface.
 
 - It holds every HaloCord plugin Sunbird lacks, ported to Sunbird's plugin interface.
 - It holds enhanced versions of Sunbird's own plugins where HaloCord's did more.

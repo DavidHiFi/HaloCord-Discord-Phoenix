@@ -1,4 +1,4 @@
-//! What HaloCord-Sunbird plugins compute, apart from the Sunbird calls, so
+//! What HaloCord plugins compute, apart from the Sunbird calls, so
 //! `cargo test` checks it on the host. Each plugin crate depends on this one.
 
 pub mod json;

@@ -48,7 +48,7 @@ const manifest = {
   Description: 'Mute, deafen, camera, screen share with one key per screen, push to talk, leave, and the fake voice switches for Discord Phoenix with Sunbird. Needs the hc-deck plugin in Sunbird.',
   Version: VERSION,
   Icon: 'imgs/plugin',
-  URL: 'https://github.com/DavidHiFi/HaloCord-Sunbird',
+  URL: 'https://github.com/DavidHiFi/HaloCord-Discord-Phoenix',
   CodePath: 'code/plugin.js',
   PropertyInspectorPath: 'pi/settings.html',
   Nodejs: { Version: '24', Debug: 'disabled' },

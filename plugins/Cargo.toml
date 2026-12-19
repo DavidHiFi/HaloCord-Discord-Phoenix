@@ -1,4 +1,4 @@
-# HaloCord-Sunbird plugins, each built for wasm and packed by Sunbird's plugin-pack.
+# HaloCord plugins, each built for wasm and packed by Sunbird's plugin-pack.
 # Build them with `cargo hcs build` from the repo root.
 [workspace]
 # Every hc-* folder is a plugin, so a new plugin needs no line here and pull
