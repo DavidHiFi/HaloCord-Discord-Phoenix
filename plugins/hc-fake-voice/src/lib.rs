@@ -91,7 +91,7 @@ struct Options {
    deaf_button:  bool,
    #[setting(key = "fakesButton", title = "Fakes button", description = "One button by your name that lists every fake, for switching them during a call", default = false)]
    fakes_button: bool,
-   #[setting(key = "callSigns", title = "Signs in calls", description = "Also draw the fake signs as extra badges on your own row and tile. Discord itself shows your real state there", default = false)]
+   #[setting(key = "callSigns", title = "Signs in calls", description = "Draw the fake muted, deafened, camera and sharing icons on your own voice row and call tile", default = true)]
    signs:        bool,
    #[setting(key = "cameraButton", title = "Camera button", description = "A fake camera switch by your name at the bottom left", default = false)]
    video_button: bool,
@@ -275,12 +275,13 @@ impl State {
 
    fn look(&self, part: Part) -> Component {
       let on = self.on(part);
+      let is_audio = matches!(part, Part::Mute | Part::Deaf);
       Component::Button(Button {
          label:    format!("Fake {}: {}", part.word(), if on { "on" } else { "off" }),
          icon:     Some(part.icon()),
-         // On, mute and deafen look like Discord's own muted mic and deafened headset beside them.
-         style:    if on && matches!(part, Part::Mute | Part::Deaf) { ButtonStyle::Danger } else { ButtonStyle::Icon },
-         active:   on,
+         // On, mute and deafen show a clean danger icon without a glowing accent fill.
+         style:    if on && is_audio { ButtonStyle::Danger } else { ButtonStyle::Icon },
+         active:   on && !is_audio,
          disabled: false,
       })
    }
