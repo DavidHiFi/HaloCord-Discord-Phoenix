@@ -1,6 +1,6 @@
 [package]
 name              = "hc-quest-completer"
-version           = "0.5.3"
+version           = "0.6.1"
 edition.workspace = true
 license.workspace = true
 publish.workspace = true
@@ -9,11 +9,10 @@ publish.workspace = true
 crate-type = ["cdylib"]
 
 [dependencies]
-hcs-logic   = { workspace = true }
 sunbird-sdk = { workspace = true }
 
 [package.metadata.hcs]
 section   = "Account tools"
-blurb     = '''**Quest Completer:** Check quest requirements and progress, and open Discord to accept quests or claim rewards. Off at first.'''
-source    = "HaloCord"
+blurb     = '''**Quest Completer:** Automatically accepts and finishes Discord quests from its button under Home and plays a sound when each is ready. Off at first.'''
+source    = "TestCord"
 developer = "DavidHiFi"
