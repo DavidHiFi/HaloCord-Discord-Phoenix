@@ -544,10 +544,10 @@ async fn settle_stream(call: Option<Call>, real: bool) {
          Step::Nothing => return,
          Step::Forget => None,
          Step::End(call) => {
-            if let Some(me) = current_user() {
-               if ask("end_announced_stream", call.end_stream_args(me)).await {
-                  resend().await;
-               }
+            if let Some(me) = current_user()
+               && ask("end_announced_stream", call.end_stream_args(me)).await
+            {
+               resend().await;
             }
             None
          },
