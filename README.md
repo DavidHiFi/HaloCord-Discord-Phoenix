@@ -1,11 +1,11 @@
 <div align="center">
 
-<img src="docs/images/preview.png" alt="The Quests plugin showing tasks, deadlines and rewards in Discord" width="840">
-<br><sub>Quests in the development build. Features in the published catalogue may differ.</sub>
+<img src="docs/images/preview.png" alt="HaloCord Setup installing HaloCord for Discord Phoenix" width="840">
+<br><sub>HaloCord runs on Discord Phoenix and installs for your Windows account, with no admin rights.</sub>
 
-# HaloCord plugins for Discord Phoenix
+# HaloCord for Discord Phoenix
 
-**Install and update individual plugins from the HaloCord catalogue.**
+**Install HaloCord, then add plugins from the HaloCord catalogue.**
 
 <h6>
   <a href="#install">Install</a>
@@ -27,25 +27,40 @@
 
 <br><br>
 
-<p><a href="https://github.com/DavidHiFi/HaloCordPhoenix#install">Windows install status</a> · <a href="CHANGELOG.md">Plugin changes</a></p>
+<p><a href="https://github.com/DavidHiFi/HaloCordPhoenix/releases">Windows releases</a> · <a href="CHANGELOG.md">Plugin changes</a></p>
 
-<a href="#install"><img src="https://img.shields.io/badge/install-add%20the%20repository-a6e3a1?style=for-the-badge&colorA=313244&logo=github&logoColor=cdd6f4" alt="Install: add the repository" height="40"></a>
+<a href="https://github.com/DavidHiFi/HaloCordPhoenix/releases/latest"><img src="https://img.shields.io/badge/download-HaloCord-a6e3a1?style=for-the-badge&colorA=313244&logo=windows&logoColor=cdd6f4" alt="Download HaloCord" height="40"></a>
+<a href="#plugins"><img src="https://img.shields.io/badge/plugins-add%20the%20repository-b4befe?style=for-the-badge&colorA=313244&logo=github&logoColor=cdd6f4" alt="Add the plugin repository" height="40"></a>
 <a href="https://discord.gg/PETWgTfS9x"><img src="https://img.shields.io/badge/join%20the%20discord-HaloCord-b4befe?style=for-the-badge&colorA=313244&logo=discord&logoColor=cdd6f4" alt="Join the Discord server" height="40"></a>
 
 </div>
 
 ## Install
 
-These are plugins for people already running HaloCord. They do not install Discord. New Windows installations are being checked after reports of startup failures.
+HaloCord adds plugins, themes and voice controls to Discord Phoenix on Windows 10 or 11 (64-bit). It installs with its own Setup, for your Windows account only, with no admin rights and no separate mod. Sunbird is not needed.
 
-1. In HaloCord Phoenix, open **User Settings > HaloCord Settings > Plugins**, then the **Plugin Catalog** tab.
+1. Download **HaloCordPhoenix-Setup.exe** from the [latest HaloCord release](https://github.com/DavidHiFi/HaloCordPhoenix/releases/latest).
+2. Run it and choose **Install**. Setup checks for a supported Discord Phoenix build. When one is missing, it downloads the official Discord app (about 230 MB) into a separate folder and checks it. Your regular Discord stays in place.
+3. Open **HaloCord** from Start. Your original Discord shortcut still opens regular Discord. Discord decides which accounts can use Phoenix; installing does not grant access.
+
+Open Setup again for **Repair** or **Uninstall**. Repair installs the version that copy of Setup carries, so check its version first. Uninstall removes HaloCord's app files and shortcuts and keeps Discord, your login, your settings and your personal plugins. Run Setup again to reinstall.
+
+**HaloCord Updates** in Start switches between **Stable**, **Nightly** and **Developer** builds. Inside HaloCord, an update prompt can install the update, remind you later or skip that version, then restart now or later. Choose later if you are in a call.
+
+<img src="docs/images/halocord-setup.png" alt="HaloCord Setup with Close, Check updates and Install" width="520">
+
+### Plugins
+
+Plugins come from the catalogue inside HaloCord, not from Setup.
+
+1. In HaloCord, open **User Settings > HaloCord Settings > Plugins**, then the **Plugin Catalog** tab.
 2. Press **+ Repository** and paste this link:
 
    ```
    https://raw.githubusercontent.com/DavidHiFi/HaloCord-Discord-Phoenix/catalog/index.json
    ```
 
-3. Install any plugin from the catalog and turn it on in HaloCord Settings.
+3. Install any plugin from the catalogue and turn it on in HaloCord Settings.
 
 ## Updates
 
