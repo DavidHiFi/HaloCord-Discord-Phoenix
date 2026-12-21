@@ -120,203 +120,203 @@ dependencies = [
 name = "hc-abbreviation"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-accroche"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-ai-translate"
 version = "0.1.2"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-all-connections-enabled"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-animalese"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-anti-antilog"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-anti-filter"
 version = "0.1.4"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-anti-group"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-anti-ping"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-anti-rickroll"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-anti-snitch"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-antilog-premium"
 version = "0.1.2"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-at-someone"
 version = "0.1.2"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-audiobookshelf-rpc"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-audit-log-channel"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-auto-deco"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-auto-jump-to-mention"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-auto-jump-to-message"
 version = "0.1.1"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-auto-message-repeater"
 version = "0.1.2"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-auto-mute"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-auto-reply"
 version = "0.1.2"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-auto-responder"
 version = "0.1.2"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-auto-theme-switcher"
 version = "0.2.1"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-auto-vaporwave"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-avatar-grabber"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-better-ban-reasons"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-better-bios"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-better-blocked-users"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-better-formatting"
 version = "0.2.2"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
@@ -324,259 +324,259 @@ name = "hc-better-forwards"
 version = "0.1.0"
 dependencies = [
  "hcs-logic",
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-better-gif-alt-text"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-better-gif-picker"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-better-invites"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-better-mutual-servers"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-better-plus-reacts"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-better-poll-details"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-better-time-mention"
 version = "0.1.2"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-better-user-tools"
 version = "0.1.1"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-block-krisp"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-bookmarks"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-boost-counts"
 version = "0.1.1"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-break-reminder"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-bring-them-along"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-bulk-friend-remove"
 version = "0.1.2"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-bypass-pin-prompt"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-bypass-status"
 version = "0.1.2"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-calendar"
 version = "0.1.3"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-camera-sounds"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-cancel-friend-request"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-channel-badges"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-channel-gallery"
 version = "0.1.2"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-character-counter"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-chat-buttons-plus"
 version = "0.1.1"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-chat-gpt"
 version = "0.1.1"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-chatgpt-writing"
 version = "0.1.2"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-chinese-whispers"
 version = "0.1.1"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-clean-channel-name"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-clear-my-server-mute"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-click-to-unmute"
 version = "0.1.1"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-client-side-badges"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-client-side-block"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-close-all-dms"
 version = "0.2.2"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-compose-mode"
 version = "0.1.2"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-content-warning"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-copy-emoji-markdown"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-copy-file-contents"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
@@ -584,21 +584,21 @@ name = "hc-copy-media-link"
 version = "0.1.0"
 dependencies = [
  "hcs-logic",
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-copy-profile-colors"
 version = "0.1.1"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-copy-server"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
@@ -606,7 +606,7 @@ name = "hc-copy-status-urls"
 version = "0.1.0"
 dependencies = [
  "hcs-logic",
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
@@ -614,7 +614,7 @@ name = "hc-copy-sticker-link"
 version = "0.1.0"
 dependencies = [
  "hcs-logic",
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
@@ -622,7 +622,7 @@ name = "hc-copy-user-mention"
 version = "0.1.0"
 dependencies = [
  "hcs-logic",
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
@@ -630,7 +630,7 @@ name = "hc-copy-user-url"
 version = "0.1.0"
 dependencies = [
  "hcs-logic",
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
@@ -638,28 +638,28 @@ name = "hc-custom-app-icons"
 version = "0.1.0"
 dependencies = [
  "hcs-logic",
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-custom-commands"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-custom-folder-icons"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-custom-idle"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
@@ -667,14 +667,14 @@ name = "hc-custom-profile"
 version = "0.1.0"
 dependencies = [
  "hcs-logic",
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-custom-reaction-buttons"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
@@ -682,77 +682,77 @@ name = "hc-custom-send-warnings"
 version = "0.1.0"
 dependencies = [
  "hcs-logic",
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-custom-status-timeouts"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-custom-timestamps"
 version = "0.1.2"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-custom-user-colors"
 version = "0.1.2"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-dead-members"
 version = "0.1.2"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-decibel-limiter"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-declutter"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-decode-base64"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-define"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-detect-block"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-disable-cameras"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
@@ -760,35 +760,35 @@ name = "hc-disconnect-user"
 version = "0.1.0"
 dependencies = [
  "hcs-logic",
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-download-all-attachments"
 version = "0.1.1"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-draft-navigator"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-duplicate-category"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-edit-channels"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
@@ -796,28 +796,28 @@ name = "hc-edit-users"
 version = "0.1.0"
 dependencies = [
  "hcs-logic",
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-embed-builder"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-encrypted-message"
 version = "0.1.2"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-equitweaks"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
@@ -825,14 +825,14 @@ name = "hc-event-logs"
 version = "0.1.0"
 dependencies = [
  "hcs-logic",
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-event-pinner"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
@@ -840,35 +840,35 @@ name = "hc-exit-sounds"
 version = "0.1.0"
 dependencies = [
  "hcs-logic",
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-export-dm"
 version = "0.1.2"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-export-messages"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-expression-manager"
 version = "0.1.1"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-fake-connections"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
@@ -876,84 +876,84 @@ name = "hc-fake-dms"
 version = "0.1.0"
 dependencies = [
  "hcs-logic",
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-fake-perm"
 version = "0.2.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-fake-url"
 version = "0.2.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-fake-voice"
 version = "0.4.3"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-fast-delete-channels"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-fast-pfp"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-fast-ping"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-femboy-command"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-file-preview"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-first-message-guard"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-fix-codeblock-gap"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-flood-panel"
 version = "0.1.2"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
@@ -961,70 +961,70 @@ name = "hc-follow-me"
 version = "0.1.0"
 dependencies = [
  "hcs-logic",
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-force-mono"
 version = "0.1.1"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-force-owner-crown"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-force-role-color"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-forward-meta"
 version = "0.1.1"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-freaky"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-freeze-presence"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-friend-invites"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-friend-joins-note"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-friend-pruner"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
@@ -1032,49 +1032,49 @@ name = "hc-friends-in-voice"
 version = "0.1.0"
 dependencies = [
  "hcs-logic",
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-friendship-ranks"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-gateway-logger"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-gensokyo-radio-rpc"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-ghost-typing"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-ghosted"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-gif-collections"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
@@ -1082,147 +1082,147 @@ name = "hc-gif-transfer"
 version = "0.2.0"
 dependencies = [
  "hcs-logic",
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-github-repos"
 version = "0.1.1"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-good-person"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-google-that"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-gpu-binder"
 version = "0.1.1"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-grammar"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-grammar-fix"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-guild-picker-dumper"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-halo-account-panel-server-profile"
 version = "0.1.1"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-halo-add-attachments"
 version = "0.2.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-halo-app-pages"
 version = "0.1.1"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-halo-big-upload"
 version = "0.2.1"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-halo-bridge"
 version = "0.2.2"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-halo-call-prefs"
 version = "0.1.1"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-halo-calls"
 version = "0.1.1"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-halo-clips"
 version = "0.1.1"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-halo-disguise"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-halo-engine"
 version = "0.2.1"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-halo-fake-dms"
 version = "0.1.4"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-halo-game-dnd"
 version = "0.2.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-halo-ghost-ping"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
@@ -1230,385 +1230,385 @@ name = "hc-halo-gif-maker"
 version = "0.1.2"
 dependencies = [
  "image",
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-halo-hidden-things"
 version = "0.1.1"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-halo-invite-defaults"
 version = "0.1.1"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-halo-more-user-tags"
 version = "0.3.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-halo-music-link"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-halo-music-panel"
 version = "0.1.1"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-halo-open-in-app"
 version = "0.1.1"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-halo-people-info"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-halo-pin-dms"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-halo-profile-badges"
 version = "0.1.1"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-halo-server-profiles-toolbox"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-halo-show-message-embeds"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-halo-staff-tag"
 version = "0.2.4"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-halo-stream"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-halo-stream-proof"
 version = "0.3.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-halo-streamer-live"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-halo-voice-guards"
 version = "0.1.1"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-hide-attachments"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-hide-messages"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-hide-sidebar-tabs"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-hide-soap"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-hop-on"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-husk"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-i-love-spam"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-i-remember-you"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-icon-export"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-id-translater"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-idle-auto-restart"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-idle-page"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-image-filename"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-implicit-relationships"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-in-role"
 version = "0.3.1"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-ingtoninator"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-invisible-chat"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-invite-size-filter"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-jellyfin-rpc"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-js-text-replace"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-jump-to-start"
 version = "0.1.1"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-jumpscare"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-keyboard-sounds"
 version = "0.1.1"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-kfo-cleanup-suite"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-last-online"
 version = "0.1.2"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-lastfm-rich-presence"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-leash"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-leave-all-groups"
 version = "0.3.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-leave-all-servers"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-leave-when-they-join"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-leet-text"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-local-message-edit"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-long-msg-txt"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-lyrics-status"
 version = "0.1.1"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-markdown-tables"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-media-status"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-message-burst"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-message-cleaner"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
@@ -1616,84 +1616,84 @@ name = "hc-message-click-actions"
 version = "0.2.0"
 dependencies = [
  "hcs-logic",
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-message-colors"
 version = "0.1.3"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-message-fetch-timer"
 version = "0.2.1"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-message-link-embeds"
 version = "0.1.1"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-message-notifier"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-message-reminders"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-message-statistics"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-message-tags"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-metadata-scanner"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-mic-spam-guard"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-mimic-troll"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-mini-games"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
@@ -1701,189 +1701,189 @@ name = "hc-mocha-look"
 version = "0.6.0"
 dependencies = [
  "hcs-logic",
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-mod-alert"
 version = "0.3.1"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-modes"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-more-commands"
 version = "0.2.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-more-react"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-moyai"
 version = "0.2.1"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-mute-alert"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-mute-all-servers"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-mute-unmute-servers"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-mute-when-server-muted"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-mutual-group-dms"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-mutual-server-members"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-native-translate"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-navidrome-rpc"
 version = "0.2.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-new-user-indicator"
 version = "0.2.1"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-no-bullet-points"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-no-edited-timestamp"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-no-masked-url-paste"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-no-mosaic"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-no-unblock-to-jump"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-normalize-links"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-notify-user-changes"
 version = "0.2.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-nsfw-gate-bypass"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-nyaaa"
 version = "0.2.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-one-ping-per-dm"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-op-sec"
 version = "0.3.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-open-in-mpv"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
@@ -1891,28 +1891,28 @@ name = "hc-panel-clock"
 version = "0.1.0"
 dependencies = [
  "hcs-logic",
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-panel-layout"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-pause-invites-forever"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-personify"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
@@ -1920,98 +1920,98 @@ name = "hc-petpet"
 version = "0.1.0"
 dependencies = [
  "image",
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-pin-icon"
 version = "0.1.1"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-pin-to-voice"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-ping-notifications"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-plain-folder-icon"
 version = "0.1.2"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-polish-wording"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-poll-maker"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-profanity-filter"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-profile-copy-button"
 version = "0.2.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-profile-media"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-profile-sets"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-punishment-commands"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-purge-dms"
 version = "0.1.1"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-purge-messages"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
@@ -2019,7 +2019,7 @@ name = "hc-questify"
 version = "0.1.0"
 dependencies = [
  "hcs-logic",
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
@@ -2027,77 +2027,77 @@ name = "hc-quick-mention"
 version = "0.1.0"
 dependencies = [
  "hcs-logic",
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-quick-msg"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-quick-reply"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-quick-theme-switcher"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-quiet-hours"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-reaction-logger"
 version = "0.1.1"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-reaction-tracker"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-realtime-timestamps"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-recent-channel-switcher"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-recent-dm-switcher"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-relationship-indicators"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
@@ -2105,147 +2105,147 @@ name = "hc-relationship-notifier"
 version = "0.1.0"
 dependencies = [
  "hcs-logic",
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-repeat-messages"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-replace-google-search"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-reply-ping-control"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-reply-timestamp"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-restart-button"
 version = "0.1.1"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-rich-magnet-links"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-roblox-filter"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-role-color-everywhere"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-role-duplication"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-roles-nahuy"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-rpc-editor"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-save-favorite-gifs"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-scheduled-messages"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-search-utility"
 version = "0.1.1"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-sed-enhanced"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-self-destruct"
 version = "0.2.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-send-timestamps"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-sent-from-my-uname"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-server-backup"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-server-diff"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
@@ -2253,56 +2253,56 @@ name = "hc-server-info"
 version = "0.1.0"
 dependencies = [
  "hcs-logic",
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-server-pinner"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-server-pruner"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-server-search"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-seven-tv-emotes"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-share-vc-ban"
 version = "0.2.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-ship-calc"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-show-connections"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
@@ -2310,84 +2310,84 @@ name = "hc-show-song-name"
 version = "0.1.0"
 dependencies = [
  "hcs-logic",
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-show-timeout-duration"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-shy-typing"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-signature"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-silence-users"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-silent-call"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-silent-edit"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-silent-typing"
 version = "0.2.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-silly-kitten"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-slowmode-queue"
 version = "0.1.1"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-small-caps"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-song-link"
 version = "0.2.1"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
@@ -2395,91 +2395,91 @@ name = "hc-song-spotlight"
 version = "0.1.2"
 dependencies = [
  "hcs-logic",
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-sort-reactions"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-sound-triggers"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-soundcloud-rpc"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-space-out"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-split-large-messages"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-spoof-system-messages"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-spotify-activity-toggle"
 version = "0.1.2"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-spotify-controls"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-spotify-share-commands"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-starify"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-statsfm-rpc"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-status-command"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
@@ -2487,7 +2487,7 @@ name = "hc-status-presets"
 version = "0.1.0"
 dependencies = [
  "hcs-logic",
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
@@ -2495,28 +2495,28 @@ name = "hc-status-while-active"
 version = "0.1.0"
 dependencies = [
  "hcs-logic",
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-steam-status-sync"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-stereo-guard"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-stereo-loader"
 version = "0.2.1"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
@@ -2525,77 +2525,77 @@ version = "0.1.0"
 dependencies = [
  "hcs-logic",
  "jiff",
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-summarize-ai"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-super-reaction-tweaks"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-surface-translate"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-talk-in-reverse"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-temp-mail"
 version = "0.1.1"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-testcord-ai"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-testfetch"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-text-commands"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-time-alog"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-time-delete"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
@@ -2604,14 +2604,14 @@ version = "0.1.2"
 dependencies = [
  "hcs-logic",
  "jiff",
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-toast-notifications"
 version = "0.2.1"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
@@ -2619,28 +2619,28 @@ name = "hc-toggle-video-bind"
 version = "0.1.1"
 dependencies = [
  "hcs-logic",
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-tone-indicators"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-toolbox"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-top-bar"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
@@ -2648,21 +2648,21 @@ name = "hc-translate-plus"
 version = "0.1.0"
 dependencies = [
  "hcs-logic",
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-translate-premium"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-trigger-warning"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
@@ -2670,21 +2670,21 @@ name = "hc-trivia-ai"
 version = "0.1.0"
 dependencies = [
  "hcs-logic",
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-tsundere-talk"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-typing-friends"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
@@ -2692,133 +2692,133 @@ name = "hc-unindent"
 version = "0.1.0"
 dependencies = [
  "hcs-logic",
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-unit-converter"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-universal-mention"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-universal-volume"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-unread-count-badge"
 version = "0.1.1"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-user-flags"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-user-messages-pronouns"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-user-notes"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-usrbg"
 version = "0.2.1"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-v-analyzer"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-valid-reply"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-vaporwave-text"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-vc-narrator"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-vc-owner-detector"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-versions"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-vibe-check"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-view-icons"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-view-raw-variant"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-voice-blacklist"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
@@ -2826,14 +2826,14 @@ name = "hc-voice-channel-log"
 version = "0.1.3"
 dependencies = [
  "hcs-logic",
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-voice-channel-search"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
@@ -2841,21 +2841,21 @@ name = "hc-voice-chat-utilities"
 version = "0.1.0"
 dependencies = [
  "hcs-logic",
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-voice-count"
 version = "0.1.1"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-voice-download"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
@@ -2863,28 +2863,28 @@ name = "hc-voice-join-messages"
 version = "0.1.0"
 dependencies = [
  "hcs-logic",
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-voice-punisher"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-voice-quality-readout"
 version = "0.1.1"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-voice-server-info"
 version = "0.1.2"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
@@ -2892,14 +2892,14 @@ name = "hc-voice-stats"
 version = "0.1.0"
 dependencies = [
  "hcs-logic",
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-voice-vu-meters"
 version = "0.4.2"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
@@ -2907,98 +2907,105 @@ name = "hc-wait-for-slot"
 version = "0.1.0"
 dependencies = [
  "hcs-logic",
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-wakatime"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-webcam-start-notifier"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-webhook-send"
 version = "0.1.2"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-wellbeing"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-who-reacted"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
+]
+
+[[package]]
+name = "hc-whos-watching"
+version = "0.2.0"
+dependencies = [
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=0bbc14502e4400951be19360f6e50b77537fe11a)",
 ]
 
 [[package]]
 name = "hc-wiki-lookup"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-word-bomb"
 version = "0.1.2"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-word-count"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-write-upper-case"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-xs-overlay"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-yaoi"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-yuri"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
 name = "hc-zero-width-sanitizer"
 version = "0.1.1"
 dependencies = [
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
@@ -3006,7 +3013,7 @@ name = "hc-zip-preview"
 version = "0.1.2"
 dependencies = [
  "miniz_oxide 0.8.9",
- "sunbird-sdk",
+ "sunbird-sdk 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
 ]
 
 [[package]]
@@ -3322,11 +3329,33 @@ checksum = "3a219298ac11a56ea9a6d2120044824d6f01aeb034955e7af7bc16858527deea"
 [[package]]
 name = "sunbird-sdk"
 version = "0.8.1"
-source = "git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48#801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48"
+source = "git+https://github.com/DavidHiFi/sunbird?rev=0bbc14502e4400951be19360f6e50b77537fe11a#0bbc14502e4400951be19360f6e50b77537fe11a"
 dependencies = [
- "sunbird-sdk-macros",
+ "sunbird-sdk-macros 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=0bbc14502e4400951be19360f6e50b77537fe11a)",
  "talc",
  "wit-bindgen",
+]
+
+[[package]]
+name = "sunbird-sdk"
+version = "0.8.1"
+source = "git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48#801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48"
+dependencies = [
+ "sunbird-sdk-macros 0.8.1 (git+https://github.com/DavidHiFi/sunbird?rev=801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48)",
+ "talc",
+ "wit-bindgen",
+]
+
+[[package]]
+name = "sunbird-sdk-macros"
+version = "0.8.1"
+source = "git+https://github.com/DavidHiFi/sunbird?rev=0bbc14502e4400951be19360f6e50b77537fe11a#0bbc14502e4400951be19360f6e50b77537fe11a"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "serde",
+ "serde_json",
+ "syn 3.0.10",
 ]
 
 [[package]]
