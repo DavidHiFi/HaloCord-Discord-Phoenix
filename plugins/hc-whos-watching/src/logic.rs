@@ -89,27 +89,6 @@ impl Watchers {
    }
 }
 
-/// `names` joined for one line, naming at most `most` and counting the rest.
-#[must_use]
-pub fn names_line(names: &[String], most: usize) -> String {
-   let most = most.max(1);
-   if names.len() <= most {
-      return names.join(", ");
-   }
-   let rest = names.len() - most;
-   format!("{} and {rest} more", names[..most].join(", "))
-}
-
-/// The panel's title and subtitle while the user streams.
-#[must_use]
-pub fn panel(names: &[String], most: usize) -> (String, String) {
-   match names.len() {
-      0 => ("Nobody is watching your stream".to_owned(), "Waiting for viewers".to_owned()),
-      1 => ("1 person is watching your stream".to_owned(), names_line(names, most)),
-      count => (format!("{count} people are watching your stream"), names_line(names, most)),
-   }
-}
-
 /// What `/watching` answers.
 #[must_use]
 pub fn reply(streaming: bool, names: &[String]) -> String {
@@ -229,22 +208,6 @@ mod tests {
       assert!(watchers.end("guild:3:10:7"));
       assert!(!watchers.streaming());
       assert!(watchers.viewers().is_empty());
-   }
-
-   #[test]
-   fn lines() {
-      assert_eq!(names_line(&names(&["A"]), 3), "A");
-      assert_eq!(names_line(&names(&["A", "B", "C"]), 3), "A, B, C");
-      assert_eq!(names_line(&names(&["A", "B", "C", "D"]), 2), "A, B and 2 more");
-      assert_eq!(names_line(&names(&["A", "B"]), 0), "A and 1 more");
-   }
-
-   #[test]
-   fn panels() {
-      assert_eq!(panel(&[], 3).0, "Nobody is watching your stream");
-      let one = panel(&names(&["A"]), 3);
-      assert_eq!(one, ("1 person is watching your stream".to_owned(), "A".to_owned()));
-      assert_eq!(panel(&names(&["A", "B"]), 3).0, "2 people are watching your stream");
    }
 
    #[test]

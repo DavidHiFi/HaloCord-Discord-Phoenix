@@ -59,13 +59,6 @@ struct Options {
    )]
    faces:  bool,
    #[setting(
-      key = "maxShown",
-      title = "Names shown",
-      description = "How many viewers the panel names before it says how many more",
-      default = 3.0
-   )]
-   most:   f64,
-   #[setting(
       key = "joinNotice",
       title = "Tell me when someone starts watching",
       description = "Show a notice when someone opens your stream",
