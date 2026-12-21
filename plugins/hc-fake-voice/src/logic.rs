@@ -128,6 +128,43 @@ pub const fn signs(fake: Fake, real: Option<Real>) -> Signs {
    }
 }
 
+/// An icon on your own row and tile, in the order Discord draws them.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Sign {
+   Mic,
+   Headphones,
+   Camera,
+}
+
+/// The icons to draw for `signs`: Discord's muted and deafened icons, the same ones others see, and the camera.
+#[must_use]
+pub fn icons(signs: Signs) -> Vec<Sign> {
+   [(signs.mute, Sign::Mic), (signs.deaf, Sign::Headphones), (signs.video, Sign::Camera)]
+      .into_iter()
+      .filter(|(shown, _)| *shown)
+      .map(|(_, sign)| sign)
+      .collect()
+}
+
+/// The switch that makes Discord send one more voice update for a stream announcement to ride on.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Nudge {
+   Mute,
+   Deafen,
+}
+
+/// Flipped and flipped back at once, so it never opens a closed mic. None while you are really deafened, since either switch would undeafen you.
+#[must_use]
+pub const fn nudge(self_mute: bool, self_deaf: bool) -> Option<Nudge> {
+   if self_deaf {
+      None
+   } else if self_mute {
+      Some(Nudge::Deafen)
+   } else {
+      Some(Nudge::Mute)
+   }
+}
+
 /// The voice state a frame carries, for the log.
 #[must_use]
 pub fn sent(d: &str) -> String {
@@ -642,6 +679,31 @@ mod tests {
       let all = Fake { mute: true, video: true, ..Fake::default() };
       assert_eq!(signs(all, Some(open)), Signs { mute: true, video: true, ..Signs::default() });
       assert_eq!(signs(Fake::default(), Some(open)), Signs::default());
+   }
+
+   #[test]
+   fn own_icons_are_discords_mute_and_deafen() {
+      let open = Some(Real::default());
+      let mute = Fake { mute: true, ..Fake::default() };
+      assert_eq!(icons(signs(mute, open)), vec![Sign::Mic]);
+      let deaf = Fake { deaf: true, auto_mute: true, ..Fake::default() };
+      assert_eq!(icons(signs(deaf, open)), vec![Sign::Mic, Sign::Headphones]);
+      let both = Fake { mute: true, deaf: true, ..Fake::default() };
+      assert_eq!(icons(signs(both, open)), vec![Sign::Mic, Sign::Headphones]);
+      let muted = Some(Real { mute: true, ..Real::default() });
+      assert_eq!(icons(signs(both, muted)), vec![Sign::Headphones]);
+      let camera = Fake { video: true, ..Fake::default() };
+      assert_eq!(icons(signs(camera, open)), vec![Sign::Camera]);
+      assert!(icons(signs(Fake::default(), open)).is_empty());
+      assert!(icons(signs(both, None)).is_empty());
+   }
+
+   #[test]
+   fn the_stream_nudge_never_opens_the_mic_or_undeafens() {
+      assert_eq!(nudge(false, false), Some(Nudge::Mute));
+      assert_eq!(nudge(true, false), Some(Nudge::Deafen));
+      assert_eq!(nudge(true, true), None);
+      assert_eq!(nudge(false, true), None);
    }
 
    #[test]
