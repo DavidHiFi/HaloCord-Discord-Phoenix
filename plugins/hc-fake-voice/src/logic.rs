@@ -12,7 +12,7 @@ pub struct Fake {
    pub game:      bool,
    /// Fake deafen also shows you muted, the way a real deafen does.
    pub auto_mute: bool,
-   /// The mic is really muted while others see it unmuted.
+   /// Request a real mic mute while this switch is on.
    pub cut_mic:   bool,
 }
 
@@ -22,12 +22,6 @@ impl Fake {
       self.mute || self.deaf || self.video || self.stream || self.game || self.cut_mic
    }
 
-   /// The switches a voice state frame carries. A stream and an activity are asked for on their own.
-   #[must_use]
-   pub const fn in_frame(self) -> Self {
-      Self { stream: false, game: false, ..self }
-   }
-
    /// Whether others are shown muted.
    #[must_use]
    pub const fn shows_mute(self) -> bool {
@@ -35,27 +29,10 @@ impl Fake {
    }
 }
 
-/// `fake` with fake deafen switched to `on`. When auto-mute is on, fake mute follows it both ways, as FakeMuteDeafen did.
+/// Local permission for a deferred Cut Mic request. Only a one-way real mute is allowed.
 #[must_use]
-pub const fn deafen_switched(mut fake: Fake, on: bool) -> Fake {
-   fake.deaf = on;
-   if fake.auto_mute {
-      fake.mute = on;
-   }
-   fake
-}
-
-/// Which real switch to flip and put back so the client sends its voice state again.
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
-pub enum Nudge {
-   Mute,
-   Deafen,
-}
-
-/// The switch that never opens a closed mic or ends a real deafen while it is flipped.
-#[must_use]
-pub const fn nudge(self_mute: bool, self_deaf: bool) -> Nudge {
-   if self_mute && !self_deaf { Nudge::Deafen } else { Nudge::Mute }
+pub const fn should_cut_mic(armed: bool, local: Option<Real>) -> bool {
+   armed && matches!(local, Some(real) if !real.mute && !real.deaf)
 }
 
 /// The voice channel you are in. No server means a call in a DM or group.
@@ -89,7 +66,7 @@ impl Call {
    }
 }
 
-/// A fake stream or activity asked for in `call`. `live` is false when it was refused, or when a real one took its place; either way it is not asked for again in that call until it is switched off.
+/// A request made in `call`. `live` means accepted, including a stream queued for the next update.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub struct Asked {
    pub call: Call,
@@ -110,6 +87,7 @@ pub enum Step {
 #[must_use]
 pub fn step(on: bool, call: Option<Call>, asked: Option<Asked>, real: bool) -> Step {
    match (asked, call) {
+      (Some(_), _) if real => Step::Forget,
       (Some(asked), Some(call)) if asked.call == call => match (on, asked.live) {
          (true, _) => Step::Nothing,
          (false, true) => Step::End(call),
@@ -132,20 +110,21 @@ pub struct Real {
 /// The signs drawn on your own row and tile.
 #[derive(Clone, Copy, Default, PartialEq, Eq, Debug)]
 pub struct Signs {
-   pub mute:   bool,
-   pub deaf:   bool,
-   pub video:  bool,
-   pub stream: bool,
+   pub mute:  bool,
+   pub deaf:  bool,
+   pub video: bool,
 }
 
 /// The signs others see and Discord does not draw for you, since it draws your real state. Nothing is drawn twice.
 #[must_use]
-pub const fn signs(fake: Fake, real: Real, stream_live: bool) -> Signs {
+pub const fn signs(fake: Fake, real: Option<Real>) -> Signs {
+   let Some(real) = real else {
+      return Signs { mute: false, deaf: false, video: false };
+   };
    Signs {
       mute:   fake.shows_mute() && !real.mute && !real.deaf,
       deaf:   fake.deaf && !real.deaf,
       video:  fake.video && !real.video,
-      stream: stream_live,
    }
 }
 
@@ -160,10 +139,13 @@ pub fn sent(d: &str) -> String {
    format!("mute {}, deafen {}", word("self_mute"), word("self_deaf"))
 }
 
-/// `d` with each faked field forced to true, or `None` when nothing needs changing. A cut mic forces `self_mute` to false unless the frame is deafened or fake mute shows it muted.
+/// Add fake indicators without clearing any real flags or changing a disconnect.
 #[must_use]
 pub fn rewrite(d: &str, fake: Fake) -> Option<String> {
-   if !d.trim_start().starts_with('{') {
+   if !(fake.shows_mute() || fake.deaf || fake.video)
+      || !d.trim_start().starts_with('{')
+      || value_at(d, "channel_id").is_some_and(|rest| rest.starts_with("null"))
+   {
       return None;
    }
    let mut out = d.to_owned();
@@ -173,14 +155,10 @@ pub fn rewrite(d: &str, fake: Fake) -> Option<String> {
       ("self_deaf", fake.deaf),
       ("self_video", fake.video),
    ] {
-      if on && let Some(next) = force(&out, key, true) {
+      if on && let Some(next) = add_indicator(&out, key) {
          out = next;
          changed = true;
       }
-   }
-   if fake.cut_mic && !fake.shows_mute() && !fake.deaf && read(&out, "self_deaf") != Some(true) && let Some(next) = force(&out, "self_mute", false) {
-      out = next;
-      changed = true;
    }
    changed.then_some(out)
 }
@@ -227,11 +205,11 @@ pub fn take_deck(d: &str) -> (String, DeckAsk) {
    (out, ask)
 }
 
-/// `fake` with a Stream Deck key's switches applied. Fake deafen follows auto-mute as the panel button does; a mute asked for in the same frame wins.
+/// The Stream Deck sets the same independent switches as the panel.
 #[must_use]
 pub const fn apply_deck(mut fake: Fake, ask: DeckAsk) -> Fake {
    if let Some(on) = ask.deafen {
-      fake = deafen_switched(fake, on);
+      fake.deaf = on;
    }
    if let Some(on) = ask.mute {
       fake.mute = on;
@@ -353,23 +331,19 @@ fn read(d: &str, key: &str) -> Option<bool> {
    }
 }
 
-/// `d` with `key` set to `to`, or `None` when it already is.
-fn force(d: &str, key: &str, to: bool) -> Option<String> {
+/// `d` with the indicator set to true, or `None` when it already is.
+fn add_indicator(d: &str, key: &str) -> Option<String> {
    let quoted = format!("\"{key}\"");
-   let want = if to { "true" } else { "false" };
    if d.contains(&quoted) {
       let rest = value_at(d, key)?;
       let value = d.len() - rest.len();
-      if rest.starts_with(want) {
-         return None;
-      }
-      let old = ["true", "false", "null"].into_iter().find(|old| rest.starts_with(old))?;
-      return Some(format!("{}{want}{}", &d[..value], &rest[old.len()..]));
+      let old = ["false", "null"].into_iter().find(|old| rest.starts_with(old))?;
+      return Some(format!("{}true{}", &d[..value], &rest[old.len()..]));
    }
    let open = d.find('{')?;
    let inner = d[open + 1..].trim_start();
    let comma = if inner.starts_with('}') { "" } else { "," };
-   Some(format!("{}{quoted}:{want}{comma}{}", &d[..=open], &d[open + 1..]))
+   Some(format!("{}{quoted}:true{comma}{}", &d[..=open], &d[open + 1..]))
 }
 
 /// Keys like `ctrl+j`, which need Ctrl or Alt so typing never sets them off.
@@ -407,20 +381,39 @@ pub fn note(what: &str, on: bool, live: bool) -> String {
    }
 }
 
+/// Explain the local control the person can trust and what the fake switch will show.
+#[must_use]
+pub fn audio_label(fake: Fake, deafen: bool) -> &'static str {
+   if deafen {
+      if fake.deaf { "Fake deafen on. Audio can still play" } else { "Fake deafen off. Use Discord to deafen" }
+   } else if fake.mute {
+      "Fake mute on. Your mic can still transmit"
+   } else if fake.shows_mute() {
+      "Fake mute off. Fake deafen can still show mute. Your mic can still transmit"
+   } else {
+      "Fake mute off. Use Discord to mute your mic"
+   }
+}
+
+/// Only Discord's next voice update can publish the requested status.
+#[must_use]
+pub fn voice_note(label: &str, call: Option<Call>) -> String {
+   if call.is_some() {
+      format!("{label}. Applies on the next Discord voice update.")
+   } else {
+      format!("{label}. Applies when Discord next sends a connected voice update.")
+   }
+}
+
+#[cfg(test)]
+#[path = "paired_tests.rs"]
+mod paired_tests;
+
 #[cfg(test)]
 mod tests {
    use super::*;
 
    const FRAME: &str = r#"{"guild_id":"1","channel_id":"2","self_mute":false,"self_deaf":false,"self_video":false,"flags":2}"#;
-
-   #[test]
-   fn fake_mute_shows_muted_while_the_mic_stays_open() {
-      // The client sends its real state, mic open; the call is told muted, and nothing else changes.
-      let out = rewrite(FRAME, Fake { mute: true, ..Fake::default() }).unwrap();
-      assert_eq!(out, FRAME.replace(r#""self_mute":false"#, r#""self_mute":true"#));
-      // The resend flips the real mic shut for a moment and back, so it ends open.
-      assert_eq!(nudge(false, false), Nudge::Mute);
-   }
 
    const ALL: Fake = Fake { mute: true, deaf: true, video: false, stream: false, game: false, auto_mute: true, cut_mic: false };
 
@@ -444,18 +437,13 @@ mod tests {
    }
 
    #[test]
-   fn deck_deafen_moves_mute_with_it_like_the_panel() {
+   fn deck_keeps_the_two_switches_independent() {
       let on = apply_deck(Fake { auto_mute: true, ..Fake::default() }, DeckAsk { mute: None, deafen: Some(true) });
-      assert_eq!(on, deafen_switched(Fake { auto_mute: true, ..Fake::default() }, true));
-      assert!(on.mute && on.deaf);
+      assert!(on.deaf && on.shows_mute() && !on.mute);
       let off = apply_deck(on, DeckAsk { mute: None, deafen: Some(false) });
       assert!(!off.mute && !off.deaf);
-      // Without auto-mute, deafen leaves fake mute where it was.
-      let alone = apply_deck(Fake::default(), DeckAsk { mute: None, deafen: Some(true) });
-      assert!(alone.deaf && !alone.mute);
-      // A mute asked for in the same frame wins over the one deafen carried.
-      let both = apply_deck(Fake { auto_mute: true, ..Fake::default() }, DeckAsk { mute: Some(false), deafen: Some(true) });
-      assert!(both.deaf && !both.mute);
+      let muted = apply_deck(on, DeckAsk { mute: Some(true), deafen: Some(false) });
+      assert!(muted.mute && !muted.deaf && muted.shows_mute());
    }
 
    #[test]
@@ -518,34 +506,6 @@ mod tests {
    }
 
    #[test]
-   fn deafen_switch_also_mutes_when_auto_mute_is_on() {
-      let fake = deafen_switched(Fake { auto_mute: true, ..Fake::default() }, true);
-      assert!(fake.deaf && fake.mute);
-      let fake = deafen_switched(Fake { auto_mute: true, mute: true, ..Fake::default() }, false);
-      assert!(!fake.deaf && !fake.mute);
-      let fake = deafen_switched(Fake { mute: true, deaf: true, ..Fake::default() }, false);
-      assert!(!fake.deaf && fake.mute);
-      let fake = deafen_switched(Fake::default(), true);
-      assert!(fake.deaf && !fake.mute);
-   }
-
-   #[test]
-   fn deafen_on_then_off_leaves_the_frame_alone() {
-      let off = Fake { auto_mute: true, ..Fake::default() };
-      let back = deafen_switched(deafen_switched(off, true), false);
-      assert_eq!(back, off);
-      assert_eq!(rewrite(FRAME, back), None);
-   }
-
-   #[test]
-   fn a_nudge_keeps_a_closed_mic_closed() {
-      assert_eq!(nudge(true, false), Nudge::Deafen);
-      assert_eq!(nudge(false, false), Nudge::Mute);
-      assert_eq!(nudge(true, true), Nudge::Mute);
-      assert_eq!(nudge(false, true), Nudge::Mute);
-   }
-
-   #[test]
    fn the_log_names_what_was_sent() {
       let fake = Fake { deaf: true, auto_mute: true, ..Fake::default() };
       assert_eq!(sent(FRAME), "mute off, deafen off");
@@ -602,10 +562,10 @@ mod tests {
    }
 
    #[test]
-   fn cut_mic_shows_unmuted() {
+   fn cut_mic_never_hides_a_real_mute() {
       let frame = r#"{"channel_id":"2","self_mute":true,"self_deaf":false}"#;
       let cut = Fake { cut_mic: true, ..Fake::default() };
-      assert_eq!(rewrite(frame, cut).unwrap(), r#"{"channel_id":"2","self_mute":false,"self_deaf":false}"#);
+      assert_eq!(rewrite(frame, cut), None);
       assert_eq!(rewrite(FRAME, cut), None);
    }
 
@@ -631,7 +591,6 @@ mod tests {
    fn a_fake_stream_leaves_the_frame_alone() {
       let fake = Fake { stream: true, game: true, ..Fake::default() };
       assert!(fake.any());
-      assert!(!fake.in_frame().any());
       assert_eq!(rewrite(FRAME, fake), None);
    }
 
@@ -660,6 +619,7 @@ mod tests {
    fn a_real_stream_is_left_alone() {
       assert_eq!(step(true, Some(CALL), None, true), Step::Nothing);
       assert_eq!(step(false, Some(CALL), None, true), Step::Nothing);
+      assert_eq!(step(false, Some(CALL), Some(Asked { call: CALL, live: true }), true), Step::Forget);
    }
 
    #[test]
@@ -674,14 +634,14 @@ mod tests {
    fn signs_show_only_what_is_faked() {
       let deaf = Fake { deaf: true, auto_mute: true, ..Fake::default() };
       let open = Real::default();
-      assert_eq!(signs(deaf, open, false), Signs { mute: true, deaf: true, ..Signs::default() });
+      assert_eq!(signs(deaf, Some(open)), Signs { mute: true, deaf: true, video: false });
       let muted = Real { mute: true, ..open };
-      assert_eq!(signs(deaf, muted, false), Signs { deaf: true, ..Signs::default() });
+      assert_eq!(signs(deaf, Some(muted)), Signs { deaf: true, ..Signs::default() });
       let deafened = Real { mute: true, deaf: true, ..open };
-      assert_eq!(signs(deaf, deafened, false), Signs::default());
+      assert_eq!(signs(deaf, Some(deafened)), Signs::default());
       let all = Fake { mute: true, video: true, ..Fake::default() };
-      assert_eq!(signs(all, open, true), Signs { mute: true, video: true, stream: true, ..Signs::default() });
-      assert_eq!(signs(Fake::default(), open, false), Signs::default());
+      assert_eq!(signs(all, Some(open)), Signs { mute: true, video: true, ..Signs::default() });
+      assert_eq!(signs(Fake::default(), Some(open)), Signs::default());
    }
 
    #[test]
