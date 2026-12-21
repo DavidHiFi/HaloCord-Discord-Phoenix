@@ -9,7 +9,7 @@ fn main() {
     for seed in 0..4 {
         let fake = logic::Fake { mute: seed & 1 == 1, deaf: seed & 2 == 2,
                                  auto_mute: true, ..Default::default() };
-        let shown = logic::signs(fake, logic::Real::default(), false);
+        let shown = logic::signs(fake, Some(logic::Real::default()));
         let next = logic::deafen_switched(fake, !fake.deaf);
         rows.push(format!(
             r#"{{"mute":{},"deaf":{},"toggleMute":{},"toggleDeaf":{}}}"#,

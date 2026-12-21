@@ -91,7 +91,7 @@ struct Options {
    deaf_button:  bool,
    #[setting(key = "fakesButton", title = "Fakes button", description = "One button by your name that lists every fake, for switching them during a call", default = false)]
    fakes_button: bool,
-   #[setting(key = "callSigns", title = "Signs in calls", description = "Draw a mask beside your name when a fake audio badge is set. Use Discord's mic and deafen controls for your real audio state.", default = false)]
+   #[setting(key = "selfIcons", title = "See yourself as others do", description = "Shows Discord's muted and deafened icons on your own row and call tile while fake mute or fake deafen is on, the same ones everyone else sees", default = true)]
    signs:        bool,
    #[setting(key = "cameraButton", title = "Camera button", description = "A fake camera switch by your name at the bottom left", default = false)]
    video_button: bool,
@@ -219,6 +219,7 @@ const TILE_COLOR: u32 = 0xFFFF_FFFF;
 
 /// The signs drawn over your own avatar, in Discord's shapes: a slash over what is off.
 const MIC_OFF: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><mask id="m"><rect width="512" height="512" fill="#fff"/><path d="M40 472 472 40" stroke="#000" stroke-width="112" stroke-linecap="round"/></mask></defs><path mask="url(#m)" fill="currentColor" d="M256 24a88 88 0 0 0-88 88v128a88 88 0 0 0 176 0V112a88 88 0 0 0-88-88zM96 216a24 24 0 0 1 48 0v24a112 112 0 0 0 224 0v-24a24 24 0 0 1 48 0v24a160 160 0 0 1-136 158.2V440h56a24 24 0 0 1 0 48H176a24 24 0 0 1 0-48h56v-41.8A160 160 0 0 1 96 240z"/><path d="M40 472 472 40" fill="none" stroke="currentColor" stroke-width="48" stroke-linecap="round"/></svg>"##;
+const HEADPHONES_OFF: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><mask id="h"><rect width="512" height="512" fill="#fff"/><path d="M40 472 472 40" stroke="#000" stroke-width="112" stroke-linecap="round"/></mask></defs><path mask="url(#h)" fill="currentColor" d="M256 48C138 48 48 140 48 256v136a72 72 0 0 0 72 72h24a24 24 0 0 0 24-24V312a24 24 0 0 0-24-24H96v-32c0-90 70-160 160-160s160 70 160 160v32h-48a24 24 0 0 0-24 24v128a24 24 0 0 0 24 24h24a72 72 0 0 0 72-72V256C464 140 374 48 256 48z"/><path d="M40 472 472 40" fill="none" stroke="currentColor" stroke-width="48" stroke-linecap="round"/></svg>"##;
 const CAMERA: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path fill="currentColor" d="M96 112h208a64 64 0 0 1 64 64v160a64 64 0 0 1-64 64H96a64 64 0 0 1-64-64V176a64 64 0 0 1 64-64zM400 216l62-40a12 12 0 0 1 18 10v140a12 12 0 0 1-18 10l-62-40z"/></svg>"##;
 /// A mask, for the button that lists every fake.
 const MASK: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path fill="currentColor" fill-rule="evenodd" d="M48 96c64 0 128-32 208-32s144 32 208 32v128c0 128-88 224-208 224S48 352 48 224zM112 208c16 40 88 40 104 0-32-24-72-24-104 0zM296 208c16 40 88 40 104 0-32-24-72-24-104 0zM160 320c48 64 144 64 192 0-56 24-136 24-192 0z"/></svg>"##;
@@ -513,7 +514,29 @@ async fn settle_now() -> Option<Call> {
    call
 }
 
-/// Requests an announcement using the next voice update Discord sends on its own.
+/// Makes Discord send a voice update now, by flipping a switch and flipping it back. The loader sends a held stream announcement in place of the first, and the second restores the voice state.
+async fn resend() -> bool {
+   let Ok(state) = voice::state().await else {
+      return false;
+   };
+   if !state.connected {
+      return false;
+   }
+   let done = match logic::nudge(state.self_mute, state.self_deaf) {
+      Some(logic::Nudge::Deafen) => voice::set_self_deaf(true).await.is_ok() && voice::set_self_deaf(false).await.is_ok(),
+      Some(logic::Nudge::Mute) => voice::set_self_mute(true).await.is_ok() && voice::set_self_mute(false).await.is_ok(),
+      None => {
+         write(Level::Info, "hc-fake-voice: you are deafened, so the stream goes out with your next voice change");
+         return true;
+      },
+   };
+   if !done {
+      write(Level::Info, "hc-fake-voice: the voice engine refused the resend");
+   }
+   done
+}
+
+/// Asks the loader to announce the stream, then makes Discord send the voice update it rides on.
 async fn settle_stream(call: Option<Call>, real: bool) {
    loop {
       let (on, asked) = STATE.with_borrow(|state| (state.fake.stream, state.stream));
@@ -522,12 +545,14 @@ async fn settle_stream(call: Option<Call>, real: bool) {
          Step::Forget => None,
          Step::End(call) => {
             if let Some(me) = current_user() {
-               ask("end_announced_stream", call.end_stream_args(me)).await;
+               if ask("end_announced_stream", call.end_stream_args(me)).await {
+                  resend().await;
+               }
             }
             None
          },
          Step::Start(call) => {
-            let live = ask("announce_stream", call.stream_args()).await;
+            let live = ask("announce_stream", call.stream_args()).await && resend().await;
             Some(Asked { call, live })
          },
       };
@@ -651,7 +676,7 @@ struct FakeVoice;
    enabled: false,
    warning: "Changes what others see about your mic, sound, camera, screen and activity",
    description: "Look muted, deafened, on camera, sharing or in an activity while you are not",
-   version: "0.4.4",
+   version: "0.4.5",
    author: "HaloCord (from TestCord's FakeMuteDeafen and FakeVoice)",
 )]
 impl Plugin for FakeVoice {
@@ -878,10 +903,14 @@ impl Plugin for FakeVoice {
          return None;
       }
       let color = if tag == TILE { TILE_COLOR } else { ROW_COLOR };
-      let icons = [(signs.mute || signs.deaf, MASK), (signs.video, CAMERA)]
+      let icons = logic::icons(signs)
          .into_iter()
-         .filter(|(shown, _)| *shown)
-         .map(|(_, art)| sign(art, color))
+         .map(|shown| match shown {
+            logic::Sign::Mic => MIC_OFF,
+            logic::Sign::Headphones => HEADPHONES_OFF,
+            logic::Sign::Camera => CAMERA,
+         })
+         .map(|art| sign(art, color))
          .collect();
       Some(Rendered {
          pieces: vec![Piece { text: String::new(), color: None, icons }],
