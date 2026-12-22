@@ -1,248 +1,232 @@
-//! Voice Buttons' logic: the people list, the words on it, and which button a press was.
+﻿//! What the rows on a person's menu say and do, and what to say after.
 
-/// The most people the box lists.
-pub const MOST_SHOWN: usize = 50;
+/// What a row asks the voice engine for.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Action {
+   Mute,
+   Unmute,
+   Deafen,
+   Undeafen,
+   Chat,
+}
 
-/// First tag of the DM buttons, one per row.
-pub const DM_BASE: u32 = 1000;
-/// First tag of the mute buttons, one per row.
-pub const MUTE_BASE: u32 = 2000;
-/// First tag of the name texts, one per row.
-pub const NAME_BASE: u32 = 3000;
+impl Action {
+   /// The tag the row gets, fixed per action so a row keeps its meaning when
+   /// another setting hides a row above it.
+   #[must_use]
+   pub const fn tag(self) -> u32 {
+      match self {
+         Self::Mute => 1,
+         Self::Unmute => 2,
+         Self::Deafen => 3,
+         Self::Undeafen => 4,
+         Self::Chat => 5,
+      }
+   }
 
-/// First tag of the server buttons, one per row.
-pub const SERVER_BASE: u32 = 4000;
+   /// The action a tag stands for, if any.
+   #[must_use]
+   pub const fn from_tag(tag: u32) -> Option<Self> {
+      Some(match tag {
+         1 => Self::Mute,
+         2 => Self::Unmute,
+         3 => Self::Deafen,
+         4 => Self::Undeafen,
+         5 => Self::Chat,
+         _ => return None,
+      })
+   }
 
-/// Someone in the call.
+   /// Whether the row shows for `me`: the message row is for other people,
+   /// and the mute and deafen rows work on yourself too.
+   #[must_use]
+   pub const fn visible(self, me: bool) -> bool {
+      match self {
+         Self::Chat => !me,
+         Self::Mute | Self::Unmute | Self::Deafen | Self::Undeafen => true,
+      }
+   }
+
+   /// What pressing the row does on `me`. Muting and deafening yourself goes
+   /// through the account's own calls, not the per-person ones.
+   #[must_use]
+   pub const fn on(self, me: bool) -> Effect {
+      match (self, me) {
+         (Self::Mute, true) => Effect::SelfMute,
+         (Self::Unmute, true) => Effect::SelfUnmute,
+         (Self::Deafen, true) => Effect::SelfDeafen,
+         (Self::Undeafen, true) => Effect::SelfUndeafen,
+         (Self::Mute, false) => Effect::Mute,
+         (Self::Unmute, false) => Effect::Unmute,
+         (Self::Deafen, false) => Effect::Deafen,
+         (Self::Undeafen, false) => Effect::Undeafen,
+         (Self::Chat, _) => Effect::Chat,
+      }
+   }
+}
+
+/// What pressing a row does, for yourself or for someone else.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Effect {
+   Mute,
+   Unmute,
+   Deafen,
+   Undeafen,
+   Chat,
+   SelfMute,
+   SelfUnmute,
+   SelfDeafen,
+   SelfUndeafen,
+}
+
+/// A row on the menu.
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub struct Person {
-   pub user:      u64,
-   pub name:      String,
-   pub speaking:  bool,
-   pub muted:     bool,
-   pub deafened:  bool,
-   pub video:     bool,
-   pub streaming: bool,
+pub struct Row {
+   pub tag:    u32,
+   pub label:  String,
+   pub action: Action,
 }
 
-/// What a press on a row's button asks for.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Press {
-   Dm(usize),
-   Mute(usize),
-   Server(usize),
-}
-
-/// Which row button `tag` is, if it is one.
+/// Which rows the settings ask for, in the order they show.
 #[must_use]
-pub fn press(tag: u32) -> Option<Press> {
-   let row = |base: u32| usize::try_from(tag - base).ok().filter(|row| *row < MOST_SHOWN);
-   if (DM_BASE..MUTE_BASE).contains(&tag) {
-      row(DM_BASE).map(Press::Dm)
-   } else if (MUTE_BASE..NAME_BASE).contains(&tag) {
-      row(MUTE_BASE).map(Press::Mute)
-   } else if tag >= SERVER_BASE {
-      row(SERVER_BASE).map(Press::Server)
-   } else {
-      None
+pub fn rows(
+   mute: bool,
+   deafen: bool,
+   chat: bool,
+   mute_label: &str,
+   unmute_label: &str,
+   deafen_label: &str,
+   undeafen_label: &str,
+   chat_label: &str,
+) -> Vec<Row> {
+   let mut rows = Vec::with_capacity(5);
+   if mute {
+      rows.extend([
+         Row { tag: Action::Mute.tag(), label: mute_label.to_owned(), action: Action::Mute },
+         Row { tag: Action::Unmute.tag(), label: unmute_label.to_owned(), action: Action::Unmute },
+      ]);
    }
+   if deafen {
+      rows.extend([
+         Row { tag: Action::Deafen.tag(), label: deafen_label.to_owned(), action: Action::Deafen },
+         Row {
+            tag:    Action::Undeafen.tag(),
+            label:  undeafen_label.to_owned(),
+            action: Action::Undeafen,
+         },
+      ]);
+   }
+   if chat {
+      rows.push(Row {
+         tag:    Action::Chat.tag(),
+         label:  chat_label.to_owned(),
+         action: Action::Chat,
+      });
+   }
+   rows
 }
 
-/// The name shown while the real one is still being looked up.
+/// The body Discord's open-a-DM request takes.
 #[must_use]
-pub fn placeholder(user: u64) -> String {
-   format!("User {user}")
-}
-
-/// Everyone but `me`, by name, at most [`MOST_SHOWN`], and how many more there were.
-#[must_use]
-pub fn rows(mut people: Vec<Person>, me: Option<u64>) -> (Vec<Person>, usize) {
-   people.retain(|person| Some(person.user) != me);
-   people.sort_by(|a, b| a.name.to_lowercase().cmp(&b.name.to_lowercase()).then(a.user.cmp(&b.user)));
-   people.dedup_by_key(|person| person.user);
-   let hidden = people.len().saturating_sub(MOST_SHOWN);
-   people.truncate(MOST_SHOWN);
-   (people, hidden)
-}
-
-/// What the voice engine says about someone, in a few words.
-#[must_use]
-pub fn status(person: &Person) -> String {
-   let mut parts = Vec::new();
-   if person.speaking {
-      parts.push("speaking");
-   }
-   if person.deafened {
-      parts.push("deafened");
-   } else if person.muted {
-      parts.push("muted");
-   }
-   if person.streaming {
-      parts.push("streaming");
-   } else if person.video {
-      parts.push("camera on");
-   }
-   parts.join(", ")
-}
-
-/// The row's text: the name, then the status in brackets when there is one.
-#[must_use]
-pub fn line(person: &Person) -> String {
-   match status(person).as_str() {
-      "" => person.name.clone(),
-      status => format!("{} ({status})", person.name),
-   }
-}
-
-/// The label of a mute button, from whether they are muted for you now.
-#[must_use]
-pub const fn mute_label(muted_for_me: bool) -> &'static str {
-   if muted_for_me { "Unmute for me" } else { "Mute for me" }
-}
-
-/// A server mute or deafen to put on (`true`) or take off.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum ServerChange {
-   Mute(bool),
-   Deafen(bool),
-}
-
-impl ServerChange {
-   /// The two changes that make sense for someone the server has muted or deafened like this.
-   #[must_use]
-   pub const fn offered(muted: bool, deafened: bool) -> [Self; 2] {
-      [Self::Mute(!muted), Self::Deafen(!deafened)]
-   }
-
-   #[must_use]
-   pub const fn label(self) -> &'static str {
-      match self {
-         Self::Mute(true) => "Mute for everyone",
-         Self::Mute(false) => "Lift server mute",
-         Self::Deafen(true) => "Deafen in this server",
-         Self::Deafen(false) => "Lift server deafen",
-      }
-   }
-
-   /// The JSON body of the member change.
-   #[must_use]
-   pub fn body(self) -> String {
-      match self {
-         Self::Mute(on) => format!("{{\"mute\":{on}}}"),
-         Self::Deafen(on) => format!("{{\"deaf\":{on}}}"),
-      }
-   }
-}
-
-/// Why Discord turned a server mute or deafen down.
-#[must_use]
-pub fn refusal(status: u16) -> String {
-   match status {
-      400 | 404 => "they are no longer in voice in this server".to_owned(),
-      403 => "you may not do that to them in this server".to_owned(),
-      status => format!("Discord said {status}"),
-   }
-}
-
-/// The box's title.
-#[must_use]
-pub fn title(count: usize) -> String {
-   match count {
-      1 => "In your call (1 person)".to_owned(),
-      count => format!("In your call ({count} people)"),
-   }
-}
-
-/// The note under the title.
-#[must_use]
-pub fn subtitle(hidden: usize) -> String {
-   let base = "Mute for me only changes what you hear, on this device.";
-   if hidden == 0 { base.to_owned() } else { format!("{base} {hidden} more not shown.") }
-}
-
-/// The JSON body that asks Discord for the DM with `user`.
-#[must_use]
-pub fn dm_body(user: u64) -> String {
+pub fn open_body(user: u64) -> String {
    format!("{{\"recipient_id\":\"{user}\"}}")
+}
+
+/// What to say after a change worked.
+#[must_use]
+pub const fn note(action: Effect) -> &'static str {
+   match action {
+      Effect::Mute | Effect::SelfMute => "Muted for you",
+      Effect::Unmute | Effect::SelfUnmute => "Unmuted for you",
+      Effect::Deafen | Effect::SelfDeafen => "Deafened for you",
+      Effect::Undeafen | Effect::SelfUndeafen => "Undeafened for you",
+      Effect::Chat => "Opening your DMs",
+   }
+}
+
+/// What to say when it did not work.
+#[must_use]
+pub const fn failed(action: Effect) -> &'static str {
+   match action {
+      Effect::Mute | Effect::SelfMute => "Could not mute",
+      Effect::Unmute | Effect::SelfUnmute => "Could not unmute",
+      Effect::Deafen | Effect::SelfDeafen => "Could not deafen",
+      Effect::Undeafen | Effect::SelfUndeafen => "Could not undeafen",
+      Effect::Chat => "Could not open the DM",
+   }
 }
 
 #[cfg(test)]
 mod tests {
    use super::*;
 
-   fn person(user: u64, name: &str) -> Person {
-      Person {
-         user,
-         name: name.to_owned(),
-         speaking: false,
-         muted: false,
-         deafened: false,
-         video: false,
-         streaming: false,
+   const LABELS: (&str, &str, &str, &str, &str) = ("Mute", "Unmute", "Deafen", "Undeafen", "Message");
+
+   fn all() -> Vec<Row> {
+      rows(true, true, true, LABELS.0, LABELS.1, LABELS.2, LABELS.3, LABELS.4)
+   }
+
+   #[test]
+   fn nothing_when_every_row_is_off() {
+      assert_eq!(rows(false, false, false, "M", "U", "D", "E", "C"), Vec::new());
+   }
+
+   #[test]
+   fn tags_belong_to_actions_not_positions() {
+      let rows = all();
+      assert_eq!(rows.iter().map(|row| row.tag).collect::<Vec<_>>(), vec![1, 2, 3, 4, 5]);
+      // With the mute rows off the deafen rows keep their own tags.
+      let deafen_only = rows_of(false, true, false);
+      assert_eq!(deafen_only[0].tag, 3);
+      assert_eq!(Action::from_tag(deafen_only[0].tag), Some(Action::Deafen));
+   }
+
+   fn rows_of(mute: bool, deafen: bool, chat: bool) -> Vec<Row> {
+      rows(mute, deafen, chat, "M", "U", "D", "E", "C")
+   }
+
+   #[test]
+   fn each_setting_adds_its_rows() {
+      assert_eq!(rows_of(true, false, false).len(), 2);
+      assert_eq!(rows_of(false, true, false)[0].action, Action::Deafen);
+      assert_eq!(rows_of(false, false, true)[0].label, "C");
+   }
+
+   #[test]
+   fn every_tag_round_trips() {
+      for tag in 1..=5 {
+         let action = Action::from_tag(tag).expect("a tag");
+         assert_eq!(action.tag(), tag);
       }
+      assert_eq!(Action::from_tag(0), None);
+      assert_eq!(Action::from_tag(6), None);
    }
 
    #[test]
-   fn reads_presses() {
-      assert_eq!(press(DM_BASE), Some(Press::Dm(0)));
-      assert_eq!(press(DM_BASE + 49), Some(Press::Dm(49)));
-      assert_eq!(press(DM_BASE + 50), None);
-      assert_eq!(press(MUTE_BASE + 3), Some(Press::Mute(3)));
-      assert_eq!(press(MUTE_BASE + 50), None);
-      assert_eq!(press(NAME_BASE), None);
-      assert_eq!(press(SERVER_BASE + 2), Some(Press::Server(2)));
-      assert_eq!(press(SERVER_BASE + 50), None);
-      assert_eq!(press(5), None);
+   fn the_chat_row_is_for_others_alone() {
+      assert!(Action::Chat.visible(false));
+      assert!(!Action::Chat.visible(true));
+      assert!(Action::Mute.visible(true));
    }
 
    #[test]
-   fn leaves_out_me_and_sorts() {
-      let people = vec![person(3, "zed"), person(1, "Me"), person(2, "amy"), person(2, "amy")];
-      let (shown, hidden) = rows(people, Some(1));
-      assert_eq!(shown.iter().map(|p| p.user).collect::<Vec<_>>(), vec![2, 3]);
-      assert_eq!(hidden, 0);
+   fn yourEffectgoes_through_the_account_calls() {
+      assert_eq!(Action::Mute.on(true), Effect::SelfMute);
+      assert_eq!(Action::Undeafen.on(true), Effect::SelfUndeafen);
+      assert_eq!(Action::Mute.on(false), Effect::Mute);
+      assert_eq!(Action::Chat.on(true), Effect::Chat);
    }
 
    #[test]
-   fn caps_the_list() {
-      let people: Vec<Person> = (0..60).map(|n| person(n + 10, &format!("p{n:02}"))).collect();
-      let (shown, hidden) = rows(people, None);
-      assert_eq!(shown.len(), MOST_SHOWN);
-      assert_eq!(hidden, 10);
-      assert!(subtitle(hidden).contains("10 more"));
-      assert!(!subtitle(0).contains("more"));
+   fn the_dm_body_names_the_one_recipient() {
+      assert_eq!(open_body(42), "{\"recipient_id\":\"42\"}");
    }
 
    #[test]
-   fn describes_people() {
-      let mut one = person(1, "Amy");
-      assert_eq!(line(&one), "Amy");
-      one.speaking = true;
-      one.deafened = true;
-      one.muted = true;
-      one.video = true;
-      assert_eq!(line(&one), "Amy (speaking, deafened, camera on)");
-      one.streaming = true;
-      assert_eq!(status(&one), "speaking, deafened, streaming");
-   }
-
-   #[test]
-   fn offers_the_opposite_of_what_the_server_has_now() {
-      assert_eq!(ServerChange::offered(false, true), [ServerChange::Mute(true), ServerChange::Deafen(false)]);
-      assert_eq!(ServerChange::Mute(true).body(), r#"{"mute":true}"#);
-      assert_eq!(ServerChange::Deafen(false).body(), r#"{"deaf":false}"#);
-      assert_eq!(ServerChange::Deafen(false).label(), "Lift server deafen");
-      assert!(refusal(403).contains("may not"));
-      assert!(refusal(500).contains("500"));
-   }
-
-   #[test]
-   fn words() {
-      assert_eq!(mute_label(false), "Mute for me");
-      assert_eq!(mute_label(true), "Unmute for me");
-      assert_eq!(title(1), "In your call (1 person)");
-      assert_eq!(title(3), "In your call (3 people)");
-      assert_eq!(placeholder(7), "User 7");
-      assert_eq!(dm_body(5), "{\"recipient_id\":\"5\"}");
+   fn notes_name_the_change() {
+      assert_eq!(note(Effect::Mute), "Muted for you");
+      assert_eq!(note(Effect::Undeafen), "Undeafened for you");
+      assert_eq!(failed(Effect::Chat), "Could not open the DM");
    }
 }
+
