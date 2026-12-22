@@ -124,7 +124,28 @@ dependencies = [
 ]
 
 [[package]]
+name = "hc-accroche"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
 name = "hc-advanced-permissions"
+version = "0.1.1"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
+name = "hc-ai-translate"
+version = "0.1.1"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
+name = "hc-all-connections-enabled"
 version = "0.1.0"
 dependencies = [
  "sunbird-sdk",
@@ -132,6 +153,13 @@ dependencies = [
 
 [[package]]
 name = "hc-always-trust"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
+name = "hc-animalese"
 version = "0.1.0"
 dependencies = [
  "sunbird-sdk",
@@ -146,7 +174,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "hc-anti-antilog"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
 name = "hc-anti-filter"
+version = "0.1.1"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
+name = "hc-anti-group"
 version = "0.1.0"
 dependencies = [
  "sunbird-sdk",
@@ -154,9 +196,30 @@ dependencies = [
 
 [[package]]
 name = "hc-anti-move"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "hcs-logic",
+ "sunbird-sdk",
+]
+
+[[package]]
+name = "hc-anti-ping"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
+name = "hc-anti-rickroll"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
+name = "hc-anti-snitch"
+version = "0.1.0"
+dependencies = [
  "sunbird-sdk",
 ]
 
@@ -169,6 +232,55 @@ dependencies = [
 
 [[package]]
 name = "hc-at-someone"
+version = "0.1.1"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
+name = "hc-audiobookshelf-rpc"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
+name = "hc-audit-log-channel"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
+name = "hc-auto-deco"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
+name = "hc-auto-jump-to-mention"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
+name = "hc-auto-jump-to-message"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
+name = "hc-auto-message-repeater"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
+name = "hc-auto-mute"
 version = "0.1.0"
 dependencies = [
  "sunbird-sdk",
@@ -176,6 +288,13 @@ dependencies = [
 
 [[package]]
 name = "hc-auto-reply"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
+name = "hc-auto-responder"
 version = "0.1.0"
 dependencies = [
  "sunbird-sdk",
@@ -205,6 +324,20 @@ dependencies = [
 
 [[package]]
 name = "hc-avatar-grabber"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
+name = "hc-better-ban-reasons"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
+name = "hc-better-bios"
 version = "0.1.0"
 dependencies = [
  "sunbird-sdk",
@@ -268,6 +401,13 @@ dependencies = [
 
 [[package]]
 name = "hc-better-time-mention"
+version = "0.1.1"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
+name = "hc-better-upload-button"
 version = "0.1.0"
 dependencies = [
  "sunbird-sdk",
@@ -324,7 +464,7 @@ dependencies = [
 
 [[package]]
 name = "hc-bypass-status"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -365,6 +505,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "hc-chat-buttons-plus"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
 name = "hc-chat-gpt"
 version = "0.1.0"
 dependencies = [
@@ -380,6 +527,13 @@ dependencies = [
 
 [[package]]
 name = "hc-chinese-whispers"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
+name = "hc-clean-channel-name"
 version = "0.1.0"
 dependencies = [
  "sunbird-sdk",
@@ -407,6 +561,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "hc-client-side-block"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
 name = "hc-clip-upload"
 version = "0.1.0"
 dependencies = [
@@ -416,6 +577,13 @@ dependencies = [
 [[package]]
 name = "hc-close-all-dms"
 version = "0.2.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
+name = "hc-compose-mode"
+version = "0.1.0"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -525,6 +693,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "hc-custom-timestamps"
+version = "0.1.1"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
 name = "hc-custom-user-colors"
 version = "0.1.0"
 dependencies = [
@@ -533,6 +708,13 @@ dependencies = [
 
 [[package]]
 name = "hc-dead-members"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
+name = "hc-decibel-limiter"
 version = "0.1.0"
 dependencies = [
  "sunbird-sdk",
@@ -567,9 +749,24 @@ dependencies = [
 ]
 
 [[package]]
+name = "hc-disable-cameras"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
 name = "hc-disable-compression"
 version = "0.1.0"
 dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
+name = "hc-disconnect-user"
+version = "0.1.0"
+dependencies = [
+ "hcs-logic",
  "sunbird-sdk",
 ]
 
@@ -624,6 +821,13 @@ dependencies = [
 
 [[package]]
 name = "hc-export-dm"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
+name = "hc-export-messages"
 version = "0.1.0"
 dependencies = [
  "sunbird-sdk",
@@ -694,6 +898,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "hc-file-preview"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
 name = "hc-find-reply"
 version = "0.1.0"
 dependencies = [
@@ -722,7 +933,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "hc-flood-panel"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
 name = "hc-follow-majority"
+version = "0.1.0"
+dependencies = [
+ "hcs-logic",
+ "sunbird-sdk",
+]
+
+[[package]]
+name = "hc-follow-me"
 version = "0.1.0"
 dependencies = [
  "hcs-logic",
@@ -780,7 +1006,28 @@ dependencies = [
 ]
 
 [[package]]
+name = "hc-friend-pruner"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
 name = "hc-friendship-ranks"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
+name = "hc-full-search-context"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
+name = "hc-gensokyo-radio-rpc"
 version = "0.1.0"
 dependencies = [
  "sunbird-sdk",
@@ -845,6 +1092,13 @@ dependencies = [
 
 [[package]]
 name = "hc-grammar-fix"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
+name = "hc-guild-picker-dumper"
 version = "0.1.0"
 dependencies = [
  "sunbird-sdk",
@@ -922,7 +1176,7 @@ dependencies = [
 
 [[package]]
 name = "hc-halo-game-dnd"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -1062,6 +1316,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "hc-hide-attachments"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
 name = "hc-hide-soap"
 version = "0.1.0"
 dependencies = [
@@ -1118,6 +1379,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "hc-image-filename"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
+name = "hc-image-zoom"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
 name = "hc-implicit-relationships"
 version = "0.1.0"
 dependencies = [
@@ -1126,7 +1401,7 @@ dependencies = [
 
 [[package]]
 name = "hc-in-role"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -1147,6 +1422,13 @@ dependencies = [
 
 [[package]]
 name = "hc-invite-size-filter"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
+name = "hc-jellyfin-rpc"
 version = "0.1.0"
 dependencies = [
  "sunbird-sdk",
@@ -1287,7 +1569,7 @@ dependencies = [
 
 [[package]]
 name = "hc-message-colors"
-version = "0.1.0"
+version = "0.1.2"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -1301,7 +1583,7 @@ dependencies = [
 
 [[package]]
 name = "hc-message-link-embeds"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -1343,7 +1625,7 @@ dependencies = [
 
 [[package]]
 name = "hc-mocha-look"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "hcs-logic",
  "sunbird-sdk",
@@ -1351,7 +1633,7 @@ dependencies = [
 
 [[package]]
 name = "hc-mod-alert"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -1372,6 +1654,13 @@ dependencies = [
 
 [[package]]
 name = "hc-more-react"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
+name = "hc-moyai"
 version = "0.1.0"
 dependencies = [
  "sunbird-sdk",
@@ -1469,6 +1758,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "hc-notification-title"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
 name = "hc-notify-user-changes"
 version = "0.1.0"
 dependencies = [
@@ -1504,7 +1800,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "hc-petpet"
+version = "0.1.0"
+dependencies = [
+ "image",
+ "sunbird-sdk",
+]
+
+[[package]]
 name = "hc-pin-icon"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
+name = "hc-pin-to-voice"
 version = "0.1.0"
 dependencies = [
  "sunbird-sdk",
@@ -1610,6 +1921,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "hc-quick-reply"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
 name = "hc-quick-theme-switcher"
 version = "0.1.0"
 dependencies = [
@@ -1646,6 +1964,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "hc-recent-channel-switcher"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
+name = "hc-recent-dm-switcher"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
 name = "hc-relationship-indicators"
 version = "0.1.0"
 dependencies = [
@@ -1674,6 +2006,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "hc-reply-timestamp"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
 name = "hc-restart-button"
 version = "0.1.0"
 dependencies = [
@@ -1695,6 +2034,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "hc-role-color-everywhere"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
 name = "hc-role-duplication"
 version = "0.1.0"
 dependencies = [
@@ -1703,6 +2049,13 @@ dependencies = [
 
 [[package]]
 name = "hc-roles-nahuy"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
+name = "hc-rpc-editor"
 version = "0.1.0"
 dependencies = [
  "sunbird-sdk",
@@ -1794,6 +2147,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "hc-share-vc-ban"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
 name = "hc-ship-calc"
 version = "0.1.0"
 dependencies = [
@@ -1844,6 +2204,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "hc-silent-typing"
+version = "0.1.1"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
 name = "hc-silly-kitten"
 version = "0.1.0"
 dependencies = [
@@ -1880,7 +2247,7 @@ dependencies = [
 
 [[package]]
 name = "hc-song-spotlight"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "hcs-logic",
  "sunbird-sdk",
@@ -1888,6 +2255,27 @@ dependencies = [
 
 [[package]]
 name = "hc-sort-friends"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
+name = "hc-sort-reactions"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
+name = "hc-sound-triggers"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
+name = "hc-soundcloud-rpc"
 version = "0.1.0"
 dependencies = [
  "sunbird-sdk",
@@ -1902,6 +2290,13 @@ dependencies = [
 
 [[package]]
 name = "hc-split-large-messages"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
+name = "hc-spoof-system-messages"
 version = "0.1.0"
 dependencies = [
  "sunbird-sdk",
@@ -1936,6 +2331,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "hc-statsfm-rpc"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
+name = "hc-status-command"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
 name = "hc-status-presets"
 version = "0.1.0"
 dependencies = [
@@ -1952,8 +2361,15 @@ dependencies = [
 ]
 
 [[package]]
-name = "hc-stereo-loader"
+name = "hc-steam-status-sync"
 version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
+name = "hc-stereo-loader"
+version = "0.1.1"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -1976,6 +2392,20 @@ dependencies = [
 
 [[package]]
 name = "hc-summarize-ai"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
+name = "hc-super-reaction-tweaks"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
+name = "hc-surface-translate"
 version = "0.1.0"
 dependencies = [
  "sunbird-sdk",
@@ -2025,7 +2455,7 @@ dependencies = [
 
 [[package]]
 name = "hc-timezones"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "hcs-logic",
  "jiff",
@@ -2036,6 +2466,14 @@ dependencies = [
 name = "hc-toast-notifications"
 version = "0.1.0"
 dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
+name = "hc-toggle-video-bind"
+version = "0.1.0"
+dependencies = [
+ "hcs-logic",
  "sunbird-sdk",
 ]
 
@@ -2120,6 +2558,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "hc-universal-volume"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
 name = "hc-unread-count-badge"
 version = "0.1.0"
 dependencies = [
@@ -2162,7 +2607,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "hc-valid-reply"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
 name = "hc-vaporwave-text"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
+name = "hc-vc-narrator"
 version = "0.1.0"
 dependencies = [
  "sunbird-sdk",
@@ -2190,8 +2649,15 @@ dependencies = [
 ]
 
 [[package]]
-name = "hc-voice-buttons"
+name = "hc-voice-blacklist"
 version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
+name = "hc-voice-buttons"
+version = "0.2.0"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -2256,6 +2722,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "hc-voice-punisher"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
 name = "hc-voice-quality-readout"
 version = "0.1.0"
 dependencies = [
@@ -2299,6 +2772,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "hc-wait-for-slot"
+version = "0.1.0"
+dependencies = [
+ "hcs-logic",
+ "sunbird-sdk",
+]
+
+[[package]]
 name = "hc-wakatime"
 version = "0.1.0"
 dependencies = [
@@ -2321,6 +2802,13 @@ dependencies = [
 
 [[package]]
 name = "hc-wellbeing"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
+name = "hc-who-reacted"
 version = "0.1.0"
 dependencies = [
  "sunbird-sdk",
@@ -2362,6 +2850,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "hc-xs-overlay"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
 name = "hc-yaoi"
 version = "0.1.0"
 dependencies = [
@@ -2384,7 +2879,7 @@ dependencies = [
 
 [[package]]
 name = "hc-zip-preview"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "miniz_oxide 0.8.9",
  "sunbird-sdk",
@@ -2703,7 +3198,7 @@ checksum = "3a219298ac11a56ea9a6d2120044824d6f01aeb034955e7af7bc16858527deea"
 [[package]]
 name = "sunbird-sdk"
 version = "0.8.1"
-source = "git+https://github.com/DavidHiFi/sunbird?rev=c81832f752d78db29c72b4ffea10388e7a4af136#c81832f752d78db29c72b4ffea10388e7a4af136"
+source = "git+https://github.com/DavidHiFi/sunbird?rev=dc7c5ba3758043c87333cdda7a1634b043c08206#dc7c5ba3758043c87333cdda7a1634b043c08206"
 dependencies = [
  "sunbird-sdk-macros",
  "talc",
@@ -2713,7 +3208,7 @@ dependencies = [
 [[package]]
 name = "sunbird-sdk-macros"
 version = "0.8.1"
-source = "git+https://github.com/DavidHiFi/sunbird?rev=c81832f752d78db29c72b4ffea10388e7a4af136#c81832f752d78db29c72b4ffea10388e7a4af136"
+source = "git+https://github.com/DavidHiFi/sunbird?rev=dc7c5ba3758043c87333cdda7a1634b043c08206#dc7c5ba3758043c87333cdda7a1634b043c08206"
 dependencies = [
  "proc-macro2",
  "quote",
