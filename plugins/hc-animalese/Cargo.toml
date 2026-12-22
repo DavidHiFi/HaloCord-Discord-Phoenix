@@ -1,0 +1,16 @@
+[package]
+name              = "hc-animalese"
+version           = "0.1.0"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = [ "cdylib" ]
+
+[dependencies]
+sunbird-sdk = { workspace = true }
+
+[package.metadata.hcs]
+section = "Chat"
+blurb   = '''**Animalese:** Reads new messages in the channel you have open out loud as Animal Crossing style babble. Volume, speed, pitch, pitch wobble, rising questions, the longest message, your own messages, bots, blocked people, every-channel mode and the sound set are all settings. It downloads its 30 voice clips once. Desktop on Windows only. Off at first.'''

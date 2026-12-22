@@ -1,0 +1,16 @@
+[package]
+name              = "hc-clean-channel-name"
+version           = "0.1.0"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = [ "cdylib" ]
+
+[dependencies]
+sunbird-sdk = { workspace = true }
+
+[package.metadata.hcs]
+section = "People and servers"
+blurb   = '''**Clean Channel Name:** Takes emojis, symbols and fancy letters out of channel names, so only you see the plain names. Each step, categories, voice channels and threads are settings, and a channel's right-click menu can keep its original name. Off at first.'''

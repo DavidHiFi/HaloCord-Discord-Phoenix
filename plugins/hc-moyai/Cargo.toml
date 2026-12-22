@@ -1,0 +1,16 @@
+[package]
+name              = "hc-moyai"
+version           = "0.1.0"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = [ "cdylib" ]
+
+[dependencies]
+sunbird-sdk = { workspace = true }
+
+[package.metadata.hcs]
+section = "Chat"
+blurb   = '''**Moyai:** Plays a 🗿 boom when someone sends a moyai emoji in the channel you have open, reacts with one, or sends one as a voice effect. One boom per moyai, up to a limit you set; bots, blocked people, every-channel mode, pitch, length and volume are all settings. Desktop on Windows only. Off at first.'''

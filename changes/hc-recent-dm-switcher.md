@@ -1,0 +1,1 @@
+- **Recent DM Switcher:** new plugin (from Equicord's RecentDMSwitcher) where Ctrl+Tab steps through your recent DMs and Ctrl+Shift+Tab steps back, with quick presses walking one list like Alt+Tab, and the keys, order, group DMs, list length, press window and toast as settings. Off at first.

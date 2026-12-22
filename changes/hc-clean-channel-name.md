@@ -1,0 +1,1 @@
+- **Clean Channel Name:** new plugin (from Equicord's CleanChannelName) that shows channel names without emojis, symbols or fancy letters, for you only, with each step, categories, voice channels, threads and a list of channels left alone as settings, plus Keep Original Name and Clean This Name in a channel's right-click menu. Off at first.

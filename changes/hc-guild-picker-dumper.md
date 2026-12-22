@@ -1,0 +1,1 @@
+- **Guild Picker Dumper:** new plugin (from Equicord's GuildPickerDumper) that saves a server's emojis, stickers or both as one zip from its right-click menu, with the emoji size, GIF or still, Lottie stickers, folders, progress toasts and the menu row's name as settings. Off at first.

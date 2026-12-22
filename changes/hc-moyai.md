@@ -1,0 +1,1 @@
+- **Moyai:** new plugin (from Equicord's Moyai) that plays a boom for each 🗿 sent, reacted or played as a voice effect, with the volume, the most booms per message, every channel or the open one, bots, blocked people, your own moyais and the boom's pitch, length and spacing as settings. Off at first.
