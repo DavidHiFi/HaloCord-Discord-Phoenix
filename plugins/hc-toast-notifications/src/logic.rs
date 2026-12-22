@@ -25,47 +25,51 @@ impl Place {
 }
 
 pub struct Rules {
-   pub dms:            bool,
-   pub groups:         bool,
-   pub friends:        bool,
-   pub ignore_bots:    bool,
-   pub ignored_users:  HashSet<u64>,
-   pub always_channel: HashSet<u64>,
+   pub direct_messages: bool,
+   pub group_messages:  bool,
+   pub friends:         bool,
+   pub respect_dnd:     bool,
+   pub ignore_users:    HashSet<u64>,
+   pub notify_for:      HashSet<u64>,
 }
 
 pub struct Seen {
    pub me:      u64,
    pub author:  u64,
    pub channel: u64,
+   pub open:    Option<u64>,
    pub place:   Place,
-   pub bot:     bool,
    pub friend:  bool,
+   pub dnd:     bool,
 }
 
-/// Whether the message gets a banner.
+/// Whether the message gets a banner, in the original's order: your own
+/// messages, the open channel, ignored users and Do Not Disturb first, then
+/// DMs and group DMs by their switches, and server messages only from the
+/// channel list or from friends.
 #[must_use]
 pub fn wanted(seen: &Seen, rules: &Rules) -> bool {
-   if seen.author == seen.me || rules.ignored_users.contains(&seen.author) {
-      return false;
-   }
-   if rules.always_channel.contains(&seen.channel) {
-      return true;
-   }
-   if seen.bot && rules.ignore_bots {
+   if seen.author == seen.me
+      || seen.open == Some(seen.channel)
+      || rules.ignore_users.contains(&seen.author)
+      || (rules.respect_dnd && seen.dnd)
+   {
       return false;
    }
    match seen.place {
-      Place::Dm => rules.dms,
-      Place::Group => rules.groups,
-      Place::Server => rules.friends && seen.friend,
+      Place::Dm => rules.direct_messages,
+      Place::Group => rules.group_messages,
+      Place::Server => rules.notify_for.contains(&seen.channel) || (rules.friends && seen.friend),
    }
 }
 
-/// Ids in a comma or space separated list.
+/// Ids in a comma separated list, keeping only ones shaped like snowflakes.
 #[must_use]
 pub fn ids(list: &str) -> HashSet<u64> {
-   list.split([',', ' ', ';', '\n'])
-      .filter_map(|item| item.trim().parse().ok())
+   list.split(',')
+      .map(str::trim)
+      .filter(|item| (17..=20).contains(&item.len()))
+      .filter_map(|item| item.parse().ok())
       .collect()
 }
 
@@ -90,14 +94,18 @@ pub fn preview(content: &str, files: usize, limit: usize) -> String {
 mod tests {
    use super::*;
 
+   const FRIEND: u64 = 222_222_222_222_222_222;
+   const IGNORED: u64 = 555_555_555_555_555_555;
+   const LISTED: u64 = 777_777_777_777_777_777;
+
    fn rules() -> Rules {
       Rules {
-         dms:            true,
-         groups:         false,
-         friends:        true,
-         ignore_bots:    true,
-         ignored_users:  ids("5, 6"),
-         always_channel: ids("77"),
+         direct_messages: true,
+         group_messages:  false,
+         friends:         true,
+         respect_dnd:     true,
+         ignore_users:    ids(&format!("{IGNORED}, 6")),
+         notify_for:      ids(&LISTED.to_string()),
       }
    }
 
@@ -106,9 +114,10 @@ mod tests {
          me: 1,
          author,
          channel: 10,
+         open: None,
          place,
-         bot: false,
          friend: false,
+         dnd: false,
       }
    }
 
@@ -123,20 +132,28 @@ mod tests {
    #[test]
    fn filters() {
       let rules = rules();
-      assert!(wanted(&seen(2, Place::Dm), &rules));
+      assert!(wanted(&seen(FRIEND, Place::Dm), &rules));
       assert!(!wanted(&seen(1, Place::Dm), &rules));
-      assert!(!wanted(&seen(5, Place::Dm), &rules));
-      assert!(!wanted(&seen(2, Place::Group), &rules));
-      assert!(!wanted(&seen(2, Place::Server), &rules));
-      let mut friend = seen(2, Place::Server);
+      assert!(!wanted(&seen(IGNORED, Place::Dm), &rules));
+      assert!(!wanted(&seen(FRIEND, Place::Group), &rules));
+      assert!(!wanted(&seen(FRIEND, Place::Server), &rules));
+      let mut friend = seen(FRIEND, Place::Server);
       friend.friend = true;
       assert!(wanted(&friend, &rules));
-      let mut bot = seen(2, Place::Dm);
-      bot.bot = true;
-      assert!(!wanted(&bot, &rules));
-      let mut always = seen(2, Place::Server);
-      always.channel = 77;
-      assert!(wanted(&always, &rules));
+      let mut listed = seen(FRIEND, Place::Server);
+      listed.channel = LISTED;
+      assert!(wanted(&listed, &rules));
+      let mut open = seen(FRIEND, Place::Dm);
+      open.open = Some(10);
+      assert!(!wanted(&open, &rules));
+      let mut dnd = seen(FRIEND, Place::Dm);
+      dnd.dnd = true;
+      assert!(!wanted(&dnd, &rules));
+   }
+
+   #[test]
+   fn id_lists() {
+      assert_eq!(ids("6, x, 123456789012345678"), HashSet::from([123_456_789_012_345_678]));
    }
 
    #[test]

@@ -1,5 +1,5 @@
-// @description Reveals every spoiler in a message from its menu, and can reveal spoilers in new messages as they arrive. Only this device changes.
-// @version 0.1.0
+// @description Reveals every spoiler in a message from its menu, and with Auto reveal on shows new messages with no spoilers at all. Only this device changes.
+// @version 0.2.0
 // @author DavidHiFi
 // @permissions gateway messages
 
@@ -17,18 +17,10 @@
   const SPOILER_TEXT = /\|\|([\s\S]+?)\|\|/g;
 
   const settings = phoenix.settings.define({
-    label: {
-      type: "text",
-      title: "Menu row name",
-      description: "What the row on the message menu says.",
-      default: "Reveal Spoilers",
-      onChange: () => addRow(),
-    },
-    attachments: { type: "switch", title: "Reveal images and files too", description: "Also uncover attachments marked as spoilers, not just spoiler text.", default: true },
-    revealNew: {
+    autoReveal: {
       type: "switch",
-      title: "Reveal new messages",
-      description: "Show spoilers uncovered in every message that arrives while Discord is open. Older messages still need the menu row.",
+      title: "Auto reveal",
+      description: "Automatically reveal all spoilers without needing to hold Ctrl. No spoilers at all when enabled.",
       default: false,
     },
   });
@@ -46,7 +38,7 @@
   function hasSpoiler(message) {
     if (!message) return false;
     if (hasSpoilerText(message.content)) return true;
-    return !!settings.attachments && Array.isArray(message.attachments) && message.attachments.some(isSpoilerAttachment);
+    return Array.isArray(message.attachments) && message.attachments.some(isSpoilerAttachment);
   }
 
   function uncoverAttachment(attachment) {
@@ -63,35 +55,27 @@
     if (!hasSpoiler(message)) return undefined;
     const copy = { ...message };
     if (typeof copy.content === "string") copy.content = copy.content.replace(SPOILER_TEXT, "$1");
-    if (settings.attachments && Array.isArray(copy.attachments)) copy.attachments = copy.attachments.map(uncoverAttachment);
+    if (Array.isArray(copy.attachments)) copy.attachments = copy.attachments.map(uncoverAttachment);
     return copy;
   }
 
-  let removeRow = null;
-
-  function addRow() {
-    if (removeRow) removeRow();
-    const label = String(settings.label || "").trim() || "Reveal Spoilers";
-    removeRow = phoenix.ui.addMessageAction({
-      label,
-      visible: (ctx) => hasSpoiler(ctx.message),
-      onPress: (ctx) => {
-        const shown = uncover(ctx.message);
-        if (!shown) {
-          phoenix.ui.toast("Reveal All Spoilers: no spoilers found in this message");
-          return;
-        }
-        if (!phoenix.messages.updateLocal(shown)) phoenix.ui.toast("Reveal All Spoilers: this Discord build cannot redraw messages");
-      },
-    });
-  }
-
-  addRow();
+  phoenix.ui.addMessageAction({
+    label: "Reveal Spoilers",
+    visible: (ctx) => hasSpoiler(ctx.message),
+    onPress: (ctx) => {
+      const shown = uncover(ctx.message);
+      if (!shown) {
+        phoenix.ui.toast("Reveal All Spoilers: no spoilers found in this message");
+        return;
+      }
+      if (!phoenix.messages.updateLocal(shown)) phoenix.ui.toast("Reveal All Spoilers: this Discord build cannot redraw messages");
+    },
+  });
 
   const created = phoenix.gateway.messageCreate;
   if (created) {
     phoenix.hook(created, {
-      before: (message) => (settings.revealNew ? uncover(message) : undefined),
+      before: (message) => (settings.autoReveal ? uncover(message) : undefined),
     });
   }
 })();

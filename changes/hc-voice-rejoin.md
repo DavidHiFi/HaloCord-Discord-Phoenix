@@ -1,0 +1,1 @@
+- Voice Rejoin 0.2.0: the original's defaults (2 second delay, 30 second timeout in seconds), and its "Prevent reconnect if call ended" choice, which skips empty, ended or deleted calls.

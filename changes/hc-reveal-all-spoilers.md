@@ -1,0 +1,1 @@
+- Reveal All Spoilers 0.2.0: the original's one setting, Auto reveal; the made-up row name and attachments switches are gone (attachments always reveal, as in Vencord).

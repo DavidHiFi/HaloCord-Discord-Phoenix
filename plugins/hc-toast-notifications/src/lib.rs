@@ -20,51 +20,37 @@ use sunbird::plugin::{
    },
    host::current_user,
    json::Value,
+   types::Place as Open,
    ui::{
       PictureShape,
+      current_place,
       notify,
       notify_picture,
-      toast,
    },
 };
 
-#[derive(Clone, Copy, sunbird_sdk::Choice)]
-enum Style {
-   #[choice(value = "banner", label = "Windows banner")]
-   Banner,
-   #[choice(value = "toast", label = "Small note inside Discord")]
-   Toast,
-}
+const PREVIEW: usize = 120;
 
 #[derive(sunbird_sdk::Settings)]
 struct Options {
-   #[setting(key = "style", title = "Show as", description = "A desktop banner or a small note inside Discord", default = Style::Banner)]
-   style:         Style,
-   #[setting(key = "dms", title = "Direct messages", description = "Show messages from DMs", default = true)]
-   dms:           bool,
-   #[setting(key = "groups", title = "Group DMs", description = "Show messages from group DMs", default = true)]
-   groups:        bool,
-   #[setting(key = "friends", title = "Friends in servers", description = "Show messages friends send in servers you share", default = false)]
-   friends:       bool,
-   #[setting(key = "friendActivity", title = "Friend requests", description = "Show a banner when someone sends you a friend request or becomes your friend", default = true)]
-   activity:      bool,
-   #[setting(key = "ignoreBots", title = "Ignore bots", description = "Skip messages from bots", default = true)]
-   ignore_bots:   bool,
-   #[setting(key = "avatar", title = "Show avatar", description = "Put the sender's avatar on the banner", default = true)]
-   avatar:        bool,
-   #[setting(key = "sticky", title = "Keep banners up", description = "Leave the banner until it is closed", default = false)]
-   sticky:        bool,
-   #[setting(key = "length", title = "Preview length", description = "Characters of the message shown", default = 120.0)]
-   length:        f64,
-   #[setting(key = "ignoredUsers", title = "Ignored people", description = "User ids never shown, separated by commas", default = "")]
-   ignored_users: String,
-   #[setting(key = "alwaysChannels", title = "Always these channels", description = "Channel ids always shown, separated by commas", default = "")]
-   always:        String,
+   #[setting(key = "respectDoNotDisturb", title = "Respect Do Not Disturb", description = "Hide notifications while your status is Do Not Disturb", default = false)]
+   respect_dnd:     bool,
+   #[setting(key = "directMessages", title = "Direct messages", description = "Show notifications for direct messages", default = true)]
+   direct_messages: bool,
+   #[setting(key = "groupMessages", title = "Group messages", description = "Show notifications for group messages", default = true)]
+   group_messages:  bool,
+   #[setting(key = "friendServerNotifications", title = "Friend server messages", description = "Show notifications when friends send messages in servers they share with you", default = true)]
+   friends:         bool,
+   #[setting(key = "ignoreUsers", title = "Ignore users", description = "User IDs (comma separated) to never show notifications for", default = "")]
+   ignore_users:    String,
+   #[setting(key = "notifyFor", title = "Notify for", description = "Channel IDs (comma separated) to always show notifications for", default = "")]
+   notify_for:      String,
 }
 
 #[derive(Clone, Copy, sunbird_sdk::Tag)]
 enum Hook {
    Ready,
+   Sessions,
    Friend,
    Unfriend,
    Message,
@@ -74,6 +60,8 @@ enum Hook {
 struct State {
    hooks:   Vec<Subscription>,
    friends: HashSet<u64>,
+   open:    Option<u64>,
+   dnd:     bool,
 }
 
 thread_local! {
@@ -81,11 +69,20 @@ thread_local! {
 }
 
 fn id(json: &Value, key: &str) -> Option<u64> {
-   json.get(key).and_then(|value| value.unsigned())
+   json.get(key).and_then(|value| value.text().and_then(|text| text.parse().ok()).or_else(|| value.unsigned()))
 }
 
 fn text(json: &Value, key: &str) -> Option<String> {
    json.get(key).and_then(|value| value.text())
+}
+
+/// Whether the session Discord treats as yours ("all", else the first) is on Do Not Disturb.
+fn dnd(sessions: &[Value]) -> Option<bool> {
+   let pick = sessions
+      .iter()
+      .find(|session| text(session, "session_id").as_deref() == Some("all"))
+      .or_else(|| sessions.first())?;
+   Some(text(pick, "status")? == "dnd")
 }
 
 struct ToastNotifications;
@@ -94,8 +91,8 @@ struct ToastNotifications;
    platform: "desktop",
    settings: Options,
    grants: [gateway],
-   description: "Shows a banner for new messages and friend requests, with filters for DMs, group DMs and friends in servers",
-   version: "0.1.0",
+   description: "Show a toast notification whenever you receive a direct message",
+   version: "0.2.0",
    author: "DavidHiFi",
    tags: Hook,
 )]
@@ -106,14 +103,23 @@ impl Plugin for ToastNotifications {
       let mut hooks = Vec::new();
       for (hook, event) in [
          (Hook::Ready, "READY"),
+         (Hook::Sessions, "SESSIONS_REPLACE"),
          (Hook::Friend, "RELATIONSHIP_ADD"),
          (Hook::Unfriend, "RELATIONSHIP_REMOVE"),
          (Hook::Message, "MESSAGE_CREATE"),
       ] {
          hooks.push(subscribe(hook.into(), event, all()).map_err(gateway)?);
       }
-      STATE.with_borrow_mut(|state| state.hooks = hooks);
+      let open = current_place().channel;
+      STATE.with_borrow_mut(|state| {
+         state.hooks = hooks;
+         state.open = open;
+      });
       Ok(())
+   }
+
+   async fn place_changed(place: Open) {
+      STATE.with_borrow_mut(|state| state.open = place.channel);
    }
 
    async fn gateway_event(tag: Hook, payload: &Payload) {
@@ -128,59 +134,30 @@ impl Plugin for ToastNotifications {
                .filter(|rel| id(rel, "type") == Some(1))
                .filter_map(|rel| id(&rel, "id").or_else(|| id(&rel, "user_id")))
                .collect();
-            STATE.with_borrow_mut(|state| state.friends = friends);
+            let dnd = dnd(&json.get("sessions").map(|list| list.items()).unwrap_or_default());
+            STATE.with_borrow_mut(|state| {
+               state.friends = friends;
+               state.dnd = dnd.unwrap_or(false);
+            });
+         },
+         Hook::Sessions => {
+            if let Some(dnd) = dnd(&json.items()) {
+               STATE.with_borrow_mut(|state| state.dnd = dnd);
+            }
          },
          Hook::Friend | Hook::Unfriend => {
             let Some(user) = id(&json, "id").or_else(|| id(&json, "user_id")) else { return };
             let friend = matches!(tag, Hook::Friend) && id(&json, "type") == Some(1);
-            let fresh = STATE.with_borrow_mut(|state| {
+            STATE.with_borrow_mut(|state| {
                if friend {
-                  state.friends.insert(user)
+                  state.friends.insert(user);
                } else {
                   state.friends.remove(&user);
-                  false
                }
             });
-            if matches!(tag, Hook::Friend) {
-               friend_activity(&json, user, fresh);
-            }
          },
          Hook::Message => message(&json),
       }
-   }
-}
-
-/// A friend request came in (type 3) or someone new became a friend (type 1).
-fn friend_activity(json: &Value, user: u64, fresh: bool) {
-   let options = Options::load();
-   let kind = id(json, "type");
-   let line = match kind {
-      Some(3) => "sent you a friend request",
-      Some(1) if fresh => "is now your friend",
-      _ => return,
-   };
-   if !options.activity {
-      return;
-   }
-   let person = json.get("user");
-   let name = person
-      .as_ref()
-      .and_then(|person| text(person, "global_name").or_else(|| text(person, "username")))
-      .unwrap_or_else(|| "Someone".to_owned());
-   let body = format!("{name} {line}");
-   match options.style {
-      Style::Toast => toast(&body),
-      Style::Banner => {
-         let avatar = person
-            .as_ref()
-            .and_then(|person| text(person, "avatar"))
-            .filter(|_| options.avatar)
-            .map(|hash| format!("https://cdn.discordapp.com/avatars/{user}/{hash}.png?size=64"));
-         match avatar {
-            Some(url) => notify_picture(&name, Some(line), options.sticky, &url, PictureShape::Circle),
-            None => notify(&name, Some(line), options.sticky),
-         }
-      },
    }
 }
 
@@ -191,21 +168,22 @@ fn message(json: &Value) {
       return;
    };
    let options = Options::load();
-   let seen = Seen {
+   let seen = STATE.with_borrow(|state| Seen {
       me,
       author: author_id,
       channel,
+      open: state.open,
       place: Place::of(id(json, "channel_type"), id(json, "guild_id")),
-      bot: author.get("bot").and_then(|bot| bot.boolean()).unwrap_or(false),
-      friend: STATE.with_borrow(|state| state.friends.contains(&author_id)),
-   };
+      friend: state.friends.contains(&author_id),
+      dnd: state.dnd,
+   });
    let rules = Rules {
-      dms:            options.dms,
-      groups:         options.groups,
-      friends:        options.friends,
-      ignore_bots:    options.ignore_bots,
-      ignored_users:  logic::ids(&options.ignored_users),
-      always_channel: logic::ids(&options.always),
+      direct_messages: options.direct_messages,
+      group_messages:  options.group_messages,
+      friends:         options.friends,
+      respect_dnd:     options.respect_dnd,
+      ignore_users:    logic::ids(&options.ignore_users),
+      notify_for:      logic::ids(&options.notify_for),
    };
    if !logic::wanted(&seen, &rules) {
       return;
@@ -217,19 +195,12 @@ fn message(json: &Value) {
       .or_else(|| text(&author, "username"))
       .unwrap_or_else(|| "Someone".to_owned());
    let files = json.get("attachments").map(|list| list.items().len()).unwrap_or(0);
-   #[expect(clippy::cast_possible_truncation, clippy::cast_sign_loss, reason = "clamped")]
-   let limit = options.length.clamp(10.0, 2000.0) as usize;
-   let body = logic::preview(&text(json, "content").unwrap_or_default(), files, limit);
-   match options.style {
-      Style::Toast => toast(&format!("{name}: {body}")),
-      Style::Banner => {
-         let avatar = text(&author, "avatar")
-            .filter(|_| options.avatar)
-            .map(|hash| format!("https://cdn.discordapp.com/avatars/{author_id}/{hash}.png?size=64"));
-         match avatar {
-            Some(url) => notify_picture(&name, Some(&body), options.sticky, &url, PictureShape::Circle),
-            None => notify(&name, Some(&body), options.sticky),
-         }
+   let body = logic::preview(&text(json, "content").unwrap_or_default(), files, PREVIEW);
+   match text(&author, "avatar") {
+      Some(hash) => {
+         let url = format!("https://cdn.discordapp.com/avatars/{author_id}/{hash}.png?size=64");
+         notify_picture(&name, Some(&body), false, &url, PictureShape::Circle);
       },
+      None => notify(&name, Some(&body), false),
    }
 }

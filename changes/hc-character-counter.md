@@ -1,0 +1,1 @@
+- Character Counter 0.2.0: back to the original's one setting and look: count/limit (selected count first while text is selected), hidden when empty, colours at 50% and 90%.

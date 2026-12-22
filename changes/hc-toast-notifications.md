@@ -1,0 +1,1 @@
+- Toast Notifications 0.2.0: the original's settings and defaults (Respect Do Not Disturb, Direct messages, Group messages, Friend server messages on, Ignore users, Notify for), skips the channel you have open, and drops the invented style, bot, avatar, sticky, preview-length and friend-request settings.

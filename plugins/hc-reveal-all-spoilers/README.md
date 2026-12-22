@@ -16,9 +16,7 @@ Open a message's menu and pick Reveal Spoilers. The row only shows on messages t
 
 | Setting | Default | What it does |
 |---|---|---|
-| Menu row name | Reveal Spoilers | What the row on the message menu says. |
-| Reveal images and files too | on | Also uncovers attachments marked as spoilers. |
-| Reveal new messages | off | Uncovers spoilers in every message that arrives while Discord is open. |
+| Auto reveal | off | Shows every message that arrives with no spoilers at all, text and attachments. |
 
 Nothing is sent to Discord. Reloading the channel brings the spoilers back.
 

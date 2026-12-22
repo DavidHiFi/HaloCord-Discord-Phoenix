@@ -4,23 +4,12 @@
 /// How full the message is, which picks the counter's look.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Tier {
-   /// Well under the limit.
+   /// Under half the limit.
    Calm,
-   /// Getting close to the limit.
+   /// From half the limit up to 90%.
    Near,
-   /// At or over the danger mark, or past the limit.
+   /// 90% of the limit or more.
    Full,
-}
-
-/// What the label shows.
-#[derive(Clone, Copy, Debug)]
-pub struct Shape {
-   /// Put the selected count in front, as `12/340/2000`, while text is selected.
-   pub selected: bool,
-   /// End with the limit, as `340/2000`.
-   pub max:      bool,
-   /// Count down to the limit, as `1660 left`, in place of counting up.
-   pub left:     bool,
 }
 
 /// Characters in `text`, counted as Discord counts them against the limit.
@@ -39,61 +28,32 @@ pub fn selected(text: &str, start: u32, end: u32) -> usize {
    text.get(start.min(end)..end.max(start)).map_or(0, count)
 }
 
-/// The counter's text.
+/// The counter's text: `340/2000`, or `12/340/2000` while 12 characters are selected.
 #[must_use]
-pub fn label(count: usize, selected: usize, max: usize, shape: Shape) -> String {
-   let mut label = String::new();
-   if shape.selected && selected > 0 {
-      label.push_str(&format!("{selected}/"));
-   }
-   if shape.left {
-      let left = i64::try_from(max).unwrap_or(i64::MAX)
-         - i64::try_from(count).unwrap_or(i64::MAX);
-      label.push_str(&format!("{left} left"));
+pub fn label(count: usize, selected: usize, max: usize) -> String {
+   if selected > 0 {
+      format!("{selected}/{count}/{max}")
    } else {
-      label.push_str(&count.to_string());
-      if shape.max {
-         label.push_str(&format!("/{max}"));
-      }
+      format!("{count}/{max}")
    }
-   label
 }
 
-/// How full `count` of `max` is, with `near` and `full` as percentages.
+/// How full `count` of `max` is, on the original's 50% and 90% marks.
 #[must_use]
-pub fn tier(count: usize, max: usize, near: f64, full: f64) -> Tier {
-   if count > max {
-      return Tier::Full;
+pub fn tier(count: usize, max: usize) -> Tier {
+   if max == 0 || count * 100 >= max * 90 {
+      return if max == 0 { Tier::Calm } else { Tier::Full };
    }
-   if max == 0 {
-      return Tier::Calm;
-   }
-   #[allow(clippy::cast_precision_loss, reason = "message lengths are far below 2^52")]
-   let percent = count as f64 * 100.0 / max as f64;
-   if percent >= full {
-      Tier::Full
-   } else if percent >= near {
+   if count * 100 >= max * 50 {
       Tier::Near
    } else {
       Tier::Calm
    }
 }
 
-/// Words in `text`, split on white space.
-#[must_use]
-pub fn words(text: &str) -> usize {
-   text.split_whitespace().count()
-}
-
 #[cfg(test)]
 mod tests {
    use super::*;
-
-   const FULL: Shape = Shape {
-      selected: true,
-      max:      true,
-      left:     false,
-   };
 
    #[test]
    fn counts_letters_not_bytes() {
@@ -111,44 +71,18 @@ mod tests {
    }
 
    #[test]
-   fn label_has_the_parts_asked_for() {
-      assert_eq!(label(340, 0, 2000, FULL), "340/2000");
-      assert_eq!(label(340, 12, 2000, FULL), "12/340/2000");
-      assert_eq!(
-         label(340, 12, 2000, Shape {
-            selected: false,
-            ..FULL
-         }),
-         "340/2000"
-      );
-      assert_eq!(
-         label(340, 0, 2000, Shape {
-            max: false,
-            ..FULL
-         }),
-         "340"
-      );
-      assert_eq!(
-         label(2010, 0, 2000, Shape {
-            left: true,
-            ..FULL
-         }),
-         "-10 left"
-      );
+   fn label_matches_the_original() {
+      assert_eq!(label(340, 0, 2000), "340/2000");
+      assert_eq!(label(340, 12, 2000), "12/340/2000");
    }
 
    #[test]
    fn tiers_follow_the_marks() {
-      assert_eq!(tier(100, 2000, 75.0, 90.0), Tier::Calm);
-      assert_eq!(tier(1500, 2000, 75.0, 90.0), Tier::Near);
-      assert_eq!(tier(1800, 2000, 75.0, 90.0), Tier::Full);
-      assert_eq!(tier(2001, 2000, 101.0, 101.0), Tier::Full);
-      assert_eq!(tier(0, 0, 75.0, 90.0), Tier::Calm);
-   }
-
-   #[test]
-   fn words_split_on_spaces() {
-      assert_eq!(words("  one two\nthree "), 3);
-      assert_eq!(words(""), 0);
+      assert_eq!(tier(999, 2000), Tier::Calm);
+      assert_eq!(tier(1000, 2000), Tier::Near);
+      assert_eq!(tier(1799, 2000), Tier::Near);
+      assert_eq!(tier(1800, 2000), Tier::Full);
+      assert_eq!(tier(2001, 2000), Tier::Full);
+      assert_eq!(tier(0, 0), Tier::Calm);
    }
 }
