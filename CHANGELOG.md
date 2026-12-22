@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Fake Voice:** you now see yourself as others do. HaloCord shows Discord's own muted and deafened icons on your row and call tile, and your tile no longer lights up while you look muted. The extra badges the plugin drew over your tile are gone. Needs the newest HaloCord loader.
+- **Halo Calls:** animated banners play while you point at a call tile. A new Play animated banners setting can keep them moving or still. Needs the newest HaloCord loader.
 Removed 41 plugins from the catalogue and revised the remaining shared ports. Existing local installs are unchanged.
 - **HaloCord Deck and Fake Voice:** fake mute and fake deafen now have one switch. A Stream Deck press turns on the Fake Voice button too, and a Fake Voice button press shows on the keys. Without Fake Voice the keys fake on their own as before.
 - **Voice Buttons 0.3.3:** your own row now shows how the server lists you, so fake mute and fake deafen stay red after a stream starts or stops. It used to repaint from this device's real mic and lose them. It no longer asks Discord for your own voice state, which Discord only answers for bots.

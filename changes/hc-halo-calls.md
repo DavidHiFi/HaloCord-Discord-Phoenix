@@ -1,1 +1,0 @@
-- **Halo Calls:** animated banners play while you point at a call tile. A new Play animated banners setting can keep them moving or still. Needs the newest HaloCord loader.
