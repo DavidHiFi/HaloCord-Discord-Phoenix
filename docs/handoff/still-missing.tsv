@@ -41,7 +41,6 @@ CancelFriendRequestNC	needs-fork:new	Cancels a pending friend request by clickin
 ClickToUnmute	needs-fork:J	Click the mute icon next to a locally muted voice member to unmute them instantly, instead
 ClipUpload	needs-fork:I	Adds a button to upload a local video file as a Discord clip.
 CrashHandlerEnhanced	needs-fork:new	Advanced crash handling with detailed logging, statistics, preventive measures, and intell
-deraculpanellayout	needs-fork:new	(no description in source)
 DetectBlock	needs-fork:new	Detects users who have blocked you and warns when they appear in voice channels or group D
 DisableCompression	needs-fork:I	Disables the compression of attachments.
 Disguise	needs-fork:K	Make chosen people look like someone else on your screen. Name, avatar and profile are swa
@@ -70,7 +69,6 @@ StereoGuard	needs-fork:A	Locally silences anyone whose audio is not fully mono: 
 StereoMode	needs-fork:A	A user-area button that switches your mic between stereo with no processing and your norma
 StreamEnhancer	needs-fork:A	Stream tuning, native camera previews, viewer controls, and optional spoofed stream badges
 StreamProof	needs-fork:new	Hides messages, links, images, DMs, but not the screen share/voice grid. Toggle via button
-User area	needs-fork:new	How the card at the bottom of the channel list looks, and the buttons on it.
 Voice state fix	needs-fork:F	When Discord keeps showing you muted or deafened in a call (or not) while you aren't, send
 VoiceFakeDetector	needs-fork:J	Flags people in your voice channel who fake their voice state with any client mod: shown a
 VoiceQualityReadout	needs-fork:A	(no description in source)
