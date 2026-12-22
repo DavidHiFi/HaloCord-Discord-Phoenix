@@ -374,7 +374,7 @@ dependencies = [
 
 [[package]]
 name = "hc-better-gif-load"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -745,7 +745,7 @@ dependencies = [
 
 [[package]]
 name = "hc-custom-rpc"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -774,7 +774,7 @@ dependencies = [
 
 [[package]]
 name = "hc-custom-user-colors"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -852,7 +852,7 @@ dependencies = [
 
 [[package]]
 name = "hc-dm-read-receipt"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -1059,7 +1059,7 @@ dependencies = [
 
 [[package]]
 name = "hc-fix-images-quality"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -1097,7 +1097,7 @@ dependencies = [
 
 [[package]]
 name = "hc-force-mono"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -1217,7 +1217,7 @@ dependencies = [
 
 [[package]]
 name = "hc-gif-transfer"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "hcs-logic",
  "sunbird-sdk",
@@ -1225,7 +1225,7 @@ dependencies = [
 
 [[package]]
 name = "hc-github-repos"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -1246,7 +1246,7 @@ dependencies = [
 
 [[package]]
 name = "hc-gpu-binder"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -1316,7 +1316,7 @@ dependencies = [
 
 [[package]]
 name = "hc-halo-calls"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -1344,14 +1344,14 @@ dependencies = [
 
 [[package]]
 name = "hc-halo-fake-dms"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "sunbird-sdk",
 ]
 
 [[package]]
 name = "hc-halo-fake-friends"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -1372,7 +1372,7 @@ dependencies = [
 
 [[package]]
 name = "hc-halo-gif-maker"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "image",
  "sunbird-sdk",
@@ -1394,7 +1394,7 @@ dependencies = [
 
 [[package]]
 name = "hc-halo-keybinds"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -1604,7 +1604,7 @@ dependencies = [
 
 [[package]]
 name = "hc-image-zoom"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -1688,7 +1688,7 @@ dependencies = [
 
 [[package]]
 name = "hc-keyboard-sounds"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -1730,7 +1730,7 @@ dependencies = [
 
 [[package]]
 name = "hc-leave-all-groups"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -1807,8 +1807,9 @@ dependencies = [
 
 [[package]]
 name = "hc-message-click-actions"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
+ "hcs-logic",
  "sunbird-sdk",
 ]
 
@@ -1821,7 +1822,7 @@ dependencies = [
 
 [[package]]
 name = "hc-message-fetch-timer"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -1829,6 +1830,20 @@ dependencies = [
 [[package]]
 name = "hc-message-link-embeds"
 version = "0.1.1"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
+name = "hc-message-notifier"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
+name = "hc-message-reminders"
+version = "0.1.0"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -1899,7 +1914,7 @@ dependencies = [
 
 [[package]]
 name = "hc-more-commands"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -1976,7 +1991,7 @@ dependencies = [
 
 [[package]]
 name = "hc-new-user-indicator"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -2053,7 +2068,7 @@ dependencies = [
 
 [[package]]
 name = "hc-nyaaa"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -2067,7 +2082,7 @@ dependencies = [
 
 [[package]]
 name = "hc-op-sec"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -2118,7 +2133,7 @@ dependencies = [
 
 [[package]]
 name = "hc-pin-icon"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -2139,7 +2154,7 @@ dependencies = [
 
 [[package]]
 name = "hc-plain-folder-icon"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -2416,7 +2431,7 @@ dependencies = [
 
 [[package]]
 name = "hc-search-utility"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -2430,7 +2445,7 @@ dependencies = [
 
 [[package]]
 name = "hc-self-destruct"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -2501,7 +2516,7 @@ dependencies = [
 
 [[package]]
 name = "hc-share-vc-ban"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -2955,7 +2970,7 @@ dependencies = [
 
 [[package]]
 name = "hc-unread-count-badge"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -3162,7 +3177,7 @@ dependencies = [
 
 [[package]]
 name = "hc-voice-vu-meters"
-version = "0.4.1"
+version = "0.4.2"
 dependencies = [
  "sunbird-sdk",
 ]
