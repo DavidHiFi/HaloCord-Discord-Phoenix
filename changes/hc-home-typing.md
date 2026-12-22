@@ -1,0 +1,1 @@
+- **Home Typing:** new plugin that shows a small typing button under Home while someone types to you in your messages. Off at first.

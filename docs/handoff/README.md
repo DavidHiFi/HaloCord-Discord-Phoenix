@@ -15,7 +15,7 @@ On top of that: the stereo patcher inside Voice & Video, the Stream Deck functio
 - 78 plugins are still missing. They are in [still-missing.tsv](still-missing.tsv). The triage in [triage-2026-12-10.md](triage-2026-12-10.md) sorts each row into buildable now, partly buildable, or needs a new fork hook (and names the hook).
 - [queue-x.tsv](queue-x.tsv) and [queue-y.tsv](queue-y.tsv) are the next two work queues, split so two people or agents can work side by side without touching the same files.
 - 23 plugins landed on 10 December in pull requests #34 to #45: Close All DMs, Better Joined Date, Quest Completer, Fix File Extensions, Better User Tools, DM Read Receipt, Voice VU Meters, No Typing Animation, Halo Keybinds, Jump To, Find Reply, Direct Message Opener, Last Active, Follow User, Solo Audio, Random Voice, Anti Move, Voice Rejoin, Follow Majority, Mod Alert (camera off), Custom RPC, Animated Status and Keep Current Channel.
-- The fork moved to `09630b2` and the plugin repo now builds against it. The installed app on Biszare's PC runs that loader with 224 plugins. Server Search is held out until its startup crash is proven fixed.
+- The fork moved to `09630b2` and the plugin repo now builds against it. The installed app on Biszare's PC runs that loader with 224 plugins. Server Search is held out until its startup crash is proven fixed. The cause is found and fixed in fork PR #12: the server-list slot threw away a button's icon and built an empty text element from Server Search's blank label on every frame. The plugin needs no change; a live check in Discord is still to do.
 
 ## The two repos
 
@@ -33,7 +33,7 @@ These branches are pushed. They are not finished, and neither is ready to merge 
 | Repo | Branch | What is in it |
 |---|---|---|
 | sunbird fork | `hook-h-composer-read` | Probe for the composer read hook (hook H). It reaches the live entity state through `modal::entity_state` and logs it. The plugin-facing hook is not written yet. |
-| plugins | `fix/server-search-startup` | Server Search waits for the server list before adding its button. The startup crash is not proven fixed, so the plugin stays out of the installed set. |
+| plugins | `fix/server-search-startup` | Superseded by fork PR #12, which fixes the real cause in the server-list slot. Kept until the live check passes. |
 
 The branches named in the previous handoff are merged or superseded: `hooks-a`, `hooks-b`, `hooks-c`, `hooks-voice`, `wave4-x`, `wave4-y`, `porter-3c`, `porter-5d`, `feat/voice-plugins`, `qa` and `ven-qz`. Start from `main`.
 

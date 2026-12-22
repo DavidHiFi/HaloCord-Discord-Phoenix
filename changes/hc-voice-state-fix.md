@@ -1,0 +1,1 @@
+- **Voice State Fix:** new plugin that sends your real voice state again when Discord shows you muted or deafened wrongly. Off at first.
