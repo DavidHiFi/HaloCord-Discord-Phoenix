@@ -1,0 +1,1 @@
+- **Fake Friends:** new plugin that lists anyone you pick as a friend or friend request, only on your screen. Off at first.

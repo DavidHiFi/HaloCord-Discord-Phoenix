@@ -1,0 +1,1 @@
+- **Disguise:** new plugin that shows someone with another person's name and picture, only on your screen. Off at first.

@@ -4,9 +4,7 @@ BetterGifLoad	needs-fork:new	Change the quality of GIFs in the GIF picker. Impro
 CancelFriendRequestNC	needs-fork:new	Cancels a pending friend request by clicking the button again.
 CrashHandlerEnhanced	needs-fork:new	Advanced crash handling with detailed logging, statistics, preventive measures, and intell
 deraculpanellayout	needs-fork:new	(no description in source)
-DetectBlock	needs-fork:new	Detects users who have blocked you and warns when they appear in voice channels or group D
 FakeDM	needs-fork:new	Injects fake local messages and calls into any channel or DM with persistence across clien
-FakeFriends	needs-fork:new	Locally simulates Discord friends and requests. Persistent between reloads.
 FakeIndicators	needs-fork:new	Placeholder plugin scaffold for fake indicators.
 FakeUserSwitcher	needs-fork:new	Visually impersonate any Discord user client-side. Advanced status, activities, bio, and v
 GifTransfer	needs-fork:new	Export and import all your favorite GIFs between accounts. Bypasses Discord's limit via pa

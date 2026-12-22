@@ -1,0 +1,1 @@
+- **Clickable Roles:** new plugin that lists who else has one of a person's roles, and mentions anyone you pick.

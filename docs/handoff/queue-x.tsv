@@ -2,16 +2,11 @@ AddAttachments	needs-fork:H	Allows you to add new attachments while editing mess
 BetterUploadButton	needs-fork:H	Upload with a single click, open menu with right click
 CharacterCounter	needs-fork:H	Adds a character counter to the chat input
 NoMaskedUrlPaste	needs-fork:H	Pasting a link while having text selected will not paste as masked URL
-ShowHiddenThings	needs-fork:K	Displays various hidden & moderator-only things regardless of permissions.
-USRBG	needs-fork:K	Displays user banners from USRBG, allowing anyone to get a banner without Nitro
 BetterFormattingRedux	needs-fork:H	Adds a formatting toolbar to the chat bar with text styling options.
-Disguise	needs-fork:K	Make chosen people look like someone else on your screen. Name, avatar and profile are swa
-FakeConnections	needs-fork:K	Add fake connections to your own profile, visible only to you. Supports custom display nam
 AccountPanelServerProfile	needs-fork:new:account-panel-menu	Right click your account panel in the bottom left to view your profile in the current serv
 AdvancedPermissions	needs-fork:new:settings-page-view-hook	Show advanced permissions card by default.
 AlwaysTrust	needs-fork:new:link-open-hook	Removes the annoying untrusted domain and suspicious file popup
 BetterAudioPlayer	needs-fork:new:attachment-canvas-slot	Adds a spectrograph and oscilloscope visualizer to audio attachment players.
-ClickableRoles	needs-fork:new:profile-role-click	Click on roles in user profiles and the member list to see which members have them.
 FixImagesQuality	needs-fork:new:image-url-rewrite	Improves quality of images by loading them at their original resolution
 FullSearchContext	needs-fork:new:search-result-menu	Makes the message context menu in message search results have all options you'd expect
 HomeTyping	needs-fork:new:home-button-decoration	Changes the home button to a typing indicator if someone in your dms is typing

@@ -1,0 +1,1 @@
+- **Fake Connections:** new plugin that adds made-up connections like GitHub or Steam to your own profile, only on your screen. Off at first.

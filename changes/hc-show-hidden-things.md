@@ -1,0 +1,1 @@
+- **Show Hidden Things:** new plugin that shows who is in a timeout, with the time left, and which servers have invites paused.

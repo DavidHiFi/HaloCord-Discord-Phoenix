@@ -7,7 +7,6 @@ AutoZipper	needs-fork:I	Automatically zips specified file types and folders befo
 BetterAudioPlayer	needs-fork:new:attachment-canvas-slot	Adds a spectrograph and oscilloscope visualizer to audio attachment players.
 BetterUploadButton	needs-fork:H	Upload with a single click, open menu with right click
 CharacterCounter	needs-fork:H	Adds a character counter to the chat input
-ClickableRoles	needs-fork:new:profile-role-click	Click on roles in user profiles and the member list to see which members have them.
 CopyStatusUrls	needs-fork:C	Copy the users status url when you right-click it
 CustomUserColors	needs-fork:R	Lets you add a custom color to any user, anywhere! Highly recommend to use with typingTwea
 FixImagesQuality	needs-fork:new:image-url-rewrite	Improves quality of images by loading them at their original resolution
@@ -21,12 +20,10 @@ NotificationTitle	needs-fork:new:notification-text-hook	Makes desktop notificati
 NoUnblockToJump	needs-fork:E	Allows you to jump to messages of blocked or ignored users and likely spammers without unb
 PinDMs	needs-fork:new:dm-list-order	Allows you to pin private channels to the top of your DM list. To pin/unpin or re-order pi
 ShowHiddenChannels	needs-fork:new:channel-list-inject	Shows hidden channels. Discord heavily limited this functionality. More info in the plugin
-ShowHiddenThings	needs-fork:K	Displays various hidden & moderator-only things regardless of permissions.
 ShowMessageEmbeds	needs-fork:new:embed-inject	Adds a context menu option to show embeds for links that don't have one
 ShowResourceChannels	needs-fork:new:channel-list-inject	shows the channels hidden behind the server resources in the channel list
 ShowSongName	needs-fork:C	Shows song name instead of artist for Spotify activity
 SortFriends	needs-fork:new:friends-list-order	Sorts friend requests by date of receipt
-USRBG	needs-fork:K	Displays user banners from USRBG, allowing anyone to get a banner without Nitro
 VoiceButtons	needs-fork:new:voice-user-row-slot	Quickly DM, mute, or deafen any user right from the voice-call panel.
 VoiceMessages	needs-fork:new:voice-message-record	Allows you to send voice messages like on mobile. To do so, right click the upload button 
 VolumeBooster	needs-fork:J	Allows you to set the user and stream volume above the default maximum
@@ -45,13 +42,9 @@ ClickToUnmute	needs-fork:J	Click the mute icon next to a locally muted voice mem
 ClipUpload	needs-fork:I	Adds a button to upload a local video file as a Discord clip.
 CrashHandlerEnhanced	needs-fork:new	Advanced crash handling with detailed logging, statistics, preventive measures, and intell
 deraculpanellayout	needs-fork:new	(no description in source)
-DetectBlock	needs-fork:new	Detects users who have blocked you and warns when they appear in voice channels or group D
 DisableCompression	needs-fork:I	Disables the compression of attachments.
-Disguise	needs-fork:K	Make chosen people look like someone else on your screen. Name, avatar and profile are swa
 Fake DMs	needs-fork:S	Adds messages that exist only on this computer, in any chat. A button in the chat's top ba
-FakeConnections	needs-fork:K	Add fake connections to your own profile, visible only to you. Supports custom display nam
 FakeDM	needs-fork:new	Injects fake local messages and calls into any channel or DM with persistence across clien
-FakeFriends	needs-fork:new	Locally simulates Discord friends and requests. Persistent between reloads.
 FakeIndicators	needs-fork:new	Placeholder plugin scaffold for fake indicators.
 FakePerm	needs-fork:S	Visually simulates moderation options in the right-click menu. No real action.
 FakeUserSwitcher	needs-fork:new	Visually impersonate any Discord user client-side. Advanced status, activities, bio, and v
