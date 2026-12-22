@@ -1,0 +1,1 @@
+- **Copy Emoji Markdown:** new plugin, ported from Vencord's CopyEmojiMarkdown. A Copy Emoji Markdown row on a message's menu copies its custom emoji, reactions and forwarded text too, as markdown, picture links or names.

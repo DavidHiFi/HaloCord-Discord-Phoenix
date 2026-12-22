@@ -1,0 +1,1 @@
+- **Who Reacted:** new plugin, ported from Vencord's WhoReacted. A Who Reacted row on a message's menu lists everyone who reacted under each emoji, super reactions too, with pictures and buttons to copy a mention, an ID or every name.
