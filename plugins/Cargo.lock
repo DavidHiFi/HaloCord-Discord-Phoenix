@@ -871,7 +871,7 @@ dependencies = [
 
 [[package]]
 name = "hc-fake-voice"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -1786,6 +1786,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "hc-nsfw-gate-bypass"
+version = "0.1.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
 name = "hc-nyaaa"
 version = "0.1.0"
 dependencies = [
@@ -1844,7 +1851,7 @@ dependencies = [
 
 [[package]]
 name = "hc-plain-folder-icon"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -1914,7 +1921,7 @@ dependencies = [
 
 [[package]]
 name = "hc-quest-completer"
-version = "0.2.0"
+version = "0.3.1"
 dependencies = [
  "sunbird-sdk",
 ]
