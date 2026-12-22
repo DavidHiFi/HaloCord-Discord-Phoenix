@@ -1,0 +1,1 @@
+- **Fake Voice:** you now see yourself as others do. HaloCord shows Discord's own muted and deafened icons on your row and call tile, and your tile no longer lights up while you look muted. The extra badges the plugin drew over your tile are gone. Needs the newest HaloCord loader.

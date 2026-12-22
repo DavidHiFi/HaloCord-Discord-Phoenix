@@ -1,4 +1,4 @@
-//! What Fake Voice sends, asks for and draws: the voice state frame (opcode 4) with the switches that are on, the fake stream and activity of the call you are in, and the signs on your own row.
+//! What Fake Voice sends, asks for and draws: the voice state frame (opcode 4) with the switches that are on, the fake stream and activity of the call you are in, and the camera on your own row.
 
 /// Which parts of the voice state to show as on, whatever the real state is.
 #[derive(Clone, Copy, Default, PartialEq, Eq, Debug)]
@@ -107,43 +107,10 @@ pub struct Real {
    pub video: bool,
 }
 
-/// The signs drawn on your own row and tile.
-#[derive(Clone, Copy, Default, PartialEq, Eq, Debug)]
-pub struct Signs {
-   pub mute:  bool,
-   pub deaf:  bool,
-   pub video: bool,
-}
-
-/// The signs others see and Discord does not draw for you, since it draws your real state. Nothing is drawn twice.
+/// Whether your row needs a camera drawn: Discord draws your real one itself, and nothing shows outside a call.
 #[must_use]
-pub const fn signs(fake: Fake, real: Option<Real>) -> Signs {
-   let Some(real) = real else {
-      return Signs { mute: false, deaf: false, video: false };
-   };
-   Signs {
-      mute:   fake.shows_mute() && !real.mute && !real.deaf,
-      deaf:   fake.deaf && !real.deaf,
-      video:  fake.video && !real.video,
-   }
-}
-
-/// An icon on your own row and tile, in the order Discord draws them.
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
-pub enum Sign {
-   Mic,
-   Headphones,
-   Camera,
-}
-
-/// The icons to draw for `signs`: Discord's muted and deafened icons, the same ones others see, and the camera.
-#[must_use]
-pub fn icons(signs: Signs) -> Vec<Sign> {
-   [(signs.mute, Sign::Mic), (signs.deaf, Sign::Headphones), (signs.video, Sign::Camera)]
-      .into_iter()
-      .filter(|(shown, _)| *shown)
-      .map(|(_, sign)| sign)
-      .collect()
+pub const fn shows_camera(fake: Fake, real_video: Option<bool>) -> bool {
+   matches!(real_video, Some(false)) && fake.video
 }
 
 /// The switch that makes Discord send one more voice update for a stream announcement to ride on.
@@ -668,34 +635,13 @@ mod tests {
    }
 
    #[test]
-   fn signs_show_only_what_is_faked() {
-      let deaf = Fake { deaf: true, auto_mute: true, ..Fake::default() };
-      let open = Real::default();
-      assert_eq!(signs(deaf, Some(open)), Signs { mute: true, deaf: true, video: false });
-      let muted = Real { mute: true, ..open };
-      assert_eq!(signs(deaf, Some(muted)), Signs { deaf: true, ..Signs::default() });
-      let deafened = Real { mute: true, deaf: true, ..open };
-      assert_eq!(signs(deaf, Some(deafened)), Signs::default());
-      let all = Fake { mute: true, video: true, ..Fake::default() };
-      assert_eq!(signs(all, Some(open)), Signs { mute: true, video: true, ..Signs::default() });
-      assert_eq!(signs(Fake::default(), Some(open)), Signs::default());
-   }
-
-   #[test]
-   fn own_icons_are_discords_mute_and_deafen() {
-      let open = Some(Real::default());
-      let mute = Fake { mute: true, ..Fake::default() };
-      assert_eq!(icons(signs(mute, open)), vec![Sign::Mic]);
-      let deaf = Fake { deaf: true, auto_mute: true, ..Fake::default() };
-      assert_eq!(icons(signs(deaf, open)), vec![Sign::Mic, Sign::Headphones]);
-      let both = Fake { mute: true, deaf: true, ..Fake::default() };
-      assert_eq!(icons(signs(both, open)), vec![Sign::Mic, Sign::Headphones]);
-      let muted = Some(Real { mute: true, ..Real::default() });
-      assert_eq!(icons(signs(both, muted)), vec![Sign::Headphones]);
+   fn the_camera_shows_only_while_it_is_fake() {
       let camera = Fake { video: true, ..Fake::default() };
-      assert_eq!(icons(signs(camera, open)), vec![Sign::Camera]);
-      assert!(icons(signs(Fake::default(), open)).is_empty());
-      assert!(icons(signs(both, None)).is_empty());
+      assert!(shows_camera(camera, Some(false)));
+      assert!(!shows_camera(camera, Some(true)));
+      assert!(!shows_camera(camera, None));
+      let sound = Fake { mute: true, deaf: true, ..Fake::default() };
+      assert!(!shows_camera(sound, Some(false)));
    }
 
    #[test]

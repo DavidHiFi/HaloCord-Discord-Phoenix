@@ -13,7 +13,6 @@ use logic::{
    Call,
    Fake,
    Real,
-   Signs,
    Step,
 };
 use sunbird::plugin::{
@@ -75,13 +74,13 @@ use sunbird_sdk::{
 
 #[derive(sunbird_sdk::Settings)]
 struct Options {
-   #[setting(key = "fakeMute", title = "Fake mute", description = "Shows a mute badge after Discord updates your voice status. Your mic can still transmit.", default = false)]
+   #[setting(key = "fakeMute", title = "Fake mute", description = "Others see you muted, and you see yourself the same way. Your mic can still transmit.", default = false)]
    mute:         bool,
-   #[setting(key = "fakeDeafen", title = "Fake deafen", description = "Shows a deafen badge after Discord updates your voice status. Audio can still play.", default = false)]
+   #[setting(key = "fakeDeafen", title = "Fake deafen", description = "Others see you deafened, and you see yourself the same way. Audio can still play.", default = false)]
    deaf:         bool,
    #[setting(key = "fakeCam", title = "Fake camera", description = "Others see your camera as on while it is off", default = false)]
    video:        bool,
-   #[setting(key = "autoMute", title = "Show fake mute with fake deafen", description = "Show both badges while fake deafen is on. The fake mute switch keeps its own setting.", default = true)]
+   #[setting(key = "autoMute", title = "Show fake mute with fake deafen", description = "Look muted as well while fake deafen is on. The fake mute switch keeps its own setting.", default = true)]
    auto_mute:    bool,
    #[setting(key = "cutMicTransmission", title = "Cut mic", description = "Mutes your real mic. Turn this off and use Discord's mic button when you want to unmute.", default = false)]
    cut_mic:      bool,
@@ -91,8 +90,8 @@ struct Options {
    deaf_button:  bool,
    #[setting(key = "fakesButton", title = "Fakes button", description = "One button by your name that lists every fake, for switching them during a call", default = false)]
    fakes_button: bool,
-   #[setting(key = "selfIcons", title = "See yourself as others do", description = "Shows Discord's muted and deafened icons on your own row and call tile while fake mute or fake deafen is on, the same ones everyone else sees", default = true)]
-   signs:        bool,
+   #[setting(key = "selfIcons", title = "Show fake camera on your row", description = "Shows a camera beside your name in the channel list while fake camera is on", default = true)]
+   camera_sign:  bool,
    #[setting(key = "cameraButton", title = "Camera button", description = "A fake camera switch by your name at the bottom left", default = false)]
    video_button: bool,
    #[setting(key = "muteKeybind", title = "Fake mute keys", description = "Like ctrl+j. Needs Ctrl or Alt. Empty turns the keys off", default = "ctrl+j")]
@@ -210,16 +209,14 @@ const VOICE: u32 = 34;
 const PERSIST: u32 = 42;
 /// The button that lists every fake.
 const FAKES: u32 = 6;
-/// Your row in a voice channel and your tile in a call, by name: the SDK this builds against has no names for them yet.
+/// Your row in a voice channel. HaloCord itself shows Discord's own muted and deafened icons there and on your call tile.
 const ROW: u32 = 50;
-const TILE: u32 = 51;
-/// Discord's grey for the signs beside a name, and white on a tile's dark badge.
+/// Discord's grey for the signs beside a name.
 const ROW_COLOR: u32 = 0xFF94_9BA4;
-const TILE_COLOR: u32 = 0xFFFF_FFFF;
 
-/// The signs drawn over your own avatar, in Discord's shapes: a slash over what is off.
+/// The cut mic row in the list of fakes.
 const MIC_OFF: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><mask id="m"><rect width="512" height="512" fill="#fff"/><path d="M40 472 472 40" stroke="#000" stroke-width="112" stroke-linecap="round"/></mask></defs><path mask="url(#m)" fill="currentColor" d="M256 24a88 88 0 0 0-88 88v128a88 88 0 0 0 176 0V112a88 88 0 0 0-88-88zM96 216a24 24 0 0 1 48 0v24a112 112 0 0 0 224 0v-24a24 24 0 0 1 48 0v24a160 160 0 0 1-136 158.2V440h56a24 24 0 0 1 0 48H176a24 24 0 0 1 0-48h56v-41.8A160 160 0 0 1 96 240z"/><path d="M40 472 472 40" fill="none" stroke="currentColor" stroke-width="48" stroke-linecap="round"/></svg>"##;
-const HEADPHONES_OFF: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><mask id="h"><rect width="512" height="512" fill="#fff"/><path d="M40 472 472 40" stroke="#000" stroke-width="112" stroke-linecap="round"/></mask></defs><path mask="url(#h)" fill="currentColor" d="M256 48C138 48 48 140 48 256v136a72 72 0 0 0 72 72h24a24 24 0 0 0 24-24V312a24 24 0 0 0-24-24H96v-32c0-90 70-160 160-160s160 70 160 160v32h-48a24 24 0 0 0-24 24v128a24 24 0 0 0 24 24h24a72 72 0 0 0 72-72V256C464 140 374 48 256 48z"/><path d="M40 472 472 40" fill="none" stroke="currentColor" stroke-width="48" stroke-linecap="round"/></svg>"##;
+/// The fake camera beside your name.
 const CAMERA: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path fill="currentColor" d="M96 112h208a64 64 0 0 1 64 64v160a64 64 0 0 1-64 64H96a64 64 0 0 1-64-64V176a64 64 0 0 1 64-64zM400 216l62-40a12 12 0 0 1 18 10v140a12 12 0 0 1-18 10l-62-40z"/></svg>"##;
 /// A mask, for the button that lists every fake.
 const MASK: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path fill="currentColor" fill-rule="evenodd" d="M48 96c64 0 128-32 208-32s144 32 208 32v128c0 128-88 224-208 224S48 352 48 224zM112 208c16 40 88 40 104 0-32-24-72-24-104 0zM296 208c16 40 88 40 104 0-32-24-72-24-104 0zM160 320c48 64 144 64 192 0-56 24-136 24-192 0z"/></svg>"##;
@@ -236,9 +233,9 @@ struct State {
    _watch:        Vec<Subscription>,
    _streams:      Vec<SendHook>,
    fakes_button:  Option<(Node, Mounted)>,
-   places:        Vec<Decorator>,
-   show_signs:    bool,
-   signs:         Signs,
+   row:           Option<Decorator>,
+   show_camera:   bool,
+   camera:        bool,
    stream:        Option<Asked>,
    game:          Option<Asked>,
    /// One settle at a time: each waits for the client to answer.
@@ -346,14 +343,14 @@ impl State {
       })
    }
 
-   /// Draws `signs` if they changed.
-   fn draw(&mut self, signs: Signs) {
-      if self.signs == signs {
+   /// Draws or takes off the camera on your row.
+   fn draw(&mut self, camera: bool) {
+      if self.camera == camera {
          return;
       }
-      self.signs = signs;
-      for place in &self.places {
-         place.invalidate(current_user());
+      self.camera = camera;
+      if let Some(row) = &self.row {
+         row.invalidate(current_user());
       }
    }
 
@@ -502,14 +499,9 @@ async fn settle_now() -> Option<Call> {
    settle_stream(call, streaming).await;
    settle_game(call).await;
    STATE.with_borrow_mut(|state| {
-      let real = voice.as_ref().filter(|_| state.show_signs).map(|voice| Real {
-         mute:  voice.self_mute || voice.muted,
-         deaf:  voice.self_deaf,
-         video: voice.self_video,
-      });
       // A queued stream announcement is not proof that Discord sent it.
-      let signs = logic::signs(state.fake, real);
-      state.draw(signs);
+      let real = voice.as_ref().filter(|_| state.show_camera).map(|voice| voice.self_video);
+      state.draw(logic::shows_camera(state.fake, real));
    });
    call
 }
@@ -676,7 +668,7 @@ struct FakeVoice;
    enabled: false,
    warning: "Changes what others see about your mic, sound, camera, screen and activity",
    description: "Look muted, deafened, on camera, sharing or in an activity while you are not",
-   version: "0.4.5",
+   version: "0.4.6",
    author: "HaloCord (from TestCord's FakeMuteDeafen and FakeVoice)",
 )]
 impl Plugin for FakeVoice {
@@ -707,21 +699,21 @@ impl Plugin for FakeVoice {
             Err(err) => write(Level::Info, &format!("hc-fake-voice: cannot watch real streams: {err:?}")),
          }
       }
-      let mut places = Vec::new();
-      for (tag, place) in [(ROW, "voice-user"), (TILE, "call-tile")] {
-         match decorate(tag, place, 0) {
-            Ok(held) => places.push(held),
-            Err(err) => write(Level::Info, &format!("hc-fake-voice: no signs at {place}, which needs a newer HaloCord: {}", err.name())),
-         }
-      }
+      let row = match decorate(ROW, "voice-user", 0) {
+         Ok(held) => Some(held),
+         Err(err) => {
+            write(Level::Info, &format!("hc-fake-voice: no camera on your row, which needs a newer HaloCord: {}", err.name()));
+            None
+         },
+      };
       STATE.with_borrow_mut(|state| {
          state.fake = fake_of(&options);
          state._hook = Some(hook);
          state._presence = presence_hook;
          state._watch = watch;
          state._streams = streams;
-         state.places = places;
-         state.show_signs = options.signs;
+         state.row = row;
+         state.show_camera = options.camera_sign;
          state.show_fakes_button(options.fakes_button);
          for part in PARTS {
             state.show_button(part, button_wanted(&options, part));
@@ -739,7 +731,7 @@ impl Plugin for FakeVoice {
    }
 
    async fn setting_changed(key: OptionsKey, options: Options) {
-      let signs_switched = matches!(key, OptionsKey::Signs);
+      let sign_switched = matches!(key, OptionsKey::CameraSign);
       let (was, now) = STATE.with_borrow_mut(|state| {
          let was = state.fake;
          match key {
@@ -753,7 +745,7 @@ impl Plugin for FakeVoice {
             OptionsKey::MuteButton => state.show_button(Part::Mute, options.mute_button),
             OptionsKey::DeafButton => state.show_button(Part::Deaf, options.deaf_button),
             OptionsKey::FakesButton => state.show_fakes_button(options.fakes_button),
-            OptionsKey::Signs => state.show_signs = options.signs,
+            OptionsKey::CameraSign => state.show_camera = options.camera_sign,
             OptionsKey::VideoButton => state.show_button(Part::Video, options.video_button),
             OptionsKey::StreamButton => state.show_button(Part::Stream, options.stream_button),
             OptionsKey::GameButton => state.show_button(Part::Game, options.game_button),
@@ -775,7 +767,7 @@ impl Plugin for FakeVoice {
       if now.cut_mic && !was.cut_mic {
          cut_mic().await;
       }
-      if was != now || signs_switched {
+      if was != now || sign_switched {
          settle().await;
       }
    }
@@ -897,23 +889,12 @@ impl Plugin for FakeVoice {
       RewriteVerdict::Keep
    }
 
-   fn render(tag: u32, id: u64) -> Option<Rendered> {
-      let signs = STATE.with_borrow(|state| state.signs);
-      if signs == Signs::default() || current_user() != Some(id) {
+   fn render(_tag: u32, id: u64) -> Option<Rendered> {
+      if !STATE.with_borrow(|state| state.camera) || current_user() != Some(id) {
          return None;
       }
-      let color = if tag == TILE { TILE_COLOR } else { ROW_COLOR };
-      let icons = logic::icons(signs)
-         .into_iter()
-         .map(|shown| match shown {
-            logic::Sign::Mic => MIC_OFF,
-            logic::Sign::Headphones => HEADPHONES_OFF,
-            logic::Sign::Camera => CAMERA,
-         })
-         .map(|art| sign(art, color))
-         .collect();
       Some(Rendered {
-         pieces: vec![Piece { text: String::new(), color: None, icons }],
+         pieces: vec![Piece { text: String::new(), color: None, icons: vec![sign(CAMERA, ROW_COLOR)] }],
          tint:   None,
       })
    }
