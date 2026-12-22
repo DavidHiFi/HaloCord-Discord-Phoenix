@@ -12,6 +12,7 @@ use std::{
 };
 
 use logic::Entry;
+use exports::sunbird::plugin::ui_handler::Event as UiEvent;
 use sunbird::plugin::{
    commands::{
       Argument,
@@ -40,12 +41,14 @@ use sunbird::plugin::{
       Action,
       Choice,
       Decorator,
+      DmSection,
       MenuAction,
       MenuTarget,
       Piece,
       Rendered,
       add_menu_action,
       decorate,
+      set_dm_list_sections,
       toast,
    },
 };
@@ -77,6 +80,27 @@ struct Options {
       default = true
    )]
    command: bool,
+   #[setting(
+      key = "pinnedSection",
+      title = "Pinned section",
+      description = "Show your pinned DMs in their own section at the top of the DM list",
+      default = true
+   )]
+   section: bool,
+   #[setting(
+      key = "sectionTitle",
+      title = "Section title",
+      description = "The heading above the pinned DMs",
+      default = "Pinned"
+   )]
+   section_title: String,
+   #[setting(
+      key = "startCollapsed",
+      title = "Start collapsed",
+      description = "Draw the pinned section closed when the plugin loads",
+      default = false
+   )]
+   start_collapsed: bool,
 }
 
 const PIN: u32 = 1;
@@ -84,6 +108,7 @@ const UNPIN: u32 = 2;
 const DRAW: u32 = 3;
 const PINNED: u32 = 4;
 const CHANNELS: u32 = 5;
+const TOGGLE: u32 = 6;
 
 #[derive(Default)]
 struct State {
@@ -96,6 +121,8 @@ struct State {
    command:   Option<Command>,
    decorator: Option<Decorator>,
    hooks:     Vec<Subscription>,
+   /// Whether the pinned section is drawn closed.
+   collapsed: bool,
 }
 
 thread_local! {
@@ -158,6 +185,31 @@ async fn reload() {
       state.dm_of = dm_of;
    });
    redraw(None);
+   apply_sections();
+}
+
+/// Puts the pinned DMs in their own section at the top of the DM list, or
+/// takes it away when the setting is off or nothing is pinned.
+fn apply_sections() {
+   let options = Options::load();
+   let (pins, collapsed) =
+      STATE.with_borrow(|state| (state.pins.clone(), state.collapsed));
+   if !options.section || pins.is_empty() {
+      set_dm_list_sections(Vec::new());
+      return;
+   }
+   let shown_ids = if collapsed { Vec::new() } else { pins.clone() };
+   set_dm_list_sections(vec![DmSection {
+      tag: TOGGLE,
+      id: "pinned".to_owned(),
+      title: options.section_title.clone(),
+      color: None,
+      collapsed,
+      badge: Some(pins.len().to_string()),
+      channel_ids: pins,
+      shown_ids,
+      rest: false,
+   }]);
 }
 
 fn redraw(user: Option<u64>) {
