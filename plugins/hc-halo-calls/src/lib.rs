@@ -93,6 +93,26 @@ enum Indicator {
    Picture,
 }
 
+#[derive(Clone, Copy, PartialEq, Eq, sunbird_sdk::Choice)]
+enum Play {
+   #[choice(value = "hover", label = "While you point at the tile")]
+   Hover,
+   #[choice(value = "always", label = "Always")]
+   Always,
+   #[choice(value = "never", label = "Never")]
+   Never,
+}
+
+impl Play {
+   const fn name(self) -> &'static str {
+      match self {
+         Self::Hover => "hover",
+         Self::Always => "always",
+         Self::Never => "never",
+      }
+   }
+}
+
 #[derive(sunbird_sdk::Settings)]
 struct Options {
    #[setting(
@@ -137,6 +157,13 @@ struct Options {
       default = true
    )]
    banners:     bool,
+   #[setting(
+      key = "playBanners",
+      title = "Play animated banners",
+      description = "When a moving banner plays on its tile. Always uses more of your graphics card",
+      default = Play::Hover
+   )]
+   play:        Play,
    #[setting(
       key = "preferBanners",
       title = "Banners over USRBG",
@@ -319,7 +346,7 @@ struct HaloCalls;
    settings: Options,
    grants: [gateway, discord_read, voice],
    description: "Fills voice call tiles with full-size profile pictures and banners, rounded, with a speaking glow",
-   version: "0.1.1",
+   version: "0.1.2",
    author: "DavidHiFi",
 )]
 impl Plugin for HaloCalls {
@@ -384,6 +411,7 @@ impl Plugin for HaloCalls {
          hover:   options.hover,
          avatar:  pictures.avatar.as_deref(),
          banner,
+         play:    options.play.name(),
       };
       Some(Rendered {
          pieces: vec![Piece {

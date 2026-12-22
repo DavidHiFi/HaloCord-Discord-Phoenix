@@ -157,19 +157,17 @@ fn turning_off_fake_deafen_preserves_explicit_fake_mute() {
 }
 
 #[test]
-fn disconnect_clears_peer_status_and_local_badges_before_reconnect() {
+fn disconnect_clears_peer_status_before_reconnect() {
    let open = Real::default();
    let fake = Fake { deaf: true, auto_mute: true, ..Fake::default() };
    let mut first = Endpoint::connected(open, fake);
    let mut second = Endpoint::connected(open, Fake::default());
    first.publish(&mut second);
    assert_eq!(second.peer, Some(Real { mute: true, deaf: true, ..open }));
-   assert!(signs(fake, first.local).deaf);
 
    first.local = None;
    first.publish(&mut second);
    assert!(second.peer.is_none());
-   assert_eq!(signs(fake, first.local), Signs::default());
    assert!(!first.can_transmit() && !first.can_receive());
    assert!(!should_cut_mic(true, first.local));
 

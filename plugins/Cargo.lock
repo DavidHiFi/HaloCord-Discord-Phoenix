@@ -895,7 +895,7 @@ dependencies = [
 
 [[package]]
 name = "hc-fake-voice"
-version = "0.4.5"
+version = "0.4.6"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -1178,7 +1178,7 @@ dependencies = [
 
 [[package]]
 name = "hc-halo-calls"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "sunbird-sdk",
 ]

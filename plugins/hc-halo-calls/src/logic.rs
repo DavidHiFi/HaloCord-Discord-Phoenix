@@ -26,6 +26,8 @@ pub struct Look<'a> {
    pub hover:   bool,
    pub avatar:  Option<&'a str>,
    pub banner:  Option<&'a str>,
+   /// When an animated banner moves: `hover`, `always` or `never`.
+   pub play:    &'a str,
 }
 
 /// The text the host reads as `look`.
@@ -51,6 +53,9 @@ pub fn spec(look: &Look) -> String {
       if let Some(path) = path {
          text.push_str(&format!("&{key}={path}"));
       }
+   }
+   if look.banner.is_some() && look.play != "hover" {
+      text.push_str(&format!("&play={}", look.play));
    }
    text
 }
@@ -149,6 +154,7 @@ mod tests {
          hover:   true,
          avatar:  Some("avatars/1/a_b"),
          banner:  Some("banners/1/c"),
+         play:    "hover",
       }
    }
 
@@ -178,6 +184,14 @@ mod tests {
          spec(&plain),
          "sunbird:call-tile?corner=12&radius=5&zoom=100&at=center&ring=box&c1=23A55A&c2=23A55A"
       );
+   }
+
+   #[test]
+   fn a_banner_says_when_it_moves() {
+      let always = Look { play: "always", ..look() };
+      assert!(spec(&always).ends_with("&banner=banners/1/c&play=always"));
+      let bare = Look { banner: None, ..always };
+      assert!(!spec(&bare).contains("play"));
    }
 
    #[test]
