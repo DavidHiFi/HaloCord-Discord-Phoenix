@@ -1,4 +1,4 @@
-//! Rewrites the `d` of a voice state frame (opcode 4) so the switches that are on read true.
+//! Rewrites the `d` of a voice state frame (opcode 4) so the switches that are on read true, and so a cut mic reads unmuted.
 
 /// Which parts of the voice state to show as on, whatever the real state is.
 #[derive(Clone, Copy, Default, PartialEq, Eq, Debug)]
@@ -8,31 +8,58 @@ pub struct Fake {
    pub video:     bool,
    /// Fake deafen also shows you muted, the way a real deafen does.
    pub auto_mute: bool,
+   /// The mic is really muted while others see it unmuted.
+   pub cut_mic:   bool,
 }
 
 impl Fake {
    #[must_use]
    pub const fn any(self) -> bool {
-      self.mute || self.deaf || self.video
+      self.mute || self.deaf || self.video || self.cut_mic
+   }
+
+   /// Whether others are shown muted.
+   #[must_use]
+   pub const fn shows_mute(self) -> bool {
+      self.mute || (self.deaf && self.auto_mute)
    }
 }
 
-/// `d` with each faked field forced to true, or `None` when nothing needs changing.
+/// `fake` with fake deafen switched to `on`. When auto-mute is on, switching fake deafen on also switches fake mute on, the way the old clients did. Switching it off leaves fake mute as it was.
+#[must_use]
+pub const fn deafen_switched(mut fake: Fake, on: bool) -> Fake {
+   fake.deaf = on;
+   if on && fake.auto_mute {
+      fake.mute = true;
+   }
+   fake
+}
+
+/// `d` with each faked field forced to true, or `None` when nothing needs changing. A cut mic forces `self_mute` to false unless the frame is deafened or fake mute shows it muted.
 #[must_use]
 pub fn rewrite(d: &str, fake: Fake) -> Option<String> {
    if !d.trim_start().starts_with('{') {
       return None;
    }
-   let mute = fake.mute || (fake.deaf && fake.auto_mute);
    let mut out = d.to_owned();
    let mut changed = false;
-   for (key, on) in [("self_mute", mute), ("self_deaf", fake.deaf), ("self_video", fake.video)] {
-      if on && let Some(next) = force_true(&out, key) {
+   for (key, on) in [("self_mute", fake.shows_mute()), ("self_deaf", fake.deaf), ("self_video", fake.video)] {
+      if on && let Some(next) = force(&out, key, true) {
          out = next;
          changed = true;
       }
    }
+   if fake.cut_mic && !fake.shows_mute() && !fake.deaf && read(&out, "self_deaf") != Some(true) && let Some(next) = force(&out, "self_mute", false) {
+      out = next;
+      changed = true;
+   }
    changed.then_some(out)
+}
+
+/// Whether a voice state frame joins or stays in a channel with the real mic open, the moment a cut mic has to mute it.
+#[must_use]
+pub fn joins_unmuted(d: &str) -> bool {
+   read(d, "self_mute") == Some(false) && value_at(d, "channel_id").is_some_and(|rest| rest.starts_with('"'))
 }
 
 fn skip_space(text: &str, mut at: usize) -> usize {
@@ -42,26 +69,43 @@ fn skip_space(text: &str, mut at: usize) -> usize {
    at
 }
 
-/// `d` with `key` set to true, or `None` when it already is.
-fn force_true(d: &str, key: &str) -> Option<String> {
+/// Where the value of `key` starts in `d`.
+fn value_at<'a>(d: &'a str, key: &str) -> Option<&'a str> {
    let quoted = format!("\"{key}\"");
-   if let Some(found) = d.find(&quoted) {
-      let colon = skip_space(d, found + quoted.len());
-      if !d[colon..].starts_with(':') {
+   let found = d.find(&quoted)?;
+   let colon = skip_space(d, found + quoted.len());
+   d[colon..].starts_with(':').then(|| &d[skip_space(d, colon + 1)..])
+}
+
+/// `key` as a bool, or `None` when it is missing or not a bool.
+fn read(d: &str, key: &str) -> Option<bool> {
+   let rest = value_at(d, key)?;
+   if rest.starts_with("true") {
+      Some(true)
+   } else if rest.starts_with("false") {
+      Some(false)
+   } else {
+      None
+   }
+}
+
+/// `d` with `key` set to `to`, or `None` when it already is.
+fn force(d: &str, key: &str, to: bool) -> Option<String> {
+   let quoted = format!("\"{key}\"");
+   let want = if to { "true" } else { "false" };
+   if d.contains(&quoted) {
+      let rest = value_at(d, key)?;
+      let value = d.len() - rest.len();
+      if rest.starts_with(want) {
          return None;
       }
-      let value = skip_space(d, colon + 1);
-      let rest = &d[value..];
-      if rest.starts_with("true") {
-         return None;
-      }
-      let old = ["false", "null"].into_iter().find(|old| rest.starts_with(old))?;
-      return Some(format!("{}true{}", &d[..value], &rest[old.len()..]));
+      let old = ["true", "false", "null"].into_iter().find(|old| rest.starts_with(old))?;
+      return Some(format!("{}{want}{}", &d[..value], &rest[old.len()..]));
    }
    let open = d.find('{')?;
    let inner = d[open + 1..].trim_start();
    let comma = if inner.starts_with('}') { "" } else { "," };
-   Some(format!("{}{quoted}:true{comma}{}", &d[..=open], &d[open + 1..]))
+   Some(format!("{}{quoted}:{want}{comma}{}", &d[..=open], &d[open + 1..]))
 }
 
 /// Keys like `ctrl+j`, which need Ctrl or Alt so typing never sets them off.
@@ -88,13 +132,14 @@ pub fn shortcut(text: &str) -> Option<Keys> {
    (!keys.key.is_empty() && (keys.ctrl || keys.alt)).then_some(keys)
 }
 
-/// The note shown when a switch flips.
+/// The note shown when a switch flips. `live` says the change already reached others in the call.
 #[must_use]
-pub fn note(what: &str, on: bool) -> String {
-   if on {
-      format!("Fake {what} is on. Others see it from your next voice change: join, mute or deafen once.")
+pub fn note(what: &str, on: bool, live: bool) -> String {
+   let state = if on { "on" } else { "off" };
+   if live {
+      format!("Fake {what} is {state}. Others in your call see it now.")
    } else {
-      format!("Fake {what} is off. Others see your real state from your next voice change.")
+      format!("Fake {what} is {state}. Others see it when you next join a call.")
    }
 }
 
@@ -125,6 +170,16 @@ mod tests {
       let out = rewrite(FRAME, fake).unwrap();
       assert!(out.contains(r#""self_mute":false"#));
       assert!(out.contains(r#""self_deaf":true"#));
+   }
+
+   #[test]
+   fn deafen_switch_also_mutes_when_auto_mute_is_on() {
+      let fake = deafen_switched(Fake { auto_mute: true, ..Fake::default() }, true);
+      assert!(fake.deaf && fake.mute);
+      let fake = deafen_switched(Fake { auto_mute: true, mute: true, ..Fake::default() }, false);
+      assert!(!fake.deaf && fake.mute);
+      let fake = deafen_switched(Fake::default(), true);
+      assert!(fake.deaf && !fake.mute);
    }
 
    #[test]
@@ -171,7 +226,31 @@ mod tests {
 
    #[test]
    fn notes() {
-      assert!(note("mute", true).contains("on"));
-      assert!(note("deafen", false).contains("real state"));
+      assert!(note("mute", true, true).contains("see it now"));
+      assert!(note("deafen", false, false).contains("next join"));
+   }
+
+   #[test]
+   fn cut_mic_shows_unmuted() {
+      let frame = r#"{"channel_id":"2","self_mute":true,"self_deaf":false}"#;
+      let cut = Fake { cut_mic: true, ..Fake::default() };
+      assert_eq!(rewrite(frame, cut).unwrap(), r#"{"channel_id":"2","self_mute":false,"self_deaf":false}"#);
+      assert_eq!(rewrite(FRAME, cut), None);
+   }
+
+   #[test]
+   fn cut_mic_gives_way_to_deafen_and_fake_mute() {
+      let deafened = r#"{"self_mute":true,"self_deaf":true}"#;
+      assert_eq!(rewrite(deafened, Fake { cut_mic: true, ..Fake::default() }), None);
+      let muted = r#"{"self_mute":true,"self_deaf":false}"#;
+      assert_eq!(rewrite(muted, Fake { cut_mic: true, mute: true, ..Fake::default() }), None);
+      assert!(Fake { cut_mic: true, ..Fake::default() }.any());
+   }
+
+   #[test]
+   fn join_with_open_mic() {
+      assert!(joins_unmuted(FRAME));
+      assert!(!joins_unmuted(r#"{"channel_id":null,"self_mute":false}"#));
+      assert!(!joins_unmuted(r#"{"channel_id":"2","self_mute":true}"#));
    }
 }
