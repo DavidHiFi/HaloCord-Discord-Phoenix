@@ -46,7 +46,7 @@ function fetchLike(url, init = {}) {
 }
 
 /** A pretend Phoenix with one voice call's worth of state. */
-function pretendClient({ port, commands = COMMANDS, overrides = {}, extraScreens = [] }) {
+function pretendClient({ port, commands = COMMANDS, overrides = {}, extraScreens = [], profileNumber }) {
   const hooks = {};
   const sent = { 3: [], 4: [], 18: [], 19: [] };
   const calls = [];
@@ -76,7 +76,14 @@ function pretendClient({ port, commands = COMMANDS, overrides = {}, extraScreens
     voice_screens: () => screens,
     toggle_self_mute: () => { voice.self_mute = !voice.self_mute; if (!voice.self_mute) voice.self_deaf = false; sendVoice(); return null; },
     toggle_self_deaf: () => { voice.self_deaf = !voice.self_deaf; sendVoice(); return null; },
-    set_self_mute_deaf: (args) => { voice.self_mute = !!args.self_mute; voice.self_deaf = !!args.self_deaf; sendVoice(); return null; },
+    set_self_mute_deaf: (args) => {
+      if ('mute' in args) voice.self_mute = args.mute;
+      if ('self_mute' in args) voice.self_mute = args.self_mute;
+      if ('deaf' in args) voice.self_deaf = args.deaf;
+      if ('self_deaf' in args) voice.self_deaf = args.self_deaf;
+      sendVoice();
+      return null;
+    },
     set_voice_input_mode: () => null,
     set_ptt_active: () => null,
     start_camera: () => { voice.self_video = true; sendVoice(); return null; },
@@ -93,10 +100,12 @@ function pretendClient({ port, commands = COMMANDS, overrides = {}, extraScreens
   };
   const values = {};
   const phoenix = {
+    profileNumber,
+    deckVoice: { read: () => ({ status: 'off', mute: false, deafen: false, cutMic: false, guard: '0', revision: '0' }) },
     settings: {
       define(schema) {
         for (const [name, entry] of Object.entries(schema)) values[name] = entry.default;
-        Object.assign(values, { port, wait: 1000, retry: 100, push: 100, resendWait: 300 });
+        Object.assign(values, { port, wait: 1000, retry: 100, push: 100 });
         return values;
       },
     },
@@ -144,6 +153,38 @@ const lastVoice = (client) => client.sent[4][client.sent[4].length - 1];
 // Objects made inside the sandbox have its own prototypes; compare plain copies.
 const plain = (value) => JSON.parse(JSON.stringify(value));
 
+test('a failed Push to Talk release retries only the stop command', async (t) => {
+  const pressed = [];
+  const { bridge } = await setup(t, { overrides: { set_ptt_active(args) {
+    const active = args.active ?? args.value;
+    pressed.push(active);
+    if (!active && pressed.length <= 3) throw new Error('Device busy');
+    return null;
+  } } });
+  assert.equal((await bridge.press('talk-down', 78)).ok, true);
+  assert.equal((await bridge.press('talk-up', 78)).ok, false);
+  for (let i = 0; i < 30 && bridge.view().talking; i++) await sleep(100);
+  assert.equal(bridge.view().talking, false);
+  assert.deepEqual(pressed, [true, false, false, false]);
+});
+
+test('a stuck Push to Talk release never blocks Leave or admits another down', async (t) => {
+  const pressed = [];
+  const { bridge } = await setup(t, { overrides: { set_ptt_active(args) {
+    const active = args.active ?? args.value;
+    pressed.push(active);
+    if (!active) throw new Error('Device busy');
+    return null;
+  } } });
+  assert.equal((await bridge.press('talk-down', 78)).ok, true);
+  assert.equal((await bridge.press('talk-up', 78)).ok, false);
+  const duplicate = await bridge.press('talk-down', 79);
+  assert.equal(duplicate.ok, false);
+  assert.match(duplicate.error, /releasing/);
+  assert.equal((await bridge.press('leave')).ok, true);
+  assert.equal(pressed.filter(Boolean).length, 1);
+});
+
 test('real keys use the client\'s own commands', async (t) => {
   const { bridge, client } = await setup(t);
 
@@ -174,6 +215,9 @@ test('real keys use the client\'s own commands', async (t) => {
   assert.ok((await bridge.press('mute-hold-down')).ok);
   assert.strictEqual(bridge.view().mute, true);
   assert.ok((await bridge.press('mute-hold-up')).ok);
+  assert.strictEqual(bridge.view().mute, true);
+  assert.strictEqual(bridge.view().muteHeld, false);
+  assert.ok((await bridge.press('mute')).ok);
   assert.strictEqual(bridge.view().mute, false);
 
   // Screens: slot 1 is left of the main screen, 2 the main one, 3 the right, 4 none.
@@ -244,39 +288,47 @@ test('a loader that cannot choose a screen shares nothing from a screen key', as
 
 test('fake mute, deafen and camera change only what others see', async (t) => {
   const { bridge, client } = await setup(t);
+  const initialFrames = client.sent[4].length;
 
   assert.ok((await bridge.press('fake-mute')).ok);
-  let out = lastVoice(client);
+  assert.strictEqual(client.sent[4].length, initialFrames);
+  assert.match(bridge.view().support['fake-mute'], /next voice update/);
+  let out = client.sendVoice();
   assert.strictEqual(out.self_mute, true, 'others should see muted');
   assert.strictEqual(client.voice.self_mute, false, 'the mic itself stays open');
   assert.strictEqual(bridge.view().mute, false);
   assert.strictEqual(bridge.view().fakeMute, true);
 
   assert.ok((await bridge.press('fake-deafen')).ok);
-  out = lastVoice(client);
+  out = client.sendVoice();
   assert.deepStrictEqual([out.self_mute, out.self_deaf], [true, true]);
   assert.strictEqual(client.voice.self_deaf, false);
 
   assert.ok((await bridge.press('fake-camera')).ok);
-  assert.strictEqual(lastVoice(client).self_video, true);
+  assert.strictEqual(client.sendVoice().self_video, true);
   assert.strictEqual(client.voice.self_video, false);
 
-  // Fake Voice off sends the real state again, switches kept for next time.
+  // Fake Voice off restores the real display on Discord's next update.
   assert.ok((await bridge.press('fake-enabled')).ok);
-  out = lastVoice(client);
+  out = client.sendVoice();
   assert.deepStrictEqual([out.self_mute, out.self_deaf, out.self_video], [false, false, false]);
   assert.strictEqual(bridge.view().fakeMute, true);
-  assert.strictEqual(client.stored.fake.enabled, false);
+  assert.strictEqual(client.stored.fake, undefined);
+  assert.deepStrictEqual(client.calls.filter(([n]) => n.startsWith('set_') || n.startsWith('toggle_')), []);
 });
 
-test('cut mic mutes for real but looks open to others', async (t) => {
+test('Cut Mic preserves mute when disarmed and leaves deafen alone', async (t) => {
   const { bridge, client } = await setup(t);
+  client.voice.self_deaf = true;
+  client.sendVoice();
   assert.ok((await bridge.press('fake-cutmic')).ok);
-  assert.strictEqual(client.voice.self_mute, true, 'the mic is really off');
-  assert.strictEqual(lastVoice(client).self_mute, false, 'others still see it on');
+  assert.strictEqual(client.voice.self_mute, true);
+  assert.strictEqual(lastVoice(client).self_mute, true);
   assert.ok((await bridge.press('fake-cutmic')).ok);
-  assert.strictEqual(client.voice.self_mute, false, 'mic back on');
-  assert.strictEqual(lastVoice(client).self_mute, false);
+  assert.strictEqual(client.voice.self_mute, true);
+  assert.strictEqual(client.voice.self_deaf, true);
+  assert.deepStrictEqual(plain(client.calls.filter(([n]) => n.startsWith('set_') || n.startsWith('toggle_'))),
+    [['set_self_mute_deaf', { mute: true }]]);
 });
 
 test('fake stream says why it cannot work; fake game rides on presence', async (t) => {
@@ -286,6 +338,7 @@ test('fake stream says why it cannot work; fake game rides on presence', async (
   assert.match(bridge.view().support['fake-stream'], /no way to announce a stream/);
 
   assert.ok((await bridge.press('fake-game')).ok);
+  assert.match(bridge.view().support['fake-game'], /next presence update/);
   const presence = client.send(3, { status: 'online', since: 0, afk: false, activities: [{ name: 'Spotify', type: 2 }] });
   assert.deepStrictEqual(plain(presence.activities.map((a) => a.name)), ['Minecraft', 'Spotify']);
   client.values.gameName = 'Halo Infinite';
@@ -294,13 +347,17 @@ test('fake stream says why it cannot work; fake game rides on presence', async (
   assert.deepStrictEqual(plain(client.send(3, { activities: [] }).activities), []);
 });
 
-test('without a resend command, fake mute still reaches others by a quick mute toggle', async (t) => {
+test('saved resend-toggle setting cannot trigger any real voice command', async (t) => {
   const commands = COMMANDS.filter((name) => name !== 'set_self_mute_deaf');
   const { bridge, client } = await setup(t, { commands });
+  Object.assign(client.values, { resendToggle: true, resendWait: 0 });
   assert.ok((await bridge.press('fake-mute')).ok);
-  assert.strictEqual(lastVoice(client).self_mute, true);
-  assert.strictEqual(client.voice.self_mute, false, 'two toggles leave the mic where it was');
-  assert.strictEqual(client.calls.filter(([n]) => n === 'toggle_self_mute').length, 2);
+  assert.match(bridge.view().support['fake-mute'], /next voice update/);
+  assert.strictEqual(client.sent[4].length, 1);
+  assert.strictEqual(lastVoice(client).self_mute, false);
+  assert.strictEqual(client.voice.self_mute, false);
+  assert.strictEqual(client.calls.filter(([n]) => n === 'toggle_self_mute').length, 0);
+  assert.strictEqual(client.sendVoice().self_mute, true);
 });
 
 test('a key Discord has no command for shows as not available', async (t) => {
@@ -312,4 +369,30 @@ test('a key Discord has no command for shows as not available', async (t) => {
   // A failure that is not a missing command does not mark the key.
   assert.ok((await bridge.press('mute')).ok);
   assert.strictEqual(bridge.view().support.mute, true);
+});
+
+test('one Deck drives only the selected native client', async (t) => {
+  const { bridge, client } = await setup(t, { profileNumber: 1 });
+  const peer = pretendClient({ port: bridge.port, profileNumber: 2 });
+  t.after(() => peer.stop());
+  vm.runInNewContext(SOURCE, { phoenix: peer.phoenix }, { filename: 'hc-deck.js' });
+  peer.voice.channel_id = 'peer-channel';
+  peer.sendVoice();
+  await sleep(150);
+  assert.equal(bridge.view().profile, 1);
+  assert.ok((await bridge.press('mute')).ok);
+  assert.equal(client.voice.self_mute, true);
+  assert.equal(peer.voice.self_mute, false);
+  bridge.selectProfile(2);
+  assert.equal(bridge.view(), null);
+  for (let i = 0; i < 70 && !bridge.view(); i += 1) await sleep(50);
+  assert.equal(bridge.view()?.profile, 2);
+  assert.ok((await bridge.press('camera')).ok);
+  assert.equal(peer.voice.self_video, true);
+  assert.equal(client.voice.self_video, false);
+  assert.ok((await bridge.press('fake-cutmic')).ok);
+  assert.equal(peer.voice.self_mute, true);
+  assert.equal(client.calls.filter(([key]) => key === 'set_self_mute_deaf').length, 0);
+  assert.equal(peer.calls.filter(([key]) => key === 'set_self_mute_deaf').length, 1);
+  peer.stop();
 });

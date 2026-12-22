@@ -3,6 +3,11 @@
 StreamEnhancer from HaloCord Yapfast, on Phoenix. Linux on x86-64 only. Off until turned on: it runs its own
 native library (`native/`), and HaloCord asks "Allow Native Code" the first time.
 
+- **Stream Settings in the account panel** (on): the screen-share icon opens StreamEnhancer's settings.
+- **Custom Stream Preview shortcut** appears in the account panel when you start sharing.
+  It opens a small dialog with your saved picture path and preview switch. Save applies
+  them to the next preview Phoenix sends. Cancel discards the draft. Paste a local file
+  path into the dialog.
 - **Custom stream preview** (off, and the picture's path is empty at first): Phoenix
   uploads a still of a Go Live with `POST /streams/{key}/preview`, JSON `{"thumbnail":
   "data:image/jpeg;base64,..."}`. The plugin puts your picture in its place, scaled to fit 1280

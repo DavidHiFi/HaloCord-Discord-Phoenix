@@ -2,8 +2,8 @@
 
 True stereo microphone audio at up to 384 kbit/s in Discord Phoenix, through a small native
 library (`native/`) that carries 99f9's [PhoenixStereo](https://github.com/99f9/PhoenixStereo)
-hook. Windows on x86-64 only. The plugin loads on, but **Stereo Loader** is off: with it off the
-native library is never loaded and Discord's voice is left exactly as it is.
+hook. Windows on x86-64 only. The plugin and its **Stereo Loader** switch start off. With the switch
+off, the native library stays unloaded until stereo transmission is explicitly enabled.
 
 Phoenix's voice engine hands the microphone to Opus as mono. The hook finds the encoder setup in
 `discord_media_core.dll` by pattern on every start (never a fixed address) and keeps the left and
@@ -17,11 +17,26 @@ untouched device PCM instead of its output: no 80 Hz low cut, noise suppression,
 or auto gain. Use headphones with it. It needs the hook from the `hc/raw-pcm` branch of the
 PhoenixStereo checkout, which adds the `raw_pcm` INI key. The hook's own floating overlay window is never shown: the native library always
 writes `ui_enabled=false` to the hook's INI before loading the hook (the hook defaults that
-window on when its INI or that line is missing), so this plugin's settings page is the only
-control surface.
+window on when its INI or that line is missing). The plugin's cogwheel holds all its settings.
 
 Because the hook locates its targets at runtime, it keeps working across Discord updates while
 the plugin is enabled.
+
+## Stereo Mode button
+
+Turn on **Show Stereo Mode button** in the Stereo Loader cogwheel to add a headphones button
+to the account panel. Press it to select Discord's Studio input profile. Press it again to
+restore the profile you had before. If you chose another profile in Discord, the button keeps
+that choice. If Studio was already selected, it leaves it in place.
+
+The button starts hidden. Showing it and starting the client with it visible only check the
+input profile. The encoder switch in the cogwheel controls stereo transmission separately.
+Phoenix must support the account panel and input profile commands for the shortcut to work.
+
+If a switch to Studio fails, the button tries to put the previous profile back and keeps it
+available for another press if it can't confirm the restore. The plugin saves the profile for
+the signed-in account. Restore it with the button before turning the plugin off. If you hide
+the button while Studio is selected, show it again to restore the previous profile.
 
 ## Building
 

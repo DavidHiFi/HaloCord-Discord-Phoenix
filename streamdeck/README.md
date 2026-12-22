@@ -13,11 +13,11 @@ It works with the HaloCord plugin in [`plugins/hc-deck`](../plugins/hc-deck/READ
 | Share Screen | Share your main screen, or stop sharing. |
 | Screen 1 to 4 | Share the left, main, right or top screen. A slot with no screen behind it says NONE. |
 | Voice Mode | Switch between voice activity and push to talk. |
-| Push to Talk, Push to Mute | Hold to talk, or hold to stay muted. |
+| Push to Talk, Push to Mute | Hold to talk. Push to Mute leaves your mic muted on release. |
 | Leave Call | Leave the voice call. |
-| Fake Voice | The master switch for every fake key. |
+| Fake Voice | Switch Deck’s own fake indicators on or off. They update when Discord next sends voice or presence. |
 | Fake Mute, Fake Deafen, Fake Camera | Others see you muted, deafened or on camera; you are not. |
-| Cut Mic | You are muted for real; others still see you unmuted. |
+| Cut Mic | Mute your real mic. Disarm Cut Mic before unmuting in Discord. |
 | Fake Game | Others see you playing a game (name set in HaloCord). |
 | Fake Stream | Shows N/A. Phoenix gives plugins no way to announce a stream without really sharing a screen. |
 
@@ -39,10 +39,15 @@ To put everything back: `install.ps1 -Undo <time>`, with the time the install lo
 
 ## Settings
 
-Pick any HaloCord key in the Stream Deck app; its settings panel holds these, shared by every key, with Save and Reset:
+Select a HaloCord key in Stream Deck. Its settings apply to every HaloCord key. Choose **Save** to apply your changes or **Reset** to restore the defaults.
+
+For a second window, check its number in **Clients** and turn on **Deck** there. Extra clients start with Deck off. Enter that number in **Client number** and save. The keys control one client at a time. If the selected client is closed, the keys stay offline. Release any held keys before switching clients. Use the current HaloCord runtime and Deck plugin together. Older releases only support Main.
+
+Push to Mute only switches the mic off. Releasing it keeps the mic muted, even if you changed calls or reloaded HaloCord. Use Mute in the current call to switch it back on when you’re ready. If Discord can’t confirm the mic state, check it in Discord before speaking.
 
 | Setting | Default | What it does |
 |---|---|---|
+| Client number | 1 | The window shown in Clients. Use 1 for Main. |
 | Bridge port | 47830 | Where this plugin listens for HaloCord. Must match the HaloCord plugin. |
 | Bridge header | `X-HaloCord-Deck: 1` | Header every request must carry. Must match the HaloCord plugin. |
 | Key wait | 4000 ms | How long a press waits for HaloCord before the key shows an alert. |

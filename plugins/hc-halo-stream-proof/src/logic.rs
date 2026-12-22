@@ -10,6 +10,22 @@ pub const TAKEN: &str = "StreamProof on: Streamer Mode on";
 /// The note after the shield lets Streamer Mode go.
 pub const RELEASED: &str = "StreamProof off: Streamer Mode back as it was";
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Placement {
+   Header = 1,
+   Account = 2,
+}
+
+pub const fn placement(show_account_shortcut: bool, header_shield: bool) -> Option<Placement> {
+   if show_account_shortcut {
+      Some(Placement::Account)
+   } else if header_shield {
+      Some(Placement::Header)
+   } else {
+      None
+   }
+}
+
 /// What a press on the shield does.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Press {
@@ -70,6 +86,14 @@ pub const fn log_drop(count: u32) -> bool {
 #[cfg(test)]
 mod tests {
    use super::*;
+
+   #[test]
+   fn the_account_shortcut_replaces_the_header_only_while_selected() {
+      assert_eq!(placement(false, true), Some(Placement::Header));
+      assert_eq!(placement(false, false), None);
+      assert_eq!(placement(true, true), Some(Placement::Account));
+      assert_eq!(placement(true, false), Some(Placement::Account));
+   }
 
    #[test]
    fn blackout_follows_the_shield_and_the_setting() {

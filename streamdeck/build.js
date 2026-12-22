@@ -10,7 +10,7 @@ const root = path.join(__dirname, 'com.davidhifi.halocord.sdPlugin');
 const { ACTIONS, manifestLooks } = require(path.join(root, 'code', 'actions.js'));
 const { key, listIcon } = require(path.join(root, 'code', 'icons.js'));
 
-const VERSION = '1.0.0.0';
+const VERSION = '1.1.0.0';
 const UUID = 'com.davidhifi.halocord';
 
 function write(relative, text) {

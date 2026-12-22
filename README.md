@@ -60,7 +60,7 @@ Adding the repository once is all it takes. New plugins and updates come from th
 <!-- plugins:start (made by `cargo hcs readme` from each plugin's [package.metadata.hcs]; edit those, not this list) -->
 
 <details>
-<summary><b>Every plugin (423)</b></summary>
+<summary><b>Every plugin (427)</b></summary>
 
 <br>
 
@@ -278,11 +278,11 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Exit Sounds:** `/leavevoice` plays your chosen soundboard sound in your voice channel, then leaves. Set the sound and server IDs in its settings. *(off)*
 - **Fake Voice:** Others see you as muted, deafened, on camera, sharing or in an activity while you are not. *(off)*
 - **Follow Me:** Right-click someone and pick Follow Me, and they come with you when you change voice channel. *(off)*
+- **Follow User:** Pick and pin a companion in your current call. *(off)*
 - **Force Mono:** A button by your name that plays everyone in mono, the same in both ears. Windows only. *(off)*
 - **Friends In Voice:** A top bar button lists which voice channel your friends are in, with Join beside each. Right-click someone and pick Watch in voice to keep them on the list. *(off)*
 - **Halo Calls:** Fills voice call tiles with full-size profile pictures and banners, rounded, with a speaking glow.
 - **HaloBridge:** Lets desktop tools (a mute key, a bar mic, a voice overlay) drive Discord through a local helper.
-- **HaloCord Engine:** Higher microphone quality, an equalizer and loudness guards inside Discord's voice. Linux only.
 - **Hook:** Brings a hooked person back to your voice channel when they leave it, and returns you to an anchored person's channel when you are moved. *(off)*
 - **Leash:** Keeps one person with you, moving them to your voice channel when you change. *(off)*
 - **Leave When They Join:** Leaves the voice call when one of the people you list joins it. Someone already there when you arrive does not count. *(off)*
@@ -291,8 +291,10 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Mute When Server Muted:** When a moderator server mutes you, mutes your own mic too, so you are not suddenly live when they lift it. *(off)*
 - **Pin to Voice Channel:** Stay in one voice channel. It puts you back if you are moved or dropped.
 - **Ping Under Name:** Moves the call ping from under the call timer to underneath your name.
+- **Random Voice:** A dice button that picks a voice channel with room and asks before joining. *(off)*
 - **Share VC Ban:** Lets people you trust post a voice ban command with one short message. *(off)*
 - **Silent Call:** Starts DM and group DM calls without ringing anyone. A phone button in the chat bar, a person menu row and /silentcall switch it.
+- **Solo Audio:** Quietens the rest of your call while you listen to one person or a group. *(off)*
 - **Sound Triggers:** Plays a sound when a watched word appears in the chat you are reading.
 - **SoundCloud RPC:** Shows the track SoundCloud says you played last as a listening activity. *(off)*
 - **Status While Active:** Changes your status while you're in voice and puts it back after. *(off)*
@@ -309,6 +311,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Voice Chat Utilities:** Mute, move or disconnect everyone in a voice channel at once. *(off)*
 - **Voice Count:** Shows how many people are in each voice channel.
 - **Voice Guards:** Fixes a stuck mute, turns your camera off when staff join, spots fake mutes. *(off)*
+- **Voice Move Alerts:** Check your current voice channel and get a one-time alert when it changes. *(off)*
 - **Voice Quality Readout:** Shows your call's ping, who is speaking and your mic level above the account row.
 - **Voice Server Info:** Shows where the voice server you're on is. *(off)*
 - **Voice Spam Ban:** Bans people who keep rejoining a voice channel by posting your ban command. *(off)*
@@ -464,6 +467,7 @@ These act as you on your account.
 - **Profile Sets:** Save your profile as a set and switch back to it later. *(off)*
 - **Purge DMs:** Deletes every message you sent in a DM with someone. *(off)*
 - **Purge Messages:** `/purge amount [channel] [delay]` deletes your own last messages in a channel, newest first. *(off)*
+- **Quest Completer:** Check quest requirements and progress, and open Discord to accept quests or claim rewards. *(off)*
 - **Questify:** Sort, colour, hide and ignore quests on the Quests page, and turn off quest promos. *(off)*
 - **Quick Msg:** `/quickmsg` sends a message that deletes itself after a while. *(off)*
 - **Quick React:** Your own quick list of emoji to react with from a message's right-click menu. *(off)*

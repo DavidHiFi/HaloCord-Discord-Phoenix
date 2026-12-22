@@ -97,6 +97,108 @@ pub fn streamer_of(key: &str) -> Option<u64> {
    }
 }
 
+/// Whether a valid stream key belongs to the signed-in account.
+#[must_use]
+pub fn owns_stream(me: Option<u64>, key: &str) -> bool {
+   me.is_some_and(|me| me != 0 && streamer_of(key) == Some(me))
+}
+
+/// The locally observed Go Live, learned from the existing stream dispatches.
+#[derive(Default)]
+pub struct OwnStream {
+   key: Option<String>,
+}
+
+impl OwnStream {
+   #[must_use]
+   pub fn active(&self, me: Option<u64>) -> bool {
+      self.key.as_deref().is_some_and(|key| owns_stream(me, key))
+   }
+
+   /// True when a different self stream started and any open draft must be dropped.
+   pub fn create(&mut self, me: Option<u64>, key: &str) -> bool {
+      if !owns_stream(me, key) || self.key.as_deref() == Some(key) {
+         return false;
+      }
+      self.key = Some(key.to_owned());
+      true
+   }
+
+   pub fn delete(&mut self, key: &str) -> bool {
+      if self.key.as_deref() != Some(key) {
+         return false;
+      }
+      self.clear();
+      true
+   }
+
+   /// A missing self_stream flag alone does not say the share ended.
+   pub fn voice_changed(&mut self, channel: Option<u64>, streaming: Option<bool>) -> bool {
+      let Some(key) = self.key.as_deref() else {
+         return false;
+      };
+      let stream_channel = key.rsplit(':').nth(1).and_then(|id| id.parse::<u64>().ok());
+      if channel.is_some() && channel == stream_channel && streaming != Some(false) {
+         return false;
+      }
+      self.clear();
+      true
+   }
+
+   pub fn clear(&mut self) {
+      self.key = None;
+   }
+}
+
+#[derive(Clone, PartialEq, Eq)]
+pub struct PreviewDraft {
+   pub path: String,
+   pub enabled: bool,
+}
+
+impl PreviewDraft {
+   /// The file that needs to pass the existing decoder before these values can be saved.
+   pub fn picture_to_check<'a>(&'a self, original: &Self) -> Result<Option<&'a str>, &'static str> {
+      let path = self.path.trim();
+      if !self.enabled && path == original.path.trim() {
+         return Ok(None);
+      }
+      if path.is_empty() {
+         return if self.enabled { Err("Enter a picture file path.") } else { Ok(None) };
+      }
+      if self.path.chars().any(char::is_control) || path.len() > 64 * 1024 {
+         return Err("Enter a valid picture file path.");
+      }
+      Ok(Some(path))
+   }
+}
+
+pub struct PreviewEdit {
+   pub id: u32,
+   pub original: PreviewDraft,
+   pub draft: PreviewDraft,
+   saving: bool,
+}
+
+impl PreviewEdit {
+   pub fn new(id: u32, original: PreviewDraft) -> Self {
+      Self { id, draft: original.clone(), original, saving: false }
+   }
+
+   pub fn begin_save(&mut self) -> Option<PreviewDraft> {
+      if self.saving {
+         return None;
+      }
+      self.saving = true;
+      Some(self.draft.clone())
+   }
+
+   /// A cancelled dialog's work cannot finish in a different dialog.
+   pub fn finish_save(&mut self, id: u32, submitted: &PreviewDraft) -> bool {
+      self.id == id && std::mem::take(&mut self.saving) && &self.draft == submitted
+   }
+}
+
 /// One streamer's picture, as StreamEnhancer's Picture panel kept it.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Picture {
@@ -476,6 +578,90 @@ mod tests {
       assert_eq!(stream_kind("guild:1:2"), StreamKind::Other);
       assert_eq!(stream_kind("call:x:3"), StreamKind::Other);
       assert_eq!(stream_kind("other"), StreamKind::Other);
+   }
+
+   #[test]
+   fn own_preview_requires_a_valid_self_stream_key() {
+      assert!(owns_stream(Some(3), "guild:1:2:3"));
+      assert!(owns_stream(Some(3), "call:2:3"));
+      assert!(!owns_stream(Some(3), "call:2:4"));
+      assert!(!owns_stream(Some(3), "call:2:3:extra"));
+      assert!(!owns_stream(Some(3), "guild:1::3"));
+      assert!(!owns_stream(None, "call:2:3"));
+      assert!(!owns_stream(Some(0), "call:2:0"));
+   }
+
+   #[test]
+   fn own_stream_ignores_other_users_and_old_deletes() {
+      let mut stream = OwnStream::default();
+      assert!(!stream.active(Some(3)));
+      assert!(!stream.create(Some(3), "call:2:4"));
+      assert!(stream.create(Some(3), "call:2:3"));
+      assert!(!stream.create(Some(3), "call:2:3"));
+      assert!(stream.active(Some(3)));
+      assert!(!stream.active(Some(4)));
+      assert!(stream.create(Some(3), "guild:1:5:3"));
+      assert!(!stream.delete("call:2:3"));
+      assert!(!stream.delete("guild:1:5:4"));
+      assert!(stream.active(Some(3)));
+      assert!(stream.delete("guild:1:5:3"));
+      assert!(!stream.active(Some(3)));
+   }
+
+   #[test]
+   fn leaving_moving_and_stopping_clear_the_own_stream() {
+      let mut stream = OwnStream::default();
+      assert!(stream.create(Some(3), "call:2:3"));
+      assert!(!stream.voice_changed(Some(2), None));
+      assert!(stream.voice_changed(Some(2), Some(false)));
+      assert!(!stream.active(Some(3)));
+      assert!(stream.create(Some(3), "call:2:3"));
+      assert!(stream.voice_changed(Some(5), Some(true)));
+      assert!(stream.create(Some(3), "guild:1:5:3"));
+      assert!(stream.voice_changed(None, None));
+      assert!(!stream.active(Some(3)));
+      assert!(stream.create(Some(3), "guild:1:5:3"));
+      stream.clear();
+      assert!(!stream.active(Some(3)));
+   }
+
+   #[test]
+   fn preview_draft_needs_a_picture_when_on_and_allows_turning_off_a_missing_file() {
+      let original = PreviewDraft { path: "/missing.jpg".to_owned(), enabled: true };
+      let draft = |path: &str, enabled| PreviewDraft { path: path.to_owned(), enabled };
+      assert_eq!(draft("  ", true).picture_to_check(&original), Err("Enter a picture file path."));
+      assert_eq!(draft("/missing.jpg", false).picture_to_check(&original), Ok(None));
+      assert_eq!(draft("", false).picture_to_check(&original), Ok(None));
+      assert_eq!(
+         draft(" ~/Photos/stream.jpg ", true).picture_to_check(&original),
+         Ok(Some("~/Photos/stream.jpg"))
+      );
+      assert_eq!(
+         draft("/new.jpg", false).picture_to_check(&original),
+         Ok(Some("/new.jpg"))
+      );
+      assert!(draft("/new\0.jpg", true).picture_to_check(&original).is_err());
+      assert!(draft(&"x".repeat(64 * 1024 + 1), false).picture_to_check(&original).is_err());
+   }
+
+   #[test]
+   fn a_cancelled_or_edited_draft_cannot_finish_a_stale_save() {
+      let saved = PreviewDraft { path: "/old.jpg".to_owned(), enabled: false };
+      let mut first = PreviewEdit::new(1, saved.clone());
+      first.draft.path = "/first.jpg".to_owned();
+      let submitted = first.begin_save().unwrap();
+      assert!(first.begin_save().is_none());
+      drop(first);
+
+      let mut reopened = PreviewEdit::new(2, saved.clone());
+      assert!(reopened.draft == saved);
+      reopened.draft.path = "/second.jpg".to_owned();
+      let next = reopened.begin_save().unwrap();
+      assert!(!reopened.finish_save(1, &submitted));
+      reopened.draft.enabled = true;
+      assert!(!reopened.finish_save(2, &next));
+      let latest = reopened.begin_save().unwrap();
+      assert!(reopened.finish_save(2, &latest));
    }
 
    #[test]

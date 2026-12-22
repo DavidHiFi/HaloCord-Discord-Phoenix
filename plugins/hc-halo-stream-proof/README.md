@@ -8,6 +8,9 @@ StreamProof from HaloCord Yapfast, on Phoenix.
   Streamer Mode goes back off unless another plugin still holds it (Streamer Mode on Go Live) or
   you changed Streamer Mode by hand since, in which case your change stays. The shield is lit while
   it holds Streamer Mode. It does not stay pressed over a restart of Discord or the plugin.
+- **StreamProof in the account panel** (off at first): moves the toggle beside the account
+  controls. The crossed-out eye shows when StreamProof is on. Turning this shortcut off restores
+  your title bar visibility choice.
 - **Hide your stream's preview** (off at first): Phoenix's `POST /streams/{key}/preview`
   is dropped before it leaves, so no still of the stream is uploaded. Wins over StreamEnhancer's
   custom preview. A still already uploaded stays until the stream ends.

@@ -75,15 +75,15 @@ use sunbird_sdk::{
 
 #[derive(sunbird_sdk::Settings)]
 struct Options {
-   #[setting(key = "fakeMute", title = "Fake mute", description = "Others see you muted while your mic still works", default = false)]
+   #[setting(key = "fakeMute", title = "Fake mute", description = "Shows a mute badge after Discord updates your voice status. Your mic can still transmit.", default = false)]
    mute:         bool,
-   #[setting(key = "fakeDeafen", title = "Fake deafen", description = "Others see you deafened while you still hear them", default = false)]
+   #[setting(key = "fakeDeafen", title = "Fake deafen", description = "Shows a deafen badge after Discord updates your voice status. Audio can still play.", default = false)]
    deaf:         bool,
    #[setting(key = "fakeCam", title = "Fake camera", description = "Others see your camera as on while it is off", default = false)]
    video:        bool,
-   #[setting(key = "autoMute", title = "Fake deafen mutes too", description = "Show you muted as well while fake deafen is on, as a real deafen does", default = true)]
+   #[setting(key = "autoMute", title = "Show fake mute with fake deafen", description = "Show both badges while fake deafen is on. The fake mute switch keeps its own setting.", default = true)]
    auto_mute:    bool,
-   #[setting(key = "cutMicTransmission", title = "Cut mic", description = "Really mutes your mic while others still see it unmuted", default = false)]
+   #[setting(key = "cutMicTransmission", title = "Cut mic", description = "Mutes your real mic. Turn this off and use Discord's mic button when you want to unmute.", default = false)]
    cut_mic:      bool,
    #[setting(key = "muteButton", title = "Mute button", description = "A fake mute switch by your name at the bottom left", default = true)]
    mute_button:  bool,
@@ -91,7 +91,7 @@ struct Options {
    deaf_button:  bool,
    #[setting(key = "fakesButton", title = "Fakes button", description = "One button by your name that lists every fake, for switching them during a call", default = false)]
    fakes_button: bool,
-   #[setting(key = "callSigns", title = "Signs in calls", description = "Also draw the fake signs as extra badges on your own row and tile. Discord itself shows your real state there", default = false)]
+   #[setting(key = "callSigns", title = "Signs in calls", description = "Draw a mask beside your name when a fake audio badge is set. Use Discord's mic and deafen controls for your real audio state.", default = false)]
    signs:        bool,
    #[setting(key = "cameraButton", title = "Camera button", description = "A fake camera switch by your name at the bottom left", default = false)]
    video_button: bool,
@@ -101,7 +101,7 @@ struct Options {
    deaf_keys:    String,
    #[setting(key = "cameraKeys", title = "Fake camera keys", description = "Like ctrl+k. Needs Ctrl or Alt. Empty turns the keys off", default = "")]
    video_keys:   String,
-   #[setting(key = "fakeStream", title = "Fake screen sharing", description = "Others see you as live in your call while nothing is shared", default = false)]
+   #[setting(key = "fakeStream", title = "Fake screen sharing", description = "Queues a screen sharing badge without starting capture. Discord must send a voice update before the request expires.", default = false)]
    stream:        bool,
    #[setting(key = "fakeGame", title = "Fake activity", description = "Puts you in a Watch Together activity in your call, and shows it over your name outside one", default = false)]
    game:          bool,
@@ -219,9 +219,7 @@ const TILE_COLOR: u32 = 0xFFFF_FFFF;
 
 /// The signs drawn over your own avatar, in Discord's shapes: a slash over what is off.
 const MIC_OFF: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><mask id="m"><rect width="512" height="512" fill="#fff"/><path d="M40 472 472 40" stroke="#000" stroke-width="112" stroke-linecap="round"/></mask></defs><path mask="url(#m)" fill="currentColor" d="M256 24a88 88 0 0 0-88 88v128a88 88 0 0 0 176 0V112a88 88 0 0 0-88-88zM96 216a24 24 0 0 1 48 0v24a112 112 0 0 0 224 0v-24a24 24 0 0 1 48 0v24a160 160 0 0 1-136 158.2V440h56a24 24 0 0 1 0 48H176a24 24 0 0 1 0-48h56v-41.8A160 160 0 0 1 96 240z"/><path d="M40 472 472 40" fill="none" stroke="currentColor" stroke-width="48" stroke-linecap="round"/></svg>"##;
-const HEADSET_OFF: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><mask id="m"><rect width="512" height="512" fill="#fff"/><path d="M40 472 472 40" stroke="#000" stroke-width="112" stroke-linecap="round"/></mask></defs><path mask="url(#m)" fill="currentColor" d="M256 48C141.1 48 48 141.1 48 256v40c0 13.3-10.7 24-24 24s-24-10.7-24-24V256C0 114.6 114.6 0 256 0S512 114.6 512 256V400.1c0 48.6-39.4 88-88.1 88L313.6 488c-8.3 14.3-23.8 24-41.6 24H240c-26.5 0-48-21.5-48-48s21.5-48 48-48h32c17.8 0 33.3 9.7 41.6 24l110.4.1c22.1 0 40-17.9 40-40V256c0-114.9-93.1-208-208-208zM144 208h16c17.7 0 32 14.3 32 32V352c0 17.7-14.3 32-32 32H144c-35.3 0-64-28.7-64-64V272c0-35.3 28.7-64 64-64zm224 0c35.3 0 64 28.7 64 64v48c0 35.3-28.7 64-64 64H352c-17.7 0-32-14.3-32-32V240c0-17.7 14.3-32 32-32h16z"/><path d="M40 472 472 40" fill="none" stroke="currentColor" stroke-width="48" stroke-linecap="round"/></svg>"##;
 const CAMERA: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path fill="currentColor" d="M96 112h208a64 64 0 0 1 64 64v160a64 64 0 0 1-64 64H96a64 64 0 0 1-64-64V176a64 64 0 0 1 64-64zM400 216l62-40a12 12 0 0 1 18 10v140a12 12 0 0 1-18 10l-62-40z"/></svg>"##;
-const SCREEN: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path fill="currentColor" fill-rule="evenodd" d="M80 64h352a56 56 0 0 1 56 56v216a56 56 0 0 1-56 56H80a56 56 0 0 1-56-56V120a56 56 0 0 1 56-56zM256 128 160 224h64v96h64v-96h64zM160 424h192a24 24 0 0 1 0 48H160a24 24 0 0 1 0-48z"/></svg>"##;
 /// A mask, for the button that lists every fake.
 const MASK: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path fill="currentColor" fill-rule="evenodd" d="M48 96c64 0 128-32 208-32s144 32 208 32v128c0 128-88 224-208 224S48 352 48 224zM112 208c16 40 88 40 104 0-32-24-72-24-104 0zM296 208c16 40 88 40 104 0-32-24-72-24-104 0zM160 320c48 64 144 64 192 0-56 24-136 24-192 0z"/></svg>"##;
 
@@ -276,13 +274,19 @@ impl State {
    fn look(&self, part: Part) -> Component {
       let on = self.on(part);
       Component::Button(Button {
-         label:    format!("Fake {}: {}", part.word(), if on { "on" } else { "off" }),
+         label:    self.label(part),
          icon:     Some(part.icon()),
-         // On, mute and deafen look like Discord's own muted mic and deafened headset beside them.
-         style:    if on && matches!(part, Part::Mute | Part::Deaf) { ButtonStyle::Danger } else { ButtonStyle::Icon },
+         style:    ButtonStyle::Icon,
          active:   on,
          disabled: false,
       })
+   }
+
+   fn label(&self, part: Part) -> String {
+      match part {
+         Part::Mute | Part::Deaf => logic::audio_label(self.fake, matches!(part, Part::Deaf)).to_owned(),
+         _ => format!("Fake {} {}", part.word(), if self.on(part) { "on" } else { "off" }),
+      }
    }
 
    fn refresh(&self, part: Part) {
@@ -390,37 +394,33 @@ impl State {
    }
 }
 
-/// Flips `part`, saves it as the setting, shows it to the call and returns the note to show. With auto-mute on, fake mute follows fake deafen both ways, as the old clients did.
+/// Flips `part`, saves the preference and reports what can change on the next voice update.
 async fn flip(part: Part) -> String {
-   let (on, mute_follows) = STATE.with_borrow_mut(|state| {
+   let on = STATE.with_borrow_mut(|state| {
       let on = !state.on(part);
-      let mute_follows = matches!(part, Part::Deaf) && state.fake.auto_mute;
+      state.set(part, on);
+      state.refresh(part);
       if matches!(part, Part::Deaf) {
-         state.fake = logic::deafen_switched(state.fake, on);
-         state.refresh(Part::Deaf);
          state.refresh(Part::Mute);
-      } else {
-         state.set(part, on);
-         state.refresh(part);
       }
-      (on, mute_follows)
+      on
    });
    settings::set(part.key(), &settings::Value::Switch(on));
-   if mute_follows {
-      settings::set(Part::Mute.key(), &settings::Value::Switch(on));
-   }
-   let live = if matches!(part, Part::Stream | Part::Game) {
-      false
-   } else {
-      resend().await
-   };
    let call = settle().await;
    match part {
-      Part::Stream | Part::Game => {
-         let asked = STATE.with_borrow(|state| if matches!(part, Part::Stream) { state.stream } else { state.game });
+      Part::Stream => {
+         let accepted = STATE.with_borrow(|state| state.stream.is_some_and(|asked| asked.live));
+         if on && call.is_some() && !accepted {
+            "Fake screen sharing is on. Discord did not queue an announcement.".to_owned()
+         } else {
+            logic::voice_note(&STATE.with_borrow(|state| state.label(part)), call)
+         }
+      },
+      Part::Game => {
+         let asked = STATE.with_borrow(|state| state.game);
          logic::asked_note(part.word(), on, call.map(|_| asked.is_some_and(|asked| asked.live)))
       },
-      Part::Mute | Part::Deaf | Part::Video => logic::note(part.word(), on, live),
+      _ => logic::voice_note(&STATE.with_borrow(|state| state.label(part)), call),
    }
 }
 
@@ -432,8 +432,12 @@ async fn flip_cut_mic() -> String {
       state.fake.cut_mic
    });
    settings::set("cutMicTransmission", &settings::Value::Switch(on));
-   cut_mic(on).await;
-   String::from(if on { "Your mic is cut. Others still see it unmuted." } else { "Your mic is back." })
+   if on {
+      cut_mic().await;
+      "Cut mic on. Check Discord's mic button for your real mute status.".to_owned()
+   } else {
+      "Cut mic off. Use Discord's mic button when you want to unmute.".to_owned()
+   }
 }
 
 /// The list the fakes button opens, as a right click on the old clients' button did. The pick, flipped, as the note to show.
@@ -443,7 +447,7 @@ async fn pick() -> Option<String> {
       let mut rows: Vec<Choice> = PARTS
          .into_iter()
          .map(|part| Choice {
-            label:  format!("Fake {}: {}", part.word(), word(state.on(part))),
+         label:  state.label(part),
             icon:   Some(part.icon()),
             danger: false,
          })
@@ -489,7 +493,7 @@ async fn settle() -> Option<Call> {
 }
 
 async fn settle_now() -> Option<Call> {
-   let voice = voice::state().await.ok().filter(|voice| voice.connected);
+   let voice = voice::state().await.ok().filter(|voice| voice.connected && voice.channel.is_some());
    let call = voice
       .as_ref()
       .and_then(|voice| voice.channel.map(|channel| Call { guild: voice.guild, channel }));
@@ -497,23 +501,19 @@ async fn settle_now() -> Option<Call> {
    settle_stream(call, streaming).await;
    settle_game(call).await;
    STATE.with_borrow_mut(|state| {
-      let signs = match &voice {
-         Some(voice) if state.show_signs => {
-            let real = Real {
-               mute:  voice.self_mute || voice.muted,
-               deaf:  voice.self_deaf,
-               video: voice.self_video,
-            };
-            logic::signs(state.fake, real, state.stream.is_some_and(|asked| asked.live))
-         },
-         _ => Signs::default(),
-      };
+      let real = voice.as_ref().filter(|_| state.show_signs).map(|voice| Real {
+         mute:  voice.self_mute || voice.muted,
+         deaf:  voice.self_deaf,
+         video: voice.self_video,
+      });
+      // A queued stream announcement is not proof that Discord sent it.
+      let signs = logic::signs(state.fake, real);
       state.draw(signs);
    });
    call
 }
 
-/// Tells the call a stream started with nothing captured, or that it ended. The loader sends it in place of the next voice state, so each ask is followed by a resend.
+/// Requests an announcement using the next voice update Discord sends on its own.
 async fn settle_stream(call: Option<Call>, real: bool) {
    loop {
       let (on, asked) = STATE.with_borrow(|state| (state.fake.stream, state.stream));
@@ -521,15 +521,13 @@ async fn settle_stream(call: Option<Call>, real: bool) {
          Step::Nothing => return,
          Step::Forget => None,
          Step::End(call) => {
-            if let Some(me) = current_user()
-               && ask("end_announced_stream", call.end_stream_args(me)).await
-            {
-               resend().await;
+            if let Some(me) = current_user() {
+               ask("end_announced_stream", call.end_stream_args(me)).await;
             }
             None
          },
          Step::Start(call) => {
-            let live = ask("announce_stream", call.stream_args()).await && resend().await;
+            let live = ask("announce_stream", call.stream_args()).await;
             Some(Asked { call, live })
          },
       };
@@ -581,9 +579,9 @@ async fn flip_both() -> String {
    });
    settings::set(Part::Mute.key(), &settings::Value::Switch(on));
    settings::set(Part::Deaf.key(), &settings::Value::Switch(on));
-   let live = resend().await;
-   settle().await;
-   logic::note("mute and deafen", on, live)
+   let call = settle().await;
+   let label = STATE.with_borrow(|state| format!("{}. {}", state.label(Part::Mute), state.label(Part::Deaf)));
+   logic::voice_note(&label, call)
 }
 
 const fn fake_of(options: &Options) -> Fake {
@@ -598,32 +596,15 @@ const fn fake_of(options: &Options) -> Fake {
    }
 }
 
-/// Makes the client send its voice state again, so the call sees the switches now rather than at the next change. Flips a real switch and puts it straight back, picked so a closed mic never opens; the rewrite covers both frames. `false` when not in a call.
-async fn resend() -> bool {
-   let Ok(state) = voice::state().await else {
-      return false;
-   };
-   if !state.connected {
-      return false;
-   }
-   let done = match logic::nudge(state.self_mute, state.self_deaf) {
-      logic::Nudge::Deafen => voice::set_self_deaf(!state.self_deaf).await.is_ok() && voice::set_self_deaf(state.self_deaf).await.is_ok(),
-      logic::Nudge::Mute => voice::set_self_mute(!state.self_mute).await.is_ok() && voice::set_self_mute(state.self_mute).await.is_ok(),
-   };
-   if !done {
-      write(Level::Info, "hc-fake-voice: the voice engine refused the resend");
-   }
-   done
-}
-
-/// Mutes or unmutes the real mic as the cut mic switch says, when in a call.
-async fn cut_mic(on: bool) {
-   if let Ok(state) = voice::state().await
-      && state.connected
-      && !state.self_deaf
-      && state.self_mute != on
-   {
-      let _ = voice::set_self_mute(on).await;
+/// Recheck the preference after waiting for native voice state. A stale request cannot unmute the mic.
+async fn cut_mic() {
+   let local = voice::state().await.ok().filter(|voice| voice.connected && voice.channel.is_some()).map(|voice| Real {
+      mute:  voice.self_mute,
+      deaf:  voice.self_deaf,
+      video: voice.self_video,
+   });
+   if logic::should_cut_mic(STATE.with_borrow(|state| state.fake.cut_mic), local) {
+      let _ = voice::set_self_mute(true).await;
    }
 }
 
@@ -670,7 +651,7 @@ struct FakeVoice;
    enabled: false,
    warning: "Changes what others see about your mic, sound, camera, screen and activity",
    description: "Look muted, deafened, on camera, sharing or in an activity while you are not",
-   version: "0.4.3",
+   version: "0.4.4",
    author: "HaloCord (from TestCord's FakeMuteDeafen and FakeVoice)",
 )]
 impl Plugin for FakeVoice {
@@ -724,7 +705,7 @@ impl Plugin for FakeVoice {
          state.place_commands(options.commands);
       });
       if options.cut_mic {
-         cut_mic(true).await;
+         cut_mic().await;
       }
       if fake_of(&options).any() {
          settle_soon();
@@ -733,42 +714,41 @@ impl Plugin for FakeVoice {
    }
 
    async fn setting_changed(key: OptionsKey, options: Options) {
-      let was = STATE.with_borrow(|state| state.fake);
-      let now = fake_of(&options);
       let signs_switched = matches!(key, OptionsKey::Signs);
-      STATE.with_borrow_mut(|state| match key {
-         OptionsKey::Mute
-         | OptionsKey::Deaf
-         | OptionsKey::Video
-         | OptionsKey::Stream
-         | OptionsKey::Game
-         | OptionsKey::AutoMute
-         | OptionsKey::CutMic => {
-            state.fake = now;
+      let (was, now) = STATE.with_borrow_mut(|state| {
+         let was = state.fake;
+         match key {
+            OptionsKey::Mute => state.set(Part::Mute, options.mute),
+            OptionsKey::Deaf => state.set(Part::Deaf, options.deaf),
+            OptionsKey::Video => state.set(Part::Video, options.video),
+            OptionsKey::Stream => state.set(Part::Stream, options.stream),
+            OptionsKey::Game => state.set(Part::Game, options.game),
+            OptionsKey::AutoMute => state.fake.auto_mute = options.auto_mute,
+            OptionsKey::CutMic => state.fake.cut_mic = options.cut_mic,
+            OptionsKey::MuteButton => state.show_button(Part::Mute, options.mute_button),
+            OptionsKey::DeafButton => state.show_button(Part::Deaf, options.deaf_button),
+            OptionsKey::FakesButton => state.show_fakes_button(options.fakes_button),
+            OptionsKey::Signs => state.show_signs = options.signs,
+            OptionsKey::VideoButton => state.show_button(Part::Video, options.video_button),
+            OptionsKey::StreamButton => state.show_button(Part::Stream, options.stream_button),
+            OptionsKey::GameButton => state.show_button(Part::Game, options.game_button),
+            OptionsKey::MuteKeys => state.bind(Part::Mute, &options.mute_keys),
+            OptionsKey::DeafKeys => state.bind(Part::Deaf, &options.deaf_keys),
+            OptionsKey::VideoKeys => state.bind(Part::Video, &options.video_keys),
+            OptionsKey::StreamKeys => state.bind(Part::Stream, &options.stream_keys),
+            OptionsKey::GameKeys => state.bind(Part::Game, &options.game_keys),
+            OptionsKey::Commands => state.place_commands(options.commands),
+            OptionsKey::Announce => {},
+         }
+         if was != state.fake {
             for part in PARTS {
                state.refresh(part);
             }
-         },
-         OptionsKey::MuteButton => state.show_button(Part::Mute, options.mute_button),
-         OptionsKey::DeafButton => state.show_button(Part::Deaf, options.deaf_button),
-         OptionsKey::FakesButton => state.show_fakes_button(options.fakes_button),
-         OptionsKey::Signs => state.show_signs = options.signs,
-         OptionsKey::VideoButton => state.show_button(Part::Video, options.video_button),
-         OptionsKey::StreamButton => state.show_button(Part::Stream, options.stream_button),
-         OptionsKey::GameButton => state.show_button(Part::Game, options.game_button),
-         OptionsKey::MuteKeys => state.bind(Part::Mute, &options.mute_keys),
-         OptionsKey::DeafKeys => state.bind(Part::Deaf, &options.deaf_keys),
-         OptionsKey::VideoKeys => state.bind(Part::Video, &options.video_keys),
-         OptionsKey::StreamKeys => state.bind(Part::Stream, &options.stream_keys),
-         OptionsKey::GameKeys => state.bind(Part::Game, &options.game_keys),
-         OptionsKey::Commands => state.place_commands(options.commands),
-         OptionsKey::Announce => {},
+         }
+         (was, state.fake)
       });
-      if was.cut_mic != now.cut_mic {
-         cut_mic(now.cut_mic).await;
-      }
-      if was.in_frame() != now.in_frame() {
-         resend().await;
+      if now.cut_mic && !was.cut_mic {
+         cut_mic().await;
       }
       if was != now || signs_switched {
          settle().await;
@@ -777,7 +757,7 @@ impl Plugin for FakeVoice {
 
    async fn deferred(tag: u32, _id: u64) {
       match tag {
-         CUT => cut_mic(true).await,
+         CUT => cut_mic().await,
          PERSIST => {
             let fake = STATE.with_borrow(|state| {
                for part in PARTS {
@@ -871,7 +851,7 @@ impl Plugin for FakeVoice {
          return kept();
       }
       logic::rewrite(&d, fake).map_or_else(kept, |frame| {
-         write(Level::Info, &format!("hc-fake-voice: others are shown {}", logic::sent(&frame)));
+         write(Level::Info, &format!("hc-fake-voice: prepared voice update, {}", logic::sent(&frame)));
          SendVerdict::Replace(frame)
       })
    }
@@ -898,7 +878,7 @@ impl Plugin for FakeVoice {
          return None;
       }
       let color = if tag == TILE { TILE_COLOR } else { ROW_COLOR };
-      let icons = [(signs.mute, MIC_OFF), (signs.deaf, HEADSET_OFF), (signs.video, CAMERA), (signs.stream, SCREEN)]
+      let icons = [(signs.mute || signs.deaf, MASK), (signs.video, CAMERA)]
          .into_iter()
          .filter(|(shown, _)| *shown)
          .map(|(_, art)| sign(art, color))

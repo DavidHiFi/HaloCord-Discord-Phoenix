@@ -78,6 +78,7 @@
       row.className = 'row';
       var input = document.createElement('input');
       input.id = 'f-' + name;
+      input.addEventListener('input', function () { input.dataset.edited = '1'; });
       var label = document.createElement('label');
       if (typeof status.defaults[name] === 'boolean') {
         input.type = 'checkbox';
@@ -104,6 +105,11 @@
     status.describe.forEach(function (item) {
       var input = $('f-' + item[0]);
       if (!input || input === document.activeElement) return;
+      if (input.dataset.edited) {
+        var current = input.type === 'checkbox' ? input.checked : input.value;
+        if (String(current) !== String(status.config[item[0]])) return;
+        delete input.dataset.edited;
+      }
       if (input.type === 'checkbox') input.checked = !!status.config[item[0]];
       else input.value = status.config[item[0]];
     });
@@ -114,11 +120,12 @@
     if (!described) buildFields(status); else fillFields(status);
     $('dot').className = 'dot' + (status.connected ? ' on' : '');
     var line;
-    if (status.listenError) line = 'The bridge could not start: ' + status.listenError;
-    else if (status.connected) line = 'HaloCord is connected' + (status.sunbirdVersion ? ' (hc-deck ' + status.sunbirdVersion + ')' : '') + '.';
-    else line = 'HaloCord is not connected. Start Discord with the hc-deck plugin on.';
+    if (status.clientError) line = status.clientError;
+    else if (status.listenError) line = 'The bridge could not start: ' + status.listenError;
+    else if (status.connected) line = 'Client ' + status.config.profile + ' connected' + (status.sunbirdVersion ? ' (hc-deck ' + status.sunbirdVersion + ')' : '') + '.';
+    else line = 'Open client ' + status.config.profile + ' in HaloCord and enable Deck.';
     $('line').textContent = line;
-    $('line').className = status.listenError ? 'bad' : '';
+    $('line').className = status.listenError || status.clientError ? 'bad' : '';
     var why = status.key && status.key.why;
     $('why').hidden = !why;
     $('why').textContent = why ? 'This key cannot work right now: ' + why : '';
@@ -133,13 +140,16 @@
     last.describe.forEach(function (item) {
       var input = $('f-' + item[0]);
       if (!input) return;
-      out[item[0]] = input.type === 'checkbox' ? input.checked : input.type === 'number' ? Number(input.value) : input.value;
+      out[item[0]] = input.type === 'checkbox' ? input.checked : input.value;
     });
     return out;
   }
 
   $('save').addEventListener('click', function () { send('sendToPlugin', { type: 'save', settings: collect() }); });
-  $('reset').addEventListener('click', function () { send('sendToPlugin', { type: 'reset' }); });
+  $('reset').addEventListener('click', function () {
+    if (last) last.describe.forEach(function (item) { delete $('f-' + item[0]).dataset.edited; });
+    send('sendToPlugin', { type: 'reset' });
+  });
   $('refresh').addEventListener('click', function () { send('sendToPlugin', { type: 'refresh' }); });
   $('ownPictures').addEventListener('change', function () {
     keySettings.ownPictures = $('ownPictures').checked;

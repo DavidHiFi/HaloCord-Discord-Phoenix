@@ -5,7 +5,7 @@
   "Author": "DavidHiFi",
   "Name": "HaloCord for Discord Phoenix",
   "Description": "Mute, deafen, camera, screen share with one key per screen, push to talk, leave, and the fake voice switches for Discord Phoenix. Needs the hc-deck plugin in HaloCord.",
-  "Version": "1.0.0.0",
+  "Version": "1.1.0.0",
   "Icon": "imgs/plugin",
   "URL": "https://github.com/DavidHiFi/HaloCord-Discord-Phoenix",
   "CodePath": "code/plugin.js",
@@ -162,7 +162,7 @@
       "Name": "Push to Mute",
       "UUID": "com.davidhifi.halocord.mutehold",
       "Icon": "imgs/actions/mutehold",
-      "Tooltip": "Hold to stay muted",
+      "Tooltip": "Mute your mic. Release keeps it muted. Use Mute to unmute.",
       "Controllers": [
         "Keypad"
       ],
@@ -338,7 +338,7 @@
       "Name": "Fake Voice",
       "UUID": "com.davidhifi.halocord.fakeenabled",
       "Icon": "imgs/actions/fakeenabled",
-      "Tooltip": "Turn every fake switch on or off at once",
+      "Tooltip": "Turn Deck’s own fake indicators on or off",
       "Controllers": [
         "Keypad"
       ],
@@ -426,7 +426,7 @@
       "Name": "Cut Mic",
       "UUID": "com.davidhifi.halocord.fakecutmic",
       "Icon": "imgs/actions/fakecutmic",
-      "Tooltip": "Stop sending your mic while others still see you unmuted",
+      "Tooltip": "Mute your real mic. Disarm Cut Mic before unmuting in Discord.",
       "Controllers": [
         "Keypad"
       ],

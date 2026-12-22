@@ -11,7 +11,7 @@ const { Bridge } = require('./bridge.js');
 const { DEFAULTS, DESCRIBE, clean } = require('./config.js');
 
 const PREFIX = 'com.davidhifi.halocord.';
-const VERSION = '1.0.0';
+const VERSION = require('../manifest.json').Version.split('.').slice(0, 3).join('.');
 const DATA = path.join(process.env.APPDATA || path.join(process.env.USERPROFILE || '.', 'AppData', 'Roaming'), 'HaloCord-Deck');
 const LOG_FILE = path.join(DATA, 'deck.log');
 const LOG_CAP = 256 * 1024;
@@ -27,9 +27,13 @@ for (let i = 2; i + 1 < process.argv.length; i += 2) {
 /** context -> { action, settings, state, picture, repeat } */
 const keys = new Map();
 let socket = null;
-let config = { ...DEFAULTS };
+let config = { ...DEFAULTS, profile: 0 };
 let settingsArrived = false;
+let settingsTimer = null;
+let holdSerial = 0;
+const holds = new Map();
 let listenError = '';
+let clientError = 'Waiting for Stream Deck to load your client number.';
 let listenTimer = null;
 let redrawTimer = null;
 let inspector = null;
@@ -115,8 +119,8 @@ function drawAll() {
 
 // ---- presses ------------------------------------------------------------------
 
-async function run(context, action) {
-  const result = await bridge.press(action);
+async function run(context, action, holdId) {
+  const result = await bridge.press(action, holdId);
   if (!result.ok) {
     if (config.alertOnFail) send({ event: 'showAlert', context });
     log(`${action}: ${result.error}`);
@@ -125,13 +129,46 @@ async function run(context, action) {
   return result;
 }
 
-function letGo(context, entry) {
-  if (!entry.holding) return;
-  entry.holding = false;
-  if (entry.repeat) clearInterval(entry.repeat);
-  entry.repeat = null;
-  run(context, `${entry.action.hold}-up`);
+function beginHold(context, entry) {
+  const action = entry.action.hold;
+  const existing = holds.get(action);
+  if (existing) {
+    existing.keys.add(context);
+    return;
+  }
+  const hold = { id: ++holdSerial, keys: new Set([context]), cancelled: false, repeat: null };
+  holds.set(action, hold);
+  const down = `${action}-down`;
+  run(context, down, hold.id).then((result) => {
+    if (holds.get(action) !== hold) return;
+    if (!result.ok) {
+      holds.delete(action);
+      return;
+    }
+    if (config.holdRepeat <= 0) return;
+    hold.repeat = setInterval(() => {
+      if (!bridge.hasAction(down)) bridge.press(down, hold.id);
+    }, Math.max(100, config.holdRepeat));
+  });
 }
+
+function letGo(context, entry, cancelled = false) {
+  const action = entry.action.hold;
+  const hold = holds.get(action);
+  if (!hold || !hold.keys.delete(context)) return;
+  hold.cancelled ||= cancelled;
+  if (hold.keys.size) return;
+  holds.delete(action);
+  clearInterval(hold.repeat);
+  // A page change is not a physical release. Stop talking, but never
+  // restore a mic merely because its key left the hardware display.
+  run(context, hold.cancelled && action === 'mute-hold' ? 'mute-hold-cancel' : `${action}-up`, hold.id);
+}
+
+bridge.on('disconnected', () => {
+  for (const hold of holds.values()) clearInterval(hold.repeat);
+  holds.clear();
+});
 
 // ---- settings -----------------------------------------------------------------
 
@@ -153,6 +190,7 @@ function status() {
       describe: DESCRIBE,
       listening: bridge.port || 0,
       listenError,
+      clientError,
       connected: !!state,
       lastContact: bridge.lastContact,
       sunbirdVersion: state ? state.version || '' : '',
@@ -180,10 +218,27 @@ async function listen() {
 }
 
 function applySettings(raw, save) {
+  if (!settingsArrived) {
+    status();
+    return Promise.resolve();
+  }
   const next = clean(raw);
+  const changing = next.profile !== config.profile || next.port !== config.port || next.header !== config.header;
+  if (changing && (holds.size || bridge.queue.some((job) => /-(up|down|cancel)$/.test(job.action)))) {
+    clientError = 'Release the held key and wait for the client to answer before switching.';
+    status();
+    return Promise.resolve();
+  }
+  if (changing && bridge.pending.size) {
+    clientError = 'The current client is still handling a key. Save again after it finishes.';
+    status();
+    return Promise.resolve();
+  }
+  clientError = next.profile ? '' : 'Enter a client number from HaloCord’s Clients panel.';
   const missing = !raw || Object.keys(DEFAULTS).some((name) => raw[name] === undefined);
   const changed = JSON.stringify(next) !== JSON.stringify(config);
   config = next;
+  bridge.selectProfile(config.profile);
   if (save || missing) send({ event: 'setGlobalSettings', context: args.pluginUUID, payload: config });
   if (changed) {
     clearInterval(redrawTimer);
@@ -202,20 +257,24 @@ function received(message) {
   const action = id ? byId.get(id) : null;
   switch (event) {
     case 'didReceiveGlobalSettings':
+      if (!payload || !payload.settings || typeof payload.settings !== 'object' || Array.isArray(payload.settings)) return;
+      clearInterval(settingsTimer);
       settingsArrived = true;
-      applySettings(payload && payload.settings, false);
+      applySettings(payload.settings, false);
       return;
     case 'willAppear': {
       if (!action) return;
+      const previous = keys.get(context);
+      if (previous) letGo(context, previous, true);
       // 'unknown' makes the first draw of a picture key put the owner's pictures back.
-      const entry = { action, settings: (payload && payload.settings) || {}, state: -1, picture: action.picture ? 'unknown' : '', repeat: null, holding: false };
+      const entry = { action, settings: (payload && payload.settings) || {}, state: -1, picture: action.picture ? 'unknown' : '' };
       keys.set(context, entry);
       draw(context, entry);
       return;
     }
     case 'willDisappear': {
       const entry = keys.get(context);
-      if (entry) letGo(context, entry);
+      if (entry) letGo(context, entry, true);
       keys.delete(context);
       return;
     }
@@ -231,12 +290,12 @@ function received(message) {
     case 'keyDown': {
       const entry = keys.get(context);
       if (!entry) return;
+      if (!settingsArrived || !config.profile || !bridge.view()) {
+        if (config.alertOnFail) send({ event: 'showAlert', context });
+        return;
+      }
       if (entry.action.hold) {
-        if (entry.holding) return;
-        entry.holding = true;
-        const down = `${entry.action.hold}-down`;
-        if (config.holdRepeat > 0) entry.repeat = setInterval(() => bridge.press(down), config.holdRepeat);
-        run(context, down);
+        beginHold(context, entry);
       } else {
         run(context, entry.action.press);
       }
@@ -280,9 +339,10 @@ function connect() {
   socket.addEventListener('open', () => {
     socket.send(JSON.stringify({ event: args.registerEvent, uuid: args.pluginUUID }));
     log(`connected to Stream Deck, started ${VERSION}`);
-    send({ event: 'getGlobalSettings', context: args.pluginUUID });
-    // If Stream Deck never answers with settings, start on the defaults.
-    setTimeout(() => { if (!settingsArrived) applySettings({ ...DEFAULTS }, false); }, 2000);
+    const request = () => send({ event: 'getGlobalSettings', context: args.pluginUUID });
+    request();
+    // The saved client might be a different account. Never guess while waiting.
+    settingsTimer = setInterval(request, 3000);
   });
   socket.addEventListener('message', (event) => {
     try {
@@ -292,6 +352,7 @@ function connect() {
     }
   });
   socket.addEventListener('close', async () => {
+    clearInterval(settingsTimer);
     await bridge.close();
     process.exit(0);
   });

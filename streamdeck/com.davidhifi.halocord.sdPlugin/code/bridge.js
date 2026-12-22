@@ -13,6 +13,7 @@
 // send all of that, so no site can press a key.
 
 const http = require('node:http');
+const { randomUUID } = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const { EventEmitter } = require('node:events');
@@ -20,7 +21,7 @@ const { splitHeader } = require('./config.js');
 
 const ACTIONS = new Set([
   'mute', 'deafen', 'camera', 'share', 'voice-mode', 'talk-down', 'talk-up',
-  'mute-hold-down', 'mute-hold-up', 'leave', 'screen-1', 'screen-2', 'screen-3', 'screen-4',
+  'mute-hold-down', 'mute-hold-up', 'mute-hold-cancel', 'leave', 'screen-1', 'screen-2', 'screen-3', 'screen-4',
   'fake-enabled', 'fake-mute', 'fake-deafen', 'fake-camera', 'fake-stream', 'fake-game', 'fake-cutmic',
   'refresh',
 ]);
@@ -37,6 +38,8 @@ class Bridge extends EventEmitter {
   constructor(options) {
     super();
     this.config = options.config;
+    this.profile = this.config().profile ?? 1;
+    this.generation = 0;
     this.dataDir = options.dataDir || null;
     this.now = options.now || Date.now;
     this.server = null;
@@ -45,6 +48,8 @@ class Bridge extends EventEmitter {
     this.waiters = new Set();
     this.pending = new Map();
     this.nextId = 1;
+    this.session = randomUUID();
+    this.serial = new WeakSet();
     this.latest = null;
     this.lastContact = 0;
     this.wasConnected = false;
@@ -71,12 +76,7 @@ class Bridge extends EventEmitter {
   }
 
   async close() {
-    for (const res of this.waiters) this.reply(res, 204);
-    this.waiters.clear();
-    for (const job of this.queue) this.finish(job, { ok: false, error: 'the Stream Deck plugin is stopping' });
-    this.queue = [];
-    for (const job of this.pending.values()) this.finish(job, { ok: false, error: 'the Stream Deck plugin is stopping' });
-    this.pending.clear();
+    this.disconnect('the Stream Deck plugin is stopping', 204);
     if (!this.server) return;
     const server = this.server;
     this.server = null;
@@ -86,11 +86,34 @@ class Bridge extends EventEmitter {
     });
   }
 
+  selectProfile(profile) {
+    if (this.profile === profile) return;
+    this.profile = profile;
+    this.disconnect('client selection changed', 409);
+    this.emit('change');
+  }
+
+  disconnect(error, status) {
+    // Do not let a waiter, delayed body or key intended for one client
+    // become a command or an indicator in the next one, even A → B → A.
+    this.generation += 1;
+    this.emit('disconnected');
+    this.latest = null;
+    this.lastContact = 0;
+    this.wasConnected = false;
+    for (const res of this.waiters) this.reply(res, status);
+    this.waiters.clear();
+    for (const job of this.queue) this.finish(job, { ok: false, error });
+    this.queue = [];
+    for (const job of this.pending.values()) this.finish(job, { ok: false, error });
+    this.pending.clear();
+  }
+
   // ---- what the keys use ---------------------------------------------------
 
   /** True while HaloCord is holding a request or spoke to us recently. */
   connected() {
-    return this.waiters.size > 0 || this.now() - this.lastContact < this.config().staleAfter;
+    return this.waiters.size > 0 || (this.wasConnected && this.now() - this.lastContact < this.config().staleAfter);
   }
 
   /** HaloCord's last voice state, or null while it is away. */
@@ -98,28 +121,45 @@ class Bridge extends EventEmitter {
     return this.connected() && this.latest ? this.latest : null;
   }
 
+  hasAction(action) {
+    return this.queue.some((job) => job.action === action) ||
+      Array.from(this.pending.values()).some((job) => job.action === action);
+  }
+
   /** Hands one key press to HaloCord and waits for its answer. */
-  press(action) {
+  press(action, holdId) {
+    this.tick();
     if (!ACTIONS.has(action)) return Promise.resolve({ ok: false, error: `unknown key ${action}` });
     this.stats.presses += 1;
-    if (!this.connected()) {
+    if (!this.view()) {
       this.stats.failed += 1;
       return Promise.resolve({ ok: false, offline: true, error: 'HaloCord is not running, or its hc-deck plugin is off' });
     }
     const config = this.config();
-    if (this.queue.length >= config.queueLimit) {
+    const release = /-(up|cancel)$/.test(action);
+    if (release) {
+      const down = action.replace(/-(up|cancel)$/, '-down');
+      this.queue = this.queue.filter((job) => {
+        if (job.action !== down || job.holdId !== holdId) return true;
+        this.finish(job, { ok: false, error: 'the key was released before delivery' });
+        return false;
+      });
+    }
+    if (this.queue.length >= config.queueLimit && !release) {
       this.stats.failed += 1;
       return Promise.resolve({ ok: false, error: 'too many presses are waiting for HaloCord' });
     }
     return new Promise((resolve) => {
-      const job = { id: this.nextId++, action, resolve, timer: null, done: false };
+      const job = { id: this.session + ':' + this.nextId++, action, holdId, resolve, timer: null, done: false };
       job.timer = setTimeout(() => {
         this.queue = this.queue.filter((each) => each !== job);
-        this.pending.delete(job.id);
+        // A timeout ends this caller's wait. Keep a delivered job until
+        // the client reports completion or the connection expires.
         this.stats.failed += 1;
         this.finish(job, { ok: false, error: 'HaloCord did not answer in time' });
       }, config.jobTimeout);
-      this.queue.push(job);
+      if (release) this.queue.unshift(job);
+      else this.queue.push(job);
       this.handOut();
     });
   }
@@ -131,14 +171,20 @@ class Bridge extends EventEmitter {
     job.resolve(result);
   }
 
+  deliver(res, job) {
+    job.serial = this.serial.has(res);
+    this.pending.set(job.id, job);
+    const holdId = job.holdId == null ? undefined : this.session + ':' + job.holdId;
+    this.reply(res, 200, { id: job.id, action: job.action, holdId });
+  }
+
   handOut() {
     while (this.queue.length && this.waiters.size) {
       const res = this.waiters.values().next().value;
       this.waiters.delete(res);
       if (res.writableEnded || res.destroyed) continue;
       const job = this.queue.shift();
-      this.pending.set(job.id, job);
-      this.reply(res, 200, { id: job.id, action: job.action });
+      this.deliver(res, job);
     }
   }
 
@@ -155,7 +201,7 @@ class Bridge extends EventEmitter {
   tick() {
     const now = this.connected();
     if (this.wasConnected && !now) {
-      this.wasConnected = false;
+      this.disconnect('HaloCord stopped answering', 204);
       this.emit('log', 'HaloCord went away');
       this.emit('change');
     }
@@ -228,7 +274,8 @@ class Bridge extends EventEmitter {
     }
     const parts = url.pathname.split('/').filter(Boolean);
     try {
-      if (parts[0] === 'sunbird') await this.sunbird(req, res, parts[1], url);
+      if (parts[0] === 'sunbird' && parts.length === 2) await this.sunbird(req, res, parts[1], url, '1');
+      else if (parts[0] === 'profiles' && parts.length === 3) await this.sunbird(req, res, parts[2], url, parts[1]);
       else if (req.method !== 'GET') this.reply(res, 405, { ok: false, error: 'GET only' });
       else if (parts[0] === 'state' && parts.length === 1) this.reply(res, 200, this.stateBody());
       else if (parts[0] === 'press' && parts.length === 2) this.reply(res, 200, await this.pressBody(parts[1]));
@@ -275,14 +322,30 @@ class Bridge extends EventEmitter {
     return { ok: false, error: 'unknown fake voice request' };
   }
 
-  async sunbird(req, res, verb, url) {
-    this.touch();
+  async sunbird(req, res, verb, url, profile) {
+    if (!this.profile || profile !== String(this.profile)) {
+      this.reply(res, 409, { ok: false, error: 'another client is selected' });
+      return;
+    }
+    this.tick();
+    const generation = this.generation;
     if (verb === 'next' && req.method === 'GET') {
+      // A serial client only asks again after it has finished the previous
+      // request. A missing reply is ambiguous, so never replay its command.
+      if (url.searchParams.get('serial') === '1') {
+        if (Array.from(this.pending.values()).some((job) => job.serial)) {
+          this.disconnect('Lost the response from HaloCord', 409);
+          this.emit('change');
+          this.reply(res, 409);
+          return;
+        }
+        this.serial.add(res);
+      }
+      this.touch();
       const wait = Math.max(0, Math.min(14000, Number(url.searchParams.get('wait')) || 0));
       if (this.queue.length) {
         const job = this.queue.shift();
-        this.pending.set(job.id, job);
-        this.reply(res, 200, { id: job.id, action: job.action });
+        this.deliver(res, job);
         return;
       }
       if (!wait) {
@@ -292,13 +355,12 @@ class Bridge extends EventEmitter {
       this.waiters.add(res);
       const timer = setTimeout(() => {
         this.waiters.delete(res);
-        this.touch();
+        if (generation === this.generation) this.touch();
         this.reply(res, 204);
       }, wait);
       res.on('close', () => {
         clearTimeout(timer);
         this.waiters.delete(res);
-        this.touch();
       });
       return;
     }
@@ -307,7 +369,12 @@ class Bridge extends EventEmitter {
       return;
     }
     const text = await this.body(req);
+    if (generation !== this.generation) {
+      this.reply(res, 409, { ok: false, error: 'client selection changed' });
+      return;
+    }
     if (verb === 'hello') {
+      this.touch();
       this.saveHello(text);
       this.reply(res, 200, { ok: true });
       return;
@@ -320,15 +387,22 @@ class Bridge extends EventEmitter {
       return;
     }
     if (verb === 'state') {
+      this.touch();
       this.setState(data);
       this.reply(res, 200, { ok: true });
       return;
     }
     if (verb === 'result') {
-      if (data && data.state) this.setState(data.state);
-      const job = this.pending.get(Number(data && data.id));
+      const job = this.pending.get(data && data.id);
+      if (!job || job.done) {
+        if (job) this.pending.delete(job.id);
+        this.reply(res, 409, { ok: false, error: 'request no longer active' });
+        return;
+      }
       if (job) {
         this.pending.delete(job.id);
+        this.touch();
+        if (data.state) this.setState(data.state);
         const ok = !!data.ok;
         if (!ok) this.stats.failed += 1;
         this.finish(job, { ok, error: ok ? '' : String(data.error || 'HaloCord could not do that'), via: String(data.via || '') });
