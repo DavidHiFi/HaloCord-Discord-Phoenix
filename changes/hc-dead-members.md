@@ -1,0 +1,1 @@
+- **Dead Members:** draws only the original's red cross after the name of someone who left; the made-up label, colour and skip-bots settings are gone. The original's strikethrough style needs a Sunbird hook and is not offered.

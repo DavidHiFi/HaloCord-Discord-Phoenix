@@ -74,11 +74,10 @@ impl Voice {
    }
 }
 
-/// `count` as the label, or `count/limit` when the channel has a user limit
-/// and `limits` asks for it.
+/// `count` as the label, or `count/limit` when the channel has a user limit.
 #[must_use]
-pub fn label(count: u32, limit: Option<u32>, limits: bool) -> String {
-   match limit.filter(|&limit| limits && limit > 0) {
+pub fn label(count: u32, limit: Option<u32>) -> String {
+   match limit.filter(|&limit| limit > 0) {
       Some(limit) => format!("{count}/{limit}"),
       None => count.to_string(),
    }
@@ -114,9 +113,8 @@ mod tests {
 
    #[test]
    fn labels() {
-      assert_eq!(label(3, None, true), "3");
-      assert_eq!(label(3, Some(10), true), "3/10");
-      assert_eq!(label(3, Some(10), false), "3");
-      assert_eq!(label(3, Some(0), true), "3");
+      assert_eq!(label(3, None), "3");
+      assert_eq!(label(3, Some(10)), "3/10");
+      assert_eq!(label(3, Some(0)), "3");
    }
 }
