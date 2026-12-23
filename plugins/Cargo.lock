@@ -457,7 +457,7 @@ dependencies = [
 
 [[package]]
 name = "hc-calendar"
-version = "0.1.3"
+version = "0.2.0"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -2289,7 +2289,7 @@ dependencies = [
 
 [[package]]
 name = "hc-seven-tv-emotes"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "sunbird-sdk",
 ]
