@@ -1,4 +1,3 @@
-- Read quest deadlines above the title and see Discord’s reported progress in full-width cards.
 - See the filename before copying a media link, including attachments in forwarded messages. Quick Mention keeps its menu entry when a rename fails.
 - Search accented channel names and jump to the right conversation from filtered drafts.
 - Preserve Unicode text when splitting messages. Formatting respects code and escapes, and the character counter reuses its count when the cursor moves.

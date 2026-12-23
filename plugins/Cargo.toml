@@ -7,39 +7,20 @@
 # hc-halo-engine is Linux-only (its library is a .so) and must not be offered
 # or loaded on Windows. Its folder stays in git. hc-stereo-mode's studio
 # button lives in hc-stereo-loader, so that plugin is not offered either.
-# The later names repeat a plugin that is already kept. Their folders stay.
 members  = ["hc-*"]
 exclude  = [
-    "hc-auto-deco",
     "hc-deck",
-    "hc-disable-cameras",
-    "hc-follow-me",
-    "hc-grammar",
     "hc-halo-engine",
-    "hc-halo-staff-tag",
     "hc-ignore-activities",
     "hc-ignore-calls",
     "hc-irc-colors",
-    "hc-leash",
-    "hc-message-notifier",
-    "hc-more-react",
-    "hc-ping-notifications",
     "hc-ping-under-name",
-    "hc-polish-wording",
     "hc-preview-message",
-    "hc-purge-messages",
-    "hc-relationship-notifier",
     "hc-reveal-all-spoilers",
-    "hc-send-timestamps",
     "hc-show-badges-in-chat",
     "hc-show-roles-in-chat",
-    "hc-show-timeout-duration",
-    "hc-silent-typing",
-    "hc-spotify-controls",
     "hc-stereo-mode",
     "hc-sticker-blocker",
-    "hc-super-reaction-tweaks",
-    "hc-write-upper-case",
 ]
 resolver = "3"
 

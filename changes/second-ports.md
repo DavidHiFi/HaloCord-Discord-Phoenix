@@ -1,5 +1,4 @@
 - No Masked URL Paste recognises mixed-case links and respects the trim setting.
 - No Bullet Points handles tabs and repeated spaces. Fix Codeblock Gap handles Windows line breaks and protects Markdown structure.
-- Fix File Extensions preserves compound archives and follows confirmed uploads through edits.
 - Copy Status URLs keeps button positions and applies filters to cached activities immediately.
 - Copy Sticker Link adds Open Sticker Link, handles forwarded stickers and preserves animation on sized images.
