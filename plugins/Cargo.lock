@@ -867,7 +867,7 @@ dependencies = [
 
 [[package]]
 name = "hc-export-messages"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -1363,7 +1363,7 @@ dependencies = [
 
 [[package]]
 name = "hc-hide-messages"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -1510,7 +1510,7 @@ dependencies = [
 
 [[package]]
 name = "hc-keyboard-sounds"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -1538,7 +1538,7 @@ dependencies = [
 
 [[package]]
 name = "hc-leash"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -1573,7 +1573,7 @@ dependencies = [
 
 [[package]]
 name = "hc-local-message-edit"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -1594,7 +1594,7 @@ dependencies = [
 
 [[package]]
 name = "hc-markdown-tables"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -1693,7 +1693,7 @@ dependencies = [
 
 [[package]]
 name = "hc-mimic-troll"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -2005,7 +2005,7 @@ dependencies = [
 
 [[package]]
 name = "hc-punishment-commands"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -2204,8 +2204,9 @@ dependencies = [
 
 [[package]]
 name = "hc-scheduled-messages"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
+ "hcs-logic",
  "sunbird-sdk",
 ]
 
@@ -2833,7 +2834,7 @@ dependencies = [
 
 [[package]]
 name = "hc-voice-channel-log"
-version = "0.1.3"
+version = "0.2.0"
 dependencies = [
  "hcs-logic",
  "sunbird-sdk",

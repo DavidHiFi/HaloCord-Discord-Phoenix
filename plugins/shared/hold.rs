@@ -3,7 +3,9 @@
 //!
 //! Needs the `gateway`, `discord_write` and `rewrite` grants, and `hcs-logic`. The plugin calls
 //! `start` in `init`, `hold` in `discord_request`, `drain` in `deferred` and `created` in
-//! `gateway_event`.
+//! `gateway_event`. A plugin that keeps the message itself uses `swallow` in place of `hold` and
+//! `drain`.
+#![allow(dead_code, reason = "each plugin uses its own share of these")]
 
 use std::{
    cell::RefCell,
@@ -94,7 +96,8 @@ fn nonce_of(json: &Value) -> Option<String> {
    nonce.text().or_else(|| nonce.unsigned().map(|id| id.to_string()))
 }
 
-fn take_off(channel: u64, id: u64) {
+/// Takes a row off this device's chat.
+pub fn take_off(channel: u64, id: u64) {
    let gone = format!("{{\"id\":\"{id}\",\"channel_id\":\"{channel}\"}}");
    if let Err(err) = enqueue(Event::MessageDelete.name(), &gone) {
       write(Level::Info, &format!("a held message's old row stays: {}", err.name()));
@@ -132,7 +135,6 @@ pub fn hold(
    };
    let text = json.get("content").and_then(|content| content.text()).unwrap_or_default();
    let work = wanted(&text);
-   let nonce = nonce_of(&json);
    let held = STATE.with_borrow_mut(|state| {
       let behind = state.working == Some(channel)
          || state.queue.iter().any(|held| held.channel == channel);
@@ -145,6 +147,21 @@ pub fn hold(
          body: json.to_text(),
          work,
       });
+      true
+   });
+   if !held {
+      return RequestVerdict::Keep;
+   }
+   swallow(channel, &json);
+   defer(tag, channel);
+   RequestVerdict::Drop
+}
+
+/// Remembers a message that is about to be dropped, so nothing of it shows as failed. Answer its
+/// request with `RequestVerdict::Drop` after this.
+pub fn swallow(channel: u64, json: &Value) {
+   let nonce = nonce_of(json);
+   STATE.with_borrow_mut(|state| {
       state.quiet.insert(channel, now().saturating_add(QUIET_MS));
       if let Some(nonce) = &nonce {
          if state.dropped.len() >= MAX_NONCES {
@@ -152,17 +169,11 @@ pub fn hold(
          }
          state.dropped.insert(nonce.clone());
       }
-      true
    });
-   if !held {
-      return RequestVerdict::Keep;
-   }
    // The row Discord drew at once has the nonce as its id.
    if let Some(id) = nonce.and_then(|nonce| nonce.parse().ok()) {
       take_off(channel, id);
    }
-   defer(tag, channel);
-   RequestVerdict::Drop
 }
 
 /// Sends every held message in order. `work` turns a message's text into the text to send, or
