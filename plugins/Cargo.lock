@@ -134,7 +134,7 @@ dependencies = [
 
 [[package]]
 name = "hc-abbreviation"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -485,7 +485,7 @@ dependencies = [
 
 [[package]]
 name = "hc-channel-gallery"
-version = "0.1.2"
+version = "0.2.0"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -823,7 +823,7 @@ dependencies = [
 
 [[package]]
 name = "hc-encrypted-message"
-version = "0.1.2"
+version = "0.2.0"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -1545,7 +1545,7 @@ dependencies = [
 
 [[package]]
 name = "hc-leave-all-groups"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -1637,7 +1637,7 @@ dependencies = [
 
 [[package]]
 name = "hc-message-fetch-timer"
-version = "0.2.1"
+version = "0.2.2"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -1919,8 +1919,9 @@ dependencies = [
 
 [[package]]
 name = "hc-personify"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
+ "hcs-logic",
  "sunbird-sdk",
 ]
 
@@ -2076,7 +2077,7 @@ dependencies = [
 
 [[package]]
 name = "hc-reaction-tracker"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -2646,7 +2647,7 @@ dependencies = [
 
 [[package]]
 name = "hc-top-bar"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -2683,8 +2684,9 @@ dependencies = [
 
 [[package]]
 name = "hc-tsundere-talk"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
+ "hcs-logic",
  "sunbird-sdk",
 ]
 
@@ -2920,7 +2922,7 @@ dependencies = [
 
 [[package]]
 name = "hc-wakatime"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "sunbird-sdk",
 ]

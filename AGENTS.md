@@ -24,6 +24,7 @@ Phoenix is not Electron: there is no web page, no React and no CSS, so nothing f
 | `plugins/rust-toolchain.toml` | The nightly the plugins build with. It matches `plugins/rust-toolchain.toml` in Sunbird at the pinned commit. |
 | `plugins/hc-deck/` | The JavaScript half of the Stream Deck keys (runs inside Discord). |
 | `crates/hcs-logic/` | Plain logic shared by several plugins (mentions, links, sticker sizes, theme colours), tested on the host. |
+| `plugins/shared/` | Source files that call Sunbird and are used by several plugins, included with `#[path]`: `hold.rs` holds a message while a plugin rewrites it, `title_bar.rs` puts a button in the title bar. |
 | `crates/hcs/` | The `cargo hcs` build tool. |
 | `streamdeck/` | The Stream Deck plugin (Node.js) that talks to `hc-deck`. |
 | `docs/parity/` | The commits of the originals the ports are compared with, and how many gaps each port may still have. |

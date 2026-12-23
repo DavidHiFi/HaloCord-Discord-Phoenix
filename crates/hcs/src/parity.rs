@@ -33,6 +33,8 @@ struct Setting {
    /// The default as plain text, or nothing when it is worked out while running.
    default: Option<String>,
    choices: Vec<String>,
+   /// Set when a port's own words say the number is in seconds.
+   seconds: bool,
 }
 
 #[derive(Debug, Default, PartialEq)]
@@ -603,6 +605,7 @@ fn declared(text: &str, opening: &str) -> Vec<Setting> {
             key: key.to_owned(),
             default,
             choices,
+            seconds: false,
          });
       }
    }
@@ -685,10 +688,18 @@ fn rust_settings(text: &str) -> Vec<Setting> {
             None if of == "String" => Some(String::new()),
             None => None,
          };
+         let words = ["title", "description"]
+            .into_iter()
+            .filter_map(|part| field(&spec, part))
+            .collect::<String>()
+            .to_lowercase();
          Some(Setting {
             key,
             default,
             choices: choices(of, text),
+            seconds: words.contains("second")
+               && !words.contains("millisecond")
+               && !words.contains("(ms)"),
          })
       })
       .collect()
@@ -770,6 +781,7 @@ fn gaps(theirs: &Offer, settings: &[Setting], ours: &str, record: &str) -> Vec<G
       };
       if let (Some(theirs), Some(ours)) = (&setting.default, &have.default)
          && !same_words(theirs, ours)
+         && !(have.seconds && same_time(theirs, ours))
       {
          gap(
             "default",
@@ -825,8 +837,20 @@ fn gaps(theirs: &Offer, settings: &[Setting], ours: &str, record: &str) -> Vec<G
 
 /// Whether two defaults read the same, however their lines are broken.
 fn same_words(one: &str, other: &str) -> bool {
+   // Shortcuts are written Ctrl+K here and ctrl+k there.
+   if one.contains('+') && one.eq_ignore_ascii_case(other) {
+      return true;
+   }
    one.split_whitespace().eq(other.split_whitespace())
       && (one.trim() != "" || other.trim() != "" || one == other)
+}
+
+/// Whether `ms` milliseconds in an original is `seconds` in a port that counts in seconds.
+fn same_time(ms: &str, seconds: &str) -> bool {
+   let read = |text: &str| text.trim().parse::<f64>().ok();
+   read(ms)
+      .zip(read(seconds))
+      .is_some_and(|(ms, seconds)| (ms - seconds * 1000.0).abs() < 0.5)
 }
 
 fn shown(value: &str) -> String {
@@ -1059,6 +1083,24 @@ fn load() { declare("shout"); row("Copy it"); mount(composer); }"#;
       );
       assert!(same_words("one\n two", "one two"));
       assert!(!same_words(" ", ""));
+      assert!(same_words("ctrl+shift+a", "Ctrl+Shift+A"));
+      assert!(!same_words("Loud", "loud"));
+   }
+
+   #[test]
+   fn milliseconds_match_a_port_that_counts_seconds() {
+      assert!(same_time("2000", "2.0"));
+      assert!(!same_time("2000", "3"));
+      assert!(!same_time("soon", "2"));
+      let of = |title: &str| {
+         let text = format!(
+            "#[setting(key = \"wait\", title = \"{title}\", default = 2.0)]\nwait: f64,\n"
+         );
+         rust_settings(&text)[0].seconds
+      };
+      assert!(of("Wait (seconds)"));
+      assert!(!of("Wait in milliseconds"));
+      assert!(!of("Wait"));
    }
 
    #[test]
