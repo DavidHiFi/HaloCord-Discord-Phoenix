@@ -195,7 +195,7 @@ dependencies = [
 
 [[package]]
 name = "hc-antilog-premium"
-version = "0.1.2"
+version = "0.2.0"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -881,7 +881,7 @@ dependencies = [
 
 [[package]]
 name = "hc-fake-perm"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "sunbird-sdk",
 ]
