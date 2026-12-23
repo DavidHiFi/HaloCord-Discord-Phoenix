@@ -58,7 +58,9 @@ jobs:
         run: |
           set -euo pipefail
           export LC_ALL=C
-          find plugins -mindepth 1 -maxdepth 1 -type d -name 'hc-*' -printf '%f\n' | sort > "$RUNNER_TEMP/sources"
+          # `exclude` in plugins/Cargo.toml names the plugins kept out of the catalog.
+          python3 -c 'import tomllib; print("\n".join(tomllib.load(open("plugins/Cargo.toml", "rb"))["workspace"].get("exclude", [])))' > "$RUNNER_TEMP/excluded"
+          find plugins -mindepth 1 -maxdepth 1 -type d -name 'hc-*' -printf '%f\n' | { grep -vxFf "$RUNNER_TEMP/excluded" || true; } | sort > "$RUNNER_TEMP/sources"
           jq -er '.[] | .name' dist/index.json | sort > "$RUNNER_TEMP/packages"
           diff -u "$RUNNER_TEMP/sources" "$RUNNER_TEMP/packages"
           cd dist
