@@ -872,7 +872,7 @@ fn sync_commands(wanted: bool) {
          (SEND_NOW, "schedule-now", "Send a scheduled message straight away", vec![which()]),
       ];
       for (hook, name, description, parameters) in rows {
-         match declare(hook.into(), name, description, None, &parameters) {
+         match declare(hook, name, description, None, &parameters) {
             Ok(command) => state.commands.push(command),
             Err(err) => write(Level::Info, &format!("no /{name}: {err:?}")),
          }

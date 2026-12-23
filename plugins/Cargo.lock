@@ -2576,8 +2576,9 @@ dependencies = [
 
 [[package]]
 name = "hc-testcord-ai"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
+ "hcs-logic",
  "sunbird-sdk",
 ]
 
