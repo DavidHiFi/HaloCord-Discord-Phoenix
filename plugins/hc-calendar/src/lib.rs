@@ -1318,8 +1318,8 @@ async fn sync_pressed() {
    };
    let url = typed.trim().to_owned();
    if url != Options::load().google {
-      let kept = sunbird::plugin::settings::SettingValue::Text(url.clone());
-      if sunbird::plugin::settings::set("googleCalendarUrl", &kept).is_err() {
+      let kept = sunbird::plugin::settings::Value::Text(url.clone());
+      if !sunbird::plugin::settings::set("googleCalendarUrl", &kept) {
          toast("Calendar: could not save the address");
       }
       with_window(|open| {
