@@ -25,7 +25,7 @@ struct Options {
    #[setting(
       key = "bgTertiary",
       title = "Deepest background",
-      description = "Server list and the darkest panels (hex, like #11111b). Clear any colour box to get MochaCord's colour back",
+      description = "Server list and the darkest panels (hex, like #11111b). Clear any colour box to get the default colour back",
       default = "#11111b"
    )]
    bg_tertiary:  String,
@@ -200,8 +200,8 @@ struct Options {
    extra_colours: String,
    #[setting(
       key = "useDefaults",
-      title = "Use MochaCord's colours",
-      description = "Ignores every colour above and uses MochaCord's, without losing what you typed. \
+      title = "Use the default Mocha colours",
+      description = "Ignores every colour above and uses the default Mocha colours, without losing what you typed. \
                      Turn it off to get your colours back",
       default = false
    )]
@@ -219,7 +219,7 @@ struct Options {
       key = "stayDark",
       title = "Stay dark on a light Discord",
       description = "Tells HaloCord this is a dark theme, so when Discord itself is set to light \
-                     every colour MochaCord does not name is turned dark too, and nothing shows \
+                     every colour the Mocha palette leaves unspecified is turned dark too, and nothing shows \
                      white. Off leaves those colours as Discord's light ones",
       default = true
    )]
@@ -308,7 +308,7 @@ struct MochaLook;
    platform: "desktop",
    settings: Options,
    grants: [],
-   description: "MochaCord's colours for Discord's native client, with matching button, list and \
+   description: "Catppuccin Mocha colours for HaloCord, with matching button, list and \
                  switch states, every colour adjustable",
    version: "0.6.0",
    author: "DavidHiFi",

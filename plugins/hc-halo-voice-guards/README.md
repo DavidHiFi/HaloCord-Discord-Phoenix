@@ -15,13 +15,13 @@ switch.
 Who is where comes from voice state events and the client's own voice store (`voice_state`,
 `voice_participants`).
 
-## Sunbird builds and what is proven
+## HaloCord builds and what is proven
 
 - Loads on Sunbird 0.8.1 with Discord Phoenix 2.0.100825 on Linux, with no plugin errors; ships off.
-- The fixes use `set_self_mute_deaf` and `stop_camera`. On stock Sunbird's one-poll command runner
+- The fixes use `set_self_mute_deaf` and `stop_camera`. On stock HaloCord's one-poll command runner
   neither has been seen to answer from a plugin on Linux, and a command that starts a Discord task
   there can panic Phoenix, so the plugin sends them only on
-  a build that grants the `commands-in-runtime` capability tweak (its command runner runs commands inside Discord's runtime; Sunbird's version ending in `-halo` counts too);
+  a build that grants the `commands-in-runtime` capability tweak (its command runner runs commands inside Discord's runtime; HaloCord's version ending in `-halo` counts too);
   elsewhere it logs why and does nothing. The Fake detector only reads, and works everywhere.
 - Not yet switched on in a real call.
 

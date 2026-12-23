@@ -84,8 +84,8 @@ struct Options {
    caches:      bool,
    #[setting(
       key = "phoenixNumbers",
-      title = "Ask Phoenix for its own numbers",
-      description = "Also show Phoenix's memory, disk and call reports. Only on a HaloCord version that runs commands inside Discord's runtime (loader patch #12); elsewhere a line says so",
+      title = "Include Discord diagnostics",
+      description = "Also show Discord's memory, disk and call reports when the running build supports them",
       default = false
    )]
    phoenix:     bool,
@@ -242,7 +242,7 @@ async fn measure(performance: bool) -> Vec<String> {
          lines.push(format!("  {}: {} rows, {}", logic::table_name(table), logic::count(*count), logic::bytes(*bytes)));
       }
       if options.phoenix && !commands_safe() {
-         lines.push("Phoenix's own numbers need a HaloCord version that runs commands inside Discord's runtime (loader patch #12).".to_owned());
+         lines.push("This HaloCord build cannot read Discord's diagnostics.".to_owned());
       } else if options.phoenix {
          lines.extend(ask_phoenix("store_memory_report", "{}").await);
          if let Ok(reply) = command("voice_state".to_owned(), "{}".to_owned()).await
@@ -257,10 +257,10 @@ async fn measure(performance: bool) -> Vec<String> {
          lines.push(format!("  {}: {} rows, {}", logic::table_name(table), logic::count(*count), logic::bytes(*bytes)));
       }
       lines.push(String::new());
-      lines.push("Pictures, avatars and videos sit in Phoenix's own image caches, which a plugin can't read or clear.".to_owned());
-      lines.push("Phoenix's \"Small image caches\" setting keeps a quarter as much.".to_owned());
+      lines.push("Pictures, avatars and videos sit in Discord's image caches, which a plugin can't read or clear.".to_owned());
+      lines.push("HaloCord's \"Small image caches\" setting keeps a quarter as much.".to_owned());
       if options.phoenix && !commands_safe() {
-         lines.push("Phoenix's own numbers need a HaloCord version that runs commands inside Discord's runtime (loader patch #12).".to_owned());
+         lines.push("This HaloCord build cannot read Discord's diagnostics.".to_owned());
       } else if options.phoenix {
          lines.extend(ask_phoenix("store_disk_usage", "{}").await);
          lines.extend(ask_phoenix("media_cache_budgets", "{}").await);

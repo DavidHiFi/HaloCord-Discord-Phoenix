@@ -356,6 +356,12 @@ pub fn board(cells: &[Cell; 9]) -> String {
    out
 }
 
+/// Keep mixing every event in memory, but avoid a storage job for every
+/// message. Always persist a draw before handing it back to a game.
+pub fn checkpoint_due(last: Option<u64>, now: u64, draw: bool) -> bool {
+   draw || last.is_none_or(|at| now < at || now - at >= 60_000)
+}
+
 /// A small entropy pool: SHA-256 over everything stirred in. The host gives plugins no random
 /// source, so it is fed the clock and the ids and timings of messages as they arrive.
 #[derive(Clone)]
@@ -495,6 +501,24 @@ mod tests {
 
    const ME: u64 = 100_000_000_000_000_001;
    const YOU: u64 = 100_000_000_000_000_002;
+
+   #[test]
+   fn checkpoints_limit_messages_but_never_delay_draws() {
+      assert!(checkpoint_due(None, 0, false));
+      assert!(checkpoint_due(Some(100), 99, false));
+      assert!(!checkpoint_due(Some(100), 60_099, false));
+      assert!(checkpoint_due(Some(100), 60_100, false));
+      assert!(checkpoint_due(Some(100), 100, true));
+      let mut last = None;
+      let mut writes = 0;
+      for at in 0..120_000 {
+         if checkpoint_due(last, at, false) {
+            writes += 1;
+            last = Some(at);
+         }
+      }
+      assert_eq!(writes, 2);
+   }
 
    fn mv(id: u64, author: u64, payload: Payload) -> Move {
       Move {

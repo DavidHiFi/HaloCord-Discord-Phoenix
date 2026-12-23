@@ -2,11 +2,11 @@
 
 Shows how a message will look before you send it. Ported from Vencord's PreviewMessage.
 
-This plugin is JavaScript, not Rust. Sunbird's script plugins can show a message only on this device and hold back a send, which the Rust plugin interface cannot do yet.
+This plugin is JavaScript, not Rust. HaloCord's script plugins can show a message only on this device and hold back a send, which the Rust plugin interface cannot do yet.
 
 ## Install
 
-Copy `hc-preview-message.js` into Sunbird's plugin folder (`%LOCALAPPDATA%\DiscordPhoenix\sunbird\plugins`) and start Discord.
+Copy `hc-preview-message.js` into HaloCord's plugin folder (`%LOCALAPPDATA%\DiscordPhoenix\sunbird\plugins`) and start Discord.
 
 ## Use
 

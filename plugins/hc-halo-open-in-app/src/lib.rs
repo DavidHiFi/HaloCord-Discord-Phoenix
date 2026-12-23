@@ -264,7 +264,7 @@ async fn open(app: App, text: String) {
       say(Level::Info, &format!("{} links refused ({}); opening the web page", app.name(), refused.name()));
    }
    let why = if matches!(refused, UiError::Refused | UiError::Failed) {
-      "this HaloCord can't open its app links yet (needs the newer HaloCord build)"
+      "this HaloCord build cannot open its app links yet"
    } else {
       "the app link didn't open"
    };

@@ -116,6 +116,38 @@ pub fn plural(count: usize, word: &str) -> String {
    format!("{count} {word}{ending}")
 }
 
+#[derive(Default)]
+pub struct SaveResults {
+   saved: usize,
+   cancelled: usize,
+   failed: usize,
+}
+
+impl SaveResults {
+   pub fn record(&mut self, result: Result<bool, String>) {
+      match result {
+         Ok(true) => self.saved += 1,
+         Ok(false) => self.cancelled += 1,
+         Err(_) => self.failed += 1,
+      }
+   }
+
+   pub fn summary(&self) -> String {
+      if self.cancelled == 0 && self.failed == 0 {
+         return format!("Downloaded {}.", plural(self.saved, "attachment"));
+      }
+      let total = self.saved + self.cancelled + self.failed;
+      let mut summary = format!("Downloaded {} of {total} attachments.", self.saved);
+      if self.cancelled > 0 {
+         summary.push_str(&format!(" {} cancelled.", self.cancelled));
+      }
+      if self.failed > 0 {
+         summary.push_str(&format!(" {} failed.", self.failed));
+      }
+      summary
+   }
+}
+
 #[cfg(test)]
 mod tests {
    use super::*;
@@ -183,5 +215,16 @@ mod tests {
       assert_eq!(plural(3, "attachment"), "3 attachments");
       assert_eq!(delay(-1.0), 0);
       assert_eq!(delay(9e9), 5000);
+   }
+
+   #[test]
+   fn saves_count_cancelled_dialogs_separately() {
+      let mut results = SaveResults::default();
+      results.record(Ok(true));
+      assert_eq!(results.summary(), "Downloaded 1 attachment.");
+      results.record(Ok(false));
+      assert_eq!(results.summary(), "Downloaded 1 of 2 attachments. 1 cancelled.");
+      results.record(Err("save failed".to_owned()));
+      assert_eq!(results.summary(), "Downloaded 1 of 3 attachments. 1 cancelled. 1 failed.");
    }
 }

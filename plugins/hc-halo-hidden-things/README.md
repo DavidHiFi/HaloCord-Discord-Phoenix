@@ -1,6 +1,6 @@
 # Show Hidden Things (hc-halo-hidden-things)
 
-HaloCord's ShowHiddenThings, ShowHiddenChannels and ShowResourceChannels on Sunbird. Ships off.
+ShowHiddenThings, ShowHiddenChannels and ShowResourceChannels for Discord Phoenix. Ships off.
 
 - "Invites paused" in a server's tooltip while its invites are paused.
 - A **Hidden channels** row in a server's menu (and `/hiddenchannels`) opens a page of the channels
@@ -10,11 +10,11 @@ HaloCord's ShowHiddenThings, ShowHiddenChannels and ShowResourceChannels on Sunb
 
 Everything comes from Discord's own cache; nothing is asked of Discord.
 
-`current_place()` names no server on desktop Sunbird (its `Platform::here` fills only the
+`current_place()` names no server on desktop HaloCord (its `Platform::here` fills only the
 channel), so the plugin finds the open server from the channel's row in Phoenix's cache (its key is
 `<server id, 20 digits>:<channel id, 20 digits>`).
 
-## Sunbird builds and what is proven
+## HaloCord builds and what is proven
 
 Works on stock Sunbird. Loads on Sunbird 0.8.1 with Discord Phoenix 2.0.100825 on
 Linux with no plugin errors. Not yet checked by a person.

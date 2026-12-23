@@ -1,8 +1,8 @@
-# HaloCord Deck (Sunbird side)
+# HaloCord Deck (HaloCord side)
 
-The Sunbird half of the HaloCord Stream Deck keys. It runs inside Discord and does what the keys ask; the Stream Deck half lives in [`streamdeck/`](../../streamdeck/README.md).
+The HaloCord half of the HaloCord Stream Deck keys. It runs inside Discord and does what the keys ask; the Stream Deck half lives in [`streamdeck/`](../../streamdeck/README.md).
 
-This one plugin is JavaScript, not Rust. Sunbird's script plugins can send Discord's own voice commands and rewrite what the client sends to Discord's gateway, which the Rust plugin interface cannot do yet.
+This one plugin is JavaScript, not Rust. HaloCord's script plugins can send Discord's own voice commands and rewrite what the client sends to Discord's gateway, which the Rust plugin interface cannot do yet.
 
 ## How it works
 
@@ -28,11 +28,11 @@ At start it asks Discord for its list of commands and hands the bridge a copy, s
 
 ## Install
 
-Copy `hc-deck.js` into Sunbird's plugin folder (`%LOCALAPPDATA%\DiscordPhoenix\sunbird\plugins`) and start Discord. `streamdeck/install.ps1` does this for you.
+Copy `hc-deck.js` into HaloCord's plugin folder (`%LOCALAPPDATA%\DiscordPhoenix\sunbird\plugins`) and start Discord. `streamdeck/install.ps1` does this for you.
 
 ## Settings
 
-All are on the plugin's page under **User Settings > Sunbird Settings > Plugins**, each with a default:
+All are on the plugin's page under **User Settings > HaloCord Settings > Plugins**, each with a default:
 
 | Setting | Default | What it does |
 |---|---|---|
@@ -46,4 +46,4 @@ All are on the plugin's page under **User Settings > Sunbird Settings > Plugins*
 | Fake keys switch fake voice on | on | A fake key pressed while fake voice is off turns it on. |
 | Fake game name | Minecraft | What others see you playing. |
 | Screen order | auto | Or four screen numbers for slots 1 to 4, like `2,1,3,4`. |
-| Log every press | off | Writes each press to the Sunbird console. |
+| Log every press | off | Writes each press to the HaloCord console. |

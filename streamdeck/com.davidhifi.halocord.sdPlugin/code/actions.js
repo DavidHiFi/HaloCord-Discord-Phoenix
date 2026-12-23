@@ -1,10 +1,10 @@
 'use strict';
-// Every key the plugin offers: what a press asks Sunbird for, which entry of
-// Sunbird's support list says whether Discord Phoenix can do it, and how the
+// Every key the plugin offers: what a press asks HaloCord for, which entry of
+// HaloCord's support list says whether Discord Phoenix can do it, and how the
 // key looks for a given state.
 //
 // Keys marked `picture` keep the owner's own two pictures from the profile:
-// the plugin only flips their state, and draws over them only while Sunbird
+// the plugin only flips their state, and draws over them only while HaloCord
 // is away or the key cannot work.
 
 const SIDES = ['LEFT', 'MAIN', 'RIGHT', 'TOP'];
@@ -95,11 +95,11 @@ const ACTIONS = [
     on: { talking: true },
   },
   {
-    id: 'mutehold', name: 'Push to Mute', tooltip: 'Hold to stay muted', hold: 'mute-hold', support: 'mutehold',
-    look: (s) => (s.muteHeld
+    id: 'mutehold', name: 'Push to Mute', tooltip: 'Mute your mic. Release keeps it muted. Use Mute to unmute.', hold: 'mute-hold', support: 'mutehold',
+    look: (s) => (s.mute
       ? { glyph: 'micOff', label: 'MUTED', tone: 'red', ring: 'red', state: 1 }
-      : { glyph: 'micOff', label: 'HOLD', tone: callTone(s), state: 0 }),
-    on: { muteHeld: true },
+      : { glyph: 'micOff', label: 'MUTE', tone: callTone(s), state: 0 }),
+    on: { mute: true },
   },
   {
     id: 'leave', name: 'Leave Call', tooltip: 'Leave the voice call', press: 'leave', support: 'leave',
@@ -126,14 +126,14 @@ const ACTIONS = [
       : { glyph: 'headphonesOff', label: 'FAKE', state: 0 }),
     on: { fakeDeafen: true },
   },
-  fakeKey('fakeenabled', 'enabled', 'Fake Voice', 'Turn every fake switch on or off at once', 'power', 'FAKE VOICE', true),
+  fakeKey('fakeenabled', 'enabled', 'Fake Voice', 'Turn Deck’s own fake indicators on or off', 'power', 'FAKE VOICE', true),
   fakeKey('fakecamera', 'camera', 'Fake Camera', 'Look like your camera is on to others', 'camera', 'FAKE CAM', true),
   fakeKey('fakestream', 'stream', 'Fake Stream', 'Look like you are streaming. Discord Phoenix has no way to do this yet', 'share', 'FAKE LIVE', true),
-  fakeKey('fakegame', 'game', 'Fake Game', 'Show a game you are not playing. The game name is a setting in Sunbird', 'gamepad', 'FAKE GAME', true),
-  fakeKey('fakecutmic', 'cutmic', 'Cut Mic', 'Stop sending your mic while others still see you unmuted', 'micOff', 'CUT MIC', true),
+  fakeKey('fakegame', 'game', 'Fake Game', 'Show a game you are not playing. The game name is a setting in HaloCord', 'gamepad', 'FAKE GAME', true),
+  fakeKey('fakecutmic', 'cutmic', 'Cut Mic', 'Mute your real mic. Disarm Cut Mic before unmuting in Discord.', 'micOff', 'CUT MIC', true),
 ];
 
-/** A key while Sunbird can't be reached: its resting glyph and a yellow dashed ring. */
+/** A key while HaloCord can't be reached: its resting glyph and a yellow dashed ring. */
 function offline(action, word) {
   const look = action.look({ ...RESTING, ...(action.off || {}) });
   return { glyph: look.glyph, digit: look.digit, label: word, tone: 'notice', ring: 'notice', state: 0 };

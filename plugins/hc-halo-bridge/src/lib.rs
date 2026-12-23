@@ -807,7 +807,7 @@ async fn answer(body: &str) {
 /// Runs one of Discord's own commands and gives back its answer.
 async fn discord(name: &str, args: String) -> Result<String, String> {
    if !logic::safe_on_stock(name) && !commands_safe() {
-      return Err(format!("{name} needs a HaloCord version that runs commands inside Discord's runtime (loader patch #12)"));
+      return Err(format!("{name} needs a newer HaloCord build with desktop command support"));
    }
    command(name.to_owned(), args).await
 }

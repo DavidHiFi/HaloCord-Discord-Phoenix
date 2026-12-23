@@ -6,7 +6,7 @@ This plugin is JavaScript, not Rust. The colour comes from a 64-bit hash, which 
 
 ## Install
 
-Copy `hc-irc-colors.js` into Sunbird's plugin folder (`%LOCALAPPDATA%\DiscordPhoenix\sunbird\plugins`) and start Discord.
+Copy `hc-irc-colors.js` into HaloCord's plugin folder (`%LOCALAPPDATA%\DiscordPhoenix\sunbird\plugins`) and start Discord.
 
 ## Use
 

@@ -40,7 +40,7 @@ struct NoMaskedUrlPaste;
    settings: Options,
    grants: [messages],
    description: "Pasting a link over selected text puts in the plain link instead of turning the text into a hidden link",
-   version: "0.1.0",
+   version: "0.1.1",
    author: "DavidHiFi",
 )]
 impl Plugin for NoMaskedUrlPaste {

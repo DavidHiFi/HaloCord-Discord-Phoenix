@@ -1,17 +1,32 @@
-# Pin DMs (hc-halo-pin-dms)
+# Pin DMs
 
-HaloCord's PinDms on Sunbird. **Pin DM** and **Unpin DM** in a person's menu, a pin after a pinned
-person's name in the DM list (and in member lists), and `/pinned` for links that open each pinned DM.
+Right-click someone you have a DM with to pin or unpin their chat. Set **Pinned DM order** to
+**Custom** to move pins up and down within their category. **Most recent message** uses the latest
+message Discord has cached for each chat. Switching back to Custom restores your saved order.
 
-Phoenix orders its DM list by each DM's last message and has no hook to put DMs first, and changing
-a DM's last message id would mark it unread and ack the wrong message, so pinned DMs are marked and
-listed rather than moved.
+Run `/pinned` to see links to your pins. Use `action: browse` to open the Pins page, expand or
+collapse categories, and open a chat. Each account keeps its own categories, collapse state and pins.
+Existing pins appear under **Uncategorised** in their saved custom order.
 
-## Sunbird builds and what is proven
+| `/pinned` action | Fields and behaviour |
+| --- | --- |
+| `create` | Enter `category` to make a category. |
+| `rename` | Enter the current `category` and the new `name`. |
+| `category-up` / `category-down` | Enter `category` to move the entire group. |
+| `delete` | Enter `category` to remove it and unpin its chats. |
+| `pin` | In an open DM or group chat, optionally enter `category` to pin it there. |
+| `move` | In an open DM or group chat, enter `category` or `Uncategorised`. |
+| `unpin` / `up` / `down` | Use in the open DM or group chat. `up` and `down` use Custom order. |
 
-Works on stock Sunbird. Loads and runs on Sunbird 0.8.1 with Discord Phoenix
-2.0.100825 on Linux with no plugin errors. Not yet used by a person.
+The original TestCord plugin places categories at the top of Discord's DM sidebar. Phoenix's current
+plugin interface leaves the native sidebar under Discord's control. Sidebar categories and colours,
+collapse of the ordinary DM section, and keyboard scrolling through pinned rows depend on a native
+DM list hook. The Friends sidebar and group DM right-click menu likewise require a host hook.
 
-## Tests
+The package keeps the existing pin mark and `/pinned` settings. The host-side logic tests cover the
+legacy pin array, category assignment, order and collapsed replies. Run from the repository root.
 
-`rustc --edition 2024 --test plugins/hc-halo-pin-dms/src/logic.rs --crate-name hc_halo_pin_dms --out-dir target/logic && target/logic/hc_halo_pin_dms`
+```sh
+rustc --edition 2024 --test plugins/hc-halo-pin-dms/src/logic.rs -o pin-dms-tests
+./pin-dms-tests
+```

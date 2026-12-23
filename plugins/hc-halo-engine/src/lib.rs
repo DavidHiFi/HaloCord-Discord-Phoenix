@@ -270,7 +270,7 @@ struct Options {
    #[setting(
       key = "studio",
       title = "Stereo loader: studio input",
-      description = "Phoenix's studio input profile while the engine is on: no echo cancelling, noise suppression or auto gain. Your earlier profile comes back when switched off.",
+      description = "HaloCord's studio input profile while the engine is on: no echo cancelling, noise suppression or auto gain. Your earlier profile comes back when switched off.",
       default = true
    )]
    studio:             bool,
@@ -546,7 +546,7 @@ struct Engine;
    platform: "linux",
    settings: Options,
    grants: [native, discord_write, gateway],
-   description: "Halo's voice engine on Phoenix: the stereo loader's bit rate and studio input, HaloAudio's microphone equalizer, reverb and silence switch, call voice boost, MicSpamGuard and Force Mono",
+   description: "HaloCord's voice engine: the stereo loader's bit rate and studio input, HaloAudio's microphone equalizer, reverb and silence switch, call voice boost, MicSpamGuard and Force Mono",
    version: "0.2.1",
    author: "Halo",
    tags: Hook,

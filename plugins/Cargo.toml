@@ -2,10 +2,26 @@
 # Build them with `cargo hcs build` from the repo root.
 [workspace]
 # Every hc-* folder is a plugin, so a new plugin needs no line here and pull
-# requests never clash on this list. hc-deck and hc-ignore-activities are
-# single .js files, not crates.
+# requests never clash on this list. The script plugins below are single .js
+# files, not crates, so they stay out of this workspace and still ship.
+# hc-halo-engine is Linux-only (its library is a .so) and must not be offered
+# or loaded on Windows. Its folder stays in git. hc-stereo-mode's studio
+# button lives in hc-stereo-loader, so that plugin is not offered either.
 members  = ["hc-*"]
-exclude  = ["hc-deck", "hc-ignore-activities", "hc-ignore-calls", "hc-irc-colors", "hc-ping-under-name", "hc-preview-message", "hc-reveal-all-spoilers", "hc-sticker-blocker", "hc-show-badges-in-chat", "hc-show-roles-in-chat"]
+exclude  = [
+    "hc-deck",
+    "hc-halo-engine",
+    "hc-ignore-activities",
+    "hc-ignore-calls",
+    "hc-irc-colors",
+    "hc-ping-under-name",
+    "hc-preview-message",
+    "hc-reveal-all-spoilers",
+    "hc-show-badges-in-chat",
+    "hc-show-roles-in-chat",
+    "hc-stereo-mode",
+    "hc-sticker-blocker",
+]
 resolver = "3"
 
 [workspace.package]

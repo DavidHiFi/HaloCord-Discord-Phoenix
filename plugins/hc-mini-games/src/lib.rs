@@ -132,6 +132,7 @@ struct State {
    queued:   bool,
    scanned:  u64,
    pool:     Option<Pool>,
+   saved_at: Option<u64>,
    board:    Option<Decorator>,
    rows:     Vec<Action>,
    feed:     Option<Subscription>,
@@ -157,7 +158,7 @@ fn redraw(id: Option<u64>) {
    });
 }
 
-fn pool_mut<T>(f: impl FnOnce(&mut Pool) -> T) -> T {
+fn pool_mut<T>(at: u64, draw: bool, f: impl FnOnce(&mut Pool) -> T) -> T {
    STATE.with_borrow_mut(|state| {
       let pool = state.pool.get_or_insert_with(|| {
          storage::get("pool")
@@ -165,7 +166,11 @@ fn pool_mut<T>(f: impl FnOnce(&mut Pool) -> T) -> T {
             .unwrap_or_else(|| Pool::new(format!("{}:{:?}", now(), current_user()).as_bytes()))
       });
       let out = f(pool);
-      let _ = storage::set("pool", &logic::quoted(&pool.to_hex()));
+      if logic::checkpoint_due(state.saved_at, at, draw)
+         && storage::set("pool", &logic::quoted(&pool.to_hex())).is_ok()
+      {
+         state.saved_at = Some(at);
+      }
       out
    })
 }
@@ -357,7 +362,8 @@ async fn start(user: u64, pick: u32) {
       return;
    };
    let options = Options::load();
-   let game = pool_mut(|pool| pool.game_id(&now().to_le_bytes()));
+   let at = now();
+   let game = pool_mut(at, true, |pool| pool.game_id(&at.to_le_bytes()));
    let (payload, fallback) = if pick == 0 {
       (
          Payload {
@@ -373,7 +379,8 @@ async fn start(user: u64, pick: u32) {
       )
    } else {
       let mv = pick - 1;
-      let nonce = pool_mut(|pool| pool.nonce(&now().to_le_bytes()));
+      let at = now();
+      let nonce = pool_mut(at, true, |pool| pool.nonce(&at.to_le_bytes()));
       let _ = storage::set(&format!("p:{game}"), &format!("{{\"m\":{mv},\"x\":{}}}", logic::quoted(&nonce)));
       (
          Payload {
@@ -451,7 +458,7 @@ struct MiniGames;
    settings: Options,
    grants: [gateway, discord_write],
    description: "Play tic-tac-toe and rock, paper, scissors in DMs, with HaloCord or TestCord users",
-   version: "0.1.0",
+   version: "0.1.1",
    author: "DavidHiFi",
    enabled: false,
 )]
@@ -484,7 +491,11 @@ impl Plugin for MiniGames {
       let (Some(id), Some(channel), Some(author)) = (payload.id(), payload.channel(), payload.author()) else {
          return;
       };
-      pool_mut(|pool| pool.stir(&[id.to_le_bytes(), now().to_le_bytes()].concat()));
+      let at = now();
+      let mut input = [0; 16];
+      input[..8].copy_from_slice(&id.to_le_bytes());
+      input[8..].copy_from_slice(&at.to_le_bytes());
+      pool_mut(at, false, |pool| pool.stir(&input));
       if payload.guild().is_some() {
          return;
       }

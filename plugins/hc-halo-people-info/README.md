@@ -1,6 +1,6 @@
 # People Info (hc-halo-people-info)
 
-HaloCord Yapfast's LastActive and ModView on Sunbird. Ships off.
+HaloCord Yapfast's LastActive and ModView on HaloCord. Ships off.
 
 - **Find their last message** (its switch starts off) in a person's menu searches the open server
   or chat for what they wrote last and offers to open it.
@@ -9,14 +9,14 @@ HaloCord Yapfast's LastActive and ModView on Sunbird. Ships off.
   how many messages they have there.
 
 Both only read: nothing is changed on Discord. `hc-last-active` already does the first part (with
-the fork's `navigate`), so that part starts off here; it is kept for Sunbird builds without
+the fork's `navigate`), so that part starts off here; it is kept for HaloCord builds without
 `navigate`. Mod View is new.
 
-`current_place()` names no server on desktop Sunbird (its `Platform::here` fills only the
+`current_place()` names no server on desktop HaloCord (its `Platform::here` fills only the
 channel), so the plugin finds the open server from the channel's row in Phoenix's cache (its key is
 `<server id, 20 digits>:<channel id, 20 digits>`).
 
-## Sunbird builds and what is proven
+## HaloCord builds and what is proven
 
 Works on stock Sunbird. Loads on Sunbird 0.8.1 with Discord Phoenix
 2.0.100825 on Linux with no plugin errors. Not yet checked by a person.
