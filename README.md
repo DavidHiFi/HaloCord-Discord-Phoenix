@@ -38,7 +38,7 @@
 2. Pick a version and press **Install**.
 3. Open **HaloCord** from Start. The plugins are already there, under **User Settings > HaloCord Settings > Plugins**.
 
-<img src="docs/images/halocord-setup.png" alt="HaloCord Setup with a version picker and Install, Repair and Uninstall buttons" width="520">
+<img src="docs/images/halocord-setup.png" alt="HaloCord Setup with a version picker and Check for updates, Repair and Uninstall buttons" width="520">
 
 New plugins and plugin updates arrive on their own. Restart when HaloCord asks and you have them. What changed is in the [changelog](CHANGELOG.md).
 
