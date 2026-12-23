@@ -1,1 +1,0 @@
-- Plugin settings and messages now say HaloCord everywhere.
