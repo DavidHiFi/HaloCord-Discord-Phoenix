@@ -1,11 +1,10 @@
 <div align="center">
 
-<img src="docs/images/preview.png" alt="HaloCord Setup installing HaloCord for Discord Phoenix" width="840">
-<br><sub>HaloCord runs on Discord Phoenix and installs for your Windows account, with no admin rights.</sub>
+<img src="docs/images/preview.png" alt="HaloCord for Discord Phoenix" width="840">
 
 # HaloCord for Discord Phoenix
 
-**Install HaloCord, then add plugins from the HaloCord catalogue.**
+**The plugins that come with HaloCord.**
 
 <h6>
   <a href="#install">Install</a>
@@ -24,11 +23,10 @@
 
 <br><br>
 
-<p><a href="https://github.com/DavidHiFi/HaloCordPhoenix/releases">Windows releases</a> · <a href="CHANGELOG.md">Plugin changes</a></p>
+<p>HaloCord is a patcher that opens Discord Phoenix on any Discord account. Every plugin here is already inside it.</p>
 
 <p>
 <a href="https://github.com/DavidHiFi/HaloCordPhoenix/releases/latest"><img src="https://img.shields.io/badge/download-HaloCord-a6e3a1?style=for-the-badge&colorA=313244&logo=windows&logoColor=cdd6f4" alt="Download HaloCord" height="40"></a>
-<a href="#plugins"><img src="https://img.shields.io/badge/plugins-add%20the%20repository-b4befe?style=for-the-badge&colorA=313244&logo=github&logoColor=cdd6f4" alt="Add the plugin repository" height="40"></a>
 <a href="https://discord.gg/PETWgTfS9x"><img src="https://img.shields.io/badge/join%20the%20discord-HaloCord-b4befe?style=for-the-badge&colorA=313244&logo=discord&logoColor=cdd6f4" alt="Join the Discord server" height="40"></a>
 </p>
 
@@ -36,58 +34,15 @@
 
 ## Install
 
-HaloCord adds plugins, themes and voice controls to Discord Phoenix on Windows 10 or 11 (64-bit). It installs with its own Setup, for your Windows account only, with no admin rights and no separate mod. Sunbird is not needed.
+1. Download **HaloCordPhoenix-Setup.exe** from the [HaloCord releases](https://github.com/DavidHiFi/HaloCordPhoenix/releases/latest).
+2. Pick a version and press **Install**.
+3. Open **HaloCord** from Start. The plugins are already there, under **User Settings > HaloCord Settings > Plugins**.
 
-1. Download **HaloCordPhoenix-Setup.exe** from the [latest HaloCord release](https://github.com/DavidHiFi/HaloCordPhoenix/releases/latest).
-2. Run it and choose **Install**. Setup checks for a supported Discord Phoenix build. When one is missing, it downloads the official Discord app (about 230 MB) into a separate folder and checks it. Your regular Discord stays in place.
-3. Open **HaloCord** from Start. Your original Discord shortcut still opens regular Discord. Discord decides which accounts can use Phoenix; installing does not grant access.
+<img src="docs/images/halocord-setup.png" alt="HaloCord Setup with a version picker and Check for updates, Repair and Uninstall buttons" width="520">
 
-Open Setup again for **Repair** or **Uninstall**. Repair installs the version that copy of Setup carries, so check its version first. Uninstall removes HaloCord's app files and shortcuts and keeps Discord, your login, your settings and your personal plugins. Run Setup again to reinstall.
-
-**HaloCord Updates** in Start switches between **Stable**, **Nightly** and **Developer** builds. Inside HaloCord, an update prompt can install the update, remind you later or skip that version, then restart now or later. Choose later if you are in a call.
-
-<img src="docs/images/halocord-setup.png" alt="HaloCord Setup with Close, Check updates and Install" width="520">
-
-### Plugins
-
-Plugins come from the catalogue inside HaloCord, not from Setup.
-
-1. In HaloCord, open **User Settings > HaloCord Settings > Plugins**, then the **Plugin Catalog** tab.
-2. Press **+ Repository** and paste this link:
-
-   ```
-   https://raw.githubusercontent.com/DavidHiFi/HaloCord-Discord-Phoenix/catalog/index.json
-   ```
-
-3. Install any plugin from the catalogue and turn it on in HaloCord Settings.
-
-## Updates
-
-Add the repository once. Check the Plugin Catalog for new versions and review the [plugin changelog](CHANGELOG.md). The list below comes from plugin manifests. A listing means the package is available, not that every feature has been verified in Discord.
-
-**Having trouble starting Discord?** Leave the plugins alone for now. Open regular Discord from its own shortcut. If the shortcut opens HaloCord, use the original Discord app in the Windows Start menu or reinstall it from [Discord](https://discord.com/download). Keep your profile folders.
-
-On [Discord](https://discord.gg/PETWgTfS9x), follow **#announcements** for Stable and **#changelog** for Nightly and plugin changes.
-
-<!-- development:start -->
-
-### In development (7)
-
-These plugins are being tested separately. They are not in the published catalogue yet.
-
-- [Direct File Download](https://github.com/DavidHiFi/HaloCord-Discord-Phoenix/tree/fix/halo-ports-1219/plugins/hc-direct-file-download)
-- [Direct Message Opener](https://github.com/DavidHiFi/HaloCord-Discord-Phoenix/tree/fix/halo-ports-1219/plugins/hc-direct-message-opener)
-- [Find Reply](https://github.com/DavidHiFi/HaloCord-Discord-Phoenix/tree/fix/halo-ports-1219/plugins/hc-find-reply)
-- [Fix File Extensions](https://github.com/DavidHiFi/HaloCord-Discord-Phoenix/tree/fix/halo-ports-1219/plugins/hc-fix-file-extensions)
-- [Plugins Shortcut](https://github.com/DavidHiFi/HaloCord-Discord-Phoenix/tree/fix/halo-ports-1219/plugins/hc-plugins-shortcut)
-- [Quest Completer](https://github.com/DavidHiFi/HaloCord-Discord-Phoenix/tree/fix/halo-ports-1219/plugins/hc-quest-completer)
-- [TIDAL Embeds](https://github.com/DavidHiFi/HaloCord-Discord-Phoenix/tree/fix/halo-ports-1219/plugins/hc-tidal-embeds)
-
-<!-- development:end -->
+New plugins and plugin updates arrive on their own. Restart when HaloCord asks and you have them. What changed is in the [changelog](CHANGELOG.md).
 
 ## Features
-
-**Building your own plugin?** [Check a plugin offline](docs/plugin-preflight.md) or [try the voice controls](docs/voice-lab/README.md) without signing in or connecting a microphone.
 
 - Plugins from HaloCord, Vencord, Equicord and TestCord, rebuilt for HaloCord.
 - The MochaCord look: Catppuccin Mocha colours on every part of Discord.
@@ -560,7 +515,7 @@ These act as you on your account.
 <!-- plugins:end -->
 
 > [!NOTE]
-> Still being built. More plugins arrive most days, and what's next is in the [port plan](docs/port-plan.md).
+> Some plugins start switched off. Turn them on in **HaloCord Settings > Plugins**.
 
 > [!IMPORTANT]
 > For stereo settings, open the cogwheel on **Stereo Loader** in Plugins.
@@ -585,7 +540,7 @@ cargo hcs status           # is HaloCord's developer shell up?
 cargo test                 # the shared plugin logic
 ```
 
-`cargo test` runs without Discord.
+`cargo test` runs without Discord. You can also [check a plugin offline](docs/plugin-preflight.md) or [try the voice controls](docs/voice-lab/README.md) without a microphone.
 
 </details>
 
@@ -627,10 +582,10 @@ Thanks for every star.
 
 | Who | What |
 |---|---|
-| **Sunbird** ([sunbird-tools/sunbird](https://github.com/sunbird-tools/sunbird), [sunbird.tools](https://sunbird.tools)) | The mod these plugins run in: its plugin SDK, `plugin-pack` and the plugin interface. The build settings in `plugins/` follow Sunbird's own. |
+| **Sunbird** ([sunbird-tools/sunbird](https://github.com/sunbird-tools/sunbird), [sunbird.tools](https://sunbird.tools)) | The open source base HaloCord started from: the plugin SDK and `plugin-pack`. |
 | **Catppuccin** ([catppuccin/catppuccin](https://github.com/catppuccin/catppuccin)) | The Mocha palette behind Mocha Look's default colours. |
 
-Built on [Sunbird](https://github.com/sunbird-tools/sunbird) and [Rust](https://www.rust-lang.org), with [Binaryen](https://github.com/WebAssembly/binaryen) and [wit-bindgen](https://github.com/bytecodealliance/wit-bindgen).
+Built with [Rust](https://www.rust-lang.org), [Binaryen](https://github.com/WebAssembly/binaryen) and [wit-bindgen](https://github.com/bytecodealliance/wit-bindgen).
 
 > Missing or wrong credit? [Open an issue](https://github.com/DavidHiFi/HaloCord-Discord-Phoenix/issues/new) and I'll fix it.
 
@@ -644,6 +599,6 @@ Most of the code was written with AI coding agents (Claude Code), with the team 
 
 <img src="https://raw.githubusercontent.com/DavidHiFi/.github/main/assets/mocha-bar.svg" width="100%" height="6" alt="">
 
-<sub>Made by <a href="https://github.com/DavidHiFi">DavidHiFi</a> · <a href="LICENSE">EUPL-1.2</a> · Not affiliated with Discord Inc. or the Sunbird project. Needs Discord Phoenix and a Discord account.</sub>
+<sub>Made by <a href="https://github.com/DavidHiFi">DavidHiFi</a> · <a href="LICENSE">EUPL-1.2</a> · Not affiliated with Discord Inc. Needs a Discord account.</sub>
 
 </div>

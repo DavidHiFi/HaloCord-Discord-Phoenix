@@ -23,7 +23,7 @@ body:
     id: environment
     attributes:
       label: Client versions and operating system
-      description: List your HaloCord or Sunbird version, Discord Phoenix version and operating system.
+      description: List your HaloCord version, Discord Phoenix version and operating system.
     validations:
       required: true
 

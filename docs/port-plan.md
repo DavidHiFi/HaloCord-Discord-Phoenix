@@ -6,7 +6,7 @@ Each one is rewritten as a small Rust plugin against Sunbird's plugin interface.
 
 ## How a Sunbird plugin works on Windows
 
-- Users install them from Sunbird's Plugin Catalog: the repository index on this repo's `catalog` branch is added once with + Repository. There are no releases; `cargo hcs install` is only for checking a build on your own machine.
+- HaloCord's Setup installs every plugin and updates them from this repo's `catalog` branch. `cargo hcs install` is only for checking a build on your own machine.
 
 - A plugin is a Rust crate built for `wasm32-unknown-unknown` with the `sunbird-sdk` crate (toolchain `nightly-2026-11-20`, `build-std`, size-optimised).
 - Sunbird's `plugin-pack` tool runs binaryen's `wasm-opt`, wraps the module as a component and writes `<name>.wasm`.

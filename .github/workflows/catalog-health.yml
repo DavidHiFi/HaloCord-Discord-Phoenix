@@ -19,7 +19,7 @@ concurrency:
 
 jobs:
   health:
-    name: Newest Sunbird, full rebuild
+    name: Newest plugin SDK, full rebuild
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -91,9 +91,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          title="Catalog health: the newest Sunbird or the published index is out of date"
+          title="Catalog health: a plugin stopped building or the published index is out of date"
           body=$(cat <<EOF
-          The weekly rebuild of the HaloCord-Sunbird plugin repository failed, so the catalog may serve a broken plugin.
+          The weekly rebuild of the HaloCord plugins failed, so the catalog may serve a broken plugin.
 
           - Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           - Fork commit checked: ${{ steps.pin.outputs.latest }}

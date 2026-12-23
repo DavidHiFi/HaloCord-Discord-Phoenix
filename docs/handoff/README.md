@@ -4,11 +4,9 @@ Start here. Everything below is on GitHub, nothing lives only on DavidHiFi's PC.
 
 ## What this repository is now
 
-Since 12 December 2026 HaloCord-Sunbird is a plugin repository for [Sunbird](https://github.com/sunbird-tools/sunbird), not a client of its own, and it has no releases. Sunbird reads the repository from an index on the `catalog` branch, which the `Catalog` workflow republishes on every push to `main`. Users add this link once with + Repository in Sunbird's Plugin Catalog:
+This repository holds the plugins that come with HaloCord. The client is [HaloCordPhoenix](https://github.com/DavidHiFi/HaloCordPhoenix), and its Setup installs every plugin, so users never add a repository. The `Catalog` workflow republishes the index on the `catalog` branch on every push to `main`, and HaloCord updates its plugins from there.
 
-```
-https://raw.githubusercontent.com/DavidHiFi/HaloCord-Sunbird/catalog/index.json
-```
+The rest of this page is the record of the port as it stood in December 2026, when the plugins ran on Sunbird.
 
 DavidHiFi is the main author. [VISION.md](../../VISION.md) is the short version, [CONTRIBUTING.md](../../CONTRIBUTING.md) is how to build and prove a plugin, and [AGENTS.md](../../AGENTS.md) is the same for coding agents.
 
