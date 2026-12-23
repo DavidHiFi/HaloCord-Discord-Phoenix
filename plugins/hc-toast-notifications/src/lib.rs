@@ -1,13 +1,13 @@
 mod logic;
 
-use std::{
-   cell::RefCell,
-   collections::HashMap,
-};
+use std::cell::RefCell;
 
 use exports::sunbird::plugin::ui_handler::Event as UiEvent;
 use logic::{
+   Cache,
+   Delivery,
    Level,
+   Notice,
    Place,
    Rules,
    Seen,
@@ -47,7 +47,6 @@ use sunbird::plugin::{
       current_place,
       navigate,
       show_banner,
-      toast,
    },
 };
 
@@ -58,38 +57,52 @@ const FRIEND: u32 = 1;
 const UNFRIEND: u32 = 2;
 const SESSIONS: u32 = 3;
 const LEVELS: u32 = 4;
+const FRIEND_UPDATE: u32 = 5;
+const CHANNEL_CHANGE: u32 = 6;
+const USER_SETTINGS: u32 = 7;
 /// Banners are tagged from here, one after another.
 const BANNER: u32 = 100;
 
-/// How long an answer about a channel's mutes and level is kept.
-const KEEP_MS: u64 = 60_000;
+const CHANNEL_MS: u64 = 15_000;
+const FRIEND_MS: u64 = 60_000;
+const STATUS_MS: u64 = 5_000;
+const CHANNEL_SQL: &str = include_str!("channel.sql");
 
-/// What your notification settings say about one channel.
-#[derive(Clone, Copy)]
-struct Heard {
-   muted: bool,
-   level: Level,
-   until: u64,
+#[derive(Clone)]
+struct Channel {
+   kind:   Option<u64>,
+   name:   Option<String>,
+   server: Option<String>,
+   muted:  bool,
+   level:  Level,
 }
+
+type Jump = (Option<u64>, u64, u64);
 
 /// A banner on screen, and the message it opens.
 struct Shown {
    tag:   u32,
    /// When it closes by itself.
    until: Option<u64>,
-   opens: Option<(Option<u64>, u64, u64)>,
+   opens: Option<Jump>,
    _card: Mounted,
 }
 
 #[derive(Default)]
 struct State {
-   hooks:   Vec<Subscription>,
-   friends: HashMap<u64, bool>,
-   heard:   HashMap<(u64, u64), Heard>,
+   hooks:            Vec<Subscription>,
+   rules:            Option<Rules>,
+   friends:          Cache<u64, bool>,
+   channels:         Cache<(u64, u64), Option<Channel>>,
    /// Whether you are on Do Not Disturb, once Discord has said.
-   dnd:     Option<bool>,
-   shown:   Vec<Shown>,
-   next:    u32,
+   dnd:              Option<bool>,
+   saved_dnd:        Option<(u64, bool)>,
+   delivery:         Delivery,
+   account:          u64,
+   channel_revision: u64,
+   friend_revision:  u64,
+   shown:            Vec<Shown>,
+   next:             u32,
 }
 
 thread_local! {
@@ -102,6 +115,36 @@ fn id(json: &Value, key: &str) -> Option<u64> {
 
 fn text(json: &Value, key: &str) -> Option<String> {
    json.get(key).and_then(|value| value.text())
+}
+
+fn flag(json: &Value, key: &str) -> bool {
+   json
+      .get(key)
+      .and_then(|value| value.boolean())
+      .unwrap_or(false)
+}
+
+fn load_rules() -> Rules {
+   #[expect(
+      clippy::cast_possible_truncation,
+      clippy::cast_sign_loss,
+      reason = "clamped"
+   )]
+   let most = number("maxNotifications", 3.0, 1.0, 5.0) as u8;
+   Rules {
+      dms: switch("directMessages", true),
+      groups: switch("groupMessages", true),
+      ignore_bots: switch("ignoreBots", false),
+      friends: switch("friendServerNotifications", true),
+      respect_dnd: switch("respectDoNotDisturb", false),
+      most,
+      ignored_users: logic::ids(&written("ignoreUsers")),
+      always_channel: logic::ids(&written("notifyFor")),
+   }
+}
+
+fn with_rules<T>(read: impl FnOnce(&Rules) -> T) -> T {
+   STATE.with_borrow_mut(|state| read(state.rules.get_or_insert_with(load_rules)))
 }
 
 fn spec(key: &str, title: &str, description: &str, kind: Kind) -> Spec {
@@ -252,63 +295,69 @@ fn corner() -> Corner {
    clippy::cast_sign_loss,
    reason = "every number is clamped to a small range"
 )]
-fn show(title: &str, body: &str, picture: String, opens: Option<(Option<u64>, u64, u64)>) {
-   if written("style") == "toast" {
-      toast(&format!("{title}: {body}"));
-      return;
-   }
-   let most = number("maxNotifications", 3.0, 1.0, 5.0) as u8;
-   let lasts = if switch("sticky", false) {
+fn show(title: &str, body: &str, picture: Option<String>, opens: Option<Jump>, example: bool) {
+   let small = written("style") == "toast";
+   let opens = opens.filter(|_| !small);
+   let most = with_rules(|rules| rules.most);
+   let lasts = if !example && switch("sticky", false) {
       0
    } else {
       (number("timeout", 5.0, 1.0, 15.0) * 1000.0) as u32
    };
    let time = now();
-   // The old cards are dropped after the borrow, as dropping one calls the host.
-   let (tag, _gone) = STATE.with_borrow_mut(|state| {
-      let (mut gone, kept): (Vec<_>, Vec<_>) = std::mem::take(&mut state.shown)
-         .into_iter()
-         .partition(|shown| shown.until.is_some_and(|until| until <= time));
-      state.shown = kept;
-      let over = (state.shown.len() + 1).saturating_sub(usize::from(most));
-      gone.extend(state.shown.drain(..over));
+   // The old cards are dropped after the borrow, as dropping one calls the
+   // host.
+   let tag = STATE.with_borrow_mut(|state| {
       let tag = BANNER + state.next;
       state.next = (state.next + 1) % 10_000;
-      (tag, gone)
+      tag
    });
    let banner = Banner {
-      title:       title.to_owned(),
-      body:        Some(body.to_owned()),
-      picture:     switch("avatar", true).then_some((picture, PictureShape::Circle)),
+      title:       if small {
+         format!("{title}: {body}")
+      } else {
+         title.to_owned()
+      },
+      body:        (!small).then(|| body.to_owned()),
+      picture:     picture
+         .filter(|_| !small)
+         .map(|picture| (picture, PictureShape::Circle)),
       corner:      corner(),
       duration_ms: lasts,
       opacity:     number("opacity", 100.0, 10.0, 100.0) as u8,
       at_most:     most,
-      pressable:   true,
+      pressable:   opens.is_some(),
    };
    if let Ok(card) = show_banner(tag, &banner) {
-      STATE.with_borrow_mut(|state| {
+      let _gone = STATE.with_borrow_mut(|state| {
+         let mut gone: Vec<_> = state
+            .shown
+            .extract_if(.., |shown| shown.until.is_some_and(|until| until <= time))
+            .collect();
+         let over = (state.shown.len() + 1).saturating_sub(usize::from(most));
+         gone.extend(state.shown.drain(..over));
          state.shown.push(Shown {
             tag,
             until: (lasts > 0).then(|| time + u64::from(lasts)),
             opens,
             _card: card,
          });
+         gone
       });
    }
 }
 
-async fn row(query: &str, args: Vec<String>) -> Vec<Cell> {
+async fn row(query: &str, args: Vec<String>) -> Option<Vec<Cell>> {
    sql(query.to_owned(), args)
       .await
       .ok()
       .and_then(|rows| rows.rows.into_iter().next())
-      .unwrap_or_default()
 }
 
 fn integer(cell: Option<&Cell>) -> Option<i64> {
    match cell {
       Some(Cell::Integer(number)) => Some(*number),
+      Some(Cell::Text(number)) => number.parse().ok(),
       _ => None,
    }
 }
@@ -320,87 +369,106 @@ fn words(cell: Option<&Cell>) -> Option<String> {
    }
 }
 
-/// From your notification settings in the client's cache: how many mutes cover the channel, the
-/// level set on it, and its server's. Keys are padded to 20 digits; DMs sit under server 0.
-const HEARD: &str = "SELECT
-   COALESCE((SELECT json_extract(CAST(v AS TEXT), '$.muted') FROM user_guild_settings
-      WHERE ?1 != '0' AND k = printf('%020d', ?1)), 0)
-   + (SELECT COUNT(*) FROM user_guild_settings u, json_each(CAST(u.v AS TEXT), '$.channel_overrides') o
-      WHERE u.k = printf('%020d', ?1) AND json_extract(o.value, '$.muted')
-      AND json_extract(o.value, '$.channel_id') IN (?2,
-         (SELECT json_extract(CAST(c.v AS TEXT), '$.parent_id') FROM channels c
-            WHERE c.k = printf('%020d:%020d', ?1, ?2)))),
-   (SELECT json_extract(o.value, '$.message_notifications')
-      FROM user_guild_settings u, json_each(CAST(u.v AS TEXT), '$.channel_overrides') o
-      WHERE u.k = printf('%020d', ?1) AND json_extract(o.value, '$.channel_id') = ?2 LIMIT 1),
-   (SELECT COALESCE(json_extract(CAST(v AS TEXT), '$.message_notifications'), 3)
-      FROM user_guild_settings WHERE k = printf('%020d', ?1))";
-
-async fn heard(guild: u64, channel: u64) -> Heard {
+async fn channel_settings(guild: u64, channel: u64) -> Option<Channel> {
+   let key = (guild, channel);
    let time = now();
-   let known = STATE.with_borrow(|state| state.heard.get(&(guild, channel)).copied());
-   if let Some(known) = known.filter(|known| known.until > time) {
-      return known;
-   }
-   let cells = row(HEARD, vec![guild.to_string(), channel.to_string()]).await;
-   let fresh = Heard {
-      muted: integer(cells.first()).is_some_and(|mutes| mutes > 0),
-      level: Level::of(integer(cells.get(1)), integer(cells.get(2))),
-      until: time + KEEP_MS,
-   };
-   STATE.with_borrow_mut(|state| {
-      state.heard.retain(|_, heard| heard.until > time);
-      state.heard.insert((guild, channel), fresh);
+   let (known, account, revision) = STATE.with_borrow(|state| {
+      (
+         state.channels.get(&key, time).cloned(),
+         state.account,
+         state.channel_revision,
+      )
    });
-   fresh
+   if let Some(channel) = known {
+      return channel;
+   }
+   let cells = row(CHANNEL_SQL, vec![
+      format!("{guild:020}"),
+      channel.to_string(),
+      format!("{guild:020}:{channel:020}"),
+      format!("{channel:020}"),
+   ])
+   .await;
+   let fresh = cells.map(|cells| Channel {
+      kind:   integer(cells.first()).and_then(|kind| u64::try_from(kind).ok()),
+      name:   words(cells.get(1)),
+      server: words(cells.get(2)),
+      muted:  integer(cells.get(3)) == Some(1),
+      level:  Level::of(integer(cells.get(4)), integer(cells.get(5))),
+   });
+   STATE.with_borrow_mut(|state| {
+      if state.account != account || state.channel_revision != revision {
+         return None;
+      }
+      let ttl = match &fresh {
+         None => 500,
+         Some(channel) if guild == 0 && channel.kind.is_none() => 1_000,
+         Some(_) => CHANNEL_MS,
+      };
+      state
+         .channels
+         .insert(key, fresh.clone(), time.saturating_add(ttl));
+      fresh
+   })
 }
 
 async fn is_friend(user: u64) -> bool {
-   if let Some(known) = STATE.with_borrow(|state| state.friends.get(&user).copied()) {
+   let time = now();
+   let (known, account, revision) = STATE.with_borrow(|state| {
+      (
+         state.friends.get(&user, time).copied(),
+         state.account,
+         state.friend_revision,
+      )
+   });
+   if let Some(known) = known {
       return known;
    }
-   let cells = row(
-      "SELECT json_extract(CAST(v AS TEXT), '$.type') FROM relationships WHERE k = ?1",
+   let answer = row(
+      "SELECT (SELECT json_extract(CAST(v AS TEXT), '$.type') FROM relationships WHERE k = ?1)",
       vec![format!("{user:020}")],
    )
    .await;
-   let friend = integer(cells.first()) == Some(1);
-   STATE.with_borrow_mut(|state| state.friends.insert(user, friend));
-   friend
+   STATE.with_borrow_mut(|state| {
+      if state.account != account || state.friend_revision != revision {
+         return state.friends.get(&user, time) == Some(&true);
+      }
+      let Some(cells) = answer else { return false };
+      let friend = integer(cells.first()) == Some(1);
+      state
+         .friends
+         .insert(user, friend, time.saturating_add(FRIEND_MS));
+      friend
+   })
 }
 
-/// Whether you are on Do Not Disturb. Discord only tells plugins when the status changes, so
-/// until then the saved account settings answer.
+/// Whether you are on Do Not Disturb. Discord only tells plugins when the
+/// status changes, so until then the saved account settings answer.
 async fn do_not_disturb() -> bool {
-   if let Some(known) = STATE.with_borrow(|state| state.dnd) {
+   let time = now();
+   let (known, account) = STATE.with_borrow(|state| {
+      let saved = state
+         .saved_dnd
+         .filter(|(until, _)| *until > time)
+         .map(|(_, dnd)| dnd);
+      (state.dnd.or(saved), state.account)
+   });
+   if let Some(known) = known {
       return known;
    }
-   let cells = row("SELECT v FROM user_settings_proto WHERE k = 'settings.preloaded'", Vec::new()).await;
-   matches!(cells.first(), Some(Cell::Blob(saved)) if logic::saved_dnd(saved))
-}
-
-/// "Server › #channel", as above a server message.
-async fn server_line(guild: u64, channel: u64) -> String {
    let cells = row(
-      "SELECT (SELECT json_extract(CAST(v AS TEXT), '$.name') FROM guilds WHERE k = printf('%020d', ?1)),
-         (SELECT json_extract(CAST(v AS TEXT), '$.name') FROM channels WHERE k = printf('%020d:%020d', ?1, ?2))",
-      vec![guild.to_string(), channel.to_string()],
+      "SELECT v FROM user_settings_proto WHERE k = 'settings.preloaded'",
+      Vec::new(),
    )
-   .await;
-   let server = words(cells.first()).unwrap_or_else(|| "Unknown Server".to_owned());
-   match words(cells.get(1)) {
-      Some(channel) => format!("{server} \u{203A} #{channel}"),
-      None => server,
-   }
-}
-
-async fn group_line(channel: u64) -> String {
-   let cells = row(
-      "SELECT json_extract(CAST(v AS TEXT), '$.name') FROM channels WHERE k = printf('%020d:%020d', 0, ?1)",
-      vec![channel.to_string()],
-   )
-   .await;
-   words(cells.first()).map_or_else(|| "Group message".to_owned(), |name| logic::cut(&name, 20))
+   .await
+   .unwrap_or_default();
+   let saved = matches!(cells.first(), Some(Cell::Blob(saved)) if logic::saved_dnd(saved));
+   STATE.with_borrow_mut(|state| {
+      if state.account == account {
+         state.saved_dnd = Some((time.saturating_add(STATUS_MS), saved));
+      }
+      state.dnd.unwrap_or(saved)
+   })
 }
 
 struct ToastNotifications;
@@ -409,23 +477,39 @@ struct ToastNotifications;
    platform: "desktop",
    grants: [gateway],
    description: "Shows a toast notification whenever you receive a direct message, or a message your server settings would tell you about",
-   version: "0.2.1",
+   version: "0.2.2",
    author: "DavidHiFi",
 )]
 impl Plugin for ToastNotifications {
    async fn init() -> Result<(), String> {
       define();
-      let all = || Filter { channel: None, guild: None, author: None };
+      let all = || {
+         Filter {
+            channel: None,
+            guild:   None,
+            author:  None,
+         }
+      };
       let gateway = |err: GatewayError| err.name().to_owned();
-      let mut hooks = Vec::new();
+      let mut hooks = vec![subscribe(MESSAGE, "MESSAGE_CREATE", all()).map_err(gateway)?];
       for (tag, event) in [
-         (MESSAGE, "MESSAGE_CREATE"),
          (FRIEND, "RELATIONSHIP_ADD"),
+         (FRIEND_UPDATE, "RELATIONSHIP_UPDATE"),
          (UNFRIEND, "RELATIONSHIP_REMOVE"),
          (SESSIONS, "SESSIONS_REPLACE"),
          (LEVELS, "USER_GUILD_SETTINGS_UPDATE"),
+         (LEVELS, "USER_GUILD_SETTINGS_UPDATE_BULK"),
+         (CHANNEL_CHANGE, "CHANNEL_UPDATE"),
+         (CHANNEL_CHANGE, "CHANNEL_DELETE"),
+         (CHANNEL_CHANGE, "THREAD_UPDATE"),
+         (CHANNEL_CHANGE, "THREAD_DELETE"),
+         (USER_SETTINGS, "USER_SETTINGS_PROTO_UPDATE"),
       ] {
-         hooks.push(subscribe(tag, event, all()).map_err(gateway)?);
+         match subscribe(tag, event, all()) {
+            Ok(hook) => hooks.push(hook),
+            Err(GatewayError::NotInThisBuild) => {},
+            Err(error) => return Err(gateway(error)),
+         }
       }
       STATE.with_borrow_mut(|state| state.hooks = hooks);
       Ok(())
@@ -434,24 +518,44 @@ impl Plugin for ToastNotifications {
    async fn account_switched(_user: u64) {
       let _gone = STATE.with_borrow_mut(|state| {
          state.friends.clear();
-         state.heard.clear();
+         state.channels.clear();
          state.dnd = None;
+         state.saved_dnd = None;
+         state.delivery = Delivery::default();
+         state.rules = None;
+         state.account = state.account.wrapping_add(1);
          std::mem::take(&mut state.shown)
       });
    }
 
    async fn gateway_event(tag: u32, payload: &Payload) {
-      let json = payload.json();
       match tag {
-         MESSAGE => message(&json).await,
-         FRIEND | UNFRIEND => {
-            let Some(user) = id(&json, "id").or_else(|| id(&json, "user_id")) else { return };
-            let kind = id(&json, "type").filter(|_| tag == FRIEND);
-            STATE.with_borrow_mut(|state| state.friends.insert(user, kind == Some(1)));
-            friend_activity(&json, user, kind);
+         MESSAGE => message(payload).await,
+         FRIEND | FRIEND_UPDATE | UNFRIEND => {
+            let json = payload.json();
+            let Some(user) = id(&json, "id")
+               .or_else(|| id(&json, "user_id"))
+               .or_else(|| json.get("user").and_then(|user| id(&user, "id")))
+            else {
+               return;
+            };
+            let kind = id(&json, "type").filter(|_| tag != UNFRIEND);
+            let time = now();
+            STATE.with_borrow_mut(|state| {
+               state.friend_revision = state.friend_revision.wrapping_add(1);
+               state
+                  .friends
+                  .insert(user, kind == Some(1), time.saturating_add(FRIEND_MS));
+               if tag == UNFRIEND {
+                  state.delivery.relationship_removed(user);
+               }
+            });
+            if tag == FRIEND {
+               friend_activity(&json, user, kind).await;
+            }
          },
          SESSIONS => {
-            let list = json.items();
+            let list = payload.json().items();
             let all = list
                .iter()
                .find(|session| text(session, "session_id").as_deref() == Some("all"))
@@ -460,9 +564,19 @@ impl Plugin for ToastNotifications {
                STATE.with_borrow_mut(|state| state.dnd = Some(status == "dnd"));
             }
          },
-         LEVELS => STATE.with_borrow_mut(|state| state.heard.clear()),
+         LEVELS | CHANNEL_CHANGE => {
+            STATE.with_borrow_mut(|state| {
+               state.channel_revision = state.channel_revision.wrapping_add(1);
+               state.channels.clear();
+            })
+         },
+         USER_SETTINGS => STATE.with_borrow_mut(|state| state.saved_dnd = None),
          _ => {},
       }
+   }
+
+   async fn setting_changed(_key: String, _value: settings::Value) {
+      STATE.with_borrow_mut(|state| state.rules = None);
    }
 
    async fn setting_pressed(key: String) {
@@ -470,84 +584,177 @@ impl Plugin for ToastNotifications {
          return;
       }
       let Some(me) = current_user() else { return };
-      let cells = row(
-         "SELECT json_extract(CAST(v AS TEXT), '$.avatar') FROM users WHERE k = ?1",
-         vec![format!("{me:020}")],
-      )
-      .await;
-      let picture = logic::avatar(me, words(cells.first()).as_deref());
-      show("Example Notification", "This is an example toast notification!", picture, None);
+      let picture = if pictures_enabled() {
+         let cells = row(
+            "SELECT json_extract(CAST(v AS TEXT), '$.avatar') FROM users WHERE k = ?1",
+            vec![format!("{me:020}")],
+         )
+         .await
+         .unwrap_or_default();
+         Some(logic::avatar(me, words(cells.first()).as_deref()))
+      } else {
+         None
+      };
+      if current_user() == Some(me) {
+         show(
+            "Example Notification",
+            "This is an example toast notification!",
+            picture,
+            None,
+            true,
+         );
+      }
    }
 
    async fn ui_event(tag: u32, event: UiEvent, _place: Spot) {
+      if !matches!(&event, UiEvent::Press | UiEvent::Dismissed) {
+         return;
+      }
       let gone = STATE.with_borrow_mut(|state| {
          let at = state.shown.iter().position(|shown| shown.tag == tag)?;
          Some(state.shown.remove(at))
       });
-      if let (UiEvent::Press, Some((guild, channel, message))) = (event, gone.and_then(|shown| shown.opens)) {
+      if let (UiEvent::Press, Some((guild, channel, message))) =
+         (event, gone.and_then(|shown| shown.opens))
+      {
          let _ = navigate(guild, channel, Some(message));
       }
    }
 }
 
+fn pictures_enabled() -> bool {
+   switch("avatar", true) && written("style") != "toast"
+}
+
+fn picture(user: u64, person: Option<&Value>) -> Option<String> {
+   pictures_enabled().then(|| {
+      logic::avatar(
+         user,
+         person.and_then(|person| text(person, "avatar")).as_deref(),
+      )
+   })
+}
+
+fn first(notice: Notice) -> Option<u64> {
+   let time = now();
+   let most = with_rules(|rules| rules.most);
+   STATE.with_borrow_mut(|state| {
+      (state.delivery.first(notice, time) && state.delivery.room(time, most))
+         .then_some(state.account)
+   })
+}
+
+fn admit(account: u64) -> bool {
+   let most = with_rules(|rules| rules.most);
+   let time = now();
+   STATE.with_borrow_mut(|state| state.account == account && state.delivery.allow(time, most))
+}
+
 /// A friend request came in (type 3) or someone new became a friend (type 1).
-fn friend_activity(json: &Value, user: u64, kind: Option<u64>) {
+async fn friend_activity(json: &Value, user: u64, kind: Option<u64>) {
+   let Some(kind) = kind else { return };
    let line = match kind {
-      Some(3) => "sent you a friend request",
-      Some(1) => "is now your friend",
+      3 => "sent you a friend request",
+      1 => "is now your friend",
       _ => return,
    };
    if !switch("friendActivity", true) {
       return;
    }
    let person = json.get("user");
+   let bot = person.as_ref().is_some_and(|person| flag(person, "bot"));
+   let (ignored, dnd) = with_rules(|rules| (rules.ignores(user, bot), rules.respect_dnd));
+   if ignored || current_user().is_none_or(|me| me == user) {
+      return;
+   }
+   let Some(account) = first(Notice::Relationship(user, kind)) else {
+      return;
+   };
+   if (dnd && do_not_disturb().await) || !admit(account) {
+      return;
+   }
    let name = person
       .as_ref()
       .and_then(|person| text(person, "global_name").or_else(|| text(person, "username")))
       .unwrap_or_else(|| "Someone".to_owned());
-   let hash = person.as_ref().and_then(|person| text(person, "avatar"));
-   show(&name, line, logic::avatar(user, hash.as_deref()), None);
+   show(&name, line, picture(user, person.as_ref()), None, false);
 }
 
-async fn message(json: &Value) {
-   let Some(me) = current_user() else { return };
-   let Some(author) = json.get("author") else { return };
-   let (Some(author_id), Some(channel)) = (id(&author, "id"), id(json, "channel_id")) else {
+async fn message(payload: &Payload) {
+   let (Some(me), Some(author_id), Some(channel), Some(message)) = (
+      current_user(),
+      payload.author(),
+      payload.channel(),
+      payload.id(),
+   ) else {
       return;
    };
-   let guild = id(json, "guild_id");
-   let seen = Seen {
+   if author_id == me {
+      return;
+   }
+   let Some(account) = first(Notice::Message(message)) else {
+      return;
+   };
+   if current_place().channel == Some(channel) {
+      return;
+   }
+   let json = payload.json();
+   let Some(author) = json.get("author") else {
+      return;
+   };
+   let guild = payload.guild();
+   let server = guild.unwrap_or(0);
+   let mut seen = Seen {
       me,
       author: author_id,
       channel,
-      place: Place::of(id(json, "channel_type"), guild),
-      bot: author.get("bot").and_then(|bot| bot.boolean()).unwrap_or(false),
-      open: current_place().channel == Some(channel),
+      place: Place::of(id(&json, "channel_type"), guild),
+      bot: flag(&author, "bot"),
+      open: false,
    };
-   let rules = Rules {
-      dms:            switch("directMessages", true),
-      groups:         switch("groupMessages", true),
-      ignore_bots:    switch("ignoreBots", false),
-      ignored_users:  logic::ids(&written("ignoreUsers")),
-      always_channel: logic::ids(&written("notifyFor")),
+   let (decision, dnd) = with_rules(|rules| (logic::verdict(&seen, rules), rules.respect_dnd));
+   if decision == Verdict::Skip || (dnd && do_not_disturb().await) {
+      return;
+   }
+   let revision = STATE.with_borrow(|state| state.channel_revision);
+   let info = match (decision, seen.place) {
+      (Verdict::Show, Some(Place::Dm)) => None,
+      _ => channel_settings(server, channel).await,
    };
-   let verdict = logic::verdict(&seen, &rules);
-   let content = text(json, "content").unwrap_or_default();
-   let server = guild.unwrap_or(0);
-   let wanted = match verdict {
-      Verdict::Skip => false,
+   if decision == Verdict::ResolvePrivate {
+      seen.place = Place::of(info.as_ref().and_then(|info| info.kind), guild);
+   }
+   let Some(place) = seen.place else { return };
+   let (decision, friends) = with_rules(|rules| (logic::verdict(&seen, rules), rules.friends));
+   let mut content = None;
+   let mut mentions = None;
+   let wanted = match decision {
       Verdict::Show => true,
-      Verdict::UnlessMuted => !heard(0, channel).await.muted,
+      Verdict::UnlessMuted => info.as_ref().is_some_and(|info| !info.muted),
       Verdict::AsServer => {
-         if switch("friendServerNotifications", true) && is_friend(author_id).await {
-            true
-         } else {
-            let heard = heard(server, channel).await;
-            logic::server_wants(heard.muted, heard.level, &content, me)
-         }
+         let normal = info.as_ref().is_some_and(|info| {
+            let mentioned = !info.muted && info.level == Level::Mentions && {
+               mentions = json.get("mentions").map(|list| list.items());
+               mentions.as_ref().map_or_else(
+                  || {
+                     logic::mentions_user(content.insert(payload.content().unwrap_or_default()), me)
+                  },
+                  |people| people.iter().any(|user| id(user, "id") == Some(me)),
+               )
+            };
+            logic::server_wants(info.muted, info.level, mentioned)
+         });
+         normal || (friends && is_friend(author_id).await)
       },
+      Verdict::Skip | Verdict::ResolvePrivate => false,
    };
-   if !wanted || (switch("respectDoNotDisturb", false) && do_not_disturb().await) {
+   if !wanted
+      || STATE.with_borrow(|state| {
+         state.channel_revision != revision || (dnd && state.dnd == Some(true))
+      })
+      || current_place().channel == Some(channel)
+      || !admit(account)
+   {
       return;
    }
    let name = json
@@ -556,25 +763,58 @@ async fn message(json: &Value) {
       .or_else(|| text(&author, "global_name"))
       .or_else(|| text(&author, "username"))
       .unwrap_or_else(|| "Someone".to_owned());
-   let people: Vec<(u64, String)> = json
-      .get("mentions")
-      .map(|list| list.items())
-      .unwrap_or_default()
-      .iter()
-      .filter_map(|user| {
-         let shown = text(user, "global_name").or_else(|| text(user, "username"))?;
-         Some((id(user, "id")?, shown))
-      })
-      .collect();
-   let files = json.get("attachments").map_or(0, |list| list.items().len());
-   #[expect(clippy::cast_possible_truncation, clippy::cast_sign_loss, reason = "clamped")]
+   let content = content.unwrap_or_else(|| payload.content().unwrap_or_default());
+   let people: Vec<(u64, String)> = if content.contains("<@") {
+      mentions
+         .or_else(|| json.get("mentions").map(|list| list.items()))
+         .unwrap_or_default()
+         .iter()
+         .filter_map(|user| {
+            let shown = text(user, "global_name").or_else(|| text(user, "username"))?;
+            Some((id(user, "id")?, shown))
+         })
+         .collect()
+   } else {
+      Vec::new()
+   };
+   let files = if content.trim().is_empty() {
+      json.get("attachments").map_or(0, |list| list.items().len())
+   } else {
+      0
+   };
+   #[expect(
+      clippy::cast_possible_truncation,
+      clippy::cast_sign_loss,
+      reason = "clamped"
+   )]
    let limit = number("length", 500.0, 10.0, 2000.0) as usize;
    let body = logic::preview(&logic::plain(&content, &people), files, limit);
-   let (title, body) = match seen.place {
+   let channel_name = info.as_ref().and_then(|info| info.name.as_deref());
+   let (title, body) = match place {
       Place::Dm => (name, body),
-      Place::Group => (group_line(channel).await, format!("{name}: {body}")),
-      Place::Server => (server_line(server, channel).await, format!("{name}: {body}")),
+      Place::Group => {
+         (
+            logic::cut(channel_name.unwrap_or("Group message"), 20),
+            format!("{name}: {body}"),
+         )
+      },
+      Place::Server => {
+         let server = info
+            .as_ref()
+            .and_then(|info| info.server.as_deref())
+            .unwrap_or("Unknown Server");
+         let title = channel_name.map_or_else(
+            || server.to_owned(),
+            |channel| format!("{server} \u{203A} #{channel}"),
+         );
+         (title, format!("{name}: {body}"))
+      },
    };
-   let picture = logic::avatar(author_id, text(&author, "avatar").as_deref());
-   show(&title, &body, picture, id(json, "id").map(|message| (guild, channel, message)));
+   show(
+      &title,
+      &body,
+      picture(author_id, Some(&author)),
+      Some((guild, channel, message)),
+      false,
+   );
 }

@@ -10,7 +10,7 @@ const root = path.join(__dirname, 'com.davidhifi.halocord.sdPlugin');
 const { ACTIONS, manifestLooks } = require(path.join(root, 'code', 'actions.js'));
 const { key, listIcon } = require(path.join(root, 'code', 'icons.js'));
 
-const VERSION = '1.0.0.0';
+const VERSION = '1.1.0.0';
 const UUID = 'com.davidhifi.halocord';
 
 function write(relative, text) {
@@ -44,11 +44,11 @@ const manifest = {
   SDKVersion: 2,
   UUID,
   Author: 'DavidHiFi',
-  Name: 'HaloCord for Sunbird',
-  Description: 'Mute, deafen, camera, screen share with one key per screen, push to talk, leave, and the fake voice switches for Discord Phoenix with Sunbird. Needs the hc-deck plugin in Sunbird.',
+  Name: 'HaloCord for Discord Phoenix',
+  Description: 'Mute, deafen, camera, screen share with one key per screen, push to talk, leave, and the fake voice switches for Discord Phoenix. Needs the hc-deck plugin in HaloCord.',
   Version: VERSION,
   Icon: 'imgs/plugin',
-  URL: 'https://github.com/DavidHiFi/HaloCord-Sunbird',
+  URL: 'https://github.com/DavidHiFi/HaloCord-Discord-Phoenix',
   CodePath: 'code/plugin.js',
   PropertyInspectorPath: 'pi/settings.html',
   Nodejs: { Version: '24', Debug: 'disabled' },

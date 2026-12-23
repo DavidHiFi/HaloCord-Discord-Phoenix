@@ -1,0 +1,18 @@
+[package]
+name              = "hc-anti-move"
+version           = "0.1.0"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = [ "cdylib" ]
+
+[dependencies]
+sunbird-sdk = { workspace = true }
+
+[package.metadata.hcs]
+section   = "Voice"
+blurb     = '''**Voice Move Alerts:** Check your current voice channel and get a one-time alert when it changes. Off at first.'''
+source    = "HaloCord"
+developer = "DavidHiFi"

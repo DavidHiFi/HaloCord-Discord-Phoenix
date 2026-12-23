@@ -1,6 +1,6 @@
 <#
-Installs HaloCord for Sunbird on this PC:
-  1. copies hc-deck.js into Sunbird's plugins folder (it loads the next time Discord starts),
+Installs HaloCord for Discord Phoenix on this PC:
+  1. copies hc-deck.js into HaloCord's plugins folder (it loads the next time Discord starts),
   2. waits until you are out of any voice call (Stream Deck is never restarted mid-call),
   3. closes Stream Deck, moves the retired Yapfast and Fake Voice plugins aside (kept, not deleted),
   4. copies in the new plugin, points your keys at it (each page backed up first),
@@ -63,12 +63,12 @@ function Start-StreamDeck {
 
 function Copy-Sunbird {
   $target = Join-Path $env:LOCALAPPDATA 'DiscordPhoenix\sunbird\plugins'
-  if (-not (Test-Path $target)) { Write-Log "Sunbird plugins folder missing: $target"; return }
+  if (-not (Test-Path $target)) { Write-Log "HaloCord plugins folder missing: $target"; return }
   $source = Join-Path (Split-Path -Parent $here) 'plugins\hc-deck\hc-deck.js'
   $dest = Join-Path $target 'hc-deck.js'
   if (Test-Path $dest) { Copy-Item $dest "$dest.bak-$(Get-Date -Format 'yyyyMMdd-HHmm')" -Force }
   Copy-Item $source $dest -Force
-  Write-Log 'hc-deck.js copied into Sunbird (loads the next time Discord starts)'
+  Write-Log 'hc-deck.js copied into HaloCord (loads the next time Discord starts)'
 }
 
 function Wait-Connected([datetime]$since) {

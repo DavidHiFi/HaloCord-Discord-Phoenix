@@ -239,7 +239,7 @@ pub fn notification(
       None => (false, "default"),
    };
    format!(
-      "{{\"type\":1,\"timeout\":{timeout_secs},\"height\":{height_px},\"opacity\":{opacity},\"volume\":{volume},\"audioPath\":\"{}\",\"title\":\"{}\",\"content\":\"{}\",\"useBase64Icon\":{use_b64},\"icon\":\"{}\",\"sourceApp\":\"Equicord\"}}",
+      "{{\"type\":1,\"timeout\":{timeout_secs},\"height\":{height_px},\"opacity\":{opacity},\"volume\":{volume},\"audioPath\":\"{}\",\"title\":\"{}\",\"content\":\"{}\",\"useBase64Icon\":{use_b64},\"icon\":\"{}\",\"sourceApp\":\"HaloCord\"}}",
       escape(audio_path),
       escape(title),
       escape(content),

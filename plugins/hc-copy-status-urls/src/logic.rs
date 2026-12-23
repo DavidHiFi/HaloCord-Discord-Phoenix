@@ -9,6 +9,7 @@ pub const MOST_PEOPLE: usize = 5000;
 /// carry the link too.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Button {
+   pub index: usize,
    pub label: String,
    pub url:   Option<String>,
 }
@@ -30,12 +31,12 @@ pub struct Activity {
 }
 
 /// A button that came with only a label gets the link at its place in `metadata.button_urls`,
-/// which some presences carry for other people's buttons. `index` is the button's place in the
+/// which some presences carry for other people's buttons. The index is the button's place in the
 /// presence's own `buttons` list, counted before any button is skipped.
 #[must_use]
-pub fn with_metadata_url(mut button: Button, urls: &[String], index: usize) -> Button {
-   if button.url.is_none() {
-      button.url = urls.get(index).filter(|url| !url.is_empty()).cloned();
+pub fn with_metadata_url(mut button: Button, urls: &[String]) -> Button {
+   if button.url.as_deref().is_none_or(|url| !web(url)) {
+      button.url = urls.get(button.index).filter(|url| web(url)).cloned();
    }
    button
 }
@@ -49,10 +50,28 @@ pub enum Target {
    Button { user: u64, session: String, app: u64, index: usize },
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum LinkKind {
+   Button,
+   Stream,
+   Song,
+}
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Link {
    pub label:  String,
    pub target: Target,
+   kind:       LinkKind,
+}
+
+impl Link {
+   pub fn enabled(&self, wanted: Wanted) -> bool {
+      match self.kind {
+         LinkKind::Button => wanted.buttons,
+         LinkKind::Stream => wanted.streams,
+         LinkKind::Song => wanted.songs,
+      }
+   }
 }
 
 /// Which kinds of link to offer.
@@ -72,18 +91,16 @@ pub fn web(url: &str) -> bool {
 
 /// Every link in `activities`, in the order Discord shows them.
 #[must_use]
-pub fn links(user: u64, activities: &[Activity], wanted: Wanted) -> Vec<Link> {
+pub fn links(user: u64, activities: &[Activity]) -> Vec<Link> {
    let mut out = Vec::new();
    for activity in activities {
-      if wanted.streams
-         && activity.kind == 1
+      if activity.kind == 1
          && let Some(url) = activity.url.as_deref().filter(|url| web(url))
       {
          let label = activity.details.as_deref().filter(|text| !text.is_empty()).unwrap_or(&activity.name);
-         out.push(Link { label: format!("Stream: {label}"), target: Target::Url(url.to_owned()) });
+         out.push(Link { label: format!("Stream: {label}"), target: Target::Url(url.to_owned()), kind: LinkKind::Stream });
       }
-      if wanted.songs
-         && activity.kind == 2
+      if activity.kind == 2
          && (activity.spotify || activity.name.eq_ignore_ascii_case("spotify"))
          && let Some(track) = activity.sync_id.as_deref().filter(|id| id.chars().all(char::is_alphanumeric) && !id.is_empty())
       {
@@ -91,17 +108,19 @@ pub fn links(user: u64, activities: &[Activity], wanted: Wanted) -> Vec<Link> {
          out.push(Link {
             label:  format!("Spotify: {song}"),
             target: Target::Url(format!("https://open.spotify.com/track/{track}")),
+            kind:   LinkKind::Song,
          });
       }
-      if !wanted.buttons {
-         continue;
-      }
-      for (index, button) in activity.buttons.iter().enumerate() {
+      for button in &activity.buttons {
          let label = format!("{}: {}", activity.name, button.label);
          if let Some(url) = button.url.as_deref().filter(|url| web(url)) {
-            out.push(Link { label, target: Target::Url(url.to_owned()) });
+            out.push(Link { label, target: Target::Url(url.to_owned()), kind: LinkKind::Button });
          } else if let (Some(session), Some(app)) = (&activity.session, activity.app) {
-            out.push(Link { label, target: Target::Button { user, session: session.clone(), app, index } });
+            out.push(Link {
+               label,
+               target: Target::Button { user, session: session.clone(), app, index: button.index },
+               kind: LinkKind::Button,
+            });
          }
       }
    }
@@ -162,15 +181,14 @@ impl Cache {
 mod tests {
    use super::*;
 
-   const ALL: Wanted = Wanted { buttons: true, streams: true, songs: true };
-
    fn game() -> Activity {
       Activity {
          kind: 0,
          name: "Minecraft".to_owned(),
          session: Some("abc".to_owned()),
          app: Some(42),
-         buttons: vec![Button { label: "Join".to_owned(), url: None }, Button {
+         buttons: vec![Button { index: 0, label: "Join".to_owned(), url: None }, Button {
+            index: 1,
             label: "Site".to_owned(),
             url:   Some("https://example.com".to_owned()),
          }],
@@ -180,7 +198,7 @@ mod tests {
 
    #[test]
    fn buttons_without_links_point_at_metadata() {
-      let found = links(7, &[game()], ALL);
+      let found = links(7, &[game()]);
       assert_eq!(found.len(), 2);
       assert_eq!(found[0].label, "Minecraft: Join");
       assert_eq!(found[0].target, Target::Button { user: 7, session: "abc".to_owned(), app: 42, index: 0 });
@@ -191,7 +209,7 @@ mod tests {
    fn button_without_session_is_skipped() {
       let mut activity = game();
       activity.session = None;
-      let found = links(7, &[activity], ALL);
+      let found = links(7, &[activity]);
       assert_eq!(found.len(), 1);
    }
 
@@ -211,7 +229,7 @@ mod tests {
          sync_id: Some("0VjIjW4GlUZAMYd2vXMi3b".to_owned()),
          ..Activity::default()
       };
-      let found = links(1, &[stream, song], ALL);
+      let found = links(1, &[stream, song]);
       assert_eq!(found[0].label, "Stream: Speedrun");
       assert_eq!(found[1].target, Target::Url("https://open.spotify.com/track/0VjIjW4GlUZAMYd2vXMi3b".to_owned()));
    }
@@ -226,34 +244,47 @@ mod tests {
          spotify: true,
          ..Activity::default()
       };
-      let found = links(1, &[song.clone()], ALL);
+      let found = links(1, std::slice::from_ref(&song));
       assert_eq!(found[0].target, Target::Url("https://open.spotify.com/track/0VjIjW4GlUZAMYd2vXMi3b".to_owned()));
-      assert!(links(1, &[Activity { spotify: false, ..song }], ALL).is_empty());
+      assert!(links(1, &[Activity { spotify: false, ..song }]).is_empty());
    }
 
    #[test]
    fn metadata_links_fill_label_only_buttons() {
       let urls = ["https://example.com/join".to_owned(), String::new()];
-      let label = |text: &str| Button { label: text.to_owned(), url: None };
+      let label = |index, text: &str| Button { index, label: text.to_owned(), url: None };
       let mut activity = game();
       activity.session = None;
-      activity.buttons = vec![with_metadata_url(label("Join"), &urls, 0), with_metadata_url(label("Site"), &urls, 1)];
-      let found = links(7, &[activity], ALL);
+      activity.buttons = vec![with_metadata_url(label(0, "Join"), &urls), with_metadata_url(label(1, "Site"), &urls)];
+      let found = links(7, &[activity]);
       assert_eq!(found.len(), 1);
       assert_eq!(found[0].target, Target::Url("https://example.com/join".to_owned()));
       // A button skipped before this one doesn't shift the links: "Join" at place 1 gets link 1.
       let both = ["https://a.example".to_owned(), "https://b.example".to_owned()];
-      assert_eq!(with_metadata_url(label("Join"), &both, 1).url.as_deref(), Some("https://b.example"));
-      assert_eq!(with_metadata_url(label("Join"), &both, 2).url, None);
+      assert_eq!(with_metadata_url(label(1, "Join"), &both).url.as_deref(), Some("https://b.example"));
+      assert_eq!(with_metadata_url(label(2, "Join"), &both).url, None);
       // Your own buttons carry their link already; it stays.
-      let own = Button { label: "Site".to_owned(), url: Some("https://example.com".to_owned()) };
-      assert_eq!(with_metadata_url(own, &both, 0).url.as_deref(), Some("https://example.com"));
+      let own = Button { index: 0, label: "Site".to_owned(), url: Some("https://example.com".to_owned()) };
+      assert_eq!(with_metadata_url(own, &both).url.as_deref(), Some("https://example.com"));
    }
 
    #[test]
-   fn kinds_can_be_turned_off() {
-      let found = links(1, &[game()], Wanted { buttons: false, streams: true, songs: true });
-      assert!(found.is_empty());
+   fn cached_links_follow_current_settings() {
+      let mut cache = Cache::default();
+      cache.put(1, links(1, &[game()]));
+      let mut wanted = Wanted { buttons: false, streams: true, songs: true };
+      assert!(!cache.get(1).iter().any(|link| link.enabled(wanted)));
+
+      wanted.buttons = true;
+      assert_eq!(cache.get(1).iter().filter(|link| link.enabled(wanted)).count(), 2);
+   }
+
+   #[test]
+   fn lookup_keeps_original_index_after_a_skipped_button() {
+      let mut activity = game();
+      activity.buttons = vec![Button { index: 2, label: "Watch".to_owned(), url: None }];
+      let found = links(7, &[activity]);
+      assert_eq!(found[0].target, Target::Button { user: 7, session: "abc".to_owned(), app: 42, index: 2 });
    }
 
    #[test]
@@ -264,26 +295,28 @@ mod tests {
       let mut activity = game();
       activity.buttons[1].url = Some("javascript:x".to_owned());
       activity.session = None;
-      assert!(links(1, &[activity], ALL).is_empty());
+      assert!(links(1, &[activity]).is_empty());
    }
 
    #[test]
    fn bad_track_id_is_skipped() {
       let song = Activity { kind: 2, name: "Spotify".to_owned(), sync_id: Some("../x".to_owned()), ..Activity::default() };
-      assert!(links(1, &[song], ALL).is_empty());
+      assert!(links(1, &[song]).is_empty());
    }
 
    #[test]
    fn cache_forgets_empty_and_caps() {
       let mut cache = Cache::default();
-      cache.put(1, links(1, &[game()], ALL));
+      cache.put(1, links(1, &[game()]));
       assert_eq!(cache.get(1).len(), 2);
       cache.put(1, Vec::new());
       assert!(cache.get(1).is_empty());
       for user in 0..(MOST_PEOPLE as u64 + 10) {
-         cache.put(user, links(user, &[game()], ALL));
+         cache.put(user, links(user, &[game()]));
       }
       assert_eq!(cache.len(), MOST_PEOPLE);
+      cache.clear();
+      assert!(cache.is_empty());
    }
 
    #[test]

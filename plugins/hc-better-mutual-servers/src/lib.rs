@@ -110,7 +110,7 @@ struct Options {
    #[setting(
       key = "profileTab",
       title = "Mutual Servers tab on profiles",
-      description = "A tab on full profiles. Desktop has no profile tabs, so Sunbird adds a message menu row that opens the author's list as a page",
+      description = "A tab on full profiles. Desktop has no profile tabs, so HaloCord adds a message menu row that opens the author's list as a page",
       default = true
    )]
    tab:        bool,

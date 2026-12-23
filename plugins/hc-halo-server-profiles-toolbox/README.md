@@ -1,13 +1,13 @@
 # Server Profiles Toolbox (hc-halo-server-profiles-toolbox)
 
-HaloCord's ServerProfilesToolbox on Sunbird. A row in a server's right-click menu copies your server
+ServerProfilesToolbox for Discord Phoenix. A row in a server's right-click menu copies your server
 profile there (nickname, pronouns, bio and, with "Copy pictures too", the avatar and banner) as the
 same JSON HaloCord put on the clipboard, pastes a copied one into this server, or resets it. Paste
 and Reset ask first, since they change your profile. Ships off.
 
-The editor buttons HaloCord drew inside the profile editor are not ported: Sunbird has no slot there.
+The editor buttons HaloCord drew inside the profile editor are not ported: HaloCord has no slot there.
 
-## Sunbird builds and what is proven
+## HaloCord builds and what is proven
 
 Works on stock Sunbird. Loads on Sunbird 0.8.1 with Discord
 Phoenix 2.0.100825 on Linux with no plugin errors. Not yet used by a person.

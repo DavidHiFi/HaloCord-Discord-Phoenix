@@ -271,7 +271,7 @@ async fn resend(channel: u64, mute: bool, deaf: bool) -> Result<(), String> {
       format!("{{\"mute\":{mute},\"deaf\":{deaf}}}"),
    ];
    if !commands_safe() {
-      return Err("needs a Sunbird that runs commands inside Discord's runtime (loader patch #12)".to_owned());
+      return Err("needs a newer HaloCord build with desktop command support".to_owned());
    }
    let mut last = String::new();
    for args in spellings {
@@ -341,7 +341,7 @@ async fn joined(user: u64, guild: Option<u64>, channel: u64) {
       return;
    }
    if !commands_safe() {
-      write(Level::Warn, "hc-halo-voice-guards: Auto camera off needs a Sunbird that runs commands inside Discord's runtime (loader patch #12)");
+      write(Level::Warn, "hc-halo-voice-guards: Auto camera off needs a newer HaloCord build with desktop command support");
       return;
    }
    match command("stop_camera".to_owned(), "{}".to_owned()).await {

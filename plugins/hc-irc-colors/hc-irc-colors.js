@@ -115,9 +115,9 @@
       onChange: () => setup(),
     },
     lightness: { type: "number", title: "Lightness", description: "Lightness, in %. Change if the colours are too light or too dark.", default: 70, onChange: redraw },
-    saturation: { type: "number", title: "Saturation", description: "0 to 100. Vencord used 100.", default: 100, onChange: redraw },
+    saturation: { type: "number", title: "Saturation", description: "0 to 100.", default: 100, onChange: redraw },
     applyColorOnlyInDms: { type: "switch", title: "Apply colour only in DMs", description: "Apply colours only in direct messages; do not apply colours in servers. The dot after names still shows everywhere.", default: false, onChange: redraw },
-    dmContrast: { type: "switch", title: "Keep DM colours apart", description: "In a DM, flip the other person's colour when it sits too close to yours, as Vencord does.", default: true, onChange: redraw },
+    dmContrast: { type: "switch", title: "Keep DM colours apart", description: "In a DM, flip the other person's colour when it sits too close to yours.", default: true, onChange: redraw },
     memberListColors: { type: "switch", title: "Member list colours", description: "Replace role colours in the member list with a dot in each person's colour, after their name in the member list and DM list.", default: true, onChange: () => setup() },
     skipSelf: { type: "switch", title: "Leave my own messages alone", description: "Your own name and messages keep Discord's colours.", default: false, onChange: redraw },
   });

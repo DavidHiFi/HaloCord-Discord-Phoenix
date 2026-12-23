@@ -1,6 +1,6 @@
 'use strict';
 // The whole Stream Deck plugin under a stand-in Stream Deck, with a stand-in
-// Sunbird calling its bridge. Saves every key picture it draws to
+// HaloCord calling its bridge. Saves every key picture it draws to
 // test/out/ so they can be looked at.
 
 const test = require('node:test');
@@ -74,6 +74,13 @@ test('the plugin draws, presses and recovers like Stream Deck expects', async (t
   assert.strictEqual(registered.uuid, 'TESTPLUGINUUID');
   await host.waitFor((m) => m.event === 'getGlobalSettings');
 
+  // A late settings reply must never open the default bridge on Main.
+  const firstAsk = host.messages.length;
+  host.send({ event: 'didReceiveGlobalSettings', payload: {} });
+  await host.waitFor((m) => m.event === 'getGlobalSettings' && host.messages.indexOf(m) >= firstAsk, 5000);
+  assert.ok(!host.messages.some((m) => m.event === 'logMessage' && m.payload.message.includes('bridge listening')));
+  assert.ok(!host.messages.some((m) => m.event === 'setGlobalSettings'));
+
   // First run: Stream Deck has no settings yet, so the plugin saves its defaults.
   host.send({ event: 'didReceiveGlobalSettings', payload: { settings: { port } } });
   const saved = await host.waitFor((m) => m.event === 'setGlobalSettings');
@@ -81,7 +88,7 @@ test('the plugin draws, presses and recovers like Stream Deck expects', async (t
   assert.strictEqual(saved.payload.header, DEFAULTS.header);
   await host.waitFor((m) => m.event === 'logMessage' && m.payload.message.includes(`listening on 127.0.0.1:${port}`));
 
-  // Every key appears; Sunbird is away, so every key says OFFLINE.
+  // Every key appears; HaloCord is away, so every key says OFFLINE.
   for (const action of ACTIONS) {
     host.send({ event: 'willAppear', action: PREFIX + action.id, context: `ctx-${action.id}`, payload: { settings: {} } });
   }
@@ -98,7 +105,7 @@ test('the plugin draws, presses and recovers like Stream Deck expects', async (t
   host.send({ event: 'keyDown', action: `${PREFIX}mute`, context: 'ctx-mute', payload: {} });
   await host.waitFor((m) => m.event === 'showAlert' && m.context === 'ctx-mute');
 
-  // Sunbird turns up with its state.
+  // HaloCord turns up with its state.
   mark = host.messages.length;
   assert.strictEqual((await call(port, 'POST', '/sunbird/state', STATE)).status, 200);
   await settle();
@@ -121,7 +128,7 @@ test('the plugin draws, presses and recovers like Stream Deck expects', async (t
     if (image && image.payload.image) save(`online-${action.id}`, image);
   }
 
-  // Pressing Mute: the job reaches Sunbird, Sunbird answers, the key turns red.
+  // Pressing Mute: the job reaches HaloCord, HaloCord answers, the key turns red.
   mark = host.messages.length;
   const next = call(port, 'GET', '/sunbird/next?wait=3000');
   await settle(50);
@@ -146,12 +153,42 @@ test('the plugin draws, presses and recovers like Stream Deck expects', async (t
   const talkDown = await down;
   assert.strictEqual(talkDown.body.action, 'talk-down');
   await call(port, 'POST', '/sunbird/result', { id: talkDown.body.id, ok: true, state: { ...STATE, mute: true, talking: true } });
+  const held = host.messages.length;
+  host.send({ event: 'propertyInspectorDidAppear', action: `${PREFIX}talk`, context: 'ctx-talk' });
+  host.send({ event: 'sendToPlugin', action: `${PREFIX}talk`, context: 'ctx-talk', payload: { type: 'save', settings: { profile: 2 } } });
+  const blocked = await host.waitFor((m) => m.event === 'sendToPropertyInspector' && m.payload.clientError && host.messages.indexOf(m) >= held);
+  assert.match(blocked.payload.clientError, /Release/);
+  assert.strictEqual(blocked.payload.config.profile, 1);
+  assert.ok(!host.messages.slice(held).some((m) => m.event === 'setGlobalSettings'));
+  host.send({ event: 'propertyInspectorDidDisappear', action: `${PREFIX}talk`, context: 'ctx-talk' });
   const up = call(port, 'GET', '/sunbird/next?wait=3000');
   await settle(50);
   host.send({ event: 'keyUp', action: `${PREFIX}talk`, context: 'ctx-talk', payload: {} });
   const talkUp = await up;
   assert.strictEqual(talkUp.body.action, 'talk-up');
   await call(port, 'POST', '/sunbird/result', { id: talkUp.body.id, ok: true, state: { ...STATE, mute: true } });
+
+  // Two physical copies of the same key share a single hold. Releasing
+  // one does nothing, and changing pages cannot restore the microphone.
+  const sendHold = (event, context) => host.send({ event, action: PREFIX + 'mutehold', context, payload: {} });
+  sendHold('willAppear', 'second-mute-key');
+  for (const lost of [false, true]) {
+    const start = call(port, 'GET', '/sunbird/next?wait=3000');
+    sendHold('keyDown', 'ctx-mutehold');
+    sendHold('keyDown', 'second-mute-key');
+    const first = (await start).body;
+    assert.strictEqual(first.action, 'mute-hold-down');
+    assert.match(first.holdId, /^[0-9a-f-]+:\d+$/);
+    await call(port, 'POST', '/sunbird/result', { id: first.id, ok: true, state: { ...STATE, mute: true, muteHeld: true } });
+    sendHold(lost ? 'willDisappear' : 'keyUp', 'ctx-mutehold');
+    assert.strictEqual((await call(port, 'GET', '/sunbird/next?wait=70')).status, 204);
+    const end = call(port, 'GET', '/sunbird/next?wait=3000');
+    sendHold('keyUp', 'second-mute-key');
+    const last = (await end).body;
+    assert.strictEqual(last.action, lost ? 'mute-hold-cancel' : 'mute-hold-up');
+    assert.strictEqual(last.holdId, first.holdId);
+    await call(port, 'POST', '/sunbird/result', { id: last.id, ok: true, state: { ...STATE, mute: lost } });
+  }
 
   // Turning "Use my own pictures" off draws the fake key itself.
   mark = host.messages.length;
@@ -177,8 +214,20 @@ test('the plugin draws, presses and recovers like Stream Deck expects', async (t
   assert.strictEqual(resaved.payload.offlineLabel, 'AWAY');
   assert.strictEqual(resaved.payload.jobTimeout, DEFAULTS.jobTimeout);
 
+  mark = host.messages.length;
+  host.send({ event: 'sendToPlugin', action: `${PREFIX}fakestream`, context: 'ctx-fakestream', payload: { type: 'save', settings: { profile: '2' } } });
+  await host.waitFor((m) => m.event === 'setGlobalSettings' && m.payload.profile === 2 && host.messages.indexOf(m) >= mark);
+  assert.strictEqual((await call(port, 'POST', '/sunbird/state', STATE)).status, 409);
+  assert.strictEqual((await call(port, 'POST', '/profiles/2/state', { ...STATE, profile: 2 })).status, 200);
+  const cameraJob = call(port, 'GET', '/profiles/2/next?wait=3000');
+  host.send({ event: 'keyDown', action: `${PREFIX}camera`, context: 'ctx-camera', payload: {} });
+  const press = await cameraJob;
+  assert.strictEqual(press.body.action, 'camera');
+  await call(port, 'POST', '/profiles/2/result', { id: press.body.id, ok: true, state: { ...STATE, camera: true, profile: 2 } });
+
   // The plugin writes its own log in its data folder.
   const logText = fs.readFileSync(path.join(appData, 'HaloCord-Deck', 'deck.log'), 'utf8');
-  assert.match(logText, /Sunbird connected/);
-  assert.match(logText, /started 1\.0\.0/);
+  assert.match(logText, /HaloCord connected/);
+  const version = JSON.parse(fs.readFileSync(path.join(PLUGIN, 'manifest.json'), 'utf8')).Version;
+  assert.ok(logText.includes('started ' + version.split('.').slice(0, 3).join('.')));
 });

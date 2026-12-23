@@ -1,16 +1,26 @@
-use std::cell::RefCell;
+use std::cell::{
+   Cell,
+   RefCell,
+};
 
 use sunbird::plugin::{
    entities::Message,
+   types::Icon,
    ui::{
       Action,
       Choice,
       MessageAction,
       add_message_action,
+      composer,
+      current_place,
       insert_composer,
       toast,
    },
 };
+
+mod logic;
+
+const DEFAULT_BOTS: bool = true;
 
 #[derive(sunbird_sdk::Settings)]
 struct Options {
@@ -18,7 +28,7 @@ struct Options {
       key = "label",
       title = "Menu row label",
       description = "The text of the row on a message's menu",
-      default = "Quick Mention"
+      default = logic::DEFAULT_LABEL
    )]
    label: String,
    #[setting(
@@ -32,21 +42,21 @@ struct Options {
       key = "bots",
       title = "Show on bot messages",
       description = "Offer the row on messages sent by bots too",
-      default = true
+      default = DEFAULT_BOTS
    )]
    bots:  bool,
 }
 
 thread_local! {
    static ROW: RefCell<Option<Action>> = const { RefCell::new(None) };
+   static INCLUDE_BOTS: Cell<bool> = const { Cell::new(DEFAULT_BOTS) };
 }
 
 fn add_row(label: String) -> Result<(), String> {
-   ROW.set(None);
    let row = MessageAction {
       row:         Choice {
-         label,
-         icon: None,
+         label: logic::menu_label(label),
+         icon: Some(Icon::Mana("At".to_owned())),
          danger: false,
       },
       priority:    0,
@@ -54,8 +64,22 @@ fn add_row(label: String) -> Result<(), String> {
       children:    Vec::new(),
    };
    let action = add_message_action(0, &row).map_err(|err| format!("message row: {}", err.name()))?;
+   // Releasing the old handle removes its row, so keep it until registration succeeds.
    ROW.set(Some(action));
    Ok(())
+}
+
+fn mention_target(message: &Message, include_bots: bool) -> Option<u64> {
+   logic::mention_target(
+      message.channel(),
+      || current_place().channel,
+      || {
+         let author = message.author()?;
+         logic::mentionable_author(author.id(), include_bots, || author.bot())
+      },
+      // Reading the composer copies its draft across the host boundary.
+      || composer().is_some(),
+   )
 }
 
 struct QuickMention;
@@ -65,32 +89,34 @@ struct QuickMention;
    settings: Options,
    grants: [],
    description: "Adds Quick Mention to messages, typing the author's mention into your message box",
-   version: "0.1.0",
+   version: "0.1.2",
    author: "DavidHiFi",
 )]
 impl Plugin for QuickMention {
    async fn init() -> Result<(), String> {
-      add_row(Options::load().label)
+      let options = Options::load();
+      INCLUDE_BOTS.set(options.bots);
+      add_row(options.label)
    }
 
    async fn setting_changed(key: OptionsKey, settings: Options) {
+      INCLUDE_BOTS.set(settings.bots);
       if matches!(key, OptionsKey::Label) {
          let _ = add_row(settings.label);
       }
    }
 
    fn action_visible(_tag: u32, message: &Message) -> bool {
-      message
-         .author()
-         .is_some_and(|author| author.id().is_some() && (Options::load().bots || !author.bot()))
+      mention_target(message, INCLUDE_BOTS.get()).is_some()
    }
 
    async fn message_action(_tag: u32, _child: Option<u32>, message: &Message) {
-      let Some(id) = message.author().and_then(|author| author.id()) else {
-         toast("No author on this message");
+      let options = Options::load();
+      let Some(id) = mention_target(message, options.bots) else {
+         toast("Quick Mention isn't available for this message");
          return;
       };
-      let text = hcs_logic::mention_insert(id, Options::load().space);
+      let text = hcs_logic::mention_insert(id, options.space);
       if let Err(err) = insert_composer(&text) {
          toast(&format!("Quick Mention: {}", err.name()));
       }

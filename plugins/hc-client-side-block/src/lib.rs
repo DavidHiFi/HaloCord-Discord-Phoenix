@@ -62,7 +62,7 @@ struct Options {
    #[setting(
       key = "hideVc",
       title = "Hide voice channels with blocked people",
-      description = "Needs a sidebar hook Sunbird does not have yet, so this does nothing on Phoenix today. Kept so the setting carries over",
+      description = "HaloCord keeps this setting for migration. Hiding sidebar entries is currently unavailable",
       default = false
    )]
    hide_vc:              bool,
@@ -91,14 +91,14 @@ struct Options {
    #[setting(
       key = "hideEmptyRoles",
       title = "Hide role headings with nobody visible",
-      description = "Needs a member list hook Sunbird does not have yet, so this does nothing on Phoenix today. Kept so the setting carries over",
+      description = "HaloCord keeps this setting for migration. Hiding member list entries is currently unavailable",
       default = true
    )]
    hide_empty_roles:     bool,
    #[setting(
       key = "blockedReplyDisplay",
       title = "When someone replies to a hidden message",
-      description = "Needs a reply bar hook Sunbird does not have yet, so this does nothing on Phoenix today. Kept so the setting carries over",
+      description = "HaloCord keeps this setting for migration. Hiding reply bars is currently unavailable",
       default = ReplyDisplay::DisplayText
    )]
    reply_display:        ReplyDisplay,
@@ -251,7 +251,7 @@ impl Plugin for ClientSideBlock {
       if options.hide_vc || options.hide_empty_roles {
          write(
             Level::Info,
-            "Client Side Block: hiding voice channels and empty role headings wait on fork hooks Sunbird does not have yet",
+            "Client Side Block: hiding voice channels and empty role headings wait on fork hooks HaloCord does not have yet",
          );
       }
       let _ = options.reply_display;

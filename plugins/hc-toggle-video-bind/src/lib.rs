@@ -86,7 +86,7 @@ fn sync_keys(options: &Options) {
          toast(match err {
             UiError::Failed => "Toggle Video Bind: that key is taken",
             UiError::Invalid | UiError::NotFoundInThisBuild => {
-               "Toggle Video Bind: Sunbird needs Ctrl or Alt held with that key"
+               "Toggle Video Bind: HaloCord needs Ctrl or Alt held with that key"
             },
             UiError::NotOnThisPlatform | UiError::Refused | UiError::WrongKind => {
                "Toggle Video Bind: keys don't work on this Discord"

@@ -24,6 +24,12 @@ jobs:
       - name: Rust stable with clippy
         run: rustup toolchain install stable --profile minimal --component clippy && rustup default stable
       - uses: Swatinem/rust-cache@v2
+      - name: Test the user panel and voice controls in WebAssembly
+        env:
+          CARGO_TARGET_WASM32_WASIP1_RUNNER: node ../../scripts/test-wasi.cjs
+        run: |
+          rustup target add wasm32-wasip1
+          cargo test --manifest-path plugins/Cargo.toml --locked --lib --target wasm32-wasip1 -p hc-panel-layout -p hc-fake-voice
       - name: cargo test
         run: cargo test --locked
       - name: cargo clippy

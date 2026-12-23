@@ -130,7 +130,7 @@ struct Options {
    #[setting(
       key = "dryRun",
       title = "Only log what it would do",
-      description = "Changes nothing: writes each change it would make to the Sunbird console",
+      description = "Changes nothing: writes each change it would make to the HaloCord console",
       default = false
    )]
    dry_run:     bool,

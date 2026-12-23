@@ -1,0 +1,18 @@
+[package]
+name              = "hc-fix-file-extensions"
+version           = "0.1.2"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = [ "cdylib" ]
+
+[dependencies]
+sunbird-sdk = { workspace = true }
+
+[package.metadata.hcs]
+section   = "Chat"
+blurb     = '''**Fix File Extensions:** Renames some uploads so Discord can preview them. Off at first.'''
+source    = "Equicord"
+developer = "thororen"

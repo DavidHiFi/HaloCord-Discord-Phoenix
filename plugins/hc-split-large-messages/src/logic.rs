@@ -12,26 +12,25 @@ pub fn length(text: &str) -> usize {
 }
 
 /// Splits `content` into pieces of at most `limit` UTF-16 units, preferring to cut after a line
-/// break (or a space) the way the original does. Never cuts inside a character.
+/// break (or a space) the way the original does. A two-unit character stays whole even if
+/// `limit` is one. A zero limit returns no chunks.
+#[must_use]
 pub fn split(content: &str, limit: usize, mode: Mode) -> Vec<String> {
    if limit == 0 {
       return Vec::new();
    }
    let mut chunks = Vec::new();
    let mut rest = content;
-   while length(rest) > limit {
-      let mut fits = 0;
+   while !rest.is_empty() {
       let mut units = 0;
-      for (index, ch) in rest.char_indices() {
-         if units + ch.len_utf16() > limit {
-            break;
-         }
+      let fits = rest.char_indices().find_map(|(index, ch)| {
          units += ch.len_utf16();
-         fits = index + ch.len_utf8();
-      }
-      if fits == 0 {
-         fits = rest.chars().next().map_or(rest.len(), char::len_utf8);
-      }
+         (units > limit).then(|| if index == 0 { ch.len_utf8() } else { index })
+      });
+      let Some(fits) = fits else {
+         chunks.push(rest.to_owned());
+         break;
+      };
       let head = &rest[..fits];
       let boundary = |mark: char| head.rfind(mark).filter(|&at| at > 0).map(|at| at + 1);
       let cut = match mode {
@@ -41,9 +40,6 @@ pub fn split(content: &str, limit: usize, mode: Mode) -> Vec<String> {
       };
       chunks.push(rest[..cut].to_owned());
       rest = &rest[cut..];
-   }
-   if !rest.is_empty() {
-      chunks.push(rest.to_owned());
    }
    chunks
 }
@@ -100,11 +96,49 @@ mod tests {
    }
 
    #[test]
+   fn keeps_original_boundary_rules() {
+      assert_eq!(split("a\nb\nc d!", 7, Mode::Newlines), ["a\nb\n", "c d!"]);
+      assert_eq!(split("a\nb\nc d!", 7, Mode::Spaces), ["a\nb\nc ", "d!"]);
+      assert_eq!(split("a\nb\nc d!", 7, Mode::Characters), ["a\nb\nc d", "!"]);
+      assert_eq!(split("\nabc\ndef", 4, Mode::Newlines), ["\nabc", "\ndef"]);
+      assert_eq!(split(" abc def", 4, Mode::Spaces), [" abc", " def"]);
+      assert_eq!(split("ab\r\ncd", 4, Mode::Newlines), ["ab\r\n", "cd"]);
+      assert_eq!(split("a\nb ", 4, Mode::Newlines), ["a\nb "]);
+   }
+
+   #[test]
+   fn keeps_emoji_whole_at_discord_limits() {
+      for limit in [2000, 4000] {
+         for mode in [Mode::Newlines, Mode::Spaces, Mode::Characters] {
+            let prefix = "a".repeat(limit - 1);
+            let tail = "😀e\u{301}👩\u{200d}💻 \r\n";
+            let text = format!("{prefix}{tail}");
+            assert_eq!(split(&text, limit, mode), [prefix.as_str(), tail]);
+
+            let prefix = "a".repeat(limit - 2);
+            let first = format!("{prefix}😀");
+            let text = format!("{first}b");
+            assert_eq!(split(&text, limit, mode), [first.as_str(), "b"]);
+         }
+      }
+   }
+
+   #[test]
+   fn handles_empty_input_and_tiny_limits() {
+      assert!(split("", 2000, Mode::Newlines).is_empty());
+      assert!(split("😀", 0, Mode::Newlines).is_empty());
+      assert_eq!(split("😀é😀", 1, Mode::Newlines), ["😀", "é", "😀"]);
+      assert_eq!(split("é😀é😀", 2, Mode::Characters), ["é", "😀", "é", "😀"]);
+   }
+
+   #[test]
    fn every_piece_fits_and_nothing_is_lost() {
-      let text = "😀 word\n".repeat(700);
-      let chunks = split(&text, 2000, Mode::Newlines);
-      assert!(chunks.iter().all(|chunk| length(chunk) <= 2000));
-      assert_eq!(chunks.concat(), text);
+      let text = "  😀\tword\r\né e\u{301}\n".repeat(15_000);
+      for mode in [Mode::Newlines, Mode::Spaces, Mode::Characters] {
+         let chunks = split(&text, 2000, mode);
+         assert!(chunks.iter().all(|chunk| !chunk.is_empty() && length(chunk) <= 2000));
+         assert_eq!(chunks.concat(), text);
+      }
    }
 
    #[test]

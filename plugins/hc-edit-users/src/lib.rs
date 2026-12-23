@@ -512,6 +512,7 @@ fn finish(keep: bool, reset: bool) {
 struct EditUsers;
 
 #[sunbird_sdk::plugin(
+   enabled: false,
    platform: "desktop",
    settings: Options,
    grants: [rewrite, discord_write],

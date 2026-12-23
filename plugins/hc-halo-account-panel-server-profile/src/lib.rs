@@ -2,11 +2,14 @@ mod logic;
 
 use std::cell::RefCell;
 
+use exports::sunbird::plugin::ui_handler::Event;
 use logic::{
    Account,
    Member,
+   ProfileAction,
 };
 use sunbird::plugin::{
+   discord::get,
    gateway::{
       Filter,
       Payload,
@@ -19,6 +22,8 @@ use sunbird::plugin::{
       sleep,
    },
    json::Value,
+   settings,
+   types::Icon,
    log::{
       Level,
       write,
@@ -28,10 +33,21 @@ use sunbird::plugin::{
       sql,
    },
    ui::{
+      Button,
+      ButtonStyle,
+      Choice,
+      Component,
+      Mounted,
+      Node,
       Panel,
+      PanelButton,
       UserPanel,
       add_user_panel,
+      choose,
       current_place,
+      mount,
+      open_url,
+      toast,
    },
 };
 
@@ -52,24 +68,40 @@ struct Options {
       default = true
    )]
    picture: bool,
+   #[setting(
+      key = "serverProfileFirst",
+      title = "Show server profile first",
+      description = "List the server profile first in the Profiles menu",
+      default = false
+   )]
+   server_first: bool,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, sunbird_sdk::Tag)]
 enum Hook {
    Watch,
    MemberUpdate,
+   ViewProfile,
+   Profiles,
 }
 
 /// How often the open server is looked at. `place_changed` tells of another chat at once; this
 /// sees the chat close, and a changed profile.
 const LOOK_MS: u32 = 2000;
 
+const PROFILE_ICON: &str = r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
+fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+<circle cx="12" cy="8" r="4"/><path d="M5 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2"/>
+</svg>"#;
+
 #[derive(Default)]
 struct State {
    panel:   Option<UserPanel>,
+   profiles_button: Option<(Node, Mounted)>,
    hooks:   Vec<Subscription>,
    /// The server the panel was last drawn for, and whether a redraw is due.
    drawn:   Option<u64>,
+   visible: Option<(u64, u64)>,
    stale:   bool,
    running: bool,
 }
@@ -147,15 +179,22 @@ async fn draw(guild: Option<u64>) {
          let account = account(user).await;
          let member = member(guild, user).await;
          logic::shown(&account, &member, guild, options.picture)
+            .map(|shown| (guild, user, shown))
       },
       _ => None,
    };
-   let panel = shown.map(|shown| Panel {
+   let visible = shown.as_ref().map(|(guild, user, _)| (*guild, *user));
+   let panel = shown.map(|(_, _, shown)| Panel {
       image:    shown.image,
       title:    shown.title,
       subtitle: String::new(),
       progress: None,
-      buttons:  Vec::new(),
+      buttons:  vec![PanelButton {
+         tag:    Hook::ViewProfile.into(),
+         label:  "View Server Profile".to_owned(),
+         icon:   None,
+         active: false,
+      }],
    });
    let what = match (&panel, guild) {
       (Some(panel), _) if panel.image.is_some() => "shown with a picture",
@@ -164,12 +203,13 @@ async fn draw(guild: Option<u64>) {
       (None, None) => "hidden outside servers",
    };
    write(Level::Info, &format!("account-panel-server-profile: panel {what}"));
-   STATE.with_borrow(|state| {
+   STATE.with_borrow_mut(|state| {
       // Another server may have opened while the cache answered; its own draw shows it.
       if state.drawn == guild
          && let Some(user_panel) = &state.panel
       {
          user_panel.update(panel.as_ref());
+         state.visible = visible;
       }
    });
 }
@@ -189,12 +229,33 @@ async fn look() {
    }
 }
 
+fn mount_profiles_button() {
+   STATE.with_borrow_mut(|state| {
+      if state.profiles_button.is_some() {
+         return;
+      }
+      let button = Component::Button(Button {
+         label: "Profiles".to_owned(),
+         icon: Some(Icon::Svg(PROFILE_ICON.to_owned())),
+         style: ButtonStyle::Icon,
+         active: false,
+         disabled: false,
+      });
+      if let Ok(node) = Node::create(Hook::Profiles.into(), &button)
+         && let Ok(mounted) = mount(sunbird_sdk::Slot::AccountActions.name(), &node)
+      {
+         state.profiles_button = Some((node, mounted));
+      }
+   });
+}
+
 async fn watch() {
    if STATE.with_borrow_mut(|state| std::mem::replace(&mut state.running, true)) {
       return;
    }
    let mut told = false;
    loop {
+      mount_profiles_button();
       // The user area does not exist yet when plugins start, so the panel is
       // added from the first look on and retried until the host holds it.
       let held = STATE.with_borrow_mut(|state| {
@@ -249,15 +310,106 @@ async fn place_with_guild() -> sunbird::plugin::types::Place {
    place
 }
 
+async fn profiles() {
+   let Some(user) = current_user() else {
+      return;
+   };
+   let guild = place_with_guild().await.guild;
+   let server_first = Options::load().server_first;
+   let actions = logic::profile_actions(guild.is_some(), server_first);
+   let options = actions
+      .iter()
+      .map(|action| Choice {
+         label: action.label(server_first).to_owned(),
+         icon: None,
+         danger: false,
+      })
+      .collect();
+   let Some(index) = choose(Some("Profiles".to_owned()), None, options).await else {
+      return;
+   };
+   if current_user() != Some(user) {
+      return;
+   }
+   match actions.get(index as usize) {
+      Some(ProfileAction::Account) => {
+         if open_url(&logic::account_profile_link(user)).is_err() {
+            toast("Couldn't open your account profile");
+         }
+      },
+      Some(ProfileAction::Server) => {
+         if let Some(guild) = guild {
+            view_profile(guild, user).await;
+         }
+      },
+      Some(ProfileAction::Switch) => {
+         if !settings::set("serverProfileFirst", &settings::Value::Switch(!server_first)) {
+            toast("Couldn't change the profile order");
+         }
+      },
+      None => {},
+   }
+}
+
+async fn matches_place(guild: u64, user: u64) -> bool {
+   let place = place_with_guild().await;
+   place.guild == Some(guild)
+      && place.channel == current_place().channel
+      && current_user() == Some(user)
+}
+
+async fn view_profile(guild: u64, user: u64) {
+   if !matches_place(guild, user).await {
+      return;
+   }
+   let response = get(logic::profile_route(guild, user)).await;
+   if !matches_place(guild, user).await {
+      return;
+   }
+   let Some(profile) = response
+      .ok()
+      .filter(|response| response.status == 200)
+      .and_then(|response| Value::parse(&response.body))
+   else {
+      toast("Couldn't load your server profile");
+      return;
+   };
+   let Some(member) = profile.get("guild_member") else {
+      toast("Couldn't load your server profile");
+      return;
+   };
+   let details = profile.get("guild_member_profile");
+   let nick = string(&member, "nick");
+   let field = |key| {
+      details
+         .as_ref()
+         .and_then(|details| string(details, key))
+         .or_else(|| string(&member, key))
+   };
+   let pronouns = field("pronouns");
+   let bio = field("bio");
+   let body = logic::profile_text(nick.as_deref(), pronouns.as_deref(), bio.as_deref());
+   choose(
+      Some("Your Server Profile".to_owned()),
+      Some(body),
+      vec![Choice {
+         label:  "Close".to_owned(),
+         icon:   None,
+         danger: false,
+      }],
+   )
+   .await;
+}
+
 struct AccountPanelServerProfile;
 
 #[sunbird_sdk::plugin(
    platform: "desktop",
    settings: Options,
    tags: Hook,
-   grants: [gateway],
+   grants: [discord_read, gateway],
    description: "In a server where you set a nickname or server picture, shows them above your account row",
-   version: "0.1.1",
+   version: "0.1.3",
    author: "Halo",
 )]
 impl Plugin for AccountPanelServerProfile {
@@ -287,6 +439,19 @@ impl Plugin for AccountPanelServerProfile {
 
    async fn place_changed(_place: sunbird::plugin::types::Place) {
       look().await;
+   }
+
+   async fn ui_event(tag: Hook, event: Event, _place: sunbird::plugin::types::Place) {
+      match (tag, event) {
+         (Hook::Profiles, Event::Press) => profiles().await,
+         (Hook::ViewProfile, Event::Press) => {
+            let visible = STATE.with_borrow(|state| state.visible);
+            if let Some((guild, user)) = visible.filter(|_| Options::load().show) {
+               view_profile(guild, user).await;
+            }
+         },
+         _ => {},
+      }
    }
 
    async fn gateway_event(_tag: Hook, payload: &Payload) {

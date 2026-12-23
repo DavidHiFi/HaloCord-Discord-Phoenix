@@ -6,7 +6,6 @@ use logic::{
    Activity,
    Button,
    Cache,
-   Link,
    Target,
    Wanted,
 };
@@ -162,12 +161,12 @@ fn activity(value: &Value) -> Activity {
       .enumerate()
       .filter_map(|(index, button)| {
          let made = match button.kind() {
-            Kind::Text => Button { label: button.text()?, url: None },
-            Kind::Object => Button { label: text(&button, "label")?, url: text(&button, "url") },
+            Kind::Text => Button { index, label: button.text().filter(|label| !label.is_empty())?, url: None },
+            Kind::Object => Button { index, label: text(&button, "label")?, url: text(&button, "url") },
             _ => return None,
          };
          // The index is the button's place in the presence's own list, before any is skipped.
-         Some(logic::with_metadata_url(made, &urls, index))
+         Some(logic::with_metadata_url(made, &urls))
       })
       .collect();
    let spotify = text(value, "id").is_some_and(|id| id.starts_with("spotify:"))
@@ -186,21 +185,23 @@ fn activity(value: &Value) -> Activity {
 }
 
 /// Remembers the links in one presence: `{ user: { id }, activities }` or `{ user_id, activities }`.
-fn remember(state: &mut State, presence: &Value, user: Option<u64>, wanted: Wanted) {
+fn remember(state: &mut State, presence: &Value, user: Option<u64>) {
    let user = user.or_else(|| {
       presence.get("user").and_then(|user| user.get("id")).or_else(|| presence.get("user_id")).as_ref().and_then(snowflake)
    });
    let Some(user) = user else {
       return;
    };
-   let activities: Vec<Activity> =
-      presence.get("activities").map(|list| list.items()).unwrap_or_default().iter().map(activity).collect();
-   state.cache.put(user, logic::links(user, &activities, wanted));
+   let Some(list) = presence.get("activities").filter(|list| list.kind() == Kind::Array) else {
+      return;
+   };
+   let activities: Vec<Activity> = list.items().iter().map(activity).collect();
+   state.cache.put(user, logic::links(user, &activities));
 }
 
-fn each(state: &mut State, list: Option<Value>, wanted: Wanted) {
+fn each(state: &mut State, list: Option<Value>) {
    for presence in list.filter(|list| list.kind() == Kind::Array).map(|list| list.items()).unwrap_or_default() {
-      remember(state, &presence, None, wanted);
+      remember(state, &presence, None);
    }
 }
 
@@ -248,7 +249,7 @@ struct CopyStatusUrls;
    settings: Options,
    grants: [gateway, discord_read],
    description: "Adds Copy Status Link to a person's right-click menu, for the links behind their activity buttons, stream or Spotify song",
-   version: "0.1.0",
+   version: "0.1.1",
    author: "HaloCord (from Equicord's CopyStatusUrls)",
    tags: Hook,
 )]
@@ -259,6 +260,7 @@ impl Plugin for CopyStatusUrls {
       for (hook, event) in [
          (Hook::Presence, "PRESENCE_UPDATE"),
          (Hook::Guild, "GUILD_CREATE"),
+         (Hook::Guild, "GUILD_MEMBERS_CHUNK"),
          (Hook::List, "GUILD_MEMBER_LIST_UPDATE"),
          (Hook::Ready, "READY"),
          (Hook::Ready, "READY_SUPPLEMENTAL"),
@@ -280,11 +282,10 @@ impl Plugin for CopyStatusUrls {
    }
 
    async fn gateway_event(tag: Hook, payload: &Payload) {
-      let wanted = Options::load().wanted();
       let json = payload.json();
       STATE.with_borrow_mut(|state| match tag {
-         Hook::Presence => remember(state, &json, None, wanted),
-         Hook::Guild => each(state, json.get("presences"), wanted),
+         Hook::Presence => remember(state, &json, None),
+         Hook::Guild => each(state, json.get("presences")),
          Hook::List => {
             for op in json.get("ops").map(|ops| ops.items()).unwrap_or_default() {
                let rows = op.get("items").map(|items| items.items()).unwrap_or_default();
@@ -294,7 +295,7 @@ impl Plugin for CopyStatusUrls {
                   };
                   let user = member.get("user").and_then(|user| user.get("id")).as_ref().and_then(snowflake);
                   if let Some(presence) = member.get("presence") {
-                     remember(state, &presence, user, wanted);
+                     remember(state, &presence, user);
                   }
                }
             }
@@ -303,11 +304,11 @@ impl Plugin for CopyStatusUrls {
             if payload.event() == "READY" {
                state.cache.clear();
             }
-            each(state, json.get("presences"), wanted);
+            each(state, json.get("presences"));
             if let Some(merged) = json.get("merged_presences") {
-               each(state, merged.get("friends"), wanted);
+               each(state, merged.get("friends"));
                for guild in merged.get("guilds").map(|guilds| guilds.items()).unwrap_or_default() {
-                  each(state, Some(guild), wanted);
+                  each(state, Some(guild));
                }
             }
          },
@@ -316,7 +317,8 @@ impl Plugin for CopyStatusUrls {
    }
 
    fn menu_action_visible(_tag: Hook, target: MenuTarget, id: u64) -> bool {
-      target == MenuTarget::User && STATE.with_borrow(|state| !state.cache.get(id).is_empty())
+      let wanted = Options::load().wanted();
+      target == MenuTarget::User && STATE.with_borrow(|state| state.cache.get(id).iter().any(|link| link.enabled(wanted)))
    }
 
    fn menu_children(_tag: Hook, _target: MenuTarget, _id: u64) -> Vec<Choice> {
@@ -325,7 +327,10 @@ impl Plugin for CopyStatusUrls {
 
    async fn menu_action(_tag: Hook, _child: Option<u32>, _target: MenuTarget, id: u64) {
       let options = Options::load();
-      let links: Vec<Link> = STATE.with_borrow(|state| state.cache.get(id).to_vec());
+      let wanted = options.wanted();
+      let links: Vec<_> = STATE.with_borrow(|state| {
+         state.cache.get(id).iter().filter(|link| link.enabled(wanted)).cloned().collect()
+      });
       let picked = if links.len() == 1 && !options.ask_always {
          links.into_iter().next()
       } else if links.is_empty() {

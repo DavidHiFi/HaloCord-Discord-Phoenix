@@ -2,11 +2,11 @@
 
 Hides chosen games, streams, music and other activities from your status. You still see them; other people do not. Ported from Vencord's IgnoreActivities.
 
-This plugin is JavaScript, not Rust. Sunbird's script plugins can change what the client sends to Discord's gateway (your presence), which the Rust plugin interface cannot do yet.
+This plugin is JavaScript, not Rust. HaloCord's script plugins can change what the client sends to Discord's gateway (your presence), which the Rust plugin interface cannot do yet.
 
 ## Install
 
-Copy `hc-ignore-activities.js` into Sunbird's plugin folder (`%LOCALAPPDATA%\DiscordPhoenix\sunbird\plugins`) and start Discord.
+Copy `hc-ignore-activities.js` into HaloCord's plugin folder (`%LOCALAPPDATA%\DiscordPhoenix\sunbird\plugins`) and start Discord.
 
 ## Settings
 
@@ -19,7 +19,7 @@ Copy `hc-ignore-activities.js` into Sunbird's plugin folder (`%LOCALAPPDATA%\Dis
 | Hide all music | off | Listening activities, usually Spotify. |
 | Hide all watching | off | Watching activities. |
 | Hide all competing | off | Competing activities. |
-| Log what is hidden | off | Writes each hidden name to the Sunbird console. |
+| Log what is hidden | off | Writes each hidden name to the HaloCord console. |
 
 Your custom status is never touched. A change shows the next time Discord sends your presence.
 

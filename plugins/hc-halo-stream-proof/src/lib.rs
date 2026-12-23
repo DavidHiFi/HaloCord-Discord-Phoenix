@@ -1,5 +1,5 @@
 //! StreamProof: keeps Halo's stream preview, the still people see before they watch, from being
-//! uploaded, and puts HaloCord's shield in the title bar.
+//! uploaded, and puts HaloCord's privacy toggle in the title bar or account panel.
 //!
 //! - Phoenix sends the preview with `POST /streams/{key}/preview`; while "Hide your stream's
 //!   preview" is on, that request is dropped before it leaves.
@@ -24,7 +24,7 @@ use exports::sunbird::plugin::{
    discord_write_handler::RequestVerdict,
    ui_handler::Event as UiEvent,
 };
-use logic::Press;
+use logic::{Placement, Press};
 use sunbird::plugin::{
    discord::{
       Endpoint,
@@ -76,11 +76,18 @@ struct Options {
       key = "headerShield",
       title = "Shield in the title bar",
       description = "A shield button in the title bar that turns Discord's Streamer Mode on, and \
-                     back off on a second press. Needs a Sunbird with the Streamer Mode switch for \
+                     back off on a second press. Needs a HaloCord with the Streamer Mode switch for \
                      plugins",
       default = true
    )]
    header_shield: bool,
+   #[setting(
+      key = "showAccountShortcut",
+      title = "StreamProof in the account panel",
+      description = "Move the StreamProof toggle beside the account controls. Turn this off to use your title bar setting again",
+      default = false
+   )]
+   show_account_shortcut: bool,
    #[setting(
       key = "blackoutStream",
       title = "Black out your stream",
@@ -92,11 +99,13 @@ struct Options {
    blackout_stream: bool,
 }
 
-const SHIELD: u32 = 1;
+const EYE: &str = r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>"#;
+const EYE_OFF: &str = r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18M10.6 5.1a10 10 0 0 1 1.4-.1c6.5 0 10 7 10 7a19 19 0 0 1-3.3 4.3M6.1 6.1C3.5 8.4 2 12 2 12s3.5 7 10 7c2 0 3.7-.7 5.2-1.7"/></svg>"#;
 
 struct Shown {
-   node:     Node,
+   placement: Placement,
    _mounted: Mounted,
+   node:     Node,
 }
 
 thread_local! {
@@ -137,11 +146,16 @@ fn sync_blackout(setting: bool) {
    }
 }
 
-fn look(on: bool) -> Component {
+fn look(placement: Placement, on: bool) -> Component {
+   let (label, icon, style) = match placement {
+      Placement::Header => (logic::shield_label(on), Icon::Mana("Shield".to_owned()), ButtonStyle::Icon),
+      Placement::Account if on => ("Disable StreamProof", Icon::Svg(EYE_OFF.to_owned()), ButtonStyle::Danger),
+      Placement::Account => ("Enable StreamProof", Icon::Svg(EYE.to_owned()), ButtonStyle::Icon),
+   };
    Component::Button(Button {
-      label:    logic::shield_label(on).to_owned(),
-      icon:     Some(Icon::Mana("Shield".to_owned())),
-      style:    ButtonStyle::Icon,
+      label:    label.to_owned(),
+      icon:     Some(icon),
+      style,
       active:   on,
       disabled: false,
    })
@@ -151,29 +165,34 @@ fn redraw() {
    let on = holding();
    SHOWN.with_borrow(|shown| {
       if let Some(shown) = shown {
-         let _ = shown.node.update(&look(on));
+         let _ = shown.node.update(&look(shown.placement, on));
       }
    });
 }
 
-fn show(on: bool) {
+fn show(placement: Option<Placement>) {
+   if SHOWN.with_borrow(|shown| shown.as_ref().is_some_and(|shown| Some(shown.placement) == placement)) {
+      return;
+   }
    SHOWN.set(None);
-   if !on {
+   let Some(placement) = placement else {
       // The shield going away lets Streamer Mode go too, as a press would.
       if HELD.take().is_some() {
          write(Level::Info, "stream-proof: shield removed, Streamer Mode let go");
       }
       BLACKOUT.set(None);
       return;
-   }
-   let placed = Node::create(SHIELD, &look(holding()))
-      .and_then(|node| Ok((mount("title-bar", &node).or_else(|_| mount(Slot::HeaderActions.name(), &node))?, node)));
+   };
+   let placed = Node::create(placement as u32, &look(placement, holding())).and_then(|node| {
+      let mounted = match placement {
+         Placement::Header => mount("title-bar", &node).or_else(|_| mount(Slot::HeaderActions.name(), &node)),
+         Placement::Account => mount(Slot::AccountActions.name(), &node),
+      }?;
+      Ok(Shown { placement, _mounted: mounted, node })
+   });
    match placed {
-      Ok((mounted, node)) => {
-         write(Level::Info, "stream-proof: shield in the title bar");
-         SHOWN.set(Some(Shown { node, _mounted: mounted }));
-      },
-      Err(err) => write(Level::Warn, &format!("stream-proof: no title bar shield: {}", err.name())),
+      Ok(shown) => SHOWN.set(Some(shown)),
+      Err(err) => write(Level::Warn, &format!("stream-proof: no {placement:?} shortcut: {}", err.name())),
    }
 }
 
@@ -207,8 +226,8 @@ struct StreamProof;
    platform: "desktop",
    settings: Options,
    grants: [discord_write],
-   description: "StreamProof: hides your Go Live preview from others, and a shield in the title bar turns Streamer Mode on and blacks Discord out of captures",
-   version: "0.3.0",
+   description: "StreamProof: hide your Go Live preview from others and toggle Streamer Mode and capture protection from the title bar or account panel",
+   version: "0.3.1",
    author: "Halo",
 )]
 impl Plugin for StreamProof {
@@ -221,24 +240,24 @@ impl Plugin for StreamProof {
          }),
       });
       HOOK.set(Some(hook));
-      show(Options::load().header_shield);
+      let options = Options::load();
+      show(logic::placement(options.show_account_shortcut, options.header_shield));
       Ok(())
    }
 
    async fn setting_changed(key: OptionsKey, settings: Options) {
       match key {
-         OptionsKey::HeaderShield => show(settings.header_shield),
+         OptionsKey::HeaderShield | OptionsKey::ShowAccountShortcut => {
+            show(logic::placement(settings.show_account_shortcut, settings.header_shield));
+         },
          OptionsKey::BlackoutStream => sync_blackout(settings.blackout_stream),
          _ => {},
       }
    }
 
    async fn ui_event(tag: u32, event: UiEvent, _place: Place) {
-      // A press queued before the shield was switched off finds it gone and does nothing.
-      if tag == SHIELD
-         && matches!(event, UiEvent::Press)
-         && Options::load().header_shield
-         && SHOWN.with_borrow(Option::is_some)
+      if matches!(event, UiEvent::Press)
+         && SHOWN.with_borrow(|shown| shown.as_ref().is_some_and(|shown| shown.placement as u32 == tag))
       {
          press();
       }

@@ -1,0 +1,1 @@
+- Ping Notifications reads channel names and mute settings together, respects expired mutes and clears saved lookups on account changes. If mute settings are unavailable, **Skip muted and blocked** keeps previews private. The two notification plugins now wait half a second before retrying a missing channel lookup.

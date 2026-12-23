@@ -43,9 +43,9 @@ fn hold(count: u8) {
       Ok(held) => HELD.set(Some(held)),
       Err(err) => {
          let why = match err {
-            UiError::NotFoundInThisBuild => "needs the newer Sunbird build".to_owned(),
+            UiError::NotFoundInThisBuild => "needs the newer HaloCord build".to_owned(),
             UiError::NotOnThisPlatform => "only works on desktop".to_owned(),
-            _ => format!("Sunbird refused it ({})", err.name()),
+            _ => format!("HaloCord refused it ({})", err.name()),
          };
          write(Level::Warn, &format!("more-react: quick reactions stay at 3: {why}"));
       },

@@ -27,6 +27,53 @@ fn filled(text: Option<&str>) -> Option<&str> {
    text.map(str::trim).filter(|text| !text.is_empty())
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ProfileAction {
+   Account,
+   Server,
+   Switch,
+}
+
+impl ProfileAction {
+   pub fn label(self, server_first: bool) -> &'static str {
+      match self {
+         Self::Account => "View Account Profile",
+         Self::Server => "View Server Profile",
+         Self::Switch if server_first => "Show Account Profile First",
+         Self::Switch => "Show Server Profile First",
+      }
+   }
+}
+
+pub fn profile_actions(in_server: bool, server_first: bool) -> Vec<ProfileAction> {
+   use ProfileAction::{Account, Server, Switch};
+   match (in_server, server_first) {
+      (false, _) => vec![Account],
+      (true, false) => vec![Account, Server, Switch],
+      (true, true) => vec![Server, Account, Switch],
+   }
+}
+
+pub fn account_profile_link(user: u64) -> String {
+   format!("discord://-/users/{user}")
+}
+
+pub fn profile_route(guild: u64, user: u64) -> String {
+   format!("/users/{user}/profile?guild_id={guild}")
+}
+
+pub fn profile_text(nick: Option<&str>, pronouns: Option<&str>, bio: Option<&str>) -> String {
+   let fields = [("Nickname", nick), ("Pronouns", pronouns), ("About me", bio)]
+      .into_iter()
+      .filter_map(|(label, value)| filled(value).map(|value| format!("{label}\n{value}")))
+      .collect::<Vec<_>>();
+   if fields.is_empty() {
+      "You haven't added any profile text for this server.".to_owned()
+   } else {
+      fields.join("\n\n")
+   }
+}
+
 /// The panel for `account` in the server `guild`, or none where the account has no server profile
 /// there (neither a nickname nor a server picture), as HaloCord showed it only where one existed.
 #[must_use]
@@ -113,6 +160,36 @@ pub fn guild_in_key(key: &str) -> Option<u64> {
 #[cfg(test)]
 mod tests {
    use super::*;
+
+   #[test]
+   fn profile_actions_follow_the_open_place_and_saved_order() {
+      use ProfileAction::{Account, Server, Switch};
+      assert_eq!(profile_actions(false, false), vec![Account]);
+      assert_eq!(profile_actions(false, true), vec![Account]);
+      assert_eq!(profile_actions(true, false), vec![Account, Server, Switch]);
+      assert_eq!(profile_actions(true, true), vec![Server, Account, Switch]);
+      assert_eq!(Switch.label(false), "Show Server Profile First");
+      assert_eq!(Switch.label(true), "Show Account Profile First");
+      assert_eq!(account_profile_link(123), "discord://-/users/123");
+   }
+
+   #[test]
+   fn profile_request_names_the_account_and_server() {
+      assert_eq!(profile_route(42, 123), "/users/123/profile?guild_id=42");
+   }
+
+   #[test]
+   fn profile_text_omits_blank_fields_and_keeps_bio_line_breaks() {
+      assert_eq!(
+         profile_text(Some("  Halo  "), Some(" "), Some("First line\nSecond line")),
+         "Nickname\nHalo\n\nAbout me\nFirst line\nSecond line"
+      );
+      assert_eq!(profile_text(None, Some("they/them"), None), "Pronouns\nthey/them");
+      assert_eq!(
+         profile_text(None, None, Some(" ")),
+         "You haven't added any profile text for this server."
+      );
+   }
 
    #[test]
    fn the_server_comes_from_the_channel_key() {

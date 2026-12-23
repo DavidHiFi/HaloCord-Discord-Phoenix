@@ -1,0 +1,5 @@
+- Check quest requirements, progress, local deadlines and rewards four at a time. Ignore individual quests on this account. Open Discord Quests to accept a quest or claim a reward.
+- Reorder pinned conversations and manage group DMs with the pinned command.
+- Choose from 58 code block languages and customise the formatting controls. Invalid dates no longer insert the current time.
+- Copy the destination of a labelled link, choose a sticker from a forwarded message and mention someone in the right conversation.
+- Keep each account’s character limit separate and skip repeated picker updates.
