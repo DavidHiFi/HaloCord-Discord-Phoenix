@@ -58,9 +58,13 @@ jobs:
         run: |
           set -euo pipefail
           export LC_ALL=C
-          # `exclude` in plugins/Cargo.toml names the plugins kept out of the catalog.
+          # A Rust plugin in `exclude` of plugins/Cargo.toml is kept in the tree and not
+          # offered. Script plugins sit there too and still ship.
           python3 -c 'import tomllib; print("\n".join(tomllib.load(open("plugins/Cargo.toml", "rb"))["workspace"].get("exclude", [])))' > "$RUNNER_TEMP/excluded"
-          find plugins -mindepth 1 -maxdepth 1 -type d -name 'hc-*' -printf '%f\n' | { grep -vxFf "$RUNNER_TEMP/excluded" || true; } | sort > "$RUNNER_TEMP/sources"
+          find plugins -mindepth 1 -maxdepth 1 -type d -name 'hc-*' -printf '%f\n' | sort | while read -r plugin; do
+            if grep -qxF "$plugin" "$RUNNER_TEMP/excluded" && [ ! -f "plugins/$plugin/$plugin.js" ]; then continue; fi
+            echo "$plugin"
+          done > "$RUNNER_TEMP/sources"
           jq -er '.[] | .name' dist/index.json | sort > "$RUNNER_TEMP/packages"
           diff -u "$RUNNER_TEMP/sources" "$RUNNER_TEMP/packages"
           cd dist
