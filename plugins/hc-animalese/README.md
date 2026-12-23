@@ -7,7 +7,7 @@ loads at start.
 
 Notes on the port:
 
-- Sunbird's `play-sound` takes a WAV file, so the letter sounds are decoded
+- HaloCord's `play-sound` takes a WAV file, so the letter sounds are decoded
   and mixed into one WAV per message, with the original's per-letter slot,
   random pitch wobble and rising pitch on questions.
 - The original's Lowest quality option sends the value `low`, so it loads

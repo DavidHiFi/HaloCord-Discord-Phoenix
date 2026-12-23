@@ -23,9 +23,9 @@ disk (never by fixed address) and maps them to their live address; if any step f
 "not found" and stays off. When Discord's voice runs out of process (`LIBDISCORD_MEDIA_MODE=oop`)
 no hook in Phoenix's process reaches it, so the plugin says so and stays off.
 
-## With a Sunbird build that has Stereo voice
+## With a HaloCord build that has Stereo voice
 
-Sunbird builds with Stereo voice (DavidHiFi/sunbird's `stereo`, on Linux too) hold the encoder's
+HaloCord builds with Stereo voice (DavidHiFi/sunbird's `stereo`, on Linux too) hold the encoder's
 channels and bit rate themselves while their **Stereo voice** switch is on: the engine's bit rate
 setting then has no effect. With **Two channels** on, the microphone's encoder has two channels but
 keeps Discord's voice application (2048), so the engine still finds it: HaloAudio's microphone
@@ -41,15 +41,15 @@ cargo hcs build hc-halo-engine && cargo hcs install hc-halo-engine
 cargo +stable test --release --manifest-path plugins/hc-halo-engine/native/Cargo.toml --target-dir target/native
 ```
 
-`native.sha256` pins the library the plugin will load. Sunbird looks for `native/<sha256>.so` in its
+`native.sha256` pins the library the plugin will load. HaloCord looks for `native/<sha256>.so` in its
 home first and never downloads it (the URL in `src/lib.rs` is a placeholder), so build it yourself:
 the script rebuilds the library, writes its hash and saves the copy, then rebuild the plugin.
 
-## Sunbird builds and what is proven
+## HaloCord builds and what is proven
 
 - The locator holds libopus's public assertion text and a few instruction signatures of 5 to 7
-  bytes, as Sunbird's own `crates/sigs` locators do; nothing larger from Phoenix is in the repo.
-- Needs Sunbird's `native` grant (Sunbird asks "Allow Native Code" once). No loader patch needed;
+  bytes, as HaloCord's own `crates/sigs` locators do; nothing larger from Phoenix is in the repo.
+- Needs HaloCord's `native` grant (HaloCord asks "Allow Native Code" once). No loader patch needed;
   the input profile is set with `voice_input_profile` / `set_voice_input_profile`, which answered
   safely on Linux.
 - The locator finds the encoder in Phoenix 2.0.100825's library (`native/tests/locate_real.rs`

@@ -54,7 +54,7 @@ struct Options {
    #[setting(
       key = "replaceMessageContents",
       title = "Replace timestamps in message contents",
-      description = "A time in backticks, like `13:37` or `1:37pm`, is sent as a Discord timestamp for the next time the clock shows it",
+      description = "Put a time in backticks, like `3:51`, `17:59` or `12:00 AM`, to send a timestamp for the next time the clock shows it. Use the calendar button to choose a date and format.",
       default = true
    )]
    replace: bool,
@@ -72,9 +72,10 @@ struct Picker {
    _dialog: Mounted,
    select:  Node,
    preview: Node,
-   /// The moment picked, in seconds, or none while the typed date can't be read.
-   at:      Option<i64>,
+   insert:  Node,
+   time:    logic::PickerTime,
    format:  String,
+   display: logic::PickerDisplay,
 }
 
 thread_local! {
@@ -84,34 +85,21 @@ thread_local! {
 }
 
 fn offset(at: i64) -> i64 {
-   u64::try_from(at).ok().and_then(|at| local_offset(at * 1_000)).map_or(0, i64::from)
+   // The host takes unsigned milliseconds. A zone lookup near the epoch may
+   // probe the preceding day, so use the earliest available offset there.
+   u64::try_from(at.max(0))
+      .ok()
+      .and_then(|at| at.checked_mul(1_000))
+      .and_then(local_offset)
+      .map_or(0, i64::from)
 }
 
-/// The moment a local wall clock time stands for, read through the offset at that time so a
-/// daylight saving change in between is counted.
-fn utc(local: i64) -> i64 {
-   local - offset(local - offset(local))
-}
-
-fn now_seconds() -> i64 {
-   i64::try_from(now() / 1_000).unwrap_or(0)
-}
-
-/// The next moment it is `minutes` past local midnight, today or tomorrow.
-fn next(minutes: u64) -> Option<u64> {
-   let now = now_seconds();
-   let local = now + offset(now);
-   let today = local - local.rem_euclid(86_400) + i64::try_from(minutes).ok()? * 60;
-   let at = utc(today);
-   u64::try_from(if at > now { at } else { utc(today + 86_400) }).ok()
-}
-
-fn formats(at: i64, picked: &str) -> Select {
-   let (local, away) = (at + offset(at), at - now_seconds());
+fn format_select(labels: &[String; logic::FORMATS.len()], picked: &str) -> Select {
    Select {
       entries:  logic::FORMATS
          .iter()
-         .map(|format| SelectEntry { value: (*format).to_owned(), label: logic::shown(local, away, format) })
+         .zip(labels)
+         .map(|(format, label)| SelectEntry { value: (*format).to_owned(), label: label.clone() })
          .collect(),
       selected: Some(picked.to_owned()),
    }
@@ -121,63 +109,87 @@ fn text(value: &str, style: TextStyle) -> Component {
    Component::Text(Text { value: value.to_owned(), style, color: None })
 }
 
-fn preview(at: Option<i64>, format: &str) -> Component {
-   let value = at.map_or_else(
-      || "Type a date like 2026-12-18 13:37".to_owned(),
-      |at| format!("{}   {}", logic::shown(at + offset(at), at - now_seconds(), format), logic::tag(at, format)),
-   );
-   text(&value, TextStyle::Body)
+fn insert_button(disabled: bool) -> Component {
+   Component::Button(Button {
+      label: "Insert".to_owned(),
+      icon: None,
+      style: ButtonStyle::Primary,
+      active: false,
+      disabled,
+   })
+}
+
+impl Picker {
+   fn refresh(&mut self) {
+      let now = now();
+      let display = logic::picker_display(self.time.resolve(now), &self.format, now, offset);
+      // The host already shows the user's selection. Refresh only its example labels.
+      if display.labels != self.display.labels
+         && self.select.update_select(&format_select(&display.labels, &self.format)).is_ok()
+      {
+         self.display.labels = display.labels;
+      }
+      if display.preview != self.display.preview && self.preview.update(&text(&display.preview, TextStyle::Body)).is_ok() {
+         self.display.preview = display.preview;
+      }
+      if display.insert_disabled != self.display.insert_disabled
+         && self.insert.update(&insert_button(display.insert_disabled)).is_ok()
+      {
+         self.display.insert_disabled = display.insert_disabled;
+      }
+   }
 }
 
 fn open() -> Result<(), UiError> {
-   let at = now_seconds();
+   if PICKER.with_borrow(Option::is_some) {
+      return Ok(());
+   }
+   let time = logic::PickerTime::Current;
+   let now = now();
+   let display = logic::picker_display(time.resolve(now), "", now, offset);
    let stack = || Stack { gap: Space::Sm, align: Align::Stretch, wrap: false };
    let root = Node::create(ROOT, &Component::Column(stack()))?;
    let date = Node::create(DATE, &Component::Input(Input {
-      initial:     logic::picked(at + offset(at)),
-      placeholder: "2026-12-18 13:37".to_owned(),
+      initial:     String::new(),
+      placeholder: "YYYY-MM-DD HH:MM".to_owned(),
       style:       InputStyle::Plain,
       multiline:   false,
    }))?;
-   let select = Node::create_select(FORMAT, &formats(at, ""))?;
-   let shown = Node::create(ROOT, &preview(Some(at), ""))?;
+   let select = Node::create_select(FORMAT, &format_select(&display.labels, ""))?;
+   let shown = Node::create(ROOT, &text(&display.preview, TextStyle::Body))?;
    root.insert(&Node::create(ROOT, &text("Date and time", TextStyle::Label))?, None);
    root.insert(&date, None);
+   root.insert(&Node::create(ROOT, &text("Leave blank to use the current time.", TextStyle::Muted))?, None);
    root.insert(&Node::create(ROOT, &text("Timestamp Format", TextStyle::Label))?, None);
    root.insert(&select, None);
    root.insert(&Node::create(ROOT, &text("Preview", TextStyle::Label))?, None);
    root.insert(&shown, None);
    let footer = Node::create(ROOT, &Component::Row(Stack { gap: Space::Sm, align: Align::End, wrap: false }))?;
-   footer.insert(
-      &Node::create(INSERT, &Component::Button(Button {
-         label:    "Insert".to_owned(),
-         icon:     None,
-         style:    ButtonStyle::Primary,
-         active:   false,
-         disabled: false,
-      }))?,
-      None,
-   );
+   let insert = Node::create(INSERT, &insert_button(display.insert_disabled))?;
+   footer.insert(&insert, None);
    let dialog = open_dialog(
       &Dialog { title: "Timestamp Picker".to_owned(), subtitle: None, size: DialogSize::Small },
       &root,
       Some(&footer),
    )?;
-   PICKER.set(Some(Picker { _dialog: dialog, select, preview: shown, at: Some(at), format: String::new() }));
+   PICKER.set(Some(Picker {
+      _dialog: dialog, select, preview: shown, insert, time, format: String::new(), display,
+   }));
    Ok(())
 }
 
 fn insert() {
-   let Some((at, format)) = PICKER.with_borrow(|picker| picker.as_ref().map(|picker| (picker.at, picker.format.clone()))) else {
+   let Some(mut stamp) = PICKER.with_borrow(|picker| {
+      let picker = picker.as_ref()?;
+      Some(logic::tag(picker.time.resolve(now())?, &picker.format))
+   }) else {
       return;
    };
-   let Some(at) = at else {
-      toast("Type a date like 2026-12-18 13:37 first");
-      return;
-   };
-   PICKER.set(None);
-   if let Err(err) = insert_composer(&format!("{} ", logic::tag(at, &format))) {
+   stamp.push(' ');
+   if let Err(err) = insert_composer(&stamp) {
       toast(&format!("Could not type the timestamp: {}", err.name()));
+   } else {
+      PICKER.set(None);
    }
 }
 
@@ -188,7 +200,7 @@ struct SendTimestamps;
    settings: Options,
    grants: [messages],
    description: "Sends a time in backticks, like `13:37` or `1:37pm`, as a Discord timestamp, and adds a button with a date picker to the message box",
-   version: "0.1.0",
+   version: "0.1.3",
    author: "DavidHiFi",
 )]
 impl Plugin for SendTimestamps {
@@ -213,7 +225,9 @@ impl Plugin for SendTimestamps {
    }
 
    fn send(_tag: u32, text: String, _place: Place) -> Verdict {
-      logic::stamp(&text, next).map_or(Verdict::Keep, Verdict::Replace)
+      let mut sent_at = None;
+      logic::stamp(&text, |minutes| logic::next(minutes, *sent_at.get_or_insert_with(now), offset))
+         .map_or(Verdict::Keep, Verdict::Replace)
    }
 
    async fn ui_event(tag: u32, event: UiEvent, _place: Place) {
@@ -227,20 +241,16 @@ impl Plugin for SendTimestamps {
          (ROOT, UiEvent::Dismissed) => PICKER.set(None),
          (DATE, UiEvent::Input(text)) => PICKER.with_borrow_mut(|picker| {
             if let Some(picker) = picker {
-               picker.at = logic::typed(&text).map(utc);
-               if let Some(at) = picker.at {
-                  let _ = picker.select.update_select(&formats(at, &picker.format));
-               }
-               let _ = picker.preview.update(&preview(picker.at, &picker.format));
+               picker.time = logic::PickerTime::parse(&text, offset);
+               picker.refresh();
             }
          }),
          (FORMAT, UiEvent::Input(format)) => PICKER.with_borrow_mut(|picker| {
-            if let Some(picker) = picker {
+            if let Some(picker) = picker
+               && logic::FORMATS.contains(&format.as_str())
+            {
                picker.format = format;
-               let _ = picker.preview.update(&preview(picker.at, &picker.format));
-               if let Some(at) = picker.at {
-                  let _ = picker.select.update_select(&formats(at, &picker.format));
-               }
+               picker.refresh();
             }
          }),
          _ => {},

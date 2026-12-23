@@ -139,9 +139,9 @@ fn hold(on: bool) {
          Ok(held) => state.held = Some(held),
          Err(err) => {
             let why = match err {
-               UiError::NotFoundInThisBuild => "needs the newer Sunbird build".to_owned(),
+               UiError::NotFoundInThisBuild => "needs the newer HaloCord build".to_owned(),
                UiError::NotOnThisPlatform => "does not work on this device".to_owned(),
-               _ => format!("Sunbird refused it ({})", err.name()),
+               _ => format!("HaloCord refused it ({})", err.name()),
             };
             write(Level::Warn, &format!("hc-compose-mode: Enter still sends: {why}"));
          },

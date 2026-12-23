@@ -62,7 +62,7 @@ struct Options {
    #[setting(
       key = "includeLocal",
       title = "Include local themes",
-      description = "Themes in Sunbird's themes folder",
+      description = "Themes in HaloCord's themes folder",
       default = true
    )]
    include_local:  bool,
@@ -318,7 +318,7 @@ async fn show(item: Item, announce: bool) -> Result<(), String> {
    let look = match look {
       Ok(look) => look,
       Err(LookError::Failed(why)) => return Err(why),
-      Err(LookError::NotOnThisPlatform) => return Err("themes need Sunbird on desktop".to_owned()),
+      Err(LookError::NotOnThisPlatform) => return Err("themes need HaloCord on desktop".to_owned()),
    };
    // The old look goes first, so dropping it cannot take back the new one.
    LOOK.set(None);

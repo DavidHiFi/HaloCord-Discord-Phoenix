@@ -255,6 +255,7 @@ fn sync(options: &Options) {
 struct Declutter;
 
 #[sunbird_sdk::plugin(
+   enabled: false,
    platform: "desktop",
    settings: Options,
    grants: [rewrite, discord_write],

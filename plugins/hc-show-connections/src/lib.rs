@@ -81,7 +81,7 @@ struct Options {
    #[setting(
       key = "showOnModal",
       title = "Connections tab on profiles",
-      description = "A Connections tab on full profiles. Desktop has no profile tabs, so Sunbird adds a message menu row that opens the author's connections as a page",
+      description = "A Connections tab on full profiles. Desktop has no profile tabs, so HaloCord adds a message menu row that opens the author's connections as a page",
       default = true
    )]
    show_on_modal:    bool,

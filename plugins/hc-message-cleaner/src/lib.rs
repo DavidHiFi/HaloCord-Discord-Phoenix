@@ -17,6 +17,7 @@ use sunbird::plugin::{
    commands::{
       Argument,
       Command,
+      DeclareError,
       Outcome,
       Parameter,
       ParameterKind,
@@ -338,9 +339,14 @@ fn declare_commands() -> Vec<Command> {
       parameter("channel", "The channel to clean, this one if left out", ParameterKind::Channel, false),
       parameter("delay", "Gap between deletes in milliseconds", ParameterKind::Integer, false),
    ];
+   let add = |name: &str| declare(Hook::Purge.into(), name, "Deletes your newest messages in a channel", None, &purge);
+   let clean = match add("purge") {
+      Err(DeclareError::Taken) => add("cleanmessages"),
+      result => result,
+   };
    [
-      declare(Hook::Purge.into(), "purge", "Deletes your newest messages in a channel", None, &purge).ok(),
-      declare(Hook::Stop.into(), "stoppurge", "Stops a /purge or channel clean that is running", None, &[]).ok(),
+      clean.ok(),
+      declare(Hook::Stop.into(), "stoppurge", "Stops Message Cleaner", None, &[]).ok(),
    ]
    .into_iter()
    .flatten()
@@ -354,7 +360,7 @@ struct MessageCleaner;
    settings: Options,
    grants: [discord_read, discord_write],
    description: "Deletes your own messages in a channel, newest first, from the channel's right-click menu or /purge",
-   version: "0.1.0",
+   version: "0.1.1",
    author: "DavidHiFi",
    enabled: false,
 )]
@@ -381,6 +387,9 @@ impl Plugin for MessageCleaner {
 
    async fn setting_changed(key: OptionsKey, options: Options) {
       if matches!(key, OptionsKey::Commands) {
+         if options.commands && HELD.with_borrow(|held| !held._commands.is_empty()) {
+            return;
+         }
          let commands = if options.commands {
             declare_commands()
          } else {

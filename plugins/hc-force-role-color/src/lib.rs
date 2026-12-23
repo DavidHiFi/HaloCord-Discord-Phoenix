@@ -89,6 +89,7 @@ fn redraw(state: &State) {
 struct ForceRoleColor;
 
 #[sunbird_sdk::plugin(
+   enabled: false,
    platform: "desktop",
    settings: Options,
    grants: [],

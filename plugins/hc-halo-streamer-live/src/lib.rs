@@ -106,13 +106,13 @@ fn apply() {
             });
             if first {
                let why = if matches!(err, UiError::NotFoundInThisBuild) {
-                  "needs the newer Sunbird build (this one has no Streamer Mode switch for plugins)".to_owned()
+                  "needs the newer HaloCord build (this one has no Streamer Mode switch for plugins)".to_owned()
                } else {
-                  format!("Sunbird refused it ({})", err.name())
+                  format!("HaloCord refused it ({})", err.name())
                };
                say(Level::Warn, &format!("you went live, but Streamer Mode {why}"));
                if options.notify {
-                  toast("Streamer Mode on Go Live needs the newer Sunbird build");
+                  toast("Streamer Mode on Go Live needs the newer HaloCord build");
                }
             }
          },

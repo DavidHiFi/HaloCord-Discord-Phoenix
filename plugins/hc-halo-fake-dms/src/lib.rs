@@ -2,12 +2,16 @@ mod logic;
 
 use std::cell::RefCell;
 
-use exports::sunbird::plugin::discord_write_handler::RequestVerdict;
+use exports::sunbird::plugin::{
+   discord_write_handler::RequestVerdict,
+   ui_handler::Event as UiEvent,
+};
 use sunbird::plugin::{
    commands::{
       Command,
       CommandOption,
       CommandShape,
+      DeclareError,
       Invocation,
       OptionKind,
       OptionValue,
@@ -49,19 +53,38 @@ use sunbird::plugin::{
       unmark_local,
    },
    storage,
-   types::Place,
+   types::{
+      Icon,
+      Place,
+   },
    ui::{
       Action,
+      Align,
+      Button,
+      ButtonStyle,
       Choice,
+      Component,
       Decorator,
+      Dialog,
+      DialogSize,
+      Input,
+      InputStyle,
       MessageAction,
+      Mounted,
+      Node,
       Piece,
       Rendered,
+      Space,
+      Stack,
       add_message_action,
+      current_place,
       decorate,
+      mount,
+      open_dialog,
       toast,
    },
 };
+use sunbird_sdk::Slot;
 use sunbird_sdk::{
    Api,
    Decoration,
@@ -83,7 +106,14 @@ struct Options {
       description = "The line shown under fake messages",
       default = "Local: only on your screen"
    )]
-   mark_text:  String,
+   mark_text:   String,
+   #[setting(
+      key = "chatButton",
+      title = "Chat bar button",
+      description = "Show a button beside the message box that adds a fake message",
+      default = true
+   )]
+   chat_button: bool,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, sunbird_sdk::Tag)]
@@ -94,6 +124,12 @@ enum Hook {
    RemoveAll,
    Requests,
    History,
+   Button,
+   Field,
+   From,
+   Send,
+   Cancel,
+   Dialog,
 }
 
 /// The most fake messages kept; the oldest goes past this.
@@ -135,6 +171,13 @@ struct State {
    rows:      Vec<Action>,
    mark:      Option<Decorator>,
    hooks:     Vec<Interceptor>,
+   dialog:    Option<Mounted>,
+   text:      String,
+   from:      String,
+   /// Chat the button was pressed in. Place has no Default, so the two ids are stored apart.
+   open_channel: Option<u64>,
+   open_guild:   Option<u64>,
+   button:    Option<(Node, Mounted)>,
 }
 
 thread_local! {
@@ -299,14 +342,18 @@ fn declare() -> Result<Command, String> {
          ..Default::default()
       },
    ];
-   declare_command(
+   let shape = CommandShape::Options(options);
+   let add = |name: &str| declare_command(
       Hook::Command.into(),
-      "fakedm",
+      name,
       "Add a message only you can see, as if someone sent it here. Nothing is sent",
       None,
-      &CommandShape::Options(options),
-   )
-   .map_err(|err| format!("/fakedm: {err:?}"))
+      &shape,
+   );
+   match add("fakedm") {
+      Err(DeclareError::Taken) => add("halodm").map_err(|err| format!("/halodm: {err:?}")),
+      result => result.map_err(|err| format!("/fakedm: {err:?}")),
+   }
 }
 
 /// The user object Discord gives for `id`, as JSON.
@@ -544,6 +591,167 @@ fn splice(request: &Request, status: u16, body: &Body) -> Option<Response> {
    })
 }
 
+const ENVELOPE: &str = concat!(
+   r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">"#,
+   r#"<path fill="currentColor" d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2Zm0 4.2-8 5.3-8-5.3V6l8 5.3L20 6v2.2Z"/>"#,
+   "</svg>",
+);
+
+fn composer_button() -> Component {
+   Component::Button(Button {
+      label:    "Fake message".to_owned(),
+      icon:     Some(Icon::Svg(ENVELOPE.to_owned())),
+      style:    ButtonStyle::Icon,
+      active:   false,
+      disabled: false,
+   })
+}
+
+fn sync_button(on: bool) {
+   STATE.with_borrow_mut(|state| {
+      if !on {
+         state.button = None;
+         return;
+      }
+      if state.button.is_some() {
+         return;
+      }
+      match Node::create(Hook::Button.into(), &composer_button()).and_then(|node| {
+         let mounted = mount(Slot::ComposerActions.name(), &node)?;
+         Ok((node, mounted))
+      }) {
+         Ok(pair) => state.button = Some(pair),
+         Err(err) => log(&format!("no chat bar button: {}", err.name())),
+      }
+   });
+}
+
+fn close_dialog() {
+   STATE.with_borrow_mut(|state| {
+      state.dialog = None;
+      state.text.clear();
+      state.from.clear();
+   });
+}
+
+fn open_form(place: Place) {
+   let place = if place.channel.is_some() { place } else { current_place() };
+   STATE.with_borrow_mut(|state| {
+      if state.dialog.is_some() {
+         return;
+      }
+      state.open_channel = place.channel;
+      state.open_guild = place.guild;
+      state.text.clear();
+      state.from.clear();
+   });
+   let root = Node::create(
+      Hook::Dialog.into(),
+      &Component::Column(Stack {
+         gap:   Space::Sm,
+         align: Align::Stretch,
+         wrap:  false,
+      }),
+   );
+   let footer = Node::create(
+      Hook::Dialog.into(),
+      &Component::Row(Stack {
+         gap:   Space::Sm,
+         align: Align::End,
+         wrap:  false,
+      }),
+   );
+   let built = root.and_then(|root| {
+      let message = Node::create(
+         Hook::Field.into(),
+         &Component::Input(Input {
+            initial:     String::new(),
+            placeholder: "Message only you will see".to_owned(),
+            style:       InputStyle::Plain,
+            multiline:   true,
+         }),
+      )?;
+      let from = Node::create(
+         Hook::From.into(),
+         &Component::Input(Input {
+            initial:     String::new(),
+            placeholder: "Who it is from (a user id). Empty in a DM uses the other person".to_owned(),
+            style:       InputStyle::Plain,
+            multiline:   false,
+         }),
+      )?;
+      root.insert(&message, None);
+      root.insert(&from, None);
+      let footer = footer?;
+      let cancel = Node::create(
+         Hook::Cancel.into(),
+         &Component::Button(Button {
+            label:    "Cancel".to_owned(),
+            icon:     None,
+            style:    ButtonStyle::Secondary,
+            active:   false,
+            disabled: false,
+         }),
+      )?;
+      let send = Node::create(
+         Hook::Send.into(),
+         &Component::Button(Button {
+            label:    "Add".to_owned(),
+            icon:     None,
+            style:    ButtonStyle::Primary,
+            active:   false,
+            disabled: false,
+         }),
+      )?;
+      footer.insert(&cancel, None);
+      footer.insert(&send, None);
+      let mounted = open_dialog(
+         &Dialog {
+            title:    "Fake message".to_owned(),
+            subtitle: Some("Only on your screen. Nothing is sent.".to_owned()),
+            size:     DialogSize::Small,
+         },
+         &root,
+         Some(&footer),
+      )?;
+      Ok(mounted)
+   });
+   match built {
+      Ok(mounted) => STATE.with_borrow_mut(|state| state.dialog = Some(mounted)),
+      Err(err) => toast(&format!("Couldn't open the fake message box ({})", err.name())),
+   }
+}
+
+async fn submit() {
+   let (text, from, channel, guild) =
+      STATE.with_borrow(|state| (state.text.clone(), state.from.clone(), state.open_channel, state.open_guild));
+   let place = Place { channel, guild };
+   if place.channel.is_none() {
+      toast("Open a chat first");
+      return;
+   }
+   let mut arguments = vec![sunbird::plugin::commands::OptionArgument {
+      name:  "text".to_owned(),
+      value: OptionValue::Text(text),
+   }];
+   if let Ok(id) = from.trim().parse::<u64>() {
+      arguments.push(sunbird::plugin::commands::OptionArgument {
+         name:  "from".to_owned(),
+         value: OptionValue::User(id),
+      });
+   } else if !from.trim().is_empty() {
+      toast("The sender has to be a user id, or left empty in a DM");
+      return;
+   }
+   match add(Invocation { path: Vec::new(), arguments }, place).await {
+      Ok(done) => {
+         close_dialog();
+         toast(&done);
+      },
+      Err(err) => toast(&err),
+   }
+}
+
 fn start(options: &Options) -> Result<(), String> {
    let rows = vec![
       add_message_action(Hook::Remove.into(), &row("Remove fake message", true))
@@ -574,8 +782,8 @@ struct FakeDms;
    tags: Hook,
    grants: [rewrite, discord_write, http],
    enabled: false,
-   description: "/fakedm adds a message only you can see, as if someone sent it. Nothing is ever sent",
-   version: "0.1.4",
+   description: "A chat bar button and /fakedm add a message only you can see, as if someone sent it. Nothing is ever sent",
+   version: "0.1.6",
    author: "Halo",
 )]
 impl Plugin for FakeDms {
@@ -588,14 +796,35 @@ impl Plugin for FakeDms {
          state.command = Some(command);
          state.hooks = hooks();
       });
-      start(&Options::load())
+      let options = Options::load();
+      start(&options)?;
+      sync_button(options.chat_button);
+      Ok(())
    }
 
-   async fn setting_changed(_key: OptionsKey, settings: Options) {
+   async fn setting_changed(key: OptionsKey, settings: Options) {
       if let Err(err) = start(&settings) {
          log(&err);
       }
+      if matches!(key, OptionsKey::ChatButton) {
+         sync_button(settings.chat_button);
+      }
       invalidate(None);
+   }
+
+   async fn ui_event(tag: Hook, event: UiEvent, place: Place) {
+      match (tag, event) {
+         (Hook::Button, UiEvent::Press) => open_form(place),
+         (Hook::Field, UiEvent::Input(text) | UiEvent::Submit(text)) => {
+            STATE.with_borrow_mut(|state| state.text = text);
+         },
+         (Hook::From, UiEvent::Input(text) | UiEvent::Submit(text)) => {
+            STATE.with_borrow_mut(|state| state.from = text);
+         },
+         (Hook::Send, UiEvent::Press) => submit().await,
+         (Hook::Cancel, UiEvent::Press) | (Hook::Dialog, UiEvent::Dismissed) => close_dialog(),
+         _ => {},
+      }
    }
 
    async fn invoked(_tag: Hook, invocation: Invocation, place: Place) -> Outcome {

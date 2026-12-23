@@ -1,14 +1,9 @@
-// @description Reveals every spoiler in a message from its menu, or in the whole chat, and can reveal every spoiler by itself. Only this device changes.
-// @version 0.2.0
+// @description Reveal spoilers from the message menu, with optional click shortcuts and automatic reveal. Only this device changes.
+// @version 0.3.2
 // @author DavidHiFi
 // @permissions gateway messages discord
 
-// Ported from Vencord's RevealAllSpoilers. Vencord revealed every spoiler in a
-// message on Ctrl-click; Phoenix gives plugins no click on a spoiler, so the
-// reveal is a row on the message menu instead, with a second row for the whole
-// chat where Vencord had Ctrl+Shift-click. The message is shown again on
-// this device with the spoiler marks taken out of its text and its attachments.
-// Nothing is sent to Discord, and reloading the channel brings the spoilers back.
+// Ported from Vencord's RevealAllSpoilers.
 
 (() => {
   "use strict";
@@ -29,8 +24,29 @@
     revealNew: {
       type: "switch",
       title: "Reveal all spoilers automatically",
-      description: "Automatically reveal all spoilers. No spoilers at all when enabled. Reopen a chat that is already on screen.",
+      description: "Reveal spoilers as chat messages load, arrive or are edited. Reopen a chat that is already on screen.",
       default: false,
+    },
+    ctrlClickSpoiler: {
+      type: "switch",
+      title: "Ctrl-click a spoiler to reveal more",
+      description: "Works on spoilers drawn by supported message add-ons. Hold Shift too to reveal spoilers in the chat.",
+      default: true,
+      onChange: () => syncCtrlClick(),
+    },
+    ctrlClickRow: {
+      type: "switch",
+      title: "Ctrl-click anywhere on a message with spoilers",
+      description: "Works on desktop message rows. Hold Shift too to reveal spoilers in the chat.",
+      default: false,
+      onChange: () => syncCtrlClick(),
+    },
+    doubleClick: {
+      type: "switch",
+      title: "Double-click a message to reveal spoilers",
+      description: "Reveal spoilers in the message you double-click on desktop.",
+      default: false,
+      onChange: () => syncDoubleClick(),
     },
   });
 
@@ -59,27 +75,101 @@
     return copy;
   }
 
-  /// The message with its spoilers uncovered, or nothing when it had none.
-  function uncover(message) {
+  /// Send only changed fields so a stale cached message cannot overwrite other fields.
+  function revealPatch(message) {
     if (!hasSpoiler(message)) return undefined;
-    const copy = { ...message };
-    if (typeof copy.content === "string") copy.content = copy.content.replace(SPOILER_TEXT, "$1");
-    if (settings.attachments && Array.isArray(copy.attachments)) copy.attachments = copy.attachments.map(uncoverAttachment);
-    return copy;
+    const patch = { id: message.id, channel_id: message.channel_id };
+    if (hasSpoilerText(message.content)) patch.content = message.content.replace(SPOILER_TEXT, "$1");
+    if (settings.attachments && Array.isArray(message.attachments) && message.attachments.some(isSpoilerAttachment)) {
+      patch.attachments = message.attachments.map(uncoverAttachment);
+    }
+    return patch;
+  }
+
+  function uncover(message) {
+    const patch = revealPatch(message);
+    return patch && { ...message, ...patch };
   }
 
   /// How many of a chat's newest messages the whole-chat row goes through.
   const CHAT_MESSAGES = 500;
 
   let removeRow = null;
+  let removeDoubleClick = null;
+  let removeSpoilerCtrlClick = null;
+  let removeRowCtrlClick = null;
+
+  function revealMessage(message) {
+    const shown = revealPatch(message);
+    if (!shown) return false;
+    if (phoenix.messages.updateLocal(shown)) return true;
+    phoenix.ui.toast("Reveal All Spoilers: this Discord build cannot redraw messages");
+    return false;
+  }
+
+  function handleCtrlClick(ctx) {
+    if (!hasSpoiler(ctx.message)) return false;
+    if (!ctx.shiftKey) return revealMessage(ctx.message);
+    const channel = channelFor(ctx);
+    if (!channel || !phoenix.stores) return false;
+    void revealChat(channel);
+    return true;
+  }
+
+  function syncCtrlClick() {
+    if (typeof phoenix.ui.onEvent !== "function") return;
+    if (settings.ctrlClickSpoiler && !removeSpoilerCtrlClick) {
+      removeSpoilerCtrlClick = phoenix.ui.onEvent("spoilerCtrlClick", handleCtrlClick);
+    } else if (!settings.ctrlClickSpoiler && removeSpoilerCtrlClick) {
+      removeSpoilerCtrlClick();
+      removeSpoilerCtrlClick = null;
+    }
+    if (settings.ctrlClickRow && !removeRowCtrlClick) {
+      removeRowCtrlClick = phoenix.ui.onEvent("rowCtrlClick", handleCtrlClick);
+    } else if (!settings.ctrlClickRow && removeRowCtrlClick) {
+      removeRowCtrlClick();
+      removeRowCtrlClick = null;
+    }
+  }
+
+  function syncDoubleClick() {
+    if (settings.doubleClick && typeof phoenix.ui.onEvent === "function") {
+      if (!removeDoubleClick) {
+        removeDoubleClick = phoenix.ui.onEvent("rowDoubleTap", (ctx) => revealMessage(ctx.message));
+      }
+    } else if (removeDoubleClick) {
+      removeDoubleClick();
+      removeDoubleClick = null;
+    }
+  }
+
+  function channelFor(ctx) {
+    return ctx.channelId || ctx.message?.channel_id;
+  }
+
+  const revealing = new Set();
 
   async function revealChat(channelId) {
-    if (!channelId || !phoenix.stores) return;
+    if (!channelId || !phoenix.stores || revealing.has(channelId)) return;
+    revealing.add(channelId);
+    try {
+      await revealCached(channelId);
+    } finally {
+      revealing.delete(channelId);
+    }
+  }
+
+  async function revealCached(channelId) {
     const start = String(channelId).padStart(20, "0");
     let rows = [];
     try {
       rows = await phoenix.stores.sql(
-        `select cast(v as text) as v from messages where k >= ? and k < ? order by k desc limit ${CHAT_MESSAGES}`,
+        // Bound the read before filtering. Plain messages never enter the script engine.
+        `select v from (
+           select cast(v as text) as v from messages where k >= ? and k < ? order by k desc limit ${CHAT_MESSAGES}
+         ) where case when json_valid(v) then
+           instr(json_extract(v, '$.content'), '||') > 0 or json_array_length(v, '$.attachments') > 0
+         end`,
         `${start}:`,
         `${start};`,
       );
@@ -88,14 +178,27 @@
       return;
     }
     let shown = 0;
+    let failed = 0;
     for (const row of rows || []) {
       let message;
       try {
-        message = uncover(JSON.parse(row.v));
+        const cached = JSON.parse(row.v);
+        if (cached?.channel_id !== channelId || cached.deleted || typeof cached.id !== "string") continue;
+        message = revealPatch(cached);
       } catch {
         continue;
       }
-      if (message && phoenix.messages.updateLocal(message)) shown++;
+      if (!message) continue;
+      if (phoenix.messages.updateLocal(message)) shown++;
+      else failed++;
+    }
+    if (failed && !shown) {
+      phoenix.ui.toast("Reveal All Spoilers: this Discord build cannot redraw messages");
+      return;
+    }
+    if (failed) {
+      phoenix.ui.toast(`Revealed spoilers in ${shown} messages. Could not redraw ${failed}.`);
+      return;
     }
     phoenix.ui.toast(shown ? `Revealed spoilers in ${shown} message${shown === 1 ? "" : "s"}` : "Reveal All Spoilers: no spoilers found in this chat");
   }
@@ -106,36 +209,32 @@
     removeRow = phoenix.ui.addMessageAction({
       label,
       visible: (ctx) => hasSpoiler(ctx.message),
-      onPress: (ctx) => {
-        const shown = uncover(ctx.message);
-        if (!shown) {
-          phoenix.ui.toast("Reveal All Spoilers: no spoilers found in this message");
-          return;
-        }
-        if (!phoenix.messages.updateLocal(shown)) phoenix.ui.toast("Reveal All Spoilers: this Discord build cannot redraw messages");
-      },
+      onPress: (ctx) => revealMessage(ctx.message),
     });
   }
 
   addRow();
+  syncDoubleClick();
+  syncCtrlClick();
   phoenix.ui.addMessageAction({
     label: "Reveal Spoilers in Chat",
-    visible: (ctx) => hasSpoiler(ctx.message),
-    onPress: (ctx) => revealChat(ctx.channelId || (ctx.message && ctx.message.channel_id)),
+    visible: (ctx) => !!phoenix.stores && !!channelFor(ctx),
+    onPress: (ctx) => revealChat(channelFor(ctx)),
   });
 
   /// Older messages are uncovered as Discord loads them.
-  phoenix.discord.onResponse({ method: "GET", pathSuffix: "/messages" }, (res) => {
-    if (!settings.revealNew) return undefined;
+  phoenix.discord.onResponse({ method: "GET", pathPrefix: "/channels/", pathSuffix: "/messages" }, (res) => {
+    if (!settings.revealNew || res.status !== 200 || !/^\/channels\/\d+\/messages(?:\?|$)/.test(res.path)) return undefined;
     const list = res.json();
     if (!Array.isArray(list) || !list.some(hasSpoiler)) return undefined;
     return { body: JSON.stringify(list.map((message) => uncover(message) || message)) };
   });
 
-  const created = phoenix.gateway.messageCreate;
-  if (created) {
-    phoenix.hook(created, {
-      before: (message) => (settings.revealNew ? uncover(message) : undefined),
-    });
+  for (const event of [phoenix.gateway.messageCreate, phoenix.gateway.messageUpdate]) {
+    if (event) {
+      phoenix.hook(event, {
+        before: (message) => (settings.revealNew ? uncover(message) : undefined),
+      });
+    }
   }
 })();

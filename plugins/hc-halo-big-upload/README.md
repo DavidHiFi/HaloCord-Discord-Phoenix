@@ -1,6 +1,6 @@
 # Big file upload (hc-halo-big-upload)
 
-HaloCord Yapfast's Big file upload on Sunbird: a file too big for Discord goes to Catbox or
+HaloCord Yapfast's Big file upload on HaloCord: a file too big for Discord goes to Catbox or
 Litterbox instead, and its link lands in your message box for you to send.
 
 - `/bigupload` asks for a file, asks "Upload <file> (<size>) to Catbox?" (a setting), uploads it,
@@ -10,11 +10,11 @@ Litterbox instead, and its link lands in your message box for you to send.
 - Catbox keeps files for good (up to 200 MB). Litterbox keeps them for 1, 12, 24 or 72 hours (up to
   1 GB). Anyone with the link can download the file.
 
-## Limits on Sunbird
+## Limits on HaloCord
 
-- Sunbird reads a command's file only up to 25 MB, and waits 15 s for a web request, so today this
+- HaloCord reads a command's file only up to 25 MB, and waits 15 s for a web request, so today this
   covers files between Discord's limit and 25 MB on a fast enough connection.
-- Yapfast caught a too-big file as you dropped or picked it in the message box. Sunbird has no hook
+- Yapfast caught a too-big file as you dropped or picked it in the message box. HaloCord has no hook
   there: it needs one that hands a plugin the files staged in the message box (their path or
   bytes) before Phoenix checks their size, and lets it take a file out. With it, and a streamed
   upload from a path, this could work as Yapfast's did.
@@ -30,11 +30,11 @@ Litterbox instead, and its link lands in your message box for you to send.
 
 Ships off.
 
-## Sunbird builds and what is proven
+## HaloCord builds and what is proven
 
 Works on stock Sunbird. Loads on Sunbird 0.8.1 with Discord Phoenix 2.0.100825
 on Linux with no plugin errors; ships off. Not yet tried with a real upload. Files are capped at 25
-MB, the most Sunbird hands a command's file option.
+MB, the most HaloCord hands a command's file option.
 
 ## Tests
 

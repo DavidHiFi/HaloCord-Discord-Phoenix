@@ -13,9 +13,9 @@ Calls behave the way they did in HaloCord Yapfast. Ships switched off.
   is live, a stream first seen later counts as already live unless that person was seen first).
 - **Always watch these people**: user ids, spaces or commas between them. Their streams open even
   with the switch above off. Empty by default.
-- **Opening streams**: Discord's `watch_stream` goes through Sunbird's one-poll command runner,
-  which can close Discord until loader patch #12 (commands inside Discord's runtime). "Only on Halo's own Sunbird build"
-  (the default) sends it only on a build that grants the `commands-in-runtime` capability tweak (its command runner runs commands inside Discord's runtime; Sunbird's version ending in `-halo` counts too). Otherwise, and with "Never",
+- **Opening streams**: Discord's `watch_stream` goes through HaloCord's one-poll command runner,
+  which can close Discord until loader patch #12 (commands inside Discord's runtime). "Only on Halo's own HaloCord build"
+  (the default) sends it only on a build that grants the `commands-in-runtime` capability tweak (its command runner runs commands inside Discord's runtime; HaloCord's version ending in `-halo` counts too). Otherwise, and with "Never",
   a toast says "Watch NAME's stream: it's live in your call". There is no "always": a crash in
   the middle of a call is never acceptable. A stream waiting for one of the 4 slots gets one if an open
   fails.
@@ -53,7 +53,7 @@ your own data before trusting it:
 3. Stream levels use a read shape proved to answer with people's stream level and not their voice
    level; after each stream write the voice level is read too, and put back if it moved.
 4. Mutes and cameras off only ever turn something on, each read back.
-5. Every command checks before and after that the account that said yes is in front (Sunbird
+5. Every command checks before and after that the account that said yes is in front (HaloCord
    runs commands as the account in front; binding one to an account is patch #7). A switch stops
    it, and the box says the last change may have gone to the other account. Anyone whose level
    was being written when it stopped is named to check.
@@ -62,7 +62,7 @@ Levels are Yapfast's gain times 100, Discord's saved unit (100 as they come, 199
 200%). Above 199.5 a level is capped here and left to the engine's call-voice boost.
 
 Without patch #12 these commands may close Discord, and nothing on the standard build can stop a
-call starting under one, so the carry-over runs only on a build that grants the `commands-in-runtime` capability tweak (its command runner runs commands inside Discord's runtime; Sunbird's version ending in `-halo` counts too); on other builds
+call starting under one, so the carry-over runs only on a build that grants the `commands-in-runtime` capability tweak (its command runner runs commands inside Discord's runtime; HaloCord's version ending in `-halo` counts too); on other builds
 it says so and does nothing.
 
 ## Not established
@@ -71,10 +71,10 @@ it says so and does nothing.
 `watch_stream` from a plugin on Linux, and whether `voice_participants` lists streams already
 live when you join. None has been tried by a person yet.
 
-## Sunbird builds and what is proven
+## HaloCord builds and what is proven
 
 - Loads on Sunbird 0.8.1 with Discord Phoenix 2.0.100825 on Linux, with no plugin errors; ships off.
 - Mic on and deafen on join use `toggle_self_mute` and `toggle_self_deaf`, which answer safely from
-  plugins on stock Sunbird on Linux.
+  plugins on stock HaloCord on Linux.
 - Opening streams (`watch_stream`) and the carry-over (`set_local_volume`, `set_local_mute`,
-  `set_local_video_disabled`) run only on a build that grants the `commands-in-runtime` capability tweak (its command runner runs commands inside Discord's runtime; Sunbird's version ending in `-halo` counts too). Elsewhere a toast points at the stream instead.
+  `set_local_video_disabled`) run only on a build that grants the `commands-in-runtime` capability tweak (its command runner runs commands inside Discord's runtime; HaloCord's version ending in `-halo` counts too). Elsewhere a toast points at the stream instead.

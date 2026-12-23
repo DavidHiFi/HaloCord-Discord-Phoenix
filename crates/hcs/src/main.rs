@@ -1,7 +1,7 @@
 //! `cargo hcs <command>`: builds, packs and installs the HaloCord-Sunbird plugins.
 //!
 //! - `build [--dev] [plugin...]` packs every plugin (or the named ones) into `dist/`.
-//! - `install [plugin...]` hot-loads them through Sunbird's debug shell when it runs,
+//! - `install [plugin...]` hot-loads them through HaloCord's debug shell when it runs,
 //!   or copies them into Sunbird's plugin folder for its next start.
 //! - `status` asks the debug shell whether Sunbird is up.
 //! - `list` names the plugins.
@@ -188,7 +188,7 @@ fn plugin_pack(tools: &Path) -> Result<PathBuf> {
    if pack.is_file() {
       return Ok(pack);
    }
-   println!("hcs: installing plugin-pack from the Sunbird fork {}", &SUNBIRD_REV[..7]);
+   println!("hcs: installing plugin-pack from the pinned SDK revision {}", &SUNBIRD_REV[..7]);
    run(
       quiet("cargo")
          .env_remove("RUSTUP_TOOLCHAIN")
@@ -240,16 +240,19 @@ fn build(root: &Path, args: &[String]) -> Result {
    let wasm_opt = wasm_opt(&tools)?;
    let dist = root.join("dist");
    fs::create_dir_all(&dist).map_err(|err| err.to_string())?;
-   let mut command = quiet(pack);
-   command
-      .env_remove("RUSTUP_TOOLCHAIN")
-      .env_remove("CARGO")
-      .env_remove("CARGO_TARGET_DIR")
-      .env("WASM_OPT", wasm_opt);
-   if dev {
-      command.arg("--dev");
+   // Windows limits the whole command line to 32,767 UTF-16 code units.
+   for batch in found.chunks(64) {
+      let mut command = quiet(&pack);
+      command
+         .env_remove("RUSTUP_TOOLCHAIN")
+         .env_remove("CARGO")
+         .env_remove("CARGO_TARGET_DIR")
+         .env("WASM_OPT", &wasm_opt);
+      if dev {
+         command.arg("--dev");
+      }
+      run(command.args(batch).arg("--out").arg(&dist), "plugin-pack")?;
    }
-   run(command.args(&found).arg("--out").arg(&dist), "plugin-pack")?;
    for plugin in &found {
       let built = dist.join(format!("{}.wasm", name(plugin)));
       let size = fs::metadata(&built).map(|meta| meta.len()).unwrap_or(0);
@@ -293,7 +296,7 @@ fn token() -> Option<String> {
 fn request(method: &str, path: &str, token: &str, body: &[u8]) -> Result<(u16, String)> {
    let addr: SocketAddr = SHELL.parse().map_err(|_| "bad shell address".to_owned())?;
    let mut stream = TcpStream::connect_timeout(&addr, Duration::from_secs(2))
-      .map_err(|err| format!("Sunbird's debug shell is not answering on {SHELL} ({err})"))?;
+      .map_err(|err| format!("HaloCord's debug shell is not answering on {SHELL} ({err})"))?;
    stream.set_read_timeout(Some(Duration::from_secs(30))).map_err(|err| err.to_string())?;
    let head = format!(
       "{method} {path} HTTP/1.1\r\nHost: {SHELL}\r\nX-Sunbird-Token: {token}\r\nContent-Type: \
@@ -326,18 +329,18 @@ fn install(root: &Path, args: &[String]) -> Result {
       if let Some(token) = &live {
          match request("PUT", &format!("/plugins/{name}"), token, &bytes) {
             Ok((200..=299, _)) => {
-               println!("hcs: {name} loaded into the running Sunbird");
+               println!("hcs: {name} loaded into the running HaloCord client");
                continue;
             },
             Ok((code, body)) => return Err(format!("{name}: debug shell answered {code}: {body}")),
             Err(why) => println!("hcs: {why}; copying instead"),
          }
       }
-      let home = sunbird_home().ok_or_else(|| "no Sunbird folder on this system".to_owned())?;
+      let home = sunbird_home().ok_or_else(|| "no HaloCord data folder on this system".to_owned())?;
       let folder = home.join("plugins");
       fs::create_dir_all(&folder).map_err(|err| err.to_string())?;
       fs::write(folder.join(format!("{name}.wasm")), &bytes).map_err(|err| err.to_string())?;
-      println!("hcs: {name} copied; it loads the next time Sunbird starts");
+      println!("hcs: {name} copied; it loads the next time HaloCord starts");
    }
    Ok(())
 }
@@ -379,11 +382,23 @@ fn value(manifest: &str, key: &str) -> Option<String> {
 type Blurb = (String, String);
 
 /// Each plugin folder's blurb for the README, and the folders that have none.
+///
+/// Script plugins sit in the workspace `exclude` list so they are not crates,
+/// and they still appear here. A Rust plugin in that list is kept in the tree
+/// and is not offered (Halo Engine is Linux-only).
 fn blurbs(root: &Path) -> Result<(Vec<Blurb>, Vec<String>)> {
    let dir = root.join("plugins");
+   let excluded = list(
+      &fs::read_to_string(dir.join("Cargo.toml")).unwrap_or_default(),
+      "exclude",
+   );
    let entries = fs::read_dir(&dir).map_err(|err| format!("{}: {err}", dir.display()))?;
    let (mut found, mut missing) = (Vec::new(), Vec::new());
    for path in entries.flatten().map(|entry| entry.path()).filter(|path| name(path).starts_with("hc-")) {
+      let plugin = name(&path);
+      if excluded.contains(&plugin) && !path.join(format!("{plugin}.js")).is_file() {
+         continue;
+      }
       let text = ["Cargo.toml", "hcs.toml"]
          .iter()
          .filter_map(|file| fs::read_to_string(path.join(file)).ok())
@@ -913,6 +928,7 @@ fn sha256(bytes: &[u8]) -> String {
 #[cfg(test)]
 mod tests {
    use super::{
+      blurbs,
       describe,
       feature_list,
       index,
@@ -1105,6 +1121,47 @@ mod tests {
       index(&root, &["--check".to_owned()]).unwrap();
       std::fs::write(root.join("dist").join("hc-a.wasm"), b"\0asm\0").unwrap();
       assert!(index(&root, &["--check".to_owned()]).is_err());
+      std::fs::remove_dir_all(&root).unwrap();
+   }
+
+   #[test]
+   fn readme_skips_an_excluded_rust_plugin_and_keeps_script_plugins() {
+      let root = std::env::temp_dir().join(format!("hcs-blurbs-{}", std::process::id()));
+      let _ = std::fs::remove_dir_all(&root);
+      let plugins = root.join("plugins");
+      std::fs::create_dir_all(plugins.join("hc-engine")).unwrap();
+      std::fs::create_dir_all(plugins.join("hc-script")).unwrap();
+      std::fs::create_dir_all(plugins.join("hc-kept")).unwrap();
+      std::fs::write(
+         plugins.join("Cargo.toml"),
+         "[workspace]\nmembers = [\"hc-*\"]\nexclude = [\"hc-engine\", \"hc-script\"]\n",
+      )
+      .unwrap();
+      std::fs::write(
+         plugins.join("hc-engine").join("Cargo.toml"),
+         "[package.metadata.hcs]\nsection = \"Voice\"\nblurb = '''**Engine:** Linux only.'''\n",
+      )
+      .unwrap();
+      std::fs::write(
+         plugins.join("hc-script").join("hcs.toml"),
+         "section = \"Chat\"\nblurb = '''**Script:** A button.'''\n",
+      )
+      .unwrap();
+      std::fs::write(plugins.join("hc-script").join("hc-script.js"), "// plugin\n").unwrap();
+      std::fs::write(
+         plugins.join("hc-kept").join("Cargo.toml"),
+         "[package.metadata.hcs]\nsection = \"Voice\"\nblurb = '''**Kept:** Stays.'''\n",
+      )
+      .unwrap();
+      let (found, missing) = blurbs(&root).unwrap();
+      let lines = found
+         .iter()
+         .map(|(_, line)| line.as_str())
+         .collect::<Vec<_>>();
+      assert!(lines.iter().any(|line| line.contains("Kept")));
+      assert!(lines.iter().any(|line| line.contains("Script")));
+      assert!(!lines.iter().any(|line| line.contains("Engine")));
+      assert!(missing.is_empty());
       std::fs::remove_dir_all(&root).unwrap();
    }
 }

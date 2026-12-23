@@ -1060,6 +1060,7 @@ async fn actions(index: usize) {
 struct EventLogs;
 
 #[sunbird_sdk::plugin(
+   enabled: false,
    platform: "desktop",
    settings: Options,
    grants: [gateway],

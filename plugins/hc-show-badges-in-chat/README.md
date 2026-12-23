@@ -2,15 +2,15 @@
 
 Shows a message author's Discord badges beside their name in chat. Ported from Equicord's ShowBadgesInChat.
 
-This plugin is JavaScript, not Rust. Drawing beside a name in chat needs Sunbird's message header decorations, and only script plugins can use those today.
+This plugin is JavaScript, not Rust. Drawing beside a name in chat needs HaloCord's message header decorations, and only script plugins can use those today.
 
 ## Install
 
-Copy `hc-show-badges-in-chat.js` into Sunbird's plugin folder (`%LOCALAPPDATA%\DiscordPhoenix\sunbird\plugins`) and start Discord.
+Copy `hc-show-badges-in-chat.js` into HaloCord's plugin folder (`%LOCALAPPDATA%\DiscordPhoenix\sunbird\plugins`) and start Discord.
 
 ## Use
 
-Badges show by themselves. Hover one to see its name. Discord's own badges come from each person's public flags, read from messages as they arrive and load, and from Sunbird's cache. Donor and contributor badges come from Vencord's and Equicord's public badge lists, which are read whole every six hours. Nothing is sent to Discord.
+Badges show by themselves. Hover one to see its name. Discord's own badges come from each person's public flags, read from messages as they arrive and load, and from HaloCord's cache. Donor and contributor badges come from Vencord's and Equicord's public badge lists, which are read whole every six hours. Nothing is sent to Discord.
 
 The Nitro badge needs the person's Nitro type, which Discord only sends with their profile. It shows for people whose profile you opened since Discord started, the same as Equicord.
 
@@ -32,9 +32,9 @@ The Nitro badge needs the person's Nitro type, which Discord only sends with the
 
 - Equicord kept its contributor lists inside the program. Here they are read from Equicord's badge server, so new contributors show too.
 - Equicord had a drag-and-drop layout for its six badge sources. Here each has a place number, with the same defaults.
-- Sunbird draws eight pictures beside a name at most.
+- HaloCord draws eight pictures beside a name at most.
 - The stand-in colours and badge corner roundness are new here.
-- Sunbird's settings screen has no reset button for a script plugin's settings yet. Removing the plugin and adding it again puts every setting back to its default.
+- HaloCord's settings screen has no reset button for a script plugin's settings yet. Removing the plugin and adding it again puts every setting back to its default.
 
 ## Tests
 

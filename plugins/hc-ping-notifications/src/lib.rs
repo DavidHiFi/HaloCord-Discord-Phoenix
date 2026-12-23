@@ -17,7 +17,7 @@ use sunbird::plugin::{
       Subscription,
       subscribe,
    },
-   host::current_user,
+   host::{current_user, now},
    json::Value,
    stores::{
       Cell,
@@ -56,6 +56,7 @@ enum Hook {
    Ready,
    Relationship,
    Unrelationship,
+   Invalidate,
    Message,
 }
 
@@ -64,6 +65,15 @@ struct State {
    hooks:   Vec<Subscription>,
    friends: HashSet<u64>,
    blocked: HashSet<u64>,
+   revision: u64,
+   last: Option<logic::Channel>,
+}
+
+impl State {
+   fn invalidate(&mut self) {
+      self.last = None;
+      self.revision = self.revision.wrapping_add(1);
+   }
 }
 
 thread_local! {
@@ -82,22 +92,37 @@ fn person(json: &Value) -> Option<u64> {
    id(json, "id").or_else(|| id(json, "user_id"))
 }
 
-/// Whether the server is muted, or this channel or its category has a mute override, from the
-/// client's cache. Keys are zero-padded to 20 digits; DMs sit under server 0.
-const MUTED: &str = "SELECT
-   COALESCE((SELECT json_extract(CAST(v AS TEXT), '$.muted') FROM user_guild_settings
-      WHERE k = printf('%020d', ?1)), 0)
-   + (SELECT COUNT(*) FROM user_guild_settings u, json_each(CAST(u.v AS TEXT), '$.channel_overrides') o
-      WHERE u.k = printf('%020d', ?1) AND json_extract(o.value, '$.muted')
-      AND json_extract(o.value, '$.channel_id') IN (?2,
-         (SELECT json_extract(CAST(c.v AS TEXT), '$.parent_id') FROM channels c
-            WHERE c.k = printf('%020d:%020d', ?1, ?2))))";
-
-const CHANNEL_NAME: &str =
-   "SELECT json_extract(CAST(v AS TEXT), '$.name') FROM channels WHERE k = printf('%020d:%020d', ?1, ?2)";
-
-async fn first(query: &str, args: Vec<String>) -> Option<Cell> {
-   sql(query.to_owned(), args).await.ok()?.rows.into_iter().next()?.into_iter().next()
+async fn details(key: (u64, u64, u64)) -> Option<logic::Channel> {
+   let at = now();
+   let (known, revision) = STATE.with_borrow(|s| {
+      (s.last.as_ref().filter(|c| c.valid(key, at)).cloned(), s.revision)
+   });
+   if known.is_some() {
+      return known;
+   }
+   let (me, guild, channel) = key;
+   let row = sql(include_str!("channel.sql").to_owned(), vec![
+      format!("{guild:020}"), channel.to_string(), format!("{channel:020}"),
+   ]).await.ok().and_then(|result| result.rows.into_iter().next()).unwrap_or_default();
+   if current_user() != Some(me) {
+      return None;
+   }
+   let muted = match row.first() {
+      Some(Cell::Integer(count)) => Some(*count != 0),
+      _ => None,
+   };
+   let name = match row.get(1) {
+      Some(Cell::Text(name)) if !name.is_empty() => Some(name.clone()),
+      _ => None,
+   };
+   let info = logic::Channel { key, at, name, muted };
+   STATE.with_borrow_mut(|state| {
+      if state.revision != revision {
+         return None;
+      }
+      state.last = Some(info.clone());
+      Some(info)
+   })
 }
 
 struct PingNotifications;
@@ -107,7 +132,7 @@ struct PingNotifications;
    settings: Options,
    grants: [gateway],
    description: "Shows a desktop banner when you are pinged, get a DM, or a friend talks in a server, skipping muted places",
-   version: "0.1.0",
+   version: "0.1.1",
    author: "DavidHiFi",
    tags: Hook,
    enabled: false,
@@ -125,13 +150,36 @@ impl Plugin for PingNotifications {
       ] {
          hooks.push(subscribe(hook.into(), event, all()).map_err(gateway)?);
       }
+      for (hook, event) in [
+         (Hook::Relationship, "RELATIONSHIP_UPDATE"),
+         (Hook::Invalidate, "USER_GUILD_SETTINGS_UPDATE"),
+         (Hook::Invalidate, "USER_GUILD_SETTINGS_UPDATE_BULK"),
+         (Hook::Invalidate, "CHANNEL_UPDATE"),
+         (Hook::Invalidate, "CHANNEL_DELETE"),
+         (Hook::Invalidate, "THREAD_UPDATE"),
+      ] {
+         match subscribe(hook.into(), event, all()) {
+            Ok(subscription) => hooks.push(subscription),
+            Err(GatewayError::NotInThisBuild) => {},
+            Err(error) => return Err(gateway(error)),
+         }
+      }
       STATE.with_borrow_mut(|state| state.hooks = hooks);
       Ok(())
+   }
+
+   async fn account_switched(_user: u64) {
+      STATE.with_borrow_mut(|state| {
+         state.invalidate();
+         state.friends.clear();
+         state.blocked.clear();
+      });
    }
 
    async fn gateway_event(tag: Hook, payload: &Payload) {
       let json = payload.json();
       match tag {
+         Hook::Invalidate => STATE.with_borrow_mut(State::invalidate),
          Hook::Ready => {
             let list = json.get("relationships").map(|list| list.items()).unwrap_or_default();
             let of = |kind: u64| -> HashSet<u64> {
@@ -139,6 +187,7 @@ impl Plugin for PingNotifications {
             };
             let (friends, blocked) = (of(1), of(2));
             STATE.with_borrow_mut(|state| {
+               state.invalidate();
                state.friends = friends;
                state.blocked = blocked;
             });
@@ -148,6 +197,7 @@ impl Plugin for PingNotifications {
             let kind = id(&json, "type");
             let added = matches!(tag, Hook::Relationship);
             STATE.with_borrow_mut(|state| {
+               state.invalidate();
                state.friends.remove(&user);
                state.blocked.remove(&user);
                if added && kind == Some(1) {
@@ -193,24 +243,23 @@ async fn message(json: &Value) {
    if !logic::wanted(&seen, &rules) {
       return;
    }
-   let server = guild.unwrap_or(0).to_string();
-   if options.ignore_muted {
-      seen.muted = matches!(
-         first(MUTED, vec![server.clone(), channel.to_string()]).await,
-         Some(Cell::Integer(count)) if count > 0
-      );
-      if !logic::wanted(&seen, &rules) {
-         return;
-      }
-   }
+   let info = if guild.is_some() || options.ignore_muted {
+      let Some(info) = details((me, guild.unwrap_or(0), channel)).await else { return };
+      seen.muted = info.muted.unwrap_or(true);
+      seen.open = current_place().channel == Some(channel);
+      if !logic::wanted(&seen, &rules) { return; }
+      info.name
+   } else {
+      None
+   };
    let name = json
       .get("member")
       .and_then(|member| text(&member, "nick"))
       .or_else(|| text(&author, "global_name"))
       .or_else(|| text(&author, "username"))
       .unwrap_or_else(|| "Someone".to_owned());
-   let title = match first(CHANNEL_NAME, vec![server, channel.to_string()]).await {
-      Some(Cell::Text(channel)) if guild.is_some() => format!("{name} in #{channel}"),
+   let title = match info {
+      Some(channel) if guild.is_some() => format!("{name} in #{channel}"),
       _ => name,
    };
    let people: Vec<(String, String)> = mentions

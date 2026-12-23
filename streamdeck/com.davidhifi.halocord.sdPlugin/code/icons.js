@@ -1,6 +1,6 @@
 'use strict';
 // The keys' pictures: one Mocha line glyph and a short word, drawn as SVG so
-// the plugin can redraw a key whenever Sunbird's state changes. The glyphs
+// the plugin can redraw a key whenever HaloCord's state changes. The glyphs
 // follow Lucide's 24-unit grid (ISC licence, lucide.dev).
 
 const MOCHA = {

@@ -14,6 +14,7 @@ use hcs_logic::local::{
 use sunbird::plugin::{
    commands::{
       Command,
+      CommandError,
       register,
    },
    host::{
@@ -76,8 +77,15 @@ thread_local! {
 
 fn place(shown: bool) {
    COMMAND.with_borrow_mut(|held| {
+      if shown == held.is_some() {
+         return;
+      }
+      let add = |name: &str| register(1, name, "Put a message only you can see in this chat", None);
       *held = shown
-         .then(|| register(1, "fakedm", "Put a message only you can see in this chat", None))
+         .then(|| match add("fakedm") {
+            Err(CommandError::Taken) => add("localdm"),
+            result => result,
+         })
          .transpose()
          .inspect_err(|err| write(Level::Info, &format!("hc-fake-dms: no /fakedm: {err:?}")))
          .ok()
@@ -97,7 +105,7 @@ fn fake(text: &str, place: Place) -> Result<(), String> {
    let shown = logic::name(&options.sender, "You");
    let content = logic::content(text, options.mark);
    if content.trim().is_empty() {
-      return Err("Type the message after /fakedm".to_owned());
+      return Err("Type the message after the command".to_owned());
    }
    let json = local::message_create(&Local {
       id: local::snowflake(at, sequence),
@@ -125,7 +133,7 @@ struct FakeDms;
    settings: Options,
    grants: [rewrite],
    description: "Puts a message in any chat that only you can see",
-   version: "0.1.0",
+   version: "0.1.1",
    author: "DavidHiFi",
 )]
 impl Plugin for FakeDms {

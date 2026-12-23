@@ -111,7 +111,7 @@ fn host(options: &Options) -> Host {
 fn declare() -> Result<(), String> {
    let options = vec![CommandOption {
       name: "file".to_owned(),
-      description: "The file to upload (Sunbird reads files up to 25 MB)".to_owned(),
+      description: "The file to upload (HaloCord reads files up to 25 MB)".to_owned(),
       kind: OptionKind::Attachment,
       required: true,
       ..Default::default()
@@ -175,7 +175,7 @@ async fn upload(invocation: Invocation, place: Place) -> Result<String, String> 
       body:    Some(body),
    };
    let response = fetch(request).await.map_err(|err| match err {
-      sunbird::plugin::http::FetchError::Timeout => format!("{} took too long (Sunbird waits 15 s)", host.name()),
+      sunbird::plugin::http::FetchError::Timeout => format!("{} took too long (HaloCord waits 15 s)", host.name()),
       other => format!("the upload failed ({other:?})"),
    })?;
    let link = logic::link(host, response.status, &response.body)?;

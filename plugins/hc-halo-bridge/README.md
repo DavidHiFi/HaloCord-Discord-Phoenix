@@ -2,7 +2,7 @@
 
 Lets desktop tools drive Discord Phoenix the way HaloCord's HaloBridge let them drive HaloCord: a
 `halocord` command, a status bar's mic, global mute and deafen keys, a voice overlay and a Stream
-Deck page. It is the Sunbird half. The desktop half is a small helper on the same computer that
+Deck page. It is the HaloCord half. The desktop half is a small helper on the same computer that
 serves HaloBridge's socket to those tools and hands this plugin the actions; it is part of a
 Linux desktop setup and is not in this repo yet. "The helper's side" below is what a helper
 has to do.
@@ -19,7 +19,7 @@ has to do.
    own stream's `viewer_ids` are who watches you (the overlay's "LIVE · N watching", the bar's
    LIVE tag, the deck's Viewers key), and a stream of someone else's that this client joined is
    one you watch (the bar's watching tag). A Discord build without those events only loses these
-   two lists; the plugin says so once in the Sunbird console.
+   two lists; the plugin says so once in the HaloCord console.
 2. It pairs with the helper on `127.0.0.1` (port 47836): the helper has to echo a challenge the
    plugin left in its own storage file, which only you can read, and sign every answer with the
    token it gave at pairing, so nothing else on that port can hand it actions. It asks the helper
@@ -35,7 +35,7 @@ HTTP). Nothing leaves the computer except what Discord itself is asked to do.
 
 ## Settings
 
-All on the plugin's page under **User Settings > Sunbird Settings > Plugins**:
+All on the plugin's page under **User Settings > HaloCord Settings > Plugins**:
 
 | Setting | Default | What it does |
 |---|---|---|
@@ -45,7 +45,7 @@ All on the plugin's page under **User Settings > Sunbird Settings > Plugins**:
 | Heartbeat (ms) | 5000 | How often the state goes out when nothing changed. |
 | Show who is speaking | on | In a call, reads who is talking for the voice overlay. |
 | Speaking check (ms) | 300 | How often, in a call, who is talking is read again. |
-| Log every action | off | Writes each action and its result to the Sunbird console. |
+| Log every action | off | Writes each action and its result to the HaloCord console. |
 
 ## Not in Phoenix yet
 
@@ -60,8 +60,8 @@ All on the plugin's page under **User Settings > Sunbird Settings > Plugins**:
 - The plugin speaks HTTP to `127.0.0.1:<Helper port>` and nothing else. It asks for work one long
   request at a time (`GET /sunbird/next`), sends the voice state when it changes and every 5 s
   (`POST /sunbird/state`), and answers each job (`POST /sunbird/result`).
-- Pairing, both ways: the plugin leaves a fresh challenge in its own Sunbird storage file
-  (`storage/hc-halo-bridge.json` in Sunbird's home, readable only by you) and asks
+- Pairing, both ways: the plugin leaves a fresh challenge in its own HaloCord storage file
+  (`storage/hc-halo-bridge.json` in HaloCord's home, readable only by you) and asks
   `GET /sunbird/hello` (header `X-HaloCord-Sunbird: 1`). The helper should answer only a loopback
   connection that belongs to your own Phoenix process, echo the challenge, and hand over a key the
   plugin sends on every request (`X-HaloCord-Sunbird-Key`) and a token the plugin checks on every
@@ -72,18 +72,18 @@ All on the plugin's page under **User Settings > Sunbird Settings > Plugins**:
 - `GET /sunbird/last-run` belongs to HaloCalls, a crash-rejoin plugin that is not in this repo
   (`hc-voice-rejoin` covers rejoining); a helper without it is fine.
 
-## Sunbird builds and what is proven
+## HaloCord builds and what is proven
 
 - Seen working on Sunbird 0.8.1 with Discord Phoenix 2.0.100825 on Linux, as the daily driver of a
   desktop's mic widget, mute and deafen keys and voice overlay: the call, people, speaking rings,
   mute and deafen (`toggle_self_mute`, `toggle_self_deaf`) and the "LIVE · N watching" count.
 - Only `voice_state`, `voice_participants`, `get_local_presence`, `toggle_self_mute` and
-  `toggle_self_deaf` run on any Sunbird. On stock Sunbird's one-poll command runner a command that
+  `toggle_self_deaf` run on any HaloCord. On stock HaloCord's one-poll command runner a command that
   starts a Discord task can panic Phoenix, so every other action (leave, stream, watch, show,
-  friends, read all) runs only on a build that grants the `commands-in-runtime` capability tweak (its command runner runs commands inside Discord's runtime; Sunbird's version ending in `-halo` counts too) and otherwise answers why.
+  friends, read all) runs only on a build that grants the `commands-in-runtime` capability tweak (its command runner runs commands inside Discord's runtime; HaloCord's version ending in `-halo` counts too) and otherwise answers why.
   `leave_voice`, `start_stream`, `stop_stream`, `watch_stream` and `join_voice` haven't been seen
   to answer from a plugin on Linux even there. On a build with #12, "Show" brings the window
-  forward and opens your call's channel with `select_channel`; on stock Sunbird Show and Friends
+  forward and opens your call's channel with `select_channel`; on stock HaloCord Show and Friends
   answer that they need #12, since opening the window from the tray is a command too.
 
 ## Tests

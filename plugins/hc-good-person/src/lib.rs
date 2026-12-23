@@ -54,7 +54,7 @@ struct Options {
       default = true
    )]
    brainrot:  bool,
-   #[setting(key = "blockOthers", title = "Annoyances", description = "Block TestCord's list of disliked words", default = true)]
+   #[setting(key = "blockOthers", title = "Annoyances", description = "Block the preset list of disliked words", default = true)]
    others:    bool,
    #[setting(
       key = "extraWords",
