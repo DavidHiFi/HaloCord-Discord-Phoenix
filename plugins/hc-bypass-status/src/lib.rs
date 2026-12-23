@@ -101,7 +101,7 @@ struct Options {
       description = "Play Discord's message sound with the banner. HaloCord has no sound call for plugins yet, so the banner shows without it",
       default = true
    )]
-   #[expect(dead_code, reason = "Sunbird has no sound call for plugins yet")]
+   #[expect(dead_code, reason = "HaloCord has no sound call for plugins yet")]
    sound:          bool,
    #[setting(
       key = "respectSilentPings",

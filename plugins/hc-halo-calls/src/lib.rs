@@ -170,7 +170,7 @@ struct Options {
       description = "Shows the profile banner even when the person has a USRBG background. HaloCord draws no USRBG backgrounds yet, so banners always show",
       default = false
    )]
-   #[expect(dead_code, reason = "Sunbird draws no USRBG backgrounds, so the banner always wins")]
+   #[expect(dead_code, reason = "HaloCord draws no USRBG backgrounds, so the banner always wins")]
    prefer:      bool,
    #[setting(
       key = "hideTileBackground",
