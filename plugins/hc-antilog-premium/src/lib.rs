@@ -465,10 +465,10 @@ impl Plugin for AntilogPremium {
    }
 
    async fn setting_changed(key: OptionsKey, settings: Options) {
-      if matches!(key, OptionsKey::AccentColor) {
-         if let Err(err) = add_rows(&settings.accent_color) {
-            write(Level::Warn, &format!("antilog-premium: {err}"));
-         }
+      if matches!(key, OptionsKey::AccentColor)
+         && let Err(err) = add_rows(&settings.accent_color)
+      {
+         write(Level::Warn, &format!("antilog-premium: {err}"));
       }
    }
 
