@@ -265,7 +265,7 @@ struct SplitLargeMessages;
    settings: Options,
    grants: [messages, discord_write],
    description: "Sends messages over Discord's length limit as several messages",
-   version: "0.1.0",
+   version: "0.1.1",
    author: "HaloCord (from Equicord's SplitLargeMessages by Reycko and justjxke)",
    enabled: false,
 )]

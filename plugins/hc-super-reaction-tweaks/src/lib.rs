@@ -64,9 +64,9 @@ fn apply() {
             });
             if first {
                let why = if matches!(err, UiError::NotFoundInThisBuild) {
-                  "needs the newer Sunbird build (this one has no super-reactions switch for plugins)"
+                  "needs the newer HaloCord build (this one has no super-reactions switch for plugins)"
                } else {
-                  "was refused by Sunbird"
+                  "was refused by HaloCord"
                };
                write(Level::Warn, &format!("super-reaction-tweaks: super reactions {why}"));
             }

@@ -1,0 +1,1 @@
+- **User Notes:** Browse and edit your saved notes in Notes Data from the channel toolbar or account panel. Use `/notes` to open the same search without putting note text in notifications.

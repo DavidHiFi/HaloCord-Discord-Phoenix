@@ -10,12 +10,14 @@
 //!
 //! Until Stereo Loader is on, the native library is never loaded. The hook's own floating
 //! overlay window is never shown: the wrapper always writes `ui_enabled=false` before loading
-//! the hook, so this page is the only control surface.
+//! the hook. Its settings stay on the plugin page, with an optional input-profile shortcut.
 
 mod logic;
+mod profile;
 
 use std::cell::Cell;
 
+use exports::sunbird::plugin::ui_handler::Event;
 use sunbird::plugin::{
    log::{
       Level,
@@ -25,6 +27,7 @@ use sunbird::plugin::{
       call,
       load,
    },
+   types::Place,
 };
 
 use crate::logic::Wanted;
@@ -45,6 +48,13 @@ struct Options {
       default = false
    )]
    enabled:          bool,
+   #[setting(
+      key = "showStereoModeButton",
+      title = "Show Stereo Mode button",
+      description = "Add a headphones button to the account panel. It switches to the Studio input profile and brings back your previous profile on the next press.",
+      default = false
+   )]
+   show_stereo_mode_button: bool,
    #[setting(
       key = "gainDb",
       title = "Microphone gain (dB)",
@@ -192,19 +202,35 @@ struct StereoLoader;
 #[sunbird_sdk::plugin(
    platform: "windows",
    settings: Options,
-   grants: [native],
+   grants: [native, discord_write],
    description: "Stereo Loader: true stereo microphone audio at up to 384 kbit/s, from 99f9's PhoenixStereo",
-   version: "0.2.1",
+   version: "0.2.2",
    author: "DavidHiFi",
    enabled: false,
 )]
 impl Plugin for StereoLoader {
    async fn init() -> Result<(), String> {
-      apply(&Options::load()).await;
+      let options = Options::load();
+      apply(&options).await;
+      profile::show(options.show_stereo_mode_button).await;
       Ok(())
    }
 
-   async fn setting_changed(_key: OptionsKey, settings: Options) {
-      apply(&settings).await;
+   async fn setting_changed(key: OptionsKey, settings: Options) {
+      if matches!(key, OptionsKey::ShowStereoModeButton) {
+         profile::show(settings.show_stereo_mode_button).await;
+      } else {
+         apply(&settings).await;
+      }
+   }
+
+   async fn account_switched(_user: u64) {
+      profile::account_switched().await;
+   }
+
+   async fn ui_event(tag: u32, event: Event, _place: Place) {
+      if tag == profile::BUTTON_TAG && matches!(event, Event::Press) {
+         profile::press().await;
+      }
    }
 }

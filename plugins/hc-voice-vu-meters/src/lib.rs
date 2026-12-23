@@ -308,7 +308,7 @@ impl Plugin for VoiceVuMeters {
       let mut placed = Vec::with_capacity(PLACES.len());
       for (tag, place) in PLACES {
          placed.push(decorate(tag, place, 0).map_err(|err| {
-            format!("Voice meters need a newer Sunbird: no {place} place ({})", err.name())
+            format!("Voice meters need a newer HaloCord: no {place} place ({})", err.name())
          })?);
       }
       PLACED.set(placed);

@@ -2,11 +2,11 @@
 
 Shows a message author's highest server role on their messages, in the role's colour. Ported from Equicord's ShowRolesInChat.
 
-This plugin is JavaScript, not Rust. It reads servers' roles and members from Sunbird's cache and draws text in message headers, and only script plugins can do both today.
+This plugin is JavaScript, not Rust. It reads servers' roles and members from HaloCord's cache and draws text in message headers, and only script plugins can do both today.
 
 ## Install
 
-Copy `hc-show-roles-in-chat.js` into Sunbird's plugin folder (`%LOCALAPPDATA%\DiscordPhoenix\sunbird\plugins`) and start Discord.
+Copy `hc-show-roles-in-chat.js` into HaloCord's plugin folder (`%LOCALAPPDATA%\DiscordPhoenix\sunbird\plugins`) and start Discord.
 
 ## Use
 
@@ -31,11 +31,11 @@ The hidden roles are kept in the plugin's own storage. Nothing is sent to Discor
 
 ## What differs from Equicord
 
-- Sunbird draws plugin text after a message's time, not right after the name, so the role shows there. It is text in the role's colour, without Equicord's small shield icon.
+- HaloCord draws plugin text after a message's time, not right after the name, so the role shows there. It is text in the role's colour, without Equicord's small shield icon.
 - Equicord hid a role from a right-click menu on the role itself, and unhid one role at a time from a submenu. Here both are rows on the message menu, and Unhide brings back all of that person's hidden roles at once.
-- Equicord also added Hide and Show rows to the menu on a role mention and on a server's role list in settings. Sunbird has no menu on those yet.
+- Equicord also added Hide and Show rows to the menu on a role mention and on a server's role list in settings. HaloCord has no menu on those yet.
 - Text before the role and the two row names are new here.
-- Sunbird's settings screen has no reset button for a script plugin's settings yet. Removing the plugin and adding it again puts every setting back to its default.
+- HaloCord's settings screen has no reset button for a script plugin's settings yet. Removing the plugin and adding it again puts every setting back to its default.
 
 ## Tests
 

@@ -12,6 +12,7 @@
 //! them (the newest stream watched, when several are).
 
 mod logic;
+mod preview;
 
 use std::{
    cell::{
@@ -60,7 +61,7 @@ use sunbird::plugin::{
       load,
    },
    storage,
-   types::Place,
+   types::{Icon, Place},
    ui::{
       Action,
       Align,
@@ -83,10 +84,13 @@ use sunbird::plugin::{
       TextStyle,
       UiError,
       add_menu_action,
+      mount,
       open_dialog,
+      open_sunbird_settings,
       toast,
    },
 };
+use sunbird_sdk::Slot;
 
 /// The library's SHA-256, written by `build-native.sh` next to this file.
 const SHA256: &str = include_str!("../native.sha256");
@@ -158,7 +162,7 @@ impl FrameRate {
 enum Format {
    #[choice(value = "server", label = "Auto: one everyone watching can play")]
    Server,
-   #[choice(value = "phoenix", label = "Phoenix's own pick")]
+   #[choice(value = "phoenix", label = "HaloCord's own pick")]
    Phoenix,
 }
 
@@ -168,7 +172,7 @@ struct Options {
       key = "raiseCap",
       title = "Raise Go Live's bit rate cap",
       description = "Lets a stream's video climb past Discord's own 9 Mbit/s (10 at most) to the \
-                     cap below, while your connection keeps up. Hooks Phoenix's media engine. \
+                     cap below, while your connection keeps up. Hooks HaloCord's media engine. \
                      Takes effect on the next stream",
       default = false
    )]
@@ -193,7 +197,7 @@ struct Options {
       key = "frameRate",
       title = "Go Live frame rate",
       description = "When you pick 60 fps in Go Live's menu, stream at this rate instead (your \
-                     screen gives at most its refresh rate). Hooks Phoenix's media engine. Takes \
+                     screen gives at most its refresh rate). Hooks HaloCord's media engine. Takes \
                      effect on the next stream",
       default = FrameRate::Discords
    )]
@@ -219,7 +223,7 @@ struct Options {
       title = "Stream picture",
       description = "Adds Stream picture to a person's right-click menu: brightness, contrast, \
                      saturation, hue and warmth for their Go Live, kept per streamer and drawn \
-                     while you watch them. Hooks Phoenix's video drawing once a picture is changed",
+                     while you watch them. Hooks HaloCord's video drawing once a picture is changed",
       default = true
    )]
    stream_picture: bool,
@@ -228,7 +232,7 @@ struct Options {
       title = "Camera check (logs only)",
       description = "Logs where your camera's 720p at 30 fps comes from, each time you turn your \
                      camera on or off in a call: numbers the media engine works the camera's size \
-                     out from. Reads Phoenix's media engine, changes nothing",
+                     out from. Reads HaloCord's media engine, changes nothing",
       default = false
    )]
    camera_check:   bool,
@@ -237,11 +241,25 @@ struct Options {
       title = "Stream video format",
       description = "Auto sends the format (AV1, H.265 or H.264) Discord picks for everyone \
                      watching, and switches when someone whose Discord can't play AV1 joins or \
-                     leaves, as the official apps do. Phoenix's own pick can keep AV1 for them, \
-                     and they see \"failed to start stream\". Hooks Phoenix's media engine",
+                     leaves, as the official apps do. HaloCord's own pick can keep AV1 for them, \
+                     and they see \"failed to start stream\". Hooks HaloCord's media engine",
       default = Format::Server
    )]
    stream_format:  Format,
+   #[setting(
+      key = "showPanelButton",
+      title = "Stream Settings in the account panel",
+      description = "Show a shortcut to Stream Settings beside the account controls",
+      default = true
+   )]
+   show_panel_button: bool,
+   #[setting(
+      key = "showPreviewButton",
+      title = "Custom Stream Preview in the account panel",
+      description = "Show a picture shortcut while you are sharing your screen",
+      default = true
+   )]
+   show_preview_button: bool,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, sunbird_sdk::Tag)]
@@ -264,6 +282,25 @@ enum Hook {
    Enhance,
    Reset,
    Done,
+   Settings,
+   StreamCreate,
+   PreviewShortcut,
+}
+
+// Other handlers keep their fixed SDK tags; dialog controls carry their opening's ID.
+enum PluginTag {
+   Hook(Hook),
+   Preview(preview::DialogEvent),
+}
+
+impl TryFrom<u32> for PluginTag {
+   type Error = u32;
+
+   fn try_from(raw: u32) -> Result<Self, Self::Error> {
+      Hook::try_from(raw).map(Self::Hook).or_else(|raw| {
+         preview::DialogEvent::try_from(raw).map(Self::Preview)
+      })
+   }
 }
 
 /// The Picture panel open for one streamer: the slider labels it updates as they move.
@@ -297,6 +334,30 @@ thread_local! {
    /// Whether this account's camera was on at its last voice state, so the camera check logs once
    /// a change.
    static CAMERA_ON: Cell<bool> = const { Cell::new(false) };
+   static SETTINGS_BUTTON: RefCell<Option<(Mounted, Node)>> = const { RefCell::new(None) };
+}
+
+fn show_settings_button(show: bool) {
+   if !show {
+      SETTINGS_BUTTON.set(None);
+      return;
+   }
+   if SETTINGS_BUTTON.with_borrow(Option::is_some) {
+      return;
+   }
+   let button = Component::Button(Button {
+      label: "Stream Settings".to_owned(),
+      icon: Some(Icon::Mana("ScreenArrow".to_owned())),
+      style: ButtonStyle::Icon,
+      active: false,
+      disabled: false,
+   });
+   match Node::create(Hook::Settings.into(), &button)
+      .and_then(|node| Ok((mount(Slot::AccountActions.name(), &node)?, node)))
+   {
+      Ok(button) => SETTINGS_BUTTON.set(Some(button)),
+      Err(err) => write(Level::Warn, &format!("stream: no account shortcut: {}", err.name())),
+   }
 }
 
 /// The saved pictures, read back; a row that doesn't read is left out.
@@ -516,17 +577,23 @@ fn reopen_panel() {
 }
 
 fn start_over() {
+   preview::reset();
    PICTURES.with_borrow_mut(|pictures| pictures.watching.start_over());
    defer(Hook::Draw.into(), 0);
 }
 
-fn on_stream(json: &Value, gone: bool) {
+fn on_stream(json: &Value, hook: Hook) {
    let Some(key) = json.get("stream_key").and_then(|key| key.text()) else {
       return;
    };
+   match hook {
+      Hook::StreamCreate => preview::created(&key),
+      Hook::StreamGone => preview::deleted(&key),
+      _ => {},
+   }
    let me = current_user().unwrap_or(0);
    PICTURES.with_borrow_mut(|pictures| {
-      if gone {
+      if hook == Hook::StreamGone {
          pictures.watching.leave(&key);
       } else {
          pictures.watching.join(&key, me);
@@ -686,6 +753,9 @@ fn keys(json: &Value) -> String {
 
 fn rewrite(request: &Request, body: &Body) -> Result<String, String> {
    let key = logic::preview_upload_key(&request.path).ok_or("not a preview upload")?;
+   if !logic::owns_stream(current_user(), &key) {
+      return Err(String::new());
+   }
    let options = Options::load();
    if !options.custom_preview {
       return Err(String::new());
@@ -725,14 +795,14 @@ struct StreamEnhancer;
 #[sunbird_sdk::plugin(
    platform: "linux",
    settings: Options,
-   tags: Hook,
+   tags: PluginTag,
    grants: [discord_write, gateway, native],
    enabled: false,
-   warning: "Runs its own native library to read your preview picture and to hook Phoenix's media \
+   warning: "Runs its own native library to read your preview picture and to hook HaloCord's media \
              engine (the stream video format, and the cap, frame rate and camera check when on) \
-             or its video drawing when a stream's picture changes (Sunbird asks first)",
+             or its video drawing when a stream's picture changes (HaloCord asks first)",
    description: "Your own picture as your Go Live preview, a stream format every viewer can play, a higher Go Live bit rate cap, frame rates above 60, each streamer's picture and a camera check",
-   version: "0.4.0",
+   version: "0.4.1",
    author: "Halo",
 )]
 impl Plugin for StreamEnhancer {
@@ -748,7 +818,7 @@ impl Plugin for StreamEnhancer {
       let all = || Filter { channel: None, guild: None, author: None };
       let mut hooks = Vec::new();
       for (hook, event) in [
-         (Hook::Stream, "STREAM_CREATE"),
+         (Hook::StreamCreate, "STREAM_CREATE"),
          (Hook::Stream, "STREAM_UPDATE"),
          (Hook::StreamGone, "STREAM_DELETE"),
          (Hook::Ready, "READY"),
@@ -763,12 +833,22 @@ impl Plugin for StreamEnhancer {
          pictures.hooks = hooks;
          pictures.saved = load_pictures();
       });
-      place_row(Options::load().stream_picture);
+      let options = Options::load();
+      place_row(options.stream_picture);
+      show_settings_button(options.show_panel_button);
       apply().await;
       Ok(())
    }
 
    async fn setting_changed(key: OptionsKey, settings: Options) {
+      if key == OptionsKey::ShowPreviewButton {
+         preview::show_button(settings.show_preview_button);
+         return;
+      }
+      if key == OptionsKey::ShowPanelButton {
+         show_settings_button(settings.show_panel_button);
+         return;
+      }
       if key == OptionsKey::StreamPicture {
          if !settings.stream_picture {
             PICTURES.with_borrow_mut(|pictures| pictures.open = None);
@@ -780,11 +860,17 @@ impl Plugin for StreamEnhancer {
       apply().await;
    }
 
-   async fn gateway_event(tag: Hook, payload: &Payload) {
+   async fn account_switched(_user: u64) {
+      preview::reset();
+   }
+
+   async fn gateway_event(tag: PluginTag, payload: &Payload) {
+      let PluginTag::Hook(hook) = tag else {
+         return;
+      };
       let json = payload.json();
-      match tag {
-         Hook::Stream => on_stream(&json, false),
-         Hook::StreamGone => on_stream(&json, true),
+      match hook {
+         Hook::StreamCreate | Hook::Stream | Hook::StreamGone => on_stream(&json, hook),
          Hook::Ready => start_over(),
          Hook::Voice => {
             // This account out of every call: no stream can be watched now.
@@ -796,6 +882,11 @@ impl Plugin for StreamEnhancer {
                on_own_camera(video);
                if left {
                   start_over();
+               } else {
+                  let channel = json.get("channel_id").and_then(|id| id.text())
+                     .and_then(|id| id.parse::<u64>().ok());
+                  let streaming = json.get("self_stream").and_then(|stream| stream.boolean());
+                  preview::voice_changed(channel, streaming);
                }
             }
          },
@@ -803,22 +894,22 @@ impl Plugin for StreamEnhancer {
       }
    }
 
-   async fn deferred(tag: Hook, _id: u64) {
-      if tag == Hook::Draw {
+   async fn deferred(tag: PluginTag, _id: u64) {
+      if matches!(tag, PluginTag::Hook(Hook::Draw)) {
          draw_picture().await;
       }
    }
 
-   fn menu_action_visible(_tag: Hook, target: MenuTarget, user: u64) -> bool {
+   fn menu_action_visible(_tag: PluginTag, target: MenuTarget, user: u64) -> bool {
       // Every person: a stream already on screen when the plugin started isn't known as watched.
       target == MenuTarget::User && user != 0 && Options::load().stream_picture
    }
 
-   fn menu_children(_tag: Hook, _target: MenuTarget, _id: u64) -> Vec<Choice> {
+   fn menu_children(_tag: PluginTag, _target: MenuTarget, _id: u64) -> Vec<Choice> {
       Vec::new()
    }
 
-   async fn menu_action(_tag: Hook, _child: Option<u32>, target: MenuTarget, user: u64) {
+   async fn menu_action(_tag: PluginTag, _child: Option<u32>, target: MenuTarget, user: u64) {
       if target != MenuTarget::User {
          return;
       }
@@ -833,8 +924,21 @@ impl Plugin for StreamEnhancer {
       defer(Hook::Draw.into(), 0);
    }
 
-   async fn ui_event(tag: Hook, event: UiEvent, _place: Place) {
+   async fn ui_event(tag: PluginTag, event: UiEvent, _place: Place) {
+      let tag = match tag {
+         PluginTag::Hook(hook) => hook,
+         PluginTag::Preview(tag) => {
+            preview::ui_event(tag, event).await;
+            return;
+         },
+      };
       match (tag, event) {
+         (Hook::PreviewShortcut, UiEvent::Press) => preview::open(),
+         (Hook::Settings, UiEvent::Press) if Options::load().show_panel_button => {
+            if let Err(err) = open_sunbird_settings(Some("hc-halo-stream")) {
+               toast(&format!("Could not open Stream Settings ({})", err.name()));
+            }
+         },
          (hook, UiEvent::Input(value)) if slider_spec(hook).is_some() => {
             let Ok(value) = value.trim().parse::<f64>() else {
                return;
@@ -862,7 +966,7 @@ impl Plugin for StreamEnhancer {
       }
    }
 
-   fn discord_request(_tag: Hook, request: Request, body: &Body) -> RequestVerdict {
+   fn discord_request(_tag: PluginTag, request: Request, body: &Body) -> RequestVerdict {
       if request.method != Method::Post || !logic::is_preview_upload("POST", &request.path) {
          return RequestVerdict::Keep;
       }

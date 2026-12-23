@@ -78,7 +78,7 @@ struct NoBulletPoints;
    settings: Options,
    grants: [messages],
    description: "Lines you start with - , * or + go out as typed instead of becoming a bulleted list",
-   version: "0.1.0",
+   version: "0.1.1",
    author: "DavidHiFi",
 )]
 impl Plugin for NoBulletPoints {

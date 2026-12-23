@@ -551,7 +551,7 @@ fn describe(mode: &Mode, offset: i64) -> String {
       None => {},
       Some(Auto::Time { start, end }) => parts.push(format!("on from {start} to {end} ({})", logic::zone(offset))),
       Some(Auto::Guild(ids)) => parts.push(format!("on in {} server{}", ids.len(), if ids.len() == 1 { "" } else { "s" })),
-      Some(Auto::Game(_)) => parts.push("game trigger (not available in Sunbird)".to_owned()),
+      Some(Auto::Game(_)) => parts.push("game trigger (not available in HaloCord)".to_owned()),
    }
    if mode.plugins.is_some() {
       parts.push("plugin switches kept but not used".to_owned());
@@ -664,7 +664,7 @@ fn edit_view(body: &Node) -> Result<Vec<Node>, UiError> {
       _ => {},
    }
    if matches!(mode.auto, Some(Auto::Game(_))) {
-      form.insert(&Node::create(ROOT, &words("This mode came with a game trigger. Sunbird can't see running games, so it stays off.".to_owned(), TextStyle::Muted))?, None);
+      form.insert(&Node::create(ROOT, &words("This mode came with a game trigger. HaloCord can't see running games, so it stays off.".to_owned(), TextStyle::Muted))?, None);
    }
    form.insert(
       &Node::create(DEFAULT, &Component::Toggle(Toggle {
@@ -894,7 +894,7 @@ fn import_text(raw: &str) -> Result<String, String> {
 fn share_text(mode: &Mode) -> String {
    let mut inner = mode.clone();
    inner.default = false;
-   let sender = object(&[("id", quoted(&current_user().map(|id| id.to_string()).unwrap_or_default())), ("username", quoted("Sunbird"))]);
+   let sender = object(&[("id", quoted(&current_user().map(|id| id.to_string()).unwrap_or_default())), ("username", quoted("HaloCord"))]);
    object(&[
       ("v", "1".to_owned()),
       ("kind", quoted(ENVELOPE_KIND)),

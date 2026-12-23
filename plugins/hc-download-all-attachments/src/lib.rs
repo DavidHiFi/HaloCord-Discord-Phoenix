@@ -145,23 +145,18 @@ async fn download(sources: &[String]) -> Result<Vec<u8>, String> {
 /// Downloads each file and asks where to save it, like the original's download links.
 async fn save_all(options: &Options, message: &Message) {
    let saves = logic::saves(&files(message), options.all_types, options.proxy);
-   let total = saves.len();
-   let mut failed = 0;
+   let mut results = logic::SaveResults::default();
    for save in saves {
       let result = match download(&save.sources).await {
-         Ok(body) => save_file(save.name, body).await.map(|_| ()).map_err(|err| err.name().to_owned()),
+         Ok(body) => save_file(save.name, body).await.map_err(|err| err.name().to_owned()),
          Err(err) => Err(err),
       };
-      if let Err(err) = result {
+      if let Err(err) = &result {
          write(Level::Warn, &format!("hc-download-all-attachments: save: {err}"));
-         failed += 1;
       }
+      results.record(result);
    }
-   if failed == 0 {
-      toast(&format!("Downloaded {}.", plural(total, "attachment")));
-   } else {
-      toast(&format!("Downloaded {} of {total} attachments. {failed} failed.", total - failed));
-   }
+   toast(&results.summary());
 }
 
 struct DownloadAllAttachments;
@@ -171,7 +166,7 @@ struct DownloadAllAttachments;
    settings: Options,
    grants: [http],
    description: "Adds a button to download all attachments in a message at once",
-   version: "0.1.1",
+   version: "0.1.2",
    author: "DavidHiFi",
 )]
 impl Plugin for DownloadAllAttachments {

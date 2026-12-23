@@ -10,6 +10,22 @@ pub const TAKEN: &str = "StreamProof on: Streamer Mode on";
 /// The note after the shield lets Streamer Mode go.
 pub const RELEASED: &str = "StreamProof off: Streamer Mode back as it was";
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Placement {
+   Header = 1,
+   Account = 2,
+}
+
+pub const fn placement(show_account_shortcut: bool, header_shield: bool) -> Option<Placement> {
+   if show_account_shortcut {
+      Some(Placement::Account)
+   } else if header_shield {
+      Some(Placement::Header)
+   } else {
+      None
+   }
+}
+
 /// What a press on the shield does.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Press {
@@ -35,9 +51,9 @@ pub const fn shield_label(on: bool) -> &'static str {
 #[must_use]
 pub fn refused(missing: bool, why: &str) -> String {
    if missing {
-      "StreamProof's shield needs the newer Sunbird build (no Streamer Mode switch for plugins here)".to_owned()
+      "StreamProof's shield needs the newer HaloCord build (no Streamer Mode switch for plugins here)".to_owned()
    } else {
-      format!("StreamProof: Sunbird refused Streamer Mode ({why})")
+      format!("StreamProof: HaloCord refused Streamer Mode ({why})")
    }
 }
 
@@ -72,6 +88,14 @@ mod tests {
    use super::*;
 
    #[test]
+   fn the_account_shortcut_replaces_the_header_only_while_selected() {
+      assert_eq!(placement(false, true), Some(Placement::Header));
+      assert_eq!(placement(false, false), None);
+      assert_eq!(placement(true, true), Some(Placement::Account));
+      assert_eq!(placement(true, false), Some(Placement::Account));
+   }
+
+   #[test]
    fn blackout_follows_the_shield_and_the_setting() {
       assert!(wants_blackout(true, true));
       assert!(!wants_blackout(true, false));
@@ -104,7 +128,7 @@ mod tests {
       assert_eq!(press(false), Press::Take);
       assert_eq!(press(true), Press::Release);
       assert_ne!(shield_label(true), shield_label(false));
-      assert!(refused(true, "not-found-in-this-build").contains("newer Sunbird"));
+      assert!(refused(true, "not-found-in-this-build").contains("newer HaloCord"));
       assert!(refused(false, "unsupported").ends_with("(unsupported)"));
       assert_eq!(TWEAK, "streamer-mode");
    }

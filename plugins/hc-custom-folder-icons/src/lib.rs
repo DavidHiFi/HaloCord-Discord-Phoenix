@@ -75,7 +75,7 @@ struct Options {
    #[setting(
       key = "solidIcon",
       title = "Solid background",
-      description = "Shows a solid background on folders with custom icons. Waits on Sunbird drawing a backdrop behind folder pictures",
+      description = "Shows a solid background on folders with custom icons. Waits on HaloCord drawing a backdrop behind folder pictures",
       default = false
    )]
    #[allow(dead_code)]

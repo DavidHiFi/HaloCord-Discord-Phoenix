@@ -1,5 +1,20 @@
 //! Which messages get a banner, and the banner's text.
 
+#[derive(Clone)]
+pub struct Channel {
+   pub key: (u64, u64, u64),
+   pub at: u64,
+   pub name: Option<String>,
+   pub muted: Option<bool>,
+}
+
+impl Channel {
+   pub fn valid(&self, key: (u64, u64, u64), now: u64) -> bool {
+      let ttl = if self.muted.is_some() { 2_000 } else { 500 };
+      self.key == key && now >= self.at && now - self.at < ttl
+   }
+}
+
 /// What is known about one incoming message.
 pub struct Seen {
    pub mine:      bool,
@@ -52,6 +67,21 @@ pub fn format(content: &str, mentions: &[(String, String)], limit: usize) -> Str
 #[cfg(test)]
 mod tests {
    use super::*;
+
+   #[test]
+   fn cache_has_short_lifetime_and_never_crosses_accounts_or_channels() {
+      let key = (1, 2, 3);
+      let mut entry = Channel { key, at: 10, name: Some("general".into()), muted: Some(true) };
+      assert_eq!(entry.name.as_deref(), Some("general"));
+      assert!(entry.valid(key, 2009));
+      for other in [(4, 2, 3), (1, 4, 3), (1, 2, 4)] {
+         assert!(!entry.valid(other, 10));
+      }
+      assert!(!entry.valid(key, 9));
+      assert!(!entry.valid(key, 2010));
+      entry.muted = None;
+      assert!(!entry.valid(key, 510));
+   }
 
    fn seen() -> Seen {
       Seen {

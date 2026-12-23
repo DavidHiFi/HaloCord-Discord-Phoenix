@@ -19,6 +19,7 @@ use sunbird::plugin::{
       Command,
       CommandOption,
       CommandShape,
+      DeclareError,
       Invocation,
       OptionKind,
       OptionValue,
@@ -67,14 +68,18 @@ fn declare() -> Result<(), String> {
       option("channel", "Channel ID you wish to purge from", OptionKind::Channel, false),
       option("delay", "Delay inbetween deleting messages", OptionKind::Integer, false),
    ];
-   let command = declare_command(
+   let shape = CommandShape::Options(options);
+   let add = |name: &str| declare_command(
       0,
-      "purge",
+      name,
       "Purge a chosen amount of messages from a channel",
       None,
-      &CommandShape::Options(options),
-   )
-   .map_err(|err| format!("/purge: {err:?}"))?;
+      &shape,
+   );
+   let command = match add("purge") {
+      Err(DeclareError::Taken) => add("purgemessages").map_err(|err| format!("/purgemessages: {err:?}")),
+      result => result.map_err(|err| format!("/purge: {err:?}")),
+   }?;
    COMMAND.set(Some(command));
    Ok(())
 }
@@ -192,7 +197,7 @@ struct PurgeMessages;
    enabled: false,
    warning: "We can't guarantee this plugin won't get you warned or banned.",
    description: "Purge a chosen amount of messages from a channel",
-   version: "0.1.0",
+   version: "0.1.1",
    author: "HaloCord (from TestCord's PurgeMessages by x2b)",
 )]
 impl Plugin for PurgeMessages {

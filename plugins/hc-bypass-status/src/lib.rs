@@ -98,7 +98,7 @@ struct Options {
    #[setting(
       key = "notificationSound",
       title = "Notification sound",
-      description = "Play Discord's message sound with the banner. Sunbird has no sound call for plugins yet, so the banner shows without it",
+      description = "Play Discord's message sound with the banner. HaloCord has no sound call for plugins yet, so the banner shows without it",
       default = true
    )]
    #[expect(dead_code, reason = "Sunbird has no sound call for plugins yet")]

@@ -44,6 +44,7 @@ use sunbird::plugin::{
       Level,
       write,
    },
+   rewrite::enqueue,
    ui::toast,
 };
 use sunbird_sdk::{
@@ -106,6 +107,12 @@ struct State {
    ours:      HashSet<String>,
    intercept: Option<Interceptor>,
    hooks:     Vec<Subscription>,
+   /// Nonces of sends this plugin stopped, so the failed copy can be taken off.
+   dropped:   HashSet<String>,
+   /// Channel to the time a stopped send may still draw its failure notice.
+   quiet:     HashMap<u64, u64>,
+   /// Text of stopped sends, so the failed copy can be matched without a nonce.
+   recent:    Vec<(u64, String)>,
 }
 
 thread_local! {
@@ -185,11 +192,11 @@ struct MessageBurst;
    platform: "desktop",
    settings: Options,
    tags: Hook,
-   grants: [gateway, discord_write],
+   grants: [gateway, discord_write, rewrite],
    enabled: false,
    warning: "Edits your last message instead of sending a new one",
    description: "Adds a message you send within a few seconds of your last one to that message, so a burst of lines becomes one message",
-   version: "0.1.0",
+   version: "0.1.1",
    author: "DavidHiFi",
 )]
 impl Plugin for MessageBurst {
@@ -223,7 +230,7 @@ impl Plugin for MessageBurst {
       let now = now();
       let rules = rules();
       STATE.with_borrow_mut(|state| {
-         if nonce.is_some_and(|nonce| state.ours.remove(&nonce)) {
+         if nonce.as_ref().is_some_and(|nonce| state.ours.remove(nonce)) {
             return RequestVerdict::Keep;
          }
          let Some(last) = state.last.get_mut(&channel) else {
@@ -238,8 +245,27 @@ impl Plugin for MessageBurst {
          state.pending.entry(channel).or_default().push(Pending {
             message,
             content: joined,
-            typed: next.content,
+            typed: next.content.clone(),
          });
+         if let Some(nonce) = nonce {
+            if state.dropped.len() >= MAX_NONCES {
+               state.dropped.clear();
+            }
+            state.dropped.insert(nonce.clone());
+            // The pending row uses this nonce as its id. Ask the client to drop it
+            // before the failed-send notice is drawn.
+            if let Ok(id) = nonce.parse::<u64>() {
+               let _ = enqueue(
+                  Event::MessageDelete.name(),
+                  &format!("{{\"id\":\"{id}\",\"channel_id\":\"{channel}\"}}"),
+               );
+            }
+         }
+         state.quiet.insert(channel, now.saturating_add(8_000));
+         if state.recent.len() >= MAX_NONCES {
+            state.recent.clear();
+         }
+         state.recent.push((channel, next.content));
          defer(Hook::Merge.into(), channel);
          RequestVerdict::Drop
       })
@@ -273,11 +299,37 @@ impl Plugin for MessageBurst {
       let json = payload.json();
       match tag {
          Hook::Create => {
+            let content = payload.content().unwrap_or_default();
+            let nonce = json.get("nonce").and_then(|nonce| {
+               nonce.text().or_else(|| nonce.unsigned().map(|n| n.to_string()))
+            });
             let mine = current_user().is_some() && payload.author() == current_user();
+            // Stopping the send still lets Discord draw the line in red and add Clyde's
+            // "could not be delivered" notice. Take both off. The joined message stays.
+            let hide = STATE.with_borrow(|state| {
+               let by_nonce = nonce.as_ref().is_some_and(|nonce| state.dropped.contains(nonce));
+               let quiet = state.quiet.get(&channel).is_some_and(|until| now() <= *until);
+               let typed = state.recent.iter().any(|(at, text)| *at == channel && text == &content);
+               let notice = content.contains("could not be delivered");
+               let other = state.last.get(&channel).is_none_or(|last| last.id != id);
+               by_nonce || (quiet && notice) || (quiet && mine && typed && other)
+            });
+            if hide {
+               let _ = enqueue(
+                  Event::MessageDelete.name(),
+                  &format!("{{\"id\":\"{id}\",\"channel_id\":\"{channel}\"}}"),
+               );
+               STATE.with_borrow_mut(|state| {
+                  if let Some(nonce) = nonce {
+                     state.dropped.remove(&nonce);
+                  }
+               });
+               return;
+            }
             remember(channel, Last {
                id,
                mine,
-               content: payload.content().unwrap_or_default(),
+               content,
                attachments: has_items(&json, "attachments"),
                kind: json.get("type").as_ref().and_then(id_of).unwrap_or(0),
             });

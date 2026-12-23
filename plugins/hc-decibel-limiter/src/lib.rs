@@ -59,7 +59,7 @@ struct Options {
    #[setting(
       key = "verboseLogs",
       title = "Detailed notes in the log",
-      description = "Write each trigger and restore to Sunbird's log as well",
+      description = "Write each trigger and restore to HaloCord's log as well",
       default = false
    )]
    verbose:   bool,

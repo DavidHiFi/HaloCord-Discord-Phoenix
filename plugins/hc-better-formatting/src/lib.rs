@@ -7,6 +7,8 @@ use exports::sunbird::plugin::{
    ui_handler,
 };
 use logic::{
+   Appearance,
+   CODE_LANGUAGES,
    MARKDOWN,
    MARKS,
    Markdown,
@@ -14,6 +16,7 @@ use logic::{
    Style,
 };
 use sunbird::plugin::{
+   host::current_user,
    log::{
       Level,
       write,
@@ -35,8 +38,10 @@ use sunbird::plugin::{
       Node,
       choose,
       composer,
+      current_place,
       insert_composer,
       mount,
+      toast,
    },
 };
 use sunbird_sdk::Slot;
@@ -64,71 +69,71 @@ struct Options {
    wrapper_syntax: bool,
    #[setting(
       key = "superscript",
-      title = "^^Superscript^^",
-      description = "Text between ^^ marks goes out in small raised letters",
+      title = "Superscript on send",
+      description = "Send marked text in small raised letters",
       default = true
    )]
    superscript: bool,
    #[setting(
       key = "smallCaps",
-      title = "%%Small capitals%%",
-      description = "Text between %% marks goes out in small capitals",
+      title = "Small capitals on send",
+      description = "Send marked text in small capitals",
       default = true
    )]
    small_caps:  bool,
    #[setting(
       key = "fullwidth",
-      title = "##Fullwidth##",
-      description = "Text between ## marks goes out in wide letters",
+      title = "Fullwidth on send",
+      description = "Send marked text in wide or spaced letters",
       default = true
    )]
    fullwidth:   bool,
    #[setting(
       key = "upsideDown",
-      title = "&&Upside down&&",
-      description = "Text between && marks goes out flipped and reversed",
+      title = "Upside down on send",
+      description = "Send marked text upside down",
       default = true
    )]
    upside_down: bool,
    #[setting(
       key = "mixed",
-      title = "==Mixed caps==",
-      description = "Text between == marks goes out in alternating capitals",
+      title = "Mixed caps on send",
+      description = "Send marked text in alternating capitals",
       default = true
    )]
    mixed:       bool,
    #[setting(
       key = "leet",
-      title = "++Leet++",
-      description = "Text between ++ marks goes out in leet speak",
+      title = "Leet on send",
+      description = "Send marked text in leet speak",
       default = true
    )]
    leet:        bool,
    #[setting(
       key = "thick",
-      title = "$$Thick$$",
-      description = "Text between $$ marks goes out in thick strokes",
+      title = "Thick on send",
+      description = "Send marked text in thick strokes",
       default = true
    )]
    thick:       bool,
    #[setting(
       key = "firstCaps",
-      title = "--First Letters Big--",
-      description = "Text between -- marks gets a capital on each word",
+      title = "First Letters Big on send",
+      description = "Capitalise the first letter of each marked word",
       default = true
    )]
    first_caps:  bool,
    #[setting(
       key = "upper",
-      title = ">>Upper case>>",
-      description = "Text between >> marks goes out in capitals",
+      title = "Upper case on send",
+      description = "Send marked text in capitals",
       default = true
    )]
    upper:       bool,
    #[setting(
       key = "lower",
-      title = "<<Lower case<<",
-      description = "Text between << marks goes out in small letters",
+      title = "Lower case on send",
+      description = "Send marked text in lowercase",
       default = true
    )]
    lower:       bool,
@@ -136,7 +141,7 @@ struct Options {
       key = "skipCode",
       title = "Leave code alone",
       description = "Marks inside backticks stay as typed",
-      default = false
+      default = true
    )]
    skip_code:   bool,
    #[setting(
@@ -149,7 +154,7 @@ struct Options {
    #[setting(
       key = "showButton",
       title = "Message box button",
-      description = "A button beside the message box that puts a pair of marks in for you",
+      description = "Show the button that opens the formatting menu",
       default = true
    )]
    show_button: bool,
@@ -170,20 +175,211 @@ struct Options {
    #[setting(
       key = "placeholder",
       title = "Button's sample text",
-      description = "The word the button puts between the marks, ready to type over",
-      default = "text"
+      description = "Leave this blank to format selected text only",
+      default = ""
    )]
    placeholder: String,
+   #[setting(
+      key = "useIcons",
+      title = "Use an icon in the message box",
+      description = "Turn off to show Aa on the formatting button",
+      default = true
+   )]
+   use_icons: bool,
+   #[setting(
+      key = "fullWidthMap",
+      title = "Use wide characters",
+      description = "Turn off to put spaces between letters instead",
+      default = true
+   )]
+   fullwidth_map: bool,
+   #[setting(
+      key = "reorderUpsidedown",
+      title = "Reverse upside-down text",
+      description = "Reverse the order of flipped letters",
+      default = true
+   )]
+   reverse: bool,
+   #[setting(
+      key = "startCaps",
+      title = "Start mixed caps with a capital",
+      description = "Choose the case of the first letter in mixed caps",
+      default = true
+   )]
+   start_caps: bool,
+   #[setting(
+      key = "chainFormats",
+      title = "Combine nested formats",
+      description = "Apply marks inside another pair before formatting the outer text",
+      default = true
+   )]
+   chain: bool,
+   #[setting(
+      key = "boldButton",
+      title = "Show Bold in menu",
+      default = true
+   )]
+   show_bold: bool,
+   #[setting(
+      key = "italicButton",
+      title = "Show Italic in menu",
+      default = true
+   )]
+   show_italic: bool,
+   #[setting(
+      key = "underlineButton",
+      title = "Show Underline in menu",
+      default = true
+   )]
+   show_underline: bool,
+   #[setting(
+      key = "strikethroughButton",
+      title = "Show Strikethrough in menu",
+      default = true
+   )]
+   show_strikethrough: bool,
+   #[setting(
+      key = "spoilerButton",
+      title = "Show Spoiler in menu",
+      default = true
+   )]
+   show_spoiler: bool,
+   #[setting(
+      key = "codeButton",
+      title = "Show Inline code in menu",
+      default = true
+   )]
+   show_code: bool,
+   #[setting(
+      key = "codeblockButton",
+      title = "Show Code block in menu",
+      default = true
+   )]
+   show_code_block: bool,
+   #[setting(
+      key = "superscriptButton",
+      title = "Show Superscript in menu",
+      default = true
+   )]
+   show_superscript: bool,
+   #[setting(
+      key = "smallcapsButton",
+      title = "Show Small capitals in menu",
+      default = true
+   )]
+   show_small_caps: bool,
+   #[setting(
+      key = "fullwidthButton",
+      title = "Show Fullwidth in menu",
+      default = true
+   )]
+   show_fullwidth: bool,
+   #[setting(
+      key = "upsidedownButton",
+      title = "Show Upside down in menu",
+      default = true
+   )]
+   show_upside_down: bool,
+   #[setting(
+      key = "variedButton",
+      title = "Show Mixed caps in menu",
+      default = true
+   )]
+   show_mixed: bool,
+   #[setting(
+      key = "leetButton",
+      title = "Show Leet in menu",
+      default = true
+   )]
+   show_leet: bool,
+   #[setting(
+      key = "thiccButton",
+      title = "Show Thick in menu",
+      default = true
+   )]
+   show_thick: bool,
+   #[setting(
+      key = "firstcapsButton",
+      title = "Show First Letters Big in menu",
+      default = true
+   )]
+   show_first_caps: bool,
+   #[setting(
+      key = "uppercaseButton",
+      title = "Show Upper case in menu",
+      default = true
+   )]
+   show_upper: bool,
+   #[setting(
+      key = "lowercaseButton",
+      title = "Show Lower case in menu",
+      default = true
+   )]
+   show_lower: bool,
+   #[setting(
+      key = "superscriptWrapper",
+      title = "Superscript marks",
+      default = "^^"
+   )]
+   superscript_wrapper: String,
+   #[setting(
+      key = "smallcapsWrapper",
+      title = "Small capitals marks",
+      default = "%%"
+   )]
+   small_caps_wrapper: String,
+   #[setting(
+      key = "fullwidthWrapper",
+      title = "Fullwidth marks",
+      default = "##"
+   )]
+   fullwidth_wrapper: String,
+   #[setting(
+      key = "upsidedownWrapper",
+      title = "Upside down marks",
+      default = "&&"
+   )]
+   upside_down_wrapper: String,
+   #[setting(
+      key = "variedWrapper",
+      title = "Mixed caps marks",
+      default = "=="
+   )]
+   mixed_wrapper: String,
+   #[setting(
+      key = "leetWrapper",
+      title = "Leet marks",
+      default = "++"
+   )]
+   leet_wrapper: String,
+   #[setting(
+      key = "thiccWrapper",
+      title = "Thick marks",
+      default = "$$"
+   )]
+   thick_wrapper: String,
+   #[setting(
+      key = "firstcapsWrapper",
+      title = "First Letters Big marks",
+      default = "--"
+   )]
+   first_caps_wrapper: String,
+   #[setting(
+      key = "uppercaseWrapper",
+      title = "Upper case marks",
+      default = ">>"
+   )]
+   upper_wrapper: String,
+   #[setting(
+      key = "lowercaseWrapper",
+      title = "Lower case marks",
+      default = "<<"
+   )]
+   lower_wrapper: String,
 }
 
 impl Options {
    fn rules(&self) -> Rules {
-      if !self.wrapper_syntax {
-         return Rules {
-            on: [false; 10],
-            ..Rules::default()
-         };
-      }
       Rules {
          on:        [
             self.superscript,
@@ -196,10 +392,57 @@ impl Options {
             self.first_caps,
             self.upper,
             self.lower,
-         ],
+         ].map(|on| self.wrapper_syntax && on),
          skip_code: self.skip_code,
          escapes:   self.escapes,
+         wrappers:  [
+            self.superscript_wrapper.clone(),
+            self.small_caps_wrapper.clone(),
+            self.fullwidth_wrapper.clone(),
+            self.upside_down_wrapper.clone(),
+            self.mixed_wrapper.clone(),
+            self.leet_wrapper.clone(),
+            self.thick_wrapper.clone(),
+            self.first_caps_wrapper.clone(),
+            self.upper_wrapper.clone(),
+            self.lower_wrapper.clone(),
+         ],
+         chain: self.chain,
+         appearance: Appearance {
+            fullwidth_map: self.fullwidth_map,
+            reverse: self.reverse,
+            start_caps: self.start_caps,
+         },
       }
+   }
+
+   fn markdown_buttons(&self) -> [bool; 9] {
+      [
+         self.show_bold,
+         self.show_italic,
+         self.show_underline,
+         self.show_strikethrough,
+         self.show_spoiler,
+         self.show_code,
+         self.show_code_block,
+         true,
+         true,
+      ]
+   }
+
+   fn style_buttons(&self) -> [bool; 10] {
+      [
+         self.show_superscript,
+         self.show_small_caps,
+         self.show_fullwidth,
+         self.show_upside_down,
+         self.show_mixed,
+         self.show_leet,
+         self.show_thick,
+         self.show_first_caps,
+         self.show_upper,
+         self.show_lower,
+      ]
    }
 }
 
@@ -208,6 +451,7 @@ struct State {
    _send:  SendHook,
    place:  Option<(Slot, bool)>,
    button: Option<Mounted>,
+   use_icons: bool,
 }
 
 thread_local! {
@@ -236,13 +480,22 @@ fn attach(slot: Slot, title_bar: bool, node: &Node) -> Result<Mounted, sunbird::
    mount(slot.name(), node)
 }
 
-fn button(place: Option<(Slot, bool)>) -> Option<Mounted> {
+fn button(place: Option<(Slot, bool)>, use_icons: bool) -> Option<Mounted> {
    let (slot, title_bar) = place?;
+   let icon = if slot == Slot::HeaderActions {
+      Some(Icon::Mana("Text".to_owned()))
+   } else if use_icons {
+      // The original toolbar's small-cap glyph also reads at composer size.
+      Some(Icon::Svg(
+         r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M2.5 4v3h5v12h3V7h5V4h-13zm19 5h-9v3h3v7h3v-7h3V9z"/></svg>"#
+            .to_owned(),
+      ))
+   } else {
+      None
+   };
    let made = Node::create(0, &Component::Button(Button {
-      // The header bar shows the label on hover and draws only Discord's own
-      // icons; the message box row shows the label itself.
-      label:    if slot == Slot::HeaderActions { "Better formatting" } else { "Aa" }.to_owned(),
-      icon:     (slot == Slot::HeaderActions).then(|| Icon::Mana("Text".to_owned())),
+      label:    if icon.is_some() { "Better formatting" } else { "Aa" }.to_owned(),
+      icon,
       style:    ButtonStyle::Ghost,
       active:   false,
       disabled: false,
@@ -288,35 +541,78 @@ fn markdown_label(format: Markdown) -> &'static str {
 #[derive(Clone, Copy)]
 enum Pick {
    Markdown(Markdown),
-   Style(Style, &'static str),
+   CodeLanguage,
+   Style(usize, Style),
+}
+
+async fn pick_language() -> Option<&'static str> {
+   let groups = [('A', 'D'), ('E', 'J'), ('K', 'N'), ('O', 'R'), ('S', 'Z')];
+   let rows = groups
+      .iter()
+      .map(|(first, last)| Choice {
+         label: format!("{first}–{last}"),
+         icon: None,
+         danger: false,
+      })
+      .collect();
+   let index = choose(Some("Code block language".to_owned()), None, rows).await?;
+   let &(first, last) = groups.get(usize::try_from(index).ok()?)?;
+   let languages: Vec<_> = CODE_LANGUAGES
+      .iter()
+      .copied()
+      .filter(|(name, _)| name.starts_with(|ch| (first..=last).contains(&ch)))
+      .collect();
+   let rows = languages
+      .iter()
+      .map(|(label, _)| Choice { label: (*label).to_owned(), icon: None, danger: false })
+      .collect();
+   let title = format!("Code block language ({first}–{last})");
+   let index = choose(Some(title), None, rows).await?;
+   languages.get(usize::try_from(index).ok()?).map(|&(_, language)| language)
 }
 
 /// Asks which format to use, then puts it on the selected text, or on the
 /// sample word when nothing is selected.
 async fn pick_style() {
    let options = Options::load();
+   let place = current_place();
+   let user = current_user();
+   let Some(before) = composer() else {
+      return;
+   };
+   let Some(range) = logic::selection(&before.text, before.start, before.end) else {
+      return;
+   };
+   let selected = &before.text[range.clone()];
+   let rules = options.rules();
    let mut offered: Vec<Pick> = Vec::new();
    if options.markdown {
-      offered.extend(MARKDOWN.iter().map(|format| Pick::Markdown(*format)));
+      for (format, show) in MARKDOWN.into_iter().zip(options.markdown_buttons()) {
+         if show {
+            offered.push(Pick::Markdown(format));
+            if format == Markdown::CodeBlock {
+               offered.push(Pick::CodeLanguage);
+            }
+         }
+      }
    }
-   let on = Options {
-      wrapper_syntax: true,
-      ..Options::load()
-   }
-   .rules()
-   .on;
    offered.extend(
       MARKS
-         .iter()
-         .zip(on)
-         .filter_map(|((style, pair), on)| on.then_some(Pick::Style(*style, pair))),
+         .into_iter()
+         .zip(options.style_buttons())
+         .enumerate()
+         .filter_map(|(index, ((style, _), show))| show.then_some(Pick::Style(index, style))),
    );
+   if offered.is_empty() {
+      return;
+   }
    let rows = offered
       .iter()
       .map(|pick| Choice {
          label:  match pick {
             Pick::Markdown(format) => markdown_label(*format).to_owned(),
-            Pick::Style(style, _) => logic::restyle(*style, label(*style)),
+            Pick::CodeLanguage => "Code block with language".to_owned(),
+            Pick::Style(_, style) => logic::restyle(*style, label(*style), &rules.appearance),
          },
          icon:   None,
          danger: false,
@@ -325,27 +621,41 @@ async fn pick_style() {
    let Some(picked) = choose(Some("Better formatting".to_owned()), None, rows).await else {
       return;
    };
-   let Some(pick) = usize::try_from(picked).ok().and_then(|at| offered.get(at)) else {
+   let Some(&pick) = usize::try_from(picked).ok().and_then(|at| offered.get(at)) else {
       return;
    };
-   let selected = composer()
-      .and_then(|shown| {
-         let (start, end) = (usize::try_from(shown.start).ok()?, usize::try_from(shown.end).ok()?);
-         shown.text.get(start..end).map(str::to_owned)
-      })
-      .filter(|text| !text.is_empty());
-   let text = match (pick, selected) {
-      (Pick::Markdown(format), Some(text)) => logic::markdown(*format, &text),
-      (Pick::Markdown(format), None) => logic::markdown(*format, &options.placeholder),
-      (Pick::Style(style, _), Some(text)) => logic::restyle(*style, &text),
-      // With the marks switched off on send, the sample word goes in styled.
-      (Pick::Style(style, _), None) if !options.wrapper_syntax => {
-         logic::restyle(*style, &options.placeholder)
+   if selected.is_empty() && options.placeholder.is_empty() {
+      toast("Select the text you want to format first.");
+      return;
+   }
+   let text = if selected.is_empty() { options.placeholder.as_str() } else { selected };
+   let replacement = match pick {
+      Pick::Markdown(format) => logic::markdown(format, text),
+      Pick::CodeLanguage => {
+         let Some(language) = pick_language().await else {
+            return;
+         };
+         logic::code_block(text, language)
       },
-      (Pick::Style(_, pair), None) => format!("{pair}{}{pair}", options.placeholder),
+      Pick::Style(index, _) => {
+         logic::style_selection(index, &before.text, range.clone(), text, &rules)
+      },
    };
-   if let Err(err) = insert_composer(&text) {
-      write(Level::Info, &format!("hc-better-formatting: insert: {}", err.name()));
+   // The picker is asynchronous. Avoid replacing a different draft or range.
+   let now = current_place();
+   if now.channel != place.channel || now.guild != place.guild || current_user() != user {
+      return;
+   }
+   let Some(after) = composer() else {
+      return;
+   };
+   if before.text != after.text
+      || logic::selection(&after.text, after.start, after.end).as_ref() != Some(&range)
+   {
+      return;
+   }
+   if replacement != selected && let Err(err) = insert_composer(&replacement) {
+      toast(&format!("Could not format the selection: {}", err.name()));
    }
 }
 
@@ -356,7 +666,7 @@ struct BetterFormatting;
    settings: Options,
    grants: [messages],
    description: "Write ^^small^^, %%caps%%, ##wide##, &&flip&& and more, or pick a format from the button for the selected text",
-   version: "0.2.2",
+   version: "0.3.1",
    author: "DavidHiFi",
 )]
 impl Plugin for BetterFormatting {
@@ -367,7 +677,8 @@ impl Plugin for BetterFormatting {
          rules:  options.rules(),
          _send:  hook_send(0),
          place,
-         button: button(place),
+         button: button(place, options.use_icons),
+         use_icons: options.use_icons,
       }));
       Ok(())
    }
@@ -389,10 +700,11 @@ impl Plugin for BetterFormatting {
          if let Some(state) = state {
             state.rules = options.rules();
             let place = place(&options);
-            if place != state.place {
+            if place != state.place || options.use_icons != state.use_icons {
                state.button = None;
                state.place = place;
-               state.button = button(place);
+               state.use_icons = options.use_icons;
+               state.button = button(place, options.use_icons);
             }
          }
       });

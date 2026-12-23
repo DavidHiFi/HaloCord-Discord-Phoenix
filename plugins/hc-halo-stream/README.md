@@ -1,8 +1,13 @@
 # StreamEnhancer (hc-halo-stream)
 
 StreamEnhancer from HaloCord Yapfast, on Phoenix. Linux on x86-64 only. Off until turned on: it runs its own
-native library (`native/`), and Sunbird asks "Allow Native Code" the first time.
+native library (`native/`), and HaloCord asks "Allow Native Code" the first time.
 
+- **Stream Settings in the account panel** (on): the screen-share icon opens StreamEnhancer's settings.
+- **Custom Stream Preview shortcut** appears in the account panel when you start sharing.
+  It opens a small dialog with your saved picture path and preview switch. Save applies
+  them to the next preview Phoenix sends. Cancel discards the draft. Paste a local file
+  path into the dialog.
 - **Custom stream preview** (off, and the picture's path is empty at first): Phoenix
   uploads a still of a Go Live with `POST /streams/{key}/preview`, JSON `{"thumbnail":
   "data:image/jpeg;base64,..."}`. The plugin puts your picture in its place, scaled to fit 1280
@@ -28,7 +33,7 @@ native library (`native/`), and Sunbird asks "Allow Native Code" the first time.
   StreamEnhancer's Picture panel: brightness, contrast, saturation, hue, warmth and Enhance, with
   Reset. Each streamer's picture is kept in the plugin's storage and drawn while theirs is the one
   stream you watch; with two or more watched, Discord's own picture is drawn (see below why). Until
-  the plugin knows every stream you watch (from Sunbird's start, or once you leave a call, since
+  the plugin knows every stream you watch (from HaloCord's start, or once you leave a call, since
   a stream already on screen when it started is named by no event), and while none is watched,
   only the streamer whose panel is open is drawn, while it is open. Phoenix draws Go Live,
   cameras and its own previews as NV12 surfaces on the GPU through a 4x4 YCbCr to RGB matrix
@@ -55,7 +60,7 @@ native library (`native/`), and Sunbird asks "Allow Native Code" the first time.
   one (and Phoenix's own pick when there isn't); **Phoenix's own pick** leaves Phoenix as it is.
   Only on the checked media build (below); another build leaves Phoenix's own pick and logs why.
 
-Why native code: a wasm plugin can't read files (Sunbird's `http` grant reaches `http(s)` only),
+Why native code: a wasm plugin can't read files (HaloCord's `http` grant reaches `http(s)` only),
 the bit rate limits live in the media engine's own code, and the picture matrix is built in the
 app's own code.
 
@@ -105,11 +110,11 @@ the sent camera's.
 Function bounds come from the library's `.eh_frame_hdr`: each hooked function must be the one
 holding its landmarks, and the layers' GOT slot must point at a function's start.
 
-## Sunbird builds and what is proven
+## HaloCord builds and what is proven
 
-- Needs Sunbird's `native` grant (Sunbird asks "Allow Native Code" once); no loader patch.
+- Needs HaloCord's `native` grant (HaloCord asks "Allow Native Code" once); no loader patch.
 - The locator holds three short instruction signatures from Phoenix's code (10 to 14 bytes each:
-  the two default rates, the function's prologue and its three stores), as Sunbird's own
+  the two default rates, the function's prologue and its three stores), as HaloCord's own
   `crates/sigs` locators do. Nothing larger from Phoenix is in the repo; its unit tests use a
   made-up function built from those signatures.
   `native.sha256` pins the library: run `build-native.sh` on your machine, then rebuild the plugin.
@@ -132,7 +137,7 @@ holding its landmarks, and the layers' GOT slot must point at a function's start
   (`native/tests/video_real.rs` prints its build id and what the locators find) and added. The
   bit rate cap's own hook is not gated.
 - The send codec plan's locator finds media+0x467aaa0 in 2.0.100825's library
-  (`native/tests/codec_real.rs`), and on Sunbird the plugin logs "hooked the send codec plan".
+  (`native/tests/codec_real.rs`), and on HaloCord the plugin logs "hooked the send codec plan".
   Seen in Phoenix's own log before the fix: the server negotiated H.265 for a Go Live (op 14)
   and 0.24 s later the engine built its send core as AV1. A viewer who can't play AV1 watching
   the stream switch to H.265 with this on is not yet seen.

@@ -1,6 +1,6 @@
 # Image Filename (hc-image-filename)
 
-Vencord's ImageFilename on Sunbird: know a picture's file name without opening it.
+Vencord's ImageFilename on HaloCord: know a picture's file name without opening it.
 
 - Under every message with a picture, the picture's file name is shown: uploads by
   their file name, link preview pictures and videos by the last piece of their link.
@@ -11,7 +11,7 @@ Vencord's ImageFilename on Sunbird: know a picture's file name without opening i
 
 ## Why a line, not a tooltip
 
-The original shows the name in a tooltip when you hover the picture. Sunbird has no
+The original shows the name in a tooltip when you hover the picture. HaloCord has no
 way for a plugin to put a tooltip on Discord's pictures, so the name is a line under
 the message instead, always visible while the plugin is on. The missing fork hook:
 an `image-hover-tooltip` on chat pictures.
@@ -23,7 +23,7 @@ an `image-hover-tooltip` on chat pictures.
 | Show the full link | off |
 | Include link previews | on |
 
-## Sunbird builds and what is proven
+## HaloCord builds and what is proven
 
 Builds against the current pin. Names are read from message events as they arrive
 and from Discord's own cache for older messages, the same way Better Invites reads

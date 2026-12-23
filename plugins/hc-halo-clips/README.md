@@ -22,9 +22,9 @@ The buttons show in a call, and while a recording runs (so it can be stopped aft
 "Show the buttons: Always" keeps them up. The plugin's settings page also has "Clip now" and
 "Record or stop now".
 
-## Stock Sunbird and the desktop helper
+## Stock HaloCord and the desktop helper
 
-- **On stock Sunbird alone** the plugin loads: the buttons, `/clip` and the settings are there. It
+- **On stock HaloCord alone** the plugin loads: the buttons, `/clip` and the settings are there. It
   uses the `http` and `voice` grants, a user command and the `account-actions` slot, nothing else.
 - **Everything a press does needs HaloBridge's desktop helper**, with its clips routes, on
   `127.0.0.1` at the "Helper port" (47836, the same as HaloBridge's). Without it every press says
@@ -45,15 +45,15 @@ The plugin speaks HTTP to `127.0.0.1:<Helper port>` and nothing else, with the h
 | `POST /sunbird/clips/record` | `result`: `recording` (and `whose`: `mine` or `watched`), or a reason as above. |
 | `POST /sunbird/clips/record/stop` | `result`: `stopping` or `not-recording`. |
 
-Pairing, as HaloBridge does it: at start the plugin leaves a fresh challenge in its own Sunbird
-storage file (`storage/hc-halo-clips.json` in Sunbird's home, readable only by you). Every answer
+Pairing, as HaloBridge does it: at start the plugin leaves a fresh challenge in its own HaloCord
+storage file (`storage/hc-halo-clips.json` in HaloCord's home, readable only by you). Every answer
 has to carry that challenge as `proof` and the port asked as `port`; the plugin believes nothing
 else, so another program on the port can't fake a saved clip. The helper should answer only your
 own Phoenix process and turn away web pages, as in HaloBridge's README.
 
 ## What was seen working
 
-On Linux (Sunbird with Discord Phoenix 2.0.100825): the plugin loads with no error, and the
+On Linux (HaloCord with Discord Phoenix 2.0.100825): the plugin loads with no error, and the
 helper's replay buffer runs. A clip saved through the buttons or `/clip` has not been seen yet,
 nor a recording started and stopped from them.
 

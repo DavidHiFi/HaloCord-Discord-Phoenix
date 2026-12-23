@@ -2,11 +2,11 @@
 
 Stops calls from people and group chats you pick from ringing. Ported from Vencord's IgnoreCalls.
 
-This plugin is JavaScript, not Rust. Sunbird's script plugins can change a call before Phoenix sees it, which the Rust plugin interface cannot do yet.
+This plugin is JavaScript, not Rust. HaloCord's script plugins can change a call before Phoenix sees it, which the Rust plugin interface cannot do yet.
 
 ## Install
 
-Copy `hc-ignore-calls.js` into Sunbird's plugin folder (`%LOCALAPPDATA%\DiscordPhoenix\sunbird\plugins`) and start Discord.
+Copy `hc-ignore-calls.js` into HaloCord's plugin folder (`%LOCALAPPDATA%\DiscordPhoenix\sunbird\plugins`) and start Discord.
 
 ## Use
 
