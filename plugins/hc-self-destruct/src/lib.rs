@@ -1,8 +1,16 @@
+//! Self Destruct: while it is on, each message you send is deleted after the wait you set.
+//!
+//! It also does what Time Delete and Time-a-log did: a clock button in the header, a command, and
+//! a small stand-in left where a deleted message was.
+
 mod logic;
 
-use std::cell::{
-   Cell,
-   RefCell,
+use std::{
+   cell::{
+      Cell,
+      RefCell,
+   },
+   collections::BTreeSet,
 };
 
 use exports::sunbird::plugin::{
@@ -11,6 +19,12 @@ use exports::sunbird::plugin::{
 };
 use logic::Timers;
 use sunbird::plugin::{
+   commands::{
+      Argument,
+      Command,
+      Outcome,
+      declare,
+   },
    discord_write::{
       Write,
       WriteMethod,
@@ -123,6 +137,20 @@ struct Options {
       default = true
    )]
    keep_action: bool,
+   #[setting(
+      key = "useMarker",
+      title = "Leave a stand-in",
+      description = "Send a tiny silent \u{2093} once a message is deleted, so message loggers match that instead",
+      default = false
+   )]
+   marker:      bool,
+   #[setting(
+      key = "deleteReplacementMarker",
+      title = "Delete the stand-in too",
+      description = "Remove the \u{2093} right after it is sent instead of leaving it in chat",
+      default = false
+   )]
+   drop_marker: bool,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, sunbird_sdk::Tag)]
@@ -134,6 +162,7 @@ enum Hook {
    Timer,
    Tick,
    Keep,
+   Command,
 }
 
 const BOMB: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="#000" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16Zm-1 3v6l5 3 1-1.7-4-2.4V7h-2Z"/></svg>"##;
@@ -141,7 +170,11 @@ const BOMB: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 2
 #[derive(Default)]
 struct State {
    on:      bool,
+   header:  bool,
    timers:  Timers,
+   command: Option<Command>,
+   /// Deleted messages whose stand-in is on its way and goes too.
+   markers: BTreeSet<u64>,
    button:  Option<(Node, Mounted)>,
    line:    Option<Decorator>,
    keep:    Option<Action>,
@@ -154,10 +187,11 @@ thread_local! {
    static TICKING: Cell<bool> = const { Cell::new(false) };
 }
 
-fn look(on: bool) -> Component {
+/// The button. The header only draws Discord's own icons, so it gets Discord's clock there.
+fn look(on: bool, header: bool) -> Component {
    Component::Button(Button {
       label:    if on { "Self destruct (on)" } else { "Self destruct (off)" }.to_owned(),
-      icon:     Some(Icon::Svg(BOMB.to_owned())),
+      icon:     Some(if header { Icon::Mana("Clock".to_owned()) } else { Icon::Svg(BOMB.to_owned()) }),
       style:    ButtonStyle::Icon,
       active:   on,
       disabled: false,
@@ -176,7 +210,7 @@ impl State {
    fn set(&mut self, on: bool) {
       self.on = on;
       if let Some((node, _)) = &self.button {
-         let _ = node.update(&look(on));
+         let _ = node.update(&look(on, self.header));
       }
    }
 
@@ -188,7 +222,8 @@ impl State {
          Location::Chatbar => Slot::ComposerActions,
          Location::Headerbar | Location::Channeltoolbar => Slot::HeaderActions,
       };
-      match Node::create(Hook::Button.into(), &look(self.on)) {
+      self.header = slot == Slot::HeaderActions;
+      match Node::create(Hook::Button.into(), &look(self.on, self.header)) {
          Ok(node) => match mount(slot.name(), &node) {
             Ok(mounted) => self.button = Some((node, mounted)),
             Err(err) => write(Level::Info, &format!("no composer button: {}", err.name())),
@@ -227,6 +262,35 @@ fn start_ticking() {
    }
 }
 
+/// Turns it on or off from the button or the command, and keeps the setting in step.
+fn toggle() -> bool {
+   let on = STATE.with_borrow_mut(|state| {
+      let on = !state.on;
+      state.set(on);
+      on
+   });
+   settings::set("active", &settings::Value::Switch(on));
+   on
+}
+
+/// Sends the stand-in for the deleted message `id`.
+async fn stand_in(channel: u64, id: u64, drop_it: bool) {
+   if drop_it {
+      STATE.with_borrow_mut(|state| state.markers.insert(id));
+   }
+   sleep(50).await;
+   let request = Write {
+      method: WriteMethod::Post,
+      path:   format!("/channels/{channel}/messages"),
+      body:   Some(logic::marker_body(id)),
+   };
+   let sent = matches!(send(request).await, Ok(response) if (200..300).contains(&response.status));
+   if !sent {
+      write(Level::Info, "no stand-in was sent");
+      STATE.with_borrow_mut(|state| state.markers.remove(&id));
+   }
+}
+
 async fn delete(channel: u64, id: u64) {
    let request = Write {
       method: WriteMethod::Delete,
@@ -234,7 +298,13 @@ async fn delete(channel: u64, id: u64) {
       body:   None,
    };
    match send(request).await {
-      Ok(response) if (200..300).contains(&response.status) || response.status == 404 => {},
+      Ok(response) if (200..300).contains(&response.status) => {
+         let options = Options::load();
+         if options.marker {
+            stand_in(channel, id, options.drop_marker).await;
+         }
+      },
+      Ok(response) if response.status == 404 => {},
       Ok(response) => {
          toast(&format!("Self Destruct: Discord kept a message ({})", response.status));
       },
@@ -251,8 +321,8 @@ struct SelfDestruct;
    grants: [gateway, messages, discord_write],
    enabled: false,
    warning: "Deletes your own messages after the wait you set while its button is on",
-   description: "A button that deletes each message you send after a wait, with a countdown",
-   version: "0.2.0",
+   description: "A button and /selfdestruct that delete each message you send after a wait, with a countdown",
+   version: "0.3.0",
    author: "DavidHiFi",
 )]
 impl Plugin for SelfDestruct {
@@ -263,7 +333,12 @@ impl Plugin for SelfDestruct {
          .map_err(|err: GatewayError| format!("messages: {}", err.name()))?;
       let line = decorate(Hook::Countdown.into(), Decoration::MessageContent.name(), -20)
          .map_err(|err| format!("countdown: {}", err.name()))?;
+      let about = "Switch deleting your messages after a wait on or off";
+      let command = declare(Hook::Command.into(), "selfdestruct", about, None, &[])
+         .inspect_err(|err| write(Level::Info, &format!("no /selfdestruct: {err:?}")))
+         .ok();
       STATE.with_borrow_mut(|state| {
+         state.command = command;
          state.hooks = vec![hook];
          state.line = Some(line);
          state.send = Some(hook_send(Hook::Send.into()));
@@ -280,18 +355,13 @@ impl Plugin for SelfDestruct {
          OptionsKey::Active => state.set(options.active),
          OptionsKey::KeepAction => state.keep_row(options.keep_action),
          OptionsKey::ShowTimer | OptionsKey::Color => state.redraw(None),
-         OptionsKey::Delay => {},
+         OptionsKey::Delay | OptionsKey::Marker | OptionsKey::DropMarker => {},
       });
    }
 
    async fn ui_event(_tag: Hook, event: ui_handler::Event, _place: Place) {
       if let ui_handler::Event::Press = event {
-         let on = STATE.with_borrow_mut(|state| {
-            let on = !state.on;
-            state.set(on);
-            on
-         });
-         settings::set("active", &settings::Value::Switch(on));
+         let on = toggle();
          toast(if on { "Self destruct on" } else { "Self destruct off" });
       }
    }
@@ -316,6 +386,17 @@ impl Plugin for SelfDestruct {
       };
       if me != author {
          return;
+      }
+      if payload.content().as_deref() == Some(logic::MARKER) {
+         let nonce = payload.json().get("nonce").and_then(|nonce| nonce.text());
+         if let Some(original) = nonce.and_then(|nonce| nonce.parse::<u64>().ok()) {
+            if STATE.with_borrow_mut(|state| state.markers.remove(&original)) {
+               sleep(50).await;
+               let path = format!("/channels/{channel}/messages/{id}");
+               let _ = send(Write { method: WriteMethod::Delete, path, body: None }).await;
+            }
+            return;
+         }
       }
       let wait = logic::wait_ms(Options::load().delay);
       let armed = STATE.with_borrow_mut(|state| state.timers.arrived(id, channel, now(), wait));
@@ -355,6 +436,15 @@ impl Plugin for SelfDestruct {
          },
          _ => {},
       }
+   }
+
+   async fn command_with(_tag: Hook, _arguments: Vec<Argument>, _place: Place) -> Outcome {
+      Outcome::Reply(if toggle() {
+         let seconds = logic::wait_ms(Options::load().delay) / 1000;
+         format!("Self destruct is on: your messages go after {seconds} seconds.")
+      } else {
+         "Self destruct is off.".to_owned()
+      })
    }
 
    fn render(_tag: Hook, id: u64) -> Option<Rendered> {

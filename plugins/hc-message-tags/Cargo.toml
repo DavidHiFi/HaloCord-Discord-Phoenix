@@ -1,6 +1,6 @@
 [package]
 name              = "hc-message-tags"
-version           = "0.1.0"
+version           = "0.1.1"
 edition.workspace = true
 license.workspace = true
 publish.workspace = true
@@ -13,6 +13,6 @@ sunbird-sdk = { workspace = true }
 
 [package.metadata.hcs]
 section = "Chat"
-blurb   = '''**Message Tags:** Put private labels on messages and find them later with `/tags`.'''
+blurb   = '''**Message Tags:** Put private labels on messages and find them later with `/messagetags`.'''
 source    = "TestCord"
 developer = "SirPhantom89"

@@ -209,20 +209,13 @@ dependencies = [
 
 [[package]]
 name = "hc-audiobookshelf-rpc"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "sunbird-sdk",
 ]
 
 [[package]]
 name = "hc-audit-log-channel"
-version = "0.1.0"
-dependencies = [
- "sunbird-sdk",
-]
-
-[[package]]
-name = "hc-auto-deco"
 version = "0.1.0"
 dependencies = [
  "sunbird-sdk",
@@ -405,13 +398,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "hc-break-reminder"
-version = "0.1.0"
-dependencies = [
- "sunbird-sdk",
-]
-
-[[package]]
 name = "hc-bring-them-along"
 version = "0.1.0"
 dependencies = [
@@ -442,13 +428,6 @@ dependencies = [
 [[package]]
 name = "hc-calendar"
 version = "0.1.3"
-dependencies = [
- "sunbird-sdk",
-]
-
-[[package]]
-name = "hc-camera-sounds"
-version = "0.1.0"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -714,13 +693,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "hc-decibel-limiter"
-version = "0.1.0"
-dependencies = [
- "sunbird-sdk",
-]
-
-[[package]]
 name = "hc-declutter"
 version = "0.1.0"
 dependencies = [
@@ -743,13 +715,6 @@ dependencies = [
 
 [[package]]
 name = "hc-detect-block"
-version = "0.1.0"
-dependencies = [
- "sunbird-sdk",
-]
-
-[[package]]
-name = "hc-disable-cameras"
 version = "0.1.0"
 dependencies = [
  "sunbird-sdk",
@@ -865,21 +830,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "hc-fake-connections"
-version = "0.1.0"
-dependencies = [
- "sunbird-sdk",
-]
-
-[[package]]
-name = "hc-fake-dms"
-version = "0.1.1"
-dependencies = [
- "hcs-logic",
- "sunbird-sdk",
-]
-
-[[package]]
 name = "hc-fake-perm"
 version = "0.2.0"
 dependencies = [
@@ -953,14 +903,6 @@ dependencies = [
 name = "hc-flood-panel"
 version = "0.1.2"
 dependencies = [
- "sunbird-sdk",
-]
-
-[[package]]
-name = "hc-follow-me"
-version = "0.1.0"
-dependencies = [
- "hcs-logic",
  "sunbird-sdk",
 ]
 
@@ -1114,13 +1056,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "hc-grammar"
-version = "0.1.0"
-dependencies = [
- "sunbird-sdk",
-]
-
-[[package]]
 name = "hc-grammar-fix"
 version = "0.1.0"
 dependencies = [
@@ -1248,13 +1183,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "hc-halo-music-link"
-version = "0.1.0"
-dependencies = [
- "sunbird-sdk",
-]
-
-[[package]]
 name = "hc-halo-music-panel"
 version = "0.1.1"
 dependencies = [
@@ -1299,13 +1227,6 @@ dependencies = [
 [[package]]
 name = "hc-halo-show-message-embeds"
 version = "0.1.0"
-dependencies = [
- "sunbird-sdk",
-]
-
-[[package]]
-name = "hc-halo-staff-tag"
-version = "0.2.4"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -1466,7 +1387,7 @@ dependencies = [
 
 [[package]]
 name = "hc-jellyfin-rpc"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -1515,13 +1436,6 @@ dependencies = [
 
 [[package]]
 name = "hc-lastfm-rich-presence"
-version = "0.1.0"
-dependencies = [
- "sunbird-sdk",
-]
-
-[[package]]
-name = "hc-leash"
 version = "0.1.0"
 dependencies = [
  "sunbird-sdk",
@@ -1634,13 +1548,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "hc-message-notifier"
-version = "0.1.0"
-dependencies = [
- "sunbird-sdk",
-]
-
-[[package]]
 name = "hc-message-reminders"
 version = "0.1.1"
 dependencies = [
@@ -1656,7 +1563,7 @@ dependencies = [
 
 [[package]]
 name = "hc-message-tags"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -1719,13 +1626,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "hc-more-react"
-version = "0.1.0"
-dependencies = [
- "sunbird-sdk",
-]
-
-[[package]]
 name = "hc-moyai"
 version = "0.2.1"
 dependencies = [
@@ -1741,14 +1641,7 @@ dependencies = [
 
 [[package]]
 name = "hc-mute-all-servers"
-version = "0.1.0"
-dependencies = [
- "sunbird-sdk",
-]
-
-[[package]]
-name = "hc-mute-unmute-servers"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -1931,22 +1824,8 @@ dependencies = [
 ]
 
 [[package]]
-name = "hc-ping-notifications"
-version = "0.1.1"
-dependencies = [
- "sunbird-sdk",
-]
-
-[[package]]
 name = "hc-plain-folder-icon"
 version = "0.1.2"
-dependencies = [
- "sunbird-sdk",
-]
-
-[[package]]
-name = "hc-polish-wording"
-version = "0.1.0"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -1995,13 +1874,6 @@ dependencies = [
 
 [[package]]
 name = "hc-purge-dms"
-version = "0.1.1"
-dependencies = [
- "sunbird-sdk",
-]
-
-[[package]]
-name = "hc-purge-messages"
 version = "0.1.1"
 dependencies = [
  "sunbird-sdk",
@@ -2090,14 +1962,6 @@ dependencies = [
 name = "hc-relationship-indicators"
 version = "0.1.0"
 dependencies = [
- "sunbird-sdk",
-]
-
-[[package]]
-name = "hc-relationship-notifier"
-version = "0.1.0"
-dependencies = [
- "hcs-logic",
  "sunbird-sdk",
 ]
 
@@ -2208,14 +2072,7 @@ dependencies = [
 
 [[package]]
 name = "hc-self-destruct"
-version = "0.2.0"
-dependencies = [
- "sunbird-sdk",
-]
-
-[[package]]
-name = "hc-send-timestamps"
-version = "0.1.3"
+version = "0.3.0"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -2307,13 +2164,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "hc-show-timeout-duration"
-version = "0.1.0"
-dependencies = [
- "sunbird-sdk",
-]
-
-[[package]]
 name = "hc-shy-typing"
 version = "0.1.0"
 dependencies = [
@@ -2349,13 +2199,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "hc-silent-typing"
-version = "0.2.0"
-dependencies = [
- "sunbird-sdk",
-]
-
-[[package]]
 name = "hc-silly-kitten"
 version = "0.1.0"
 dependencies = [
@@ -2378,7 +2221,7 @@ dependencies = [
 
 [[package]]
 name = "hc-song-link"
-version = "0.2.1"
+version = "0.2.2"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -2436,13 +2279,6 @@ dependencies = [
 [[package]]
 name = "hc-spotify-activity-toggle"
 version = "0.1.2"
-dependencies = [
- "sunbird-sdk",
-]
-
-[[package]]
-name = "hc-spotify-controls"
-version = "0.1.0"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -2529,13 +2365,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "hc-super-reaction-tweaks"
-version = "0.1.0"
-dependencies = [
- "sunbird-sdk",
-]
-
-[[package]]
 name = "hc-surface-translate"
 version = "0.1.0"
 dependencies = [
@@ -2572,20 +2401,6 @@ dependencies = [
 
 [[package]]
 name = "hc-text-commands"
-version = "0.1.0"
-dependencies = [
- "sunbird-sdk",
-]
-
-[[package]]
-name = "hc-time-alog"
-version = "0.1.0"
-dependencies = [
- "sunbird-sdk",
-]
-
-[[package]]
-name = "hc-time-delete"
 version = "0.1.0"
 dependencies = [
  "sunbird-sdk",
@@ -2912,7 +2727,7 @@ dependencies = [
 
 [[package]]
 name = "hc-webcam-start-notifier"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -2954,13 +2769,6 @@ dependencies = [
 
 [[package]]
 name = "hc-word-count"
-version = "0.1.0"
-dependencies = [
- "sunbird-sdk",
-]
-
-[[package]]
-name = "hc-write-upper-case"
 version = "0.1.0"
 dependencies = [
  "sunbird-sdk",

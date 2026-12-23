@@ -70,14 +70,14 @@ pub fn login_body(username: &str, password: &str) -> String {
    out
 }
 
-/// The cover link for a library item. The server answers it only with the session token,
-/// which the link carries as its `token` question value.
+/// The cover link for a library item. It shows in a public activity, so it must never carry the
+/// session token. Audiobookshelf serves covers without one.
 #[must_use]
-pub fn cover_url(base: &str, item_id: &str, token: &str) -> String {
+pub fn cover_url(base: &str, item_id: &str) -> String {
    if item_id.is_empty() {
       String::new()
    } else {
-      format!("{base}/api/items/{item_id}/cover?token={token}")
+      format!("{base}/api/items/{item_id}/cover")
    }
 }
 
@@ -170,8 +170,8 @@ mod tests {
       assert_eq!(state_text("", "Sanderson"), "Sanderson");
       assert_eq!(state_text("", ""), "AudioBook");
       assert_eq!(login_body("a\"b", "p\\x"), "{\"username\":\"a\\\"b\",\"password\":\"p\\\\x\"}");
-      assert_eq!(cover_url("https://h", "item1", "tok"), "https://h/api/items/item1/cover?token=tok");
-      assert_eq!(cover_url("https://h", "", "tok"), "");
+      assert_eq!(cover_url("https://h", "item1"), "https://h/api/items/item1/cover");
+      assert_eq!(cover_url("https://h", ""), "");
       assert_eq!(times(60.0, 600.0, 1_000_000), (940_000, 1_540_000));
       assert_eq!(times(60.0, 0.0, 1_000_000), (0, 0));
    }
