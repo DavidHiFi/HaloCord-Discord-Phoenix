@@ -288,12 +288,11 @@ fn skip(bytes: &[u8], at: usize) -> Option<usize> {
       return Some(end.map_or(bytes.len(), |end| at + end + 4));
    }
    let quote = *rest.first()?;
+   let before = bytes[..at].trim_ascii_end();
    let regex = quote == b'/'
-      && bytes[..at]
-         .iter()
-         .rev()
-         .find(|byte| !byte.is_ascii_whitespace())
-         .is_none_or(|byte| b"(,=:[!&|?{;".contains(byte));
+      && (before.ends_with(b"=>")
+         || before.ends_with(b"return")
+         || before.last().is_none_or(|byte| b"(,=:[!&|?{;".contains(byte)));
    if !(regex || matches!(quote, b'"' | b'\'' | b'`')) {
       return None;
    }
