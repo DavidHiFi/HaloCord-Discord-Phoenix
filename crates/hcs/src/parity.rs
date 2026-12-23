@@ -5,7 +5,7 @@
 //! the same, only that nothing the original offers has gone missing unnoticed.
 
 use std::{
-   collections::BTreeMap,
+   collections::{BTreeMap, BTreeSet},
    fmt::Write as _,
    fs,
    path::{Path, PathBuf},
@@ -182,12 +182,32 @@ fn catalogue(originals: &Path) -> Vec<(usize, String, PathBuf)> {
          let file = name(&path);
          let stem = file.split('.').next().unwrap_or_default();
          if !stem.is_empty() && !stem.starts_with('_') {
-            found.push((place, plain_name(stem), path));
+            let called = plain_name(&declared_name(&path).unwrap_or_default());
+            let folder = plain_name(stem);
+            if !(called.is_empty() || called == folder) {
+               found.push((place, called, path.clone()));
+            }
+            found.push((place, folder, path));
          }
       }
    }
    found.sort();
    found
+}
+
+/// The name an original gives itself, which is not always its folder's.
+fn declared_name(path: &Path) -> Option<String> {
+   let text = ["", "index.tsx", "index.ts"].iter().find_map(|file| {
+      let file = if file.is_empty() {
+         path.to_owned()
+      } else {
+         path.join(file)
+      };
+      fs::read_to_string(file).ok()
+   })?;
+   let start = after(&text, "definePlugin(").next()?;
+   let open = start + text[start..].find('{')?;
+   field(&fields(body(&text, open)?, ':'), "name").and_then(literal)
 }
 
 /// The original a port names with `original = "..."`, or the one that shares its name.
@@ -292,7 +312,9 @@ fn skip(bytes: &[u8], at: usize) -> Option<usize> {
    let regex = quote == b'/'
       && (before.ends_with(b"=>")
          || before.ends_with(b"return")
-         || before.last().is_none_or(|byte| b"(,=:[!&|?{;".contains(byte)));
+         || before
+            .last()
+            .is_none_or(|byte| b"(,=:[!&|?{;".contains(byte)));
    if !(regex || matches!(quote, b'"' | b'\'' | b'`')) {
       return None;
    }
@@ -413,13 +435,98 @@ fn literal(text: &str) -> Option<String> {
       let end = skip(text.as_bytes(), 0)?;
       let inner = text.get(1..end - 1)?;
       return (end == text.len() && !(first == '`' && inner.contains("${")))
-         .then(|| inner.replace("\\\"", "\""));
+         .then(|| unescaped(inner));
    }
    text
       .replace('_', "")
       .parse::<f64>()
       .ok()
       .map(|number| number.to_string())
+}
+
+/// What a quoted string says once its escapes are read. Both languages share these escapes.
+fn unescaped(text: &str) -> String {
+   let mut said = String::new();
+   let mut rest = text;
+   while let Some((before, after)) = rest.split_once('\\') {
+      said.push_str(before);
+      let mut chars = after.chars();
+      let Some(kind) = chars.next() else {
+         return said;
+      };
+      rest = chars.as_str();
+      let code = match kind {
+         'n' => {
+            said.push('\n');
+            continue;
+         }
+         't' => {
+            said.push('\t');
+            continue;
+         }
+         // A Rust string that goes on in the next line drops the indent.
+         '\n' | '\r' => {
+            rest = rest.trim_start();
+            continue;
+         }
+         'u' if rest.starts_with('{') => rest[1..].split_once('}'),
+         'u' => rest.split_at_checked(4),
+         'x' => rest.split_at_checked(2),
+         other => {
+            said.push(other);
+            continue;
+         }
+      };
+      let read = code.and_then(|(code, after)| {
+         Some((char::from_u32(u32::from_str_radix(code, 16).ok()?)?, after))
+      });
+      if let Some((ch, after)) = read {
+         said.push(ch);
+         rest = after;
+      }
+   }
+   said + rest
+}
+
+/// Every string a Rust source writes out, without those in comments.
+fn strings(text: &str) -> Vec<String> {
+   let bytes = text.as_bytes();
+   let mut found = Vec::new();
+   let mut at = 0;
+   while at < bytes.len() {
+      let rest = &bytes[at..];
+      if rest.starts_with(b"r\"") || rest.starts_with(b"r#") {
+         let hashes = rest[1..].iter().take_while(|&&byte| byte == b'#').count();
+         let open = at + 1 + hashes;
+         if bytes.get(open) == Some(&b'"') {
+            let end = format!("\"{}", "#".repeat(hashes));
+            let Some(length) = text[open + 1..].find(&end) else {
+               break;
+            };
+            found.push(text[open + 1..open + 1 + length].to_owned());
+            at = open + 1 + length + end.len();
+            continue;
+         }
+      }
+      at = match bytes[at] {
+         b'/' if rest.starts_with(b"//") || rest.starts_with(b"/*") => {
+            skip(bytes, at).unwrap_or(at + 1)
+         }
+         // A character, not a lifetime: '"' must not open a string.
+         b'\'' if rest.starts_with(b"'\"'") => at + 3,
+         b'\'' if rest.starts_with(b"'\\") => at + 3,
+         b'"' => {
+            let mut end = at + 1;
+            while end < bytes.len() && bytes[end] != b'"' {
+               end += if bytes[end] == b'\\' { 2 } else { 1 };
+            }
+            found.push(unescaped(text.get(at + 1..end).unwrap_or_default()));
+            end + 1
+         }
+         _ => at + 1,
+      };
+   }
+   found
 }
 
 /// `literal`, following one `const NAME = value` in the same source.
@@ -636,6 +743,10 @@ fn gaps(theirs: &Offer, settings: &[Setting], ours: &str, record: &str) -> Vec<G
       .filter(|row| row.len() >= 3 && row[0] == "renamed")
       .map(|row| (row[1], row[2]))
       .collect();
+   let written = strings(ours);
+   let names: BTreeSet<String> = written.iter().map(|text| plain_name(text)).collect();
+   // Some ports build their settings by hand. Their keys are read, their defaults are not.
+   let by_hand = ours.contains("define(");
    let mut found = Vec::new();
    let mut gap = |kind, item: &str, detail: String| {
       found.push(Gap {
@@ -652,11 +763,13 @@ fn gaps(theirs: &Offer, settings: &[Setting], ours: &str, record: &str) -> Vec<G
             .unwrap_or(&setting.key),
       );
       let Some(have) = settings.iter().find(|one| plain_name(&one.key) == want) else {
-         gap("setting", &setting.key, String::new());
+         if !(by_hand && names.contains(&want)) {
+            gap("setting", &setting.key, String::new());
+         }
          continue;
       };
       if let (Some(theirs), Some(ours)) = (&setting.default, &have.default)
-         && theirs != ours
+         && !same_words(theirs, ours)
       {
          gap(
             "default",
@@ -680,13 +793,19 @@ fn gaps(theirs: &Offer, settings: &[Setting], ours: &str, record: &str) -> Vec<G
       }
    }
    let lower = ours.to_lowercase();
+   let said = plain_name(&written.join("\n"));
    for command in &theirs.commands {
-      if !lower.contains(&format!("\"{}\"", command.to_lowercase())) {
+      // A command inside a group is written as its group and its own name.
+      let grouped = command
+         .split(' ')
+         .all(|word| names.contains(&plain_name(word)));
+      if !(grouped || names.contains(&plain_name(command))) {
          gap("command", command, String::new());
       }
    }
    for row in &theirs.rows {
-      if !lower.contains(&row.to_lowercase()) {
+      // The house style has no emoji in menus, so only the words have to be there.
+      if !(said.contains(&plain_name(row)) || lower.contains(&row.to_lowercase())) {
          gap("menu row", row, String::new());
       }
    }
@@ -702,6 +821,12 @@ fn gaps(theirs: &Offer, settings: &[Setting], ours: &str, record: &str) -> Vec<G
    }
    found.sort();
    found
+}
+
+/// Whether two defaults read the same, however their lines are broken.
+fn same_words(one: &str, other: &str) -> bool {
+   one.split_whitespace().eq(other.split_whitespace())
+      && (one.trim() != "" || other.trim() != "" || one == other)
 }
 
 fn shown(value: &str) -> String {
@@ -906,6 +1031,34 @@ fn load() { declare("shout"); row("Copy it"); mount(composer); }"#;
    #[test]
    fn a_whole_port_has_no_gaps() {
       assert_eq!(gaps(&offered(ORIGINAL), &rust_settings(PORT), PORT, ""), []);
+   }
+
+   #[test]
+   fn reads_settings_built_by_hand() {
+      let port = r#"fn go() { settings::define(&[spec("loud"), spec(QUIET), spec("limit"),
+         spec("mode")]); declare("Shout"); row("\u{1f4cb} Copy it"); mount(composer); }
+         const QUIET: &str = "quiet";
+         // "nothing"
+         const MARK: char = '"';"#;
+      assert_eq!(gaps(&offered(ORIGINAL), &[], port, ""), []);
+      let port = port.replace("const QUIET: &str = \"quiet\";", "");
+      let found = gaps(&offered(ORIGINAL), &[], &port, "");
+      assert_eq!(found.len(), 1);
+      assert_eq!(found[0].item, "quiet");
+   }
+
+   #[test]
+   fn reads_escapes_and_broken_lines() {
+      assert_eq!(
+         unescaped(r"\u{1f3b5} \u2093 \x41 \\ \'"),
+         "\u{1f3b5} \u{2093} A \\ '"
+      );
+      assert_eq!(
+         strings("(\"a \\\n   b\", r#\"c\"d\"#, '\"', \"e\")"),
+         ["a b", "c\"d", "e"]
+      );
+      assert!(same_words("one\n two", "one two"));
+      assert!(!same_words(" ", ""));
    }
 
    #[test]
