@@ -48,6 +48,30 @@ jobs:
           done
           if [ -n "$failed" ]; then echo "Failed:$failed"; exit 1; fi
 
+  parity:
+    name: Compare with the originals
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: Swatinem/rust-cache@v2
+      - name: Cache the originals
+        uses: actions/cache@v4
+        with:
+          path: target/originals
+          key: originals-${{ hashFiles('docs/parity/originals.tsv') }}
+      - name: List what each port still lacks
+        run: |
+          mkdir -p target
+          cargo hcs parity > target/parity.md
+          head -n 9 target/parity.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: parity
+          path: target/parity.md
+          retention-days: 7
+      - name: No port may fall further behind
+        run: cargo hcs parity --check
+
   plugins:
     name: Build plugins
     runs-on: ubuntu-latest
