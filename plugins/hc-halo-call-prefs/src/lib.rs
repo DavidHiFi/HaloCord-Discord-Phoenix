@@ -55,7 +55,7 @@ use sunbird_sdk::Event;
 
 #[derive(Clone, Copy, PartialEq, Eq, sunbird_sdk::Choice)]
 enum Watching {
-   #[choice(value = "safe", label = "Only on Halo's own Sunbird build (safe)")]
+   #[choice(value = "safe", label = "Only on HaloCord builds with the crash fix (safe)")]
    Safe,
    #[choice(value = "never", label = "Never: just tell me who went live")]
    Never,
@@ -83,8 +83,8 @@ struct Options {
    #[setting(
       key = "watchMode",
       title = "Opening streams",
-      description = "Discord's watch command can close Discord on the standard Sunbird, so streams \
-                     open by themselves only on Halo's own build. Otherwise you get a note to \
+      description = "Discord's watch command can close Discord on older HaloCord builds, so streams \
+                     open by themselves only on newer ones. Otherwise you get a note to \
                      click the stream",
       default = Watching::Safe
    )]
@@ -1004,9 +1004,9 @@ async fn bring() {
    // close Discord, and nothing there can stop a call starting under one.
    if !commands_safe() {
       ok_box(
-         "Needs Halo's own Sunbird build",
+         "Needs a newer HaloCord build",
          "Bringing the Yapfast settings over uses Discord commands that can close Discord on the \
-          standard Sunbird. It works once Halo's own build (with the crash fix) is running: then \
+          older HaloCord builds. It works once a build with the crash fix is running: then \
           turn \"Bring them into Discord\" off and on."
             .to_owned(),
       )

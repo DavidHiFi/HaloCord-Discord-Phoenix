@@ -69,7 +69,7 @@ struct Options {
    #[setting(
       key = "sunbird",
       title = "Discord links",
-      description = "Open in Sunbird on messages with discord.com/channels links, never the browser",
+      description = "Open in HaloCord on messages with discord.com/channels links, never the browser",
       default = true
    )]
    sunbird: bool,
@@ -248,7 +248,7 @@ async fn open(app: App, text: String) {
    };
    if app == App::Sunbird {
       say(Level::Warn, &format!("a channel link did not open: {}", refused.name()));
-      toast("Couldn't open that channel in Sunbird");
+      toast("Couldn't open that channel in HaloCord");
       return;
    }
    // This Sunbird does not take the app's links (an older build): the web page still works.
@@ -264,7 +264,7 @@ async fn open(app: App, text: String) {
       say(Level::Info, &format!("{} links refused ({}); opening the web page", app.name(), refused.name()));
    }
    let why = if matches!(refused, UiError::Refused | UiError::Failed) {
-      "this Sunbird can't open its app links yet (needs the newer Sunbird build)"
+      "this HaloCord can't open its app links yet (needs the newer HaloCord build)"
    } else {
       "the app link didn't open"
    };
@@ -282,7 +282,7 @@ struct OpenInApp;
    settings: Options,
    enabled: false,
    grants: [http, discord_read],
-   description: "Open In App: Spotify, TIDAL, Apple Music, Deezer and Steam links open in their app, and Discord links in Sunbird, from the message's menu",
+   description: "Open In App: Spotify, TIDAL, Apple Music, Deezer and Steam links open in their app, and Discord links in HaloCord, from the message's menu",
    version: "0.1.1",
    author: "Halo",
    tags: Hook,

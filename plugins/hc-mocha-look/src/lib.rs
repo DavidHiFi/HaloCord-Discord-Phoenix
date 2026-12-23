@@ -55,7 +55,7 @@ struct Options {
       title = "Menus and pop-ups",
       description = "Menus, tooltips, pop-outs, modals and the cards inside them. This is the \
                      colour they take. How see-through they are is the glass amount below, \
-                     laid on Sunbird's solid menu backing",
+                     laid on HaloCord's solid menu backing",
       default = "#1e1e2e"
    )]
    popout:       String,
@@ -64,7 +64,7 @@ struct Options {
       title = "Glass menus",
       description = "Menus, pop-ups, tooltips, dropdowns and cards take the see-through \
                      amount below. They draw inside Discord's window, where Windows cannot \
-                     blur the chat behind them, so Sunbird lays every see-through menu \
+                     blur the chat behind them, so HaloCord lays every see-through menu \
                      colour on a solid Mocha backing and words behind never show through. \
                      Off makes every menu solid in the colour above",
       default = true
@@ -73,7 +73,7 @@ struct Options {
    #[setting(
       key = "menuGlassOpacity",
       title = "Menu glass amount",
-      description = "How much of the menu colour shows over Sunbird's solid backing, 80 to \
+      description = "How much of the menu colour shows over HaloCord's solid backing, 80 to \
                      100 percent. 100 is the menu colour exactly as above. Below 80, words \
                      behind a menu could read through it, so 80 is the lowest it goes",
       default = 100.0
@@ -210,7 +210,7 @@ struct Options {
       key = "radius",
       title = "Corner roundness",
       description = "1 is Discord's own corners, 0 is square, up to 3. Anything but 1 turns on \
-                     Sunbird's corner reshaper, which can leave white boxes and see-through \
+                     HaloCord's corner reshaper, which can leave white boxes and see-through \
                      holes around buttons on Windows",
       default = 1.0
    )]
@@ -218,7 +218,7 @@ struct Options {
    #[setting(
       key = "stayDark",
       title = "Stay dark on a light Discord",
-      description = "Tells Sunbird this is a dark theme, so when Discord itself is set to light \
+      description = "Tells HaloCord this is a dark theme, so when Discord itself is set to light \
                      every colour MochaCord does not name is turned dark too, and nothing shows \
                      white. Off leaves those colours as Discord's light ones",
       default = true
@@ -297,7 +297,7 @@ fn apply(options: Options) -> Result<(), String> {
       // Desktop Sunbird refuses this too when it cannot find the colour table
       // in the running Discord build.
       Err(LookError::NotOnThisPlatform) => {
-         Err("Sunbird cannot recolour this Discord build yet".to_owned())
+         Err("HaloCord cannot recolour this Discord build yet".to_owned())
       },
    }
 }

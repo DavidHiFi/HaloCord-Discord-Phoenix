@@ -105,7 +105,7 @@ struct Options {
    #[setting(
       key = "voiceList",
       title = "Under voice channels",
-      description = "After the names of people in voice channels (needs a Sunbird with the voice-user decoration)",
+      description = "After the names of people in voice channels (needs a HaloCord with the voice-user decoration)",
       default = true
    )]
    voice_list:       bool,
@@ -422,7 +422,7 @@ impl Plugin for StaffTag {
          Err(err) => {
             write(
                Level::Info,
-               &format!("hc-halo-staff-tag: this Sunbird has no voice-user decoration ({}); voice channels stay unmarked", err.name()),
+               &format!("hc-halo-staff-tag: this HaloCord has no voice-user decoration ({}); voice channels stay unmarked", err.name()),
             );
             None
          },

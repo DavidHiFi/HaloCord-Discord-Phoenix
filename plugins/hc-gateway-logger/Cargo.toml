@@ -13,6 +13,6 @@ sunbird-sdk = { workspace = true }
 
 [package.metadata.hcs]
 section = "Account tools"
-blurb   = '''**Gateway Logger:** Writes every gateway event to the Sunbird log, keeping login data out. Off at first.'''
+blurb   = '''**Gateway Logger:** Writes every gateway event to the HaloCord log, keeping login data out. Off at first.'''
 source    = "TestCord"
 developer = "zastix and Death"

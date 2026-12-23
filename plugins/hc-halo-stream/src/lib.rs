@@ -730,7 +730,7 @@ struct StreamEnhancer;
    enabled: false,
    warning: "Runs its own native library to read your preview picture and to hook Phoenix's media \
              engine (the stream video format, and the cap, frame rate and camera check when on) \
-             or its video drawing when a stream's picture changes (Sunbird asks first)",
+             or its video drawing when a stream's picture changes (HaloCord asks first)",
    description: "Your own picture as your Go Live preview, a stream format every viewer can play, a higher Go Live bit rate cap, frame rates above 60, each streamer's picture and a camera check",
    version: "0.4.0",
    author: "Halo",

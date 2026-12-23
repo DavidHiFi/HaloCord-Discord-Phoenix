@@ -35,9 +35,9 @@ pub const fn shield_label(on: bool) -> &'static str {
 #[must_use]
 pub fn refused(missing: bool, why: &str) -> String {
    if missing {
-      "StreamProof's shield needs the newer Sunbird build (no Streamer Mode switch for plugins here)".to_owned()
+      "StreamProof's shield needs the newer HaloCord build (no Streamer Mode switch for plugins here)".to_owned()
    } else {
-      format!("StreamProof: Sunbird refused Streamer Mode ({why})")
+      format!("StreamProof: HaloCord refused Streamer Mode ({why})")
    }
 }
 
@@ -104,7 +104,7 @@ mod tests {
       assert_eq!(press(false), Press::Take);
       assert_eq!(press(true), Press::Release);
       assert_ne!(shield_label(true), shield_label(false));
-      assert!(refused(true, "not-found-in-this-build").contains("newer Sunbird"));
+      assert!(refused(true, "not-found-in-this-build").contains("newer HaloCord"));
       assert!(refused(false, "unsupported").ends_with("(unsupported)"));
       assert_eq!(TWEAK, "streamer-mode");
    }

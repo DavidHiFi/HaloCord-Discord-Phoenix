@@ -24,7 +24,7 @@ impl App {
          Self::AppleMusic => "Apple Music",
          Self::Deezer => "Deezer",
          Self::Steam => "Steam",
-         Self::Sunbird => "Sunbird",
+         Self::Sunbird => "HaloCord",
       }
    }
 }

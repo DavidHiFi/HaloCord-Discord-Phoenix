@@ -76,7 +76,7 @@ struct Options {
    #[setting(
       key = "logActivity",
       title = "Log blocked attempts",
-      description = "Write a line to Sunbird's console each time something is blocked or restored",
+      description = "Write a line to HaloCord's console each time something is blocked or restored",
       default = false
    )]
    log_activity:         bool,

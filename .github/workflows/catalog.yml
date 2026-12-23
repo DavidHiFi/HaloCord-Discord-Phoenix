@@ -1,6 +1,6 @@
-# Publishes the plugin repository Sunbird's catalog reads: every built plugin
+# Publishes the plugins HaloCord ships with and updates from: every built plugin
 # and index.json on the `catalog` branch. There are no GitHub releases; the
-# branch is the release. Users paste this into Sunbird's catalog, + Repository:
+# branch is the release. HaloCord reads this address on its own, so users add nothing:
 #   https://raw.githubusercontent.com/DavidHiFi/HaloCord-Discord-Phoenix/catalog/index.json
 # The branch is build output only, rewritten on every run, so it holds one
 # commit and never grows with the wasm files' history. It runs after each push

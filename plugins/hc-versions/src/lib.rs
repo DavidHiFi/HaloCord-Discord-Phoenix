@@ -64,7 +64,7 @@ fn place_command(name: &str) {
       .collect::<String>()
       .to_ascii_lowercase();
    let name = if name.is_empty() { "versions".to_owned() } else { name };
-   match register(0, &name, "Shows your Sunbird build and system, only to you", None) {
+   match register(0, &name, "Shows your HaloCord build and system, only to you", None) {
       Ok(command) => COMMAND.set(Some(command)),
       Err(err) => toast(&format!("Versions: /{name} is unavailable ({err:?})")),
    }
@@ -75,7 +75,7 @@ struct Versions;
 #[sunbird_sdk::plugin(
    settings: Options,
    grants: [],
-   description: "Adds /versions, which shows your Sunbird build and system only to you",
+   description: "Adds /versions, which shows your HaloCord build and system only to you",
    version: "0.1.0",
    author: "DavidHiFi",
 )]

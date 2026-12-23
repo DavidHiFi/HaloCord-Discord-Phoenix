@@ -41,8 +41,8 @@ pub fn sign(
 /// The automatic signature, like `Sunbird 1.2.0 on Windows`.
 pub fn automatic(platform: &str, version: Option<&str>) -> String {
    match version.map(str::trim).filter(|version| !version.is_empty()) {
-      Some(version) => format!("Sunbird {version} on {platform}"),
-      None => format!("Sunbird on {platform}"),
+      Some(version) => format!("HaloCord {version} on {platform}"),
+      None => format!("HaloCord on {platform}"),
    }
 }
 
@@ -58,8 +58,8 @@ mod tests {
 
    #[test]
    fn signs_messages() {
-      let plan = sign("hi", Some(1), &[], "nouname", "Sunbird on Windows");
-      assert_eq!(plan, Plan::Replace("hi\n\nSent from my Sunbird on Windows".to_owned()));
+      let plan = sign("hi", Some(1), &[], "nouname", "HaloCord on Windows");
+      assert_eq!(plan, Plan::Replace("hi\n\nSent from my HaloCord on Windows".to_owned()));
    }
 
    #[test]
@@ -79,7 +79,7 @@ mod tests {
 
    #[test]
    fn builds_the_automatic_signature() {
-      assert_eq!(automatic("Windows", Some("1.2.0")), "Sunbird 1.2.0 on Windows");
-      assert_eq!(automatic("Linux", None), "Sunbird on Linux");
+      assert_eq!(automatic("Windows", Some("1.2.0")), "HaloCord 1.2.0 on Windows");
+      assert_eq!(automatic("Linux", None), "HaloCord on Linux");
    }
 }

@@ -52,7 +52,7 @@ struct Options {
    #[setting(
       key = "verboseLogs",
       title = "Detailed logs",
-      description = "Write each step to Sunbird's console",
+      description = "Write each step to HaloCord's console",
       default = true
    )]
    verbose:    bool,

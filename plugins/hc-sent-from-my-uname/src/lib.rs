@@ -23,14 +23,14 @@ struct Options {
    #[setting(
       key = "signature",
       title = "Signature",
-      description = "What comes after Sent from my. Leave empty to name Sunbird and your system",
+      description = "What comes after Sent from my. Leave empty to name HaloCord and your system",
       default = ""
    )]
    signature: String,
    #[setting(
       key = "showVersion",
-      title = "Show the Sunbird version",
-      description = "Put the Sunbird version in the automatic signature",
+      title = "Show the HaloCord version",
+      description = "Put the HaloCord version in the automatic signature",
       default = true
    )]
    version:   bool,

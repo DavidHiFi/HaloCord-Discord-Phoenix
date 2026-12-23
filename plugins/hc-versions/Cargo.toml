@@ -13,6 +13,6 @@ sunbird-sdk = { workspace = true }
 
 [package.metadata.hcs]
 section = "Account tools"
-blurb   = '''**Versions:** `/versions` shows which Sunbird version you run, for bug reports.'''
+blurb   = '''**Versions:** `/versions` shows which HaloCord version you run, for bug reports.'''
 source    = "TestCord"
 developer = "x2b"

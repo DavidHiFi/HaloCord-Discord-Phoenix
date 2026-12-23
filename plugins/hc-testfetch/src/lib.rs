@@ -115,7 +115,7 @@ impl Plugin for Testfetch {
       };
       let (user, locale) = me().await;
       let rows = [
-         ("client", format!("Sunbird {}", sunbird_version())),
+         ("client", format!("HaloCord {}", sunbird_version())),
          ("os", platform().to_owned()),
          ("locale", locale),
          ("time zone", offset()),
