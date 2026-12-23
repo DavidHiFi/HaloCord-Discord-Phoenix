@@ -743,7 +743,7 @@ dependencies = [
 
 [[package]]
 name = "hc-detect-block"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -1783,7 +1783,7 @@ dependencies = [
 
 [[package]]
 name = "hc-navidrome-rpc"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -1967,7 +1967,7 @@ dependencies = [
 
 [[package]]
 name = "hc-profile-copy-button"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "sunbird-sdk",
 ]
