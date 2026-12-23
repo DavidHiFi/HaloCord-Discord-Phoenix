@@ -1147,7 +1147,7 @@ async fn open_window() {
          &root,
          Some(&footer),
       )?;
-      Ok::<_, sunbird::plugin::types::UiError>(Window {
+      Ok::<_, sunbird::plugin::ui::UiError>(Window {
          _dialog: dialog,
          summary,
          pause,
@@ -1220,7 +1220,7 @@ fn draw_group(
    window: &mut Window,
    title: &str,
    rows: &[Shown],
-) -> Result<(), sunbird::plugin::types::UiError> {
+) -> Result<(), sunbird::plugin::ui::UiError> {
    let head = Node::create(WINDOW, &Component::Row(stack(Space::Sm, Align::Center)))?;
    let name = text(format!("{title} · {}", rows.len()), TextStyle::Label);
    head.insert(&Node::create(WINDOW, &name)?, None);
