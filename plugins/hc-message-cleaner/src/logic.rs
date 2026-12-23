@@ -202,11 +202,7 @@ pub enum End {
 }
 
 fn percent(part: u64, whole: u64) -> u64 {
-   if whole == 0 {
-      0
-   } else {
-      (part * 100 + whole / 2) / whole
-   }
+   (part * 100 + whole / 2).checked_div(whole).unwrap_or(0)
 }
 
 /// `42s` under a minute, `3min 5s` after.
