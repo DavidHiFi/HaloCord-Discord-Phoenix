@@ -1,1 +1,0 @@
-- Mini Games now saves background changes at most once a minute during normal chat. Starting a game and choosing a sealed move still save immediately.

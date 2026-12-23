@@ -1,2 +1,0 @@
-- Enable both Fake DMs plugins together. The second one to load uses `/halodm` for the version with sender and time options or `/localdm` for the simpler version.
-- When both message cleaners are on, the first keeps `/purge`. The other uses `/purgemessages` for Purge Messages or `/cleanmessages` for Message Cleaner. `/stoppurge` stops Message Cleaner only.

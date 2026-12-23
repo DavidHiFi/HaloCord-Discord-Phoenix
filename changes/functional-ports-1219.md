@@ -1,5 +1,0 @@
-- Character Counter counts emoji like Discord and shows an existing draft when enabled.
-- Better Formatting handles reversed selections, mixed quotes, lists and code blocks, and leaves a changed draft alone.
-- Copy Media Link can copy one file from several and copy a standalone web link.
-- Normalize Links adds a stable message link action for servers and DMs and respects the old domain setting.
-- Send Timestamps matches TestCord shortcuts at midnight and daylight saving changes and keeps the picker open if insertion fails.

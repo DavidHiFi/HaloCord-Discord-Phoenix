@@ -1,2 +1,0 @@
-- **Halo Engine:** no longer offered or loaded on Windows. The source stays in the tree. Its library is Linux-only.
-- **Stereo Mode:** no longer a separate plugin. The studio profile button is Stereo Loader's Show Stereo Mode button.

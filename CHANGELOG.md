@@ -2,6 +2,32 @@
 
 ## Unreleased
 
+- Enable both Fake DMs plugins together. The second one to load uses `/halodm` for the version with sender and time options or `/localdm` for the simpler version.
+- When both message cleaners are on, the first keeps `/purge`. The other uses `/purgemessages` for Purge Messages or `/cleanmessages` for Message Cleaner. `/stoppurge` stops Message Cleaner only.
+- **Halo Engine:** no longer offered or loaded on Windows. The source stays in the tree. Its library is Linux-only.
+- **Stereo Mode:** no longer a separate plugin. The studio profile button is Stereo Loader's Show Stereo Mode button.
+- Character Counter counts emoji like Discord and shows an existing draft when enabled.
+- Better Formatting handles reversed selections, mixed quotes, lists and code blocks, and leaves a changed draft alone.
+- Copy Media Link can copy one file from several and copy a standalone web link.
+- Normalize Links adds a stable message link action for servers and DMs and respects the old domain setting.
+- Send Timestamps matches TestCord shortcuts at midnight and daylight saving changes and keeps the picker open if insertion fails.
+- **Pin DMs:** Open `/pinned` to browse your conversations or use `/pinned action:list` for links. Create a category with `/pinned action:create category:Friends`, then right-click a person and choose **Pin DM to category**. Existing pins carry over. Each account has its own groups.
+- **User Notes:** Browse and edit your saved notes in Notes Data from the channel toolbar or account panel. Use `/notes` to open the same search without putting note text in notifications.
+- Mini Games now saves background changes at most once a minute during normal chat. Starting a game and choosing a sealed move still save immediately.
+- Ping Notifications reads channel names and mute settings together, respects expired mutes and clears saved lookups on account changes. If mute settings are unavailable, **Skip muted and blocked** keeps previews private. The two notification plugins now wait half a second before retrying a missing channel lookup.
+- Reorder pinned conversations and manage group DMs with the pinned command.
+- Choose from 58 code block languages and customise the formatting controls. Invalid dates no longer insert the current time.
+- Copy the destination of a labelled link, choose a sticker from a forwarded message and mention someone in the right conversation.
+- Keep each account’s character limit separate and skip repeated picker updates.
+- No Masked URL Paste recognises mixed-case links and respects the trim setting.
+- No Bullet Points handles tabs and repeated spaces. Fix Codeblock Gap handles Windows line breaks and protects Markdown structure.
+- Copy Status URLs keeps button positions and applies filters to cached activities immediately.
+- Copy Sticker Link adds Open Sticker Link, handles forwarded stickers and preserves animation on sized images.
+- See the filename before copying a media link, including attachments in forwarded messages. Quick Mention keeps its menu entry when a rename fails.
+- Search accented channel names and jump to the right conversation from filtered drafts.
+- Preserve Unicode text when splitting messages. Formatting respects code and escapes, and the character counter reuses its count when the cursor moves.
+- Set timestamps at insertion time, keep surrounding text intact when normalising links and avoid duplicate reminders.
+- Respect muted chats and limit bursts of notifications across banners and small notes.
 - **Fake Voice:** you now see yourself as others do. HaloCord shows Discord's own muted and deafened icons on your row and call tile, and your tile no longer lights up while you look muted. The extra badges the plugin drew over your tile are gone. Needs the newest HaloCord loader.
 - **Halo Calls:** animated banners play while you point at a call tile. A new Play animated banners setting can keep them moving or still. Needs the newest HaloCord loader.
 Removed 41 plugins from the catalogue and revised the remaining shared ports. Existing local installs are unchanged.

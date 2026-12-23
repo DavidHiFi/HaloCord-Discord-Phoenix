@@ -101,7 +101,7 @@ These plugins are being tested separately. They are not in the published catalog
 <!-- plugins:start (made by `cargo hcs readme` from each plugin's [package.metadata.hcs]; edit those, not this list) -->
 
 <details>
-<summary><b>Every plugin (417)</b></summary>
+<summary><b>Every plugin (416)</b></summary>
 
 <br>
 
@@ -116,7 +116,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Copy Media Link:** Copies the links to every picture, video and file in a message.
 - **Copy Profile Colors:** Copies the two colours of someone's profile.
 - **Copy Status URLs:** Copies the links behind someone's activity buttons, stream or song.
-- **Copy Sticker Link:** Copies a link to a sticker's picture.
+- **Copy Sticker Link:** Copies or opens a link to a sticker's picture.
 - **Copy User Mention:** Right-click someone to copy their mention.
 - **Copy User URL:** Copies a link to someone's profile.
 - **Decode Base64:** Decodes scrambled base64 text in a message so you can read it.
@@ -169,7 +169,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **EquiTweaks:** Small switches: no bullet points, skip server onboarding, and an account standing button. All off at first.
 - **Export DM:** Saves the open DM or channel as a web page, text, markdown, JSON or spreadsheet file.
 - **Export Message:** Saves one message as a text file from its menu, and your contacts lists to the clipboard on request.
-- **Fake DMs:** `/fakedm` adds a message only you can see, as if someone sent it, and nothing about it is ever sent. *(off)*
+- **Fake DMs:** A button beside the message box, and `/fakedm`, add a message only you can see, as if someone sent it, and nothing about it is ever sent. *(off)*
 - **Fake DMs:** Puts a message in any chat that only you can see, from yourself or anyone you name.
 - **Fake Perm:** Fake moderator rows on a person's and a message's menu in servers: nickname, mute, deafen, disconnect, timeout, kick, ban and delete. Only your screen changes. *(off)*
 - **Fast Ping:** Select a user ID you typed in the chat box and press Ping to turn it into a mention. *(off)*
@@ -223,7 +223,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **No Edited Timestamp:** Hides the "(edited)" label on messages.
 - **No Masked URL Paste:** Pasting a link over selected text pastes the plain link, not a hidden one.
 - **No Unblock to Jump:** Jump to a message by its link, or to the message a reply answers, without unblocking anyone.
-- **Normalize Links:** Turns Canary and PTB message links into normal ones that open for everyone.
+- **Normalize Links:** Copies stable Discord message links and normalizes Canary and PTB links you send.
 - **Nyaaa:** Turns what you send into cute nya speak. *(off)*
 - **Open In App:** Opens music, Steam and Discord links from a message in their own app. *(off)*
 - **Open In Mpv:** Right-click a message with a video and play it in mpv. *(off)*
@@ -318,7 +318,6 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Friends In Voice:** A top bar button lists which voice channel your friends are in, with Join beside each. Right-click someone and pick Watch in voice to keep them on the list. *(off)*
 - **Halo Calls:** Fills voice call tiles with full-size profile pictures and banners, rounded, with a speaking glow.
 - **HaloBridge:** Lets desktop tools (a mute key, a bar mic, a voice overlay) drive Discord through a local helper.
-- **HaloCord Engine:** Higher microphone quality, an equalizer and loudness guards inside Discord's voice. Linux only.
 - **Hook:** Brings a hooked person back to your voice channel when they leave it, and returns you to an anchored person's channel when you are moved. *(off)*
 - **Leash:** Keeps one person with you, moving them to your voice channel when you change. *(off)*
 - **Leave When They Join:** Leaves the voice call when one of the people you list joins it. Someone already there when you arrive does not count. *(off)*
@@ -424,7 +423,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **NSFW Gate Bypass:** Treats your account as a verified adult and drops the age gate on channels, servers and invites. Only you see the change. *(off)*
 - **Owner Crown:** Always shows the crown next to the server owner, even in big servers.
 - **People Info:** A Mod View page of what a server knows about a member. *(off)*
-- **Pin DMs:** Pin people's DMs: a pin after their name and `/pinned` to open them.
+- **Pin DMs:** Group pinned DMs and group chats, then open them with `/pinned`.
 - **Profile Badges:** Badges on profiles for someone's voice channel, account age and linked accounts.
 - **Profile Media:** Right-click someone to open or copy their avatar or banner at full size.
 - **Punishment Commands:** Right-click someone to send your mod bot's mute command for them. *(off)*
@@ -449,7 +448,7 @@ One line each. *(off)* means it starts switched off: turn it on in **User Settin
 - **Timezones:** Shows people's local time next to their messages and on their profile. *(off)*
 - **Typing Friends:** Shows which friends are typing right now, and where. *(off)*
 - **User Flags:** `/flag` puts a coloured warning label under someone's messages. *(off)*
-- **User Notes:** Notes on people with no limit, searchable with `/notes`. *(off)*
+- **User Notes:** Find and edit your private notes from the toolbar, account panel or `/notes`. *(off)*
 - **View Icons:** Right-click a person or a server to see their avatar, decoration, icon or banner in a big view, in the size and format you pick.
 
 **Privacy**
@@ -476,7 +475,7 @@ These act as you on your account.
 - **Do Not Disturb While Gaming:** Your status goes to the one you pick while you play, and back after. *(off)*
 - **Expression Manager:** Clone, edit and delete emojis and stickers from a message's menu. *(off)*
 - **Fake URL:** A chat bar button and `/fakeurl` send a link that shows one text but opens another page. *(off)*
-- **Gateway Logger:** Writes every gateway event to the Sunbird log, keeping login data out. *(off)*
+- **Gateway Logger:** Writes every gateway event to the HaloCord log, keeping login data out. *(off)*
 - **Gensokyo Radio RPC:** Shows the song Gensokyo Radio is playing now as your Listening to status. *(off)*
 - **Ghost Typing:** Keeps "is typing" showing under your name until you turn it off. *(off)*
 - **GIF Transfer:** Export, import and check your favourite GIFs as a file, from buttons in the GIF picker. *(off)*
@@ -494,7 +493,7 @@ These act as you on your account.
 - **Mute All Servers:** Mutes every server you're in at once. *(off)*
 - **Navidrome RPC:** Shows the song playing on your Navidrome server as your Listening to status. *(off)*
 - **Pause Invites Forever:** Pause all invites to a server you run, with no end date. *(off)*
-- **Performance and Caches:** `/performance` and `/caches` pages of Sunbird's and Discord's numbers. *(off)*
+- **Performance and Caches:** `/performance` and `/caches` pages of HaloCord's and Discord's numbers. *(off)*
 - **Polish Wording:** Tidies your messages as you send them, like fixing apostrophes and adding full stops. *(off)*
 - **Profile Copy:** Copies someone's avatar, name, bio and colours onto your profile. Undo puts yours back. *(off)*
 - **Profile Sets:** Save your profile as a set and switch back to it later. *(off)*
@@ -518,7 +517,7 @@ These act as you on your account.
 - **Talk In Reverse:** Sends your messages backwards. *(off)*
 - **Testfetch:** `/testfetch` shows a card about your setup, handy for bug reports. *(off)*
 - **Text Commands:** `/clap`, `/bold` and `/annoil` change your text before it's sent. *(off)*
-- **Versions:** `/versions` shows which Sunbird version you run, for bug reports.
+- **Versions:** `/versions` shows which HaloCord version you run, for bug reports.
 - **Wakatime:** Tracks your time on Discord in WakaTime. *(off)*
 - **Write Upper Case:** Starts every sentence you send with a capital letter. *(off)*
 
@@ -539,7 +538,7 @@ These act as you on your account.
 - **IRC Colors:** Gives everyone their own name colour, like an old IRC chat. [How to add it](plugins/hc-irc-colors/README.md).
 - **Jumpscare:** Gives a small chance of a jumpscare picture and sound whenever you open a channel, one in a thousand at first. *(off)*
 - **Media Status:** Shows what your Jellyfin or Plex server is playing as your status. *(off)*
-- **Mocha Look:** MochaCord's Catppuccin Mocha colours on every part of Discord, so nothing flashes white.
+- **Mocha Look:** Catppuccin Mocha colours on every part of Discord, so nothing flashes white.
 - **No Mosaic:** Shows each picture in a message at its own size, one under the other, in place of the packed grid. *(off)*
 - **Panel Clock:** A clock and the date above the account row. *(off)*
 - **Plain Folder Icon:** Shows a plain folder picture on server folders instead of four tiny icons.

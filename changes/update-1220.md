@@ -1,5 +1,0 @@
-- See the filename before copying a media link, including attachments in forwarded messages. Quick Mention keeps its menu entry when a rename fails.
-- Search accented channel names and jump to the right conversation from filtered drafts.
-- Preserve Unicode text when splitting messages. Formatting respects code and escapes, and the character counter reuses its count when the cursor moves.
-- Set timestamps at insertion time, keep surrounding text intact when normalising links and avoid duplicate reminders.
-- Respect muted chats and limit bursts of notifications across banners and small notes.
