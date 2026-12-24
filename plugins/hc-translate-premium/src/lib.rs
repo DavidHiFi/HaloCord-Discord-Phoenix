@@ -150,7 +150,7 @@ fn define() {
 
 fn written(key: &str) -> String {
    match settings::get(key) {
-      Some(settings::Value::Text(text)) => text,
+      settings::Value::Text(text) => text,
       _ => String::new(),
    }
 }
@@ -378,7 +378,7 @@ impl Plugin for TranslatePremium {
          toast("Couldn't save the list");
          return;
       }
-      if matches!(settings::get(TOAST), Some(settings::Value::Switch(false))) {
+      if matches!(settings::get(TOAST), settings::Value::Switch(false)) {
          return;
       }
       let name = cache::username(id).await;

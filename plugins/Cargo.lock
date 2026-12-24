@@ -1326,8 +1326,9 @@ dependencies = [
 
 [[package]]
 name = "hc-i-remember-you"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
+ "hcs-logic",
  "sunbird-sdk",
 ]
 
@@ -1354,7 +1355,7 @@ dependencies = [
 
 [[package]]
 name = "hc-idle-page"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -1398,6 +1399,14 @@ dependencies = [
 name = "hc-invite-size-filter"
 version = "0.1.0"
 dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
+name = "hc-irc-colors"
+version = "0.2.0"
+dependencies = [
+ "hcs-logic",
  "sunbird-sdk",
 ]
 
@@ -1699,7 +1708,7 @@ dependencies = [
 
 [[package]]
 name = "hc-new-user-indicator"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -2033,8 +2042,9 @@ dependencies = [
 
 [[package]]
 name = "hc-role-color-everywhere"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
+ "hcs-logic",
  "sunbird-sdk",
 ]
 
@@ -2393,8 +2403,9 @@ dependencies = [
 
 [[package]]
 name = "hc-surface-translate"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
+ "hcs-logic",
  "sunbird-sdk",
 ]
 

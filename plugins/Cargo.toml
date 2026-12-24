@@ -26,7 +26,6 @@ exclude  = [
     "hc-halo-staff-tag",
     "hc-ignore-activities",
     "hc-ignore-calls",
-    "hc-irc-colors",
     "hc-leash",
     "hc-message-notifier",
     "hc-more-react",
