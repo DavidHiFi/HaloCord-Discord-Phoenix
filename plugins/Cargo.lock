@@ -225,7 +225,7 @@ dependencies = [
 
 [[package]]
 name = "hc-audiobookshelf-rpc"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -801,7 +801,7 @@ dependencies = [
 
 [[package]]
 name = "hc-edit-channels"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -1482,7 +1482,7 @@ dependencies = [
 
 [[package]]
 name = "hc-jellyfin-rpc"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -1601,7 +1601,7 @@ dependencies = [
 
 [[package]]
 name = "hc-media-status"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "sunbird-sdk",
 ]

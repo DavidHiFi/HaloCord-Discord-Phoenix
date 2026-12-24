@@ -224,11 +224,10 @@ async fn tick(options: &Options) {
       .and_then(|list| list.items().into_iter().next())
       .and_then(|first| first.get("name").and_then(|name| name.text()))
       .unwrap_or_default();
-   let token = STATE.with_borrow(|state| state.token.clone()).unwrap_or_default();
    let artwork = session
       .get("libraryItemId")
       .and_then(|one| one.text())
-      .map(|id| logic::cover_url(&base, &id, &token))
+      .map(|id| logic::cover_url(&base, &id))
       .unwrap_or_default();
    let current_s = session.get("currentTime").and_then(|one| one.number()).unwrap_or(0.0);
    let duration_s = session.get("duration").and_then(|one| one.number()).unwrap_or(0.0);
@@ -272,7 +271,7 @@ struct AudiobookShelfRpc;
    tags: Hook,
    grants: [http, discord_write],
    description: "Shows the book you are listening to on AudioBookShelf as a listening activity",
-   version: "0.1.0",
+   version: "0.2.0",
    author: "vmohammad",
    enabled: false,
    warning: "Shows the book you are listening to, to everyone who can see your activity",

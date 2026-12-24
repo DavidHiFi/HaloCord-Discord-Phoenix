@@ -1,7 +1,6 @@
 # Open gaps per port, written by `cargo hcs parity --write`. A number may only go down.
 hc-custom-send-warnings	2
 hc-declutter	8
-hc-edit-channels	2
 hc-equitweaks	17
 hc-fast-delete-channels	4
 hc-force-role-color	2
@@ -13,7 +12,6 @@ hc-idle-page	3
 hc-ignore-activities	1
 hc-irc-colors	2
 hc-long-msg-txt	2
-hc-media-status	2
 hc-message-click-actions	4
 hc-message-colors	2
 hc-message-link-embeds	3

@@ -232,7 +232,6 @@ async fn tick(options: &Options) {
       is_episode,
       options.series_cover,
       has_primary,
-      options.api_key.trim(),
    );
    let large_text = if !series_name.is_empty() { series_name.clone() } else { text(&item, "Album") };
    let position_ms = session
@@ -284,7 +283,7 @@ struct JellyfinRpc;
    tags: Hook,
    grants: [http, discord_write],
    description: "Shows what you are playing on Jellyfin as your status",
-   version: "0.1.0",
+   version: "0.2.0",
    author: "vmohammad",
    enabled: false,
    warning: "Shows what you play on Jellyfin to everyone who can see your activity",
