@@ -31,7 +31,10 @@ use sunbird::plugin::{
       declare,
    },
    entities::Message,
-   host::defer,
+   host::{
+      current_user,
+      defer,
+   },
    http::{
       Method,
       Request,
@@ -304,7 +307,7 @@ struct SongLink;
    tags: Hook,
    grants: [http, gateway],
    description: "Adds streaming service links below song links, through song.link",
-   version: "0.2.1",
+   version: "0.2.2",
    author: "DavidHiFi",
 )]
 impl Plugin for SongLink {
@@ -395,9 +398,14 @@ impl Plugin for SongLink {
          return Outcome::Reply("Please provide a music link.".to_owned());
       };
       toast("This will take a moment...");
+      let account = current_user();
       let Ok(song) = song(&link).await else {
          return Outcome::Reply("Failed to resolve music link".to_owned());
       };
+      // It sends as the account in front, which may have changed while song.link answered.
+      if account.is_none() || current_user() != account {
+         return Outcome::Reply("You switched accounts, so nothing was sent".to_owned());
+      }
       let links: Vec<(String, String)> = SERVICES
          .iter()
          .filter(|(key, ..)| shown(key))

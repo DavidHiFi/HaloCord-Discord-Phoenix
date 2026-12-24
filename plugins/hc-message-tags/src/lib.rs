@@ -52,9 +52,9 @@ struct Options {
    prefix:  String,
    #[setting(key = "toasts", title = "Say what changed", description = "Show a toast when a tag is added or taken off", default = true)]
    toasts:  bool,
-   #[setting(key = "preview", title = "Preview length", description = "How many characters of each message /tags shows", default = 80.0)]
+   #[setting(key = "preview", title = "Preview length", description = "How many characters of each message the command shows", default = 80.0)]
    preview: f64,
-   #[setting(key = "command", title = "Command name", description = "The slash command that lists tagged messages, without the slash", default = "tags")]
+   #[setting(key = "command", title = "Command name", description = "The slash command that lists tagged messages, without the slash", default = "messagetags")]
    command: String,
 }
 
@@ -126,7 +126,7 @@ fn build(options: &Options) {
    }
    let chips = if options.chips { decorate(Hook::Chips.into(), Decoration::MessageContent.name(), 0).ok() } else { None };
    let name = options.command.trim().trim_start_matches('/').to_lowercase();
-   let name = if name.is_empty() { "tags".to_owned() } else { name };
+   let name = if name.is_empty() { "messagetags".to_owned() } else { name };
    let parameters = [
       Parameter {
          name:        "tag".to_owned(),
@@ -174,7 +174,7 @@ struct MessageTags;
    settings: Options,
    grants: [],
    description: "Tag messages with private labels like TODO or Important, see them under the message, and list them with /tags",
-   version: "0.1.0",
+   version: "0.1.1",
    author: "DavidHiFi",
 )]
 impl Plugin for MessageTags {

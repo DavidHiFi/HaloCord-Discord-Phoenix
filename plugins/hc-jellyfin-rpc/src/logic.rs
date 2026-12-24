@@ -42,15 +42,15 @@ pub fn episode_text(season: Option<u64>, episode: Option<u64>) -> String {
 }
 
 /// The cover link for an item. Episodes use the series cover when asked.
-/// The link carries the API key as its `api_key` question value, which is how
-/// Jellyfin serves images to clients that cannot send the sign-in header.
+/// The link shows in a public activity, so it must never carry the API key.
+/// Jellyfin serves item pictures without one.
 #[must_use]
-pub fn cover_url(base: &str, item_id: &str, series_id: &str, is_episode: bool, series_cover: bool, has_primary: bool, key: &str) -> String {
+pub fn cover_url(base: &str, item_id: &str, series_id: &str, is_episode: bool, series_cover: bool, has_primary: bool) -> String {
    if !has_primary || item_id.is_empty() {
       return String::new();
    }
    let id = if is_episode && series_cover && !series_id.is_empty() { series_id } else { item_id };
-   format!("{base}/Items/{id}/Images/Primary?api_key={key}")
+   format!("{base}/Items/{id}/Images/Primary")
 }
 
 /// Start and end timestamps from your place in the item, in milliseconds.
@@ -157,14 +157,14 @@ mod tests {
       assert_eq!(episode_text(None, Some(3)), "E03");
       assert_eq!(episode_text(None, None), "");
       assert_eq!(
-         cover_url("https://h", "ep1", "ser1", true, true, true, "key"),
-         "https://h/Items/ser1/Images/Primary?api_key=key"
+         cover_url("https://h", "ep1", "ser1", true, true, true),
+         "https://h/Items/ser1/Images/Primary"
       );
       assert_eq!(
-         cover_url("https://h", "ep1", "ser1", true, false, true, "key"),
-         "https://h/Items/ep1/Images/Primary?api_key=key"
+         cover_url("https://h", "ep1", "ser1", true, false, true),
+         "https://h/Items/ep1/Images/Primary"
       );
-      assert_eq!(cover_url("https://h", "ep1", "ser1", true, true, false, "key"), "");
+      assert_eq!(cover_url("https://h", "ep1", "ser1", true, true, false), "");
       assert_eq!(base_url("jelly.example.com/"), Some("https://jelly.example.com".to_owned()));
       assert_eq!(times(60_000, 600_000, 1_000_000), (940_000, 1_540_000));
       assert_eq!(times(60_000, 0, 1_000_000), (0, 0));
