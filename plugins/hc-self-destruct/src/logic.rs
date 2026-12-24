@@ -7,6 +7,18 @@ pub const MAX_SECS: u64 = 3600;
 /// How long after pressing send a new message of yours still counts as that send.
 pub const MATCH_MS: u64 = 30_000;
 
+/// What stands in for a deleted message.
+pub const MARKER: &str = "\u{2093}";
+/// Discord's "send without a notification" message flag.
+const SILENT: u32 = 1 << 12;
+
+/// The stand-in, carrying the deleted message's id as its nonce, so loggers that match by nonce
+/// log it and not the original.
+#[must_use]
+pub fn marker_body(original: u64) -> String {
+   format!(r#"{{"content":"{MARKER}","nonce":"{original}","flags":{SILENT},"tts":false}}"#)
+}
+
 /// The wait in milliseconds, from the slider's seconds.
 pub fn wait_ms(secs: f64) -> u64 {
    #[expect(clippy::cast_possible_truncation, clippy::cast_sign_loss, reason = "clamped")]
@@ -60,6 +72,11 @@ impl Timers {
 #[cfg(test)]
 mod tests {
    use super::*;
+
+   #[test]
+   fn stand_in_carries_the_original() {
+      assert_eq!(marker_body(7), "{\"content\":\"\u{2093}\",\"nonce\":\"7\",\"flags\":4096,\"tts\":false}");
+   }
 
    #[test]
    fn countdown_text() {

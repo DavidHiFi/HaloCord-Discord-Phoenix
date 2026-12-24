@@ -12,7 +12,14 @@ use sunbird::plugin::{
    },
    host::current_user,
    json::Value,
-   ui::notify,
+   log::{
+      Level,
+      write,
+   },
+   ui::{
+      notify,
+      play_sound,
+   },
 };
 use sunbird_sdk::Event;
 
@@ -46,6 +53,27 @@ struct Options {
       default = true
    )]
    skip_me:  bool,
+   #[setting(
+      key = "banner",
+      title = "Show a banner",
+      description = "Say who turned their camera on or off",
+      default = true
+   )]
+   banner:   bool,
+   #[setting(
+      key = "chime",
+      title = "Play a chime",
+      description = "Play a rising chime when a camera turns on and a falling one when it turns off",
+      default = false
+   )]
+   chime:    bool,
+   #[setting(
+      key = "volume",
+      title = "Chime volume",
+      description = "How loud the chime plays, from 0 to 100",
+      default = 60.0
+   )]
+   volume:   f64,
 }
 
 #[derive(Default)]
@@ -80,8 +108,8 @@ struct WebcamStartNotifier;
    platform: "desktop",
    settings: Options,
    grants: [gateway],
-   description: "Shows a banner when someone in your voice call turns their camera on or off",
-   version: "0.1.0",
+   description: "Shows a banner, plays a chime, or both when someone in your voice call turns their camera on or off",
+   version: "0.2.0",
    author: "DavidHiFi",
    enabled: false,
 )]
@@ -114,10 +142,16 @@ impl Plugin for WebcamStartNotifier {
          let wanted = if state.private { options.private } else { options.server };
          (wanted && !(options.skip_me && Some(user) == me)).then_some(changed)
       });
-      match changed {
-         Some(true) => notify(&logic::text(&name(&json), true), None, false),
-         Some(false) if options.when_off => notify(&logic::text(&name(&json), false), None, false),
-         _ => {},
+      let Some(on) = changed.filter(|on| *on || options.when_off) else {
+         return;
+      };
+      if options.banner {
+         notify(&logic::text(&name(&json), on), None, false);
+      }
+      if options.chime
+         && let Err(err) = play_sound(Some(&logic::chime(on)), logic::volume(options.volume))
+      {
+         write(Level::Info, &format!("hc-webcam-start-notifier: chime did not play ({})", err.name()));
       }
    }
 }

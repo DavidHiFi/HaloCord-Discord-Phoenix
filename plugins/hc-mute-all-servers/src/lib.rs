@@ -8,15 +8,26 @@ use std::cell::{
 use logic::{
    Level as Loudness,
    Mute,
+   Private,
 };
 use sunbird::plugin::{
+   commands::{
+      Argument,
+      Command,
+      Outcome,
+      declare,
+   },
+   discord::get,
    discord_write::{
       Write,
       WriteMethod,
       command,
       send,
    },
-   host::sleep,
+   host::{
+      now,
+      sleep,
+   },
    json::Value,
    log::{
       Level,
@@ -26,6 +37,7 @@ use sunbird::plugin::{
       Cell,
       sql,
    },
+   types::Place,
    ui::{
       Action,
       Choice,
@@ -47,12 +59,61 @@ enum Notify {
    All,
 }
 
+#[derive(Clone, Copy, PartialEq, Eq, sunbird_sdk::Tag)]
+enum Hook {
+   MuteAndRead,
+   More,
+   MuteServers,
+   UnmuteServers,
+   MutePrivate,
+   UnmutePrivate,
+}
+
+#[derive(Clone, Copy, sunbird_sdk::Choice)]
+enum Target {
+   #[choice(value = "both", label = "DMs and group DMs")]
+   Both,
+   #[choice(value = "dms", label = "DMs only")]
+   Dms,
+   #[choice(value = "groups", label = "Group DMs only")]
+   Groups,
+}
+
+#[derive(Clone, Copy, sunbird_sdk::Choice)]
+enum Duration {
+   #[choice(value = "900", label = "15 minutes")]
+   Quarter,
+   #[choice(value = "3600", label = "1 hour")]
+   Hour,
+   #[choice(value = "10800", label = "3 hours")]
+   ThreeHours,
+   #[choice(value = "28800", label = "8 hours")]
+   EightHours,
+   #[choice(value = "86400", label = "24 hours")]
+   Day,
+   #[choice(value = "-1", label = "Until I turn it off")]
+   Forever,
+}
+
+impl Duration {
+   const fn seconds(self) -> i64 {
+      match self {
+         Self::Quarter => 900,
+         Self::Hour => 3600,
+         Self::ThreeHours => 10_800,
+         Self::EightHours => 28_800,
+         Self::Day => 86_400,
+         Self::Forever => -1,
+      }
+   }
+}
+
 #[derive(sunbird_sdk::Settings)]
 struct Options {
    #[setting(
       key = "askFirst",
-      title = "Ask before muting",
-      description = "Show a yes or no box before muting every server",
+      title = "Ask first",
+      description = "Show a yes or no box before changing every server or private chat",
       default = true
    )]
    ask_first:          bool,
@@ -120,10 +181,32 @@ struct Options {
       default = true
    )]
    show_toasts:        bool,
+   #[setting(
+      key = "privateTarget",
+      title = "Private chats to change",
+      description = "Which private chats the private chat rows mute or unmute",
+      default = Target::Both
+   )]
+   target:             Target,
+   #[setting(
+      key = "privateDuration",
+      title = "Private chat mute length",
+      description = "How long muting private chats lasts",
+      default = Duration::Forever
+   )]
+   duration:           Duration,
+   #[setting(
+      key = "commands",
+      title = "Slash commands",
+      description = "Add /muteall, /unmuteall, /muteprivate and /unmuteprivate",
+      default = true
+   )]
+   commands:           bool,
 }
 
 thread_local! {
-   static ROW: RefCell<Option<Action>> = const { RefCell::new(None) };
+   static ROWS: RefCell<Vec<Action>> = const { RefCell::new(Vec::new()) };
+   static COMMANDS: RefCell<Vec<Command>> = const { RefCell::new(Vec::new()) };
    static BUSY: Flag<bool> = const { Flag::new(false) };
 }
 
@@ -234,36 +317,50 @@ async fn read_dms() -> bool {
    unknown > 0
 }
 
-async fn confirm() -> bool {
+/// Asks before a change, unless the user turned that off.
+async fn confirm(title: &str, message: &str, yes: &str) -> bool {
    if !Options::load().ask_first {
       return true;
    }
-   let options = vec![
-      Choice {
-         label:  "Mute everything".to_owned(),
-         icon:   None,
-         danger: true,
-      },
-      Choice {
-         label:  "Cancel".to_owned(),
-         icon:   None,
-         danger: false,
-      },
-   ];
-   choose(
-      Some("Mute all servers?".to_owned()),
-      Some(
-         "Every server you are in gets muted with no end date. Undoing it means changing each \
-          server back by hand."
-            .to_owned(),
-      ),
-      options,
-   )
-   .await
+   let row = |label: &str, danger| Choice {
+      label: label.to_owned(),
+      icon: None,
+      danger,
+   };
+   choose(Some(title.to_owned()), Some(message.to_owned()), vec![row(yes, true), row("Cancel", false)])
+      .await
       == Some(0)
 }
 
-async fn run() {
+/// Sends `body` to each server's settings, one at a time. Returns how many changed and failed.
+async fn change_servers(guilds: &[u64], body: &str, options: &Options) -> (usize, usize) {
+   let delay = logic::whole(options.delay_ms, MIN_DELAY_MS, 60_000);
+   let (mut done, mut failed) = (0, 0);
+   for (index, guild) in guilds.iter().enumerate() {
+      if index > 0 {
+         sleep(delay).await;
+      }
+      let path = format!("/users/@me/guilds/{guild}/settings");
+      if send_paced(WriteMethod::Patch, path, body.to_owned()).await {
+         done += 1;
+      } else {
+         failed += 1;
+      }
+   }
+   (done, failed)
+}
+
+async fn mute_servers() -> String {
+   if !confirm(
+      "Mute all servers?",
+      "Every server you are in gets muted with no end date. Unmute all servers puts them back to \
+       Discord's defaults, not to what each one had before.",
+      "Mute everything",
+   )
+   .await
+   {
+      return "Nothing changed".to_owned();
+   }
    let options = Options::load();
    say("Muting all servers and clearing notifications...");
    let skip = logic::id_list(&options.skip_guild_ids);
@@ -289,62 +386,179 @@ async fn run() {
       mobile_push:       options.mobile_push,
    };
    let body = logic::settings_body(mute);
-   let delay = logic::whole(options.delay_ms, MIN_DELAY_MS, 60_000);
-   let (mut muted, mut failed) = (0, 0);
-   for (index, guild) in guilds.iter().enumerate() {
-      if index > 0 {
-         sleep(delay).await;
-      }
-      let path = format!("/users/@me/guilds/{guild}/settings");
-      if send_paced(WriteMethod::Patch, path, body.clone()).await {
-         muted += 1;
-      } else {
-         failed += 1;
-      }
+   let (muted, failed) = change_servers(&guilds, &body, &options).await;
+   logic::summary(muted, failed, options.mark_read, dms_skipped)
+}
+
+async fn unmute_servers() -> String {
+   if !confirm(
+      "Unmute all servers?",
+      "Every server goes back to Discord's defaults: all messages, @everyone, role mentions and \
+       phone notifications on.",
+      "Unmute everything",
+   )
+   .await
+   {
+      return "Nothing changed".to_owned();
    }
-   say(&logic::summary(muted, failed, options.mark_read, dms_skipped));
+   let options = Options::load();
+   say("Unmuting all servers...");
+   let skip = logic::id_list(&options.skip_guild_ids);
+   let guilds = logic::targets(&guild_ids().await, &skip);
+   let (done, failed) = change_servers(&guilds, logic::UNMUTE_BODY, &options).await;
+   logic::unmute_summary(done, failed)
+}
+
+/// Every open private chat as its id and channel type.
+async fn private_chats() -> Option<Vec<(u64, u64)>> {
+   let response = get("/users/@me/channels".to_owned()).await.ok()?;
+   if !(200..300).contains(&response.status) {
+      write(Level::Warn, &format!("mute-all-servers: private chats answered {}", response.status));
+      return None;
+   }
+   let list = Value::parse(&response.body)?;
+   Some(
+      list
+         .items()
+         .iter()
+         .filter_map(|chat| Some((id_of(&chat.get("id")?)?, chat.get("type")?.unsigned()?)))
+         .collect(),
+   )
+}
+
+async fn private(muted: bool) -> String {
+   let options = Options::load();
+   let target = match options.target {
+      Target::Both => Private::Both,
+      Target::Dms => Private::Dms,
+      Target::Groups => Private::Groups,
+   };
+   let (verb, past) = if muted { ("Mute", "Muted") } else { ("Unmute", "Unmuted") };
+   let Some(chats) = private_chats().await else {
+      return "Couldn't list your private chats".to_owned();
+   };
+   let ids = logic::pick_private(&chats, target);
+   if ids.is_empty() {
+      return "No matching open private chats".to_owned();
+   }
+   let count = logic::counted(ids.len(), "private chat");
+   let message = format!("{verb} {count}? Server settings stay as they are.");
+   if !confirm(&format!("{verb} private chats?"), &message, verb).await {
+      return "Nothing changed".to_owned();
+   }
+   let body = logic::private_body(&ids, muted, options.duration.seconds(), now());
+   if send_paced(WriteMethod::Patch, "/users/@me/guilds/@me/settings".to_owned(), body).await {
+      format!("{past} {count}")
+   } else {
+      format!("Couldn't {} your private chats", verb.to_lowercase())
+   }
+}
+
+/// Runs one job at a time and returns the note to show.
+async fn run(job: Hook) -> Option<String> {
+   if BUSY.replace(true) {
+      return Some("Already working on it".to_owned());
+   }
+   let note = match job {
+      Hook::MuteAndRead | Hook::MuteServers => Some(mute_servers().await),
+      Hook::UnmuteServers => Some(unmute_servers().await),
+      Hook::MutePrivate => Some(private(true).await),
+      Hook::UnmutePrivate => Some(private(false).await),
+      Hook::More => None,
+   };
+   BUSY.set(false);
+   note
+}
+
+const MORE: [(&str, Hook); 3] = [
+   ("Unmute all servers", Hook::UnmuteServers),
+   ("Mute private chats", Hook::MutePrivate),
+   ("Unmute private chats", Hook::UnmutePrivate),
+];
+
+fn declare_commands(on: bool) {
+   let commands = if on {
+      [
+         (Hook::MuteServers, "muteall", "Mutes every server you're in"),
+         (Hook::UnmuteServers, "unmuteall", "Unmutes every server you're in"),
+         (Hook::MutePrivate, "muteprivate", "Mutes your open private chats"),
+         (Hook::UnmutePrivate, "unmuteprivate", "Unmutes your open private chats"),
+      ]
+      .into_iter()
+      .filter_map(|(hook, name, about)| declare(hook.into(), name, about, None, &[]).ok())
+      .collect()
+   } else {
+      Vec::new()
+   };
+   COMMANDS.set(commands);
 }
 
 struct MuteAllServers;
 
 #[sunbird_sdk::plugin(
    platform: "desktop",
+   tags: Hook,
    settings: Options,
-   grants: [gateway, discord_write],
+   grants: [gateway, discord_read, discord_write],
    enabled: false,
    warning: "Changes the notification settings of every server you are in when you use it",
-   description: "Adds Mute All Servers & Mark As Read to a server's menu: mutes every server with no end date and clears their unread marks",
-   version: "0.1.0",
+   description: "Adds Mute All Servers & Mark As Read to a server's menu: mutes every server with no end date and clears their unread marks. Unmutes them again, and mutes or unmutes your private chats, from the same menu or a slash command",
+   version: "0.2.0",
    author: "DavidHiFi",
 )]
 impl Plugin for MuteAllServers {
    async fn init() -> Result<(), String> {
-      let row = MenuAction {
-         row:         Choice {
-            label:  "Mute all servers & mark as read".to_owned(),
-            icon:   None,
-            danger: true,
-         },
+      let row = |label: &str, danger| Choice {
+         label: label.to_owned(),
+         icon: None,
+         danger,
+      };
+      let mute = MenuAction {
+         row:         row("Mute all servers & mark as read", true),
          priority:    0,
          conditional: false,
          children:    Vec::new(),
       };
-      let action = add_menu_action(0, MenuTarget::Guild, &row)
-         .map_err(|err| format!("menu row: {}", err.name()))?;
-      ROW.set(Some(action));
+      let more = MenuAction {
+         row:         row("More muting", false),
+         priority:    0,
+         conditional: false,
+         children:    MORE.iter().map(|&(label, _)| row(label, false)).collect(),
+      };
+      let mut rows = Vec::new();
+      for (hook, action) in [(Hook::MuteAndRead, &mute), (Hook::More, &more)] {
+         rows.push(
+            add_menu_action(hook.into(), MenuTarget::Guild, action)
+               .map_err(|err| format!("menu row: {}", err.name()))?,
+         );
+      }
+      ROWS.set(rows);
+      declare_commands(Options::load().commands);
       Ok(())
    }
 
-   async fn menu_action(_tag: u32, _child: Option<u32>, _target: MenuTarget, _id: u64) {
-      if BUSY.get() {
-         say("Already muting servers");
-         return;
+   async fn setting_changed(key: OptionsKey, options: Options) {
+      if matches!(key, OptionsKey::Commands) {
+         declare_commands(options.commands);
       }
-      if !confirm().await {
-         return;
+   }
+
+   async fn menu_action(tag: Hook, child: Option<u32>, _target: MenuTarget, _id: u64) {
+      let job = match (tag, child) {
+         (Hook::More, Some(child)) => {
+            let Some(&(_, job)) = usize::try_from(child).ok().and_then(|index| MORE.get(index)) else {
+               return;
+            };
+            job
+         },
+         _ => tag,
+      };
+      if let Some(note) = run(job).await {
+         say(&note);
       }
-      BUSY.set(true);
-      run().await;
-      BUSY.set(false);
+   }
+
+   async fn command_with(tag: Hook, _arguments: Vec<Argument>, _place: Place) -> Outcome {
+      run(tag).await.map_or(Outcome::None, Outcome::Reply)
    }
 }

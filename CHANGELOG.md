@@ -2,6 +2,32 @@
 
 ## Unreleased
 
+- **Jellyfin RPC:** security fix. The cover link in your status carried your Jellyfin API key, so anyone who could see your status could read it. The link no longer has it. If you used this plugin, delete that key in Jellyfin and make a new one.
+- **AudioBookShelf RPC:** security fix. The cover link in your status carried your AudioBookShelf token, so anyone who could see your status could read it. The link no longer has it. If you used this plugin, replace that token on your server.
+- **Self Destruct:** now does the jobs of Time Alog and Time Delete too, with their marker settings and the clock button in the header.
+- **Song Link:** now includes `/musiclink` from Music Link.
+- **Mute All Servers:** now also unmutes every server and mutes or unmutes private chats, from the server menu or with `/muteall`, `/unmuteall`, `/muteprivate` and `/unmuteprivate`.
+- **Webcam Start Notifier:** now has a banner switch and the chime from Camera Sounds, with its own volume.
+- **Message Tags:** its command is now `/messagetags`, because Custom Commands already uses `/tags`. A name you chose yourself stays.
+- **Fewer duplicates:** 27 plugins that did the same job as another one are no longer offered. Copies you already installed keep working.
+   - Time Alog and Time Delete: use Self Destruct.
+   - Music Link: use Song Link.
+   - Mute Unmute Servers: use Mute All Servers.
+   - Camera Sounds: use Webcam Start Notifier.
+   - Staff Tag: use More User Tags.
+   - Leash and Follow Me: use Hook.
+   - AutoDeco: use Leave When They Join.
+   - Purge Messages: use Message Cleaner.
+   - Grammar, Polish Wording and Write Upper Case: use OpSec.
+   - Ping Notifications: use Toast Notifications.
+   - Message Notifier: use Notify User Changes.
+   - Disable Cameras: use Voice Guards.
+   - Spotify Controls: use Music Controls.
+   - Fake DMs, the older of the two with that name: use the one with the button beside the message box.
+   - Fake Connections: use Disguise.
+   - Decibel Limiter: use MicSpamGuard.
+   - Break Reminder: use Wellbeing.
+   - More React, Super Reactions, Send Timestamps, Show Timeout Duration, Relationship Notifier and Silent Typing: HaloCord has these built in.
 - Plugin settings and messages now say HaloCord everywhere.
 - Enable both Fake DMs plugins together. The second one to load uses `/halodm` for the version with sender and time options or `/localdm` for the simpler version.
 - When both message cleaners are on, the first keeps `/purge`. The other uses `/purgemessages` for Purge Messages or `/cleanmessages` for Message Cleaner. `/stoppurge` stops Message Cleaner only.
