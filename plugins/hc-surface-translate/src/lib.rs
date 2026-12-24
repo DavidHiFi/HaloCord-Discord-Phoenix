@@ -22,7 +22,6 @@ use logic::Kind;
 use sunbird::plugin::{
    discord::{
       Interceptor,
-      Method as DiscordMethod,
       Request as DiscordRequest,
       Response,
       Route,
@@ -427,7 +426,10 @@ async fn refresh() {
       if let Some(row) = &state.row {
          row.invalidate(None);
       }
-      (state.renamed.keys().copied().collect::<Vec<_>>(), state.topics.keys().copied().collect::<Vec<_>>())
+      (
+         state.renamed.keys().copied().collect::<Vec<_>>(),
+         state.topics.keys().copied().collect::<Vec<_>>(),
+      )
    });
    for channel in renamed {
       show_name(channel).await;
@@ -435,9 +437,7 @@ async fn refresh() {
    for channel in topics {
       show_topic(channel);
    }
-   if let Some(place) = current_place() {
-      open_topic(place).await;
-   }
+   open_topic(current_place()).await;
 }
 
 struct SurfaceTranslate;
@@ -481,9 +481,7 @@ impl Plugin for SurfaceTranslate {
          state.row = Some(row);
          state._search = Some(search);
       });
-      if let Some(place) = current_place() {
-         open_topic(place).await;
-      }
+      open_topic(current_place()).await;
       Ok(())
    }
 
@@ -528,7 +526,7 @@ impl Plugin for SurfaceTranslate {
             learn(&json, None);
             // A changed channel is shown with Discord's topic again, so it needs ours put back.
             let channel = id(&json, "id");
-            let open = current_place().and_then(|place| place.channel);
+            let open = current_place().channel;
             if channel.is_some_and(|channel| {
                open == Some(channel) || STATE.with_borrow(|state| state.topics.contains_key(&channel))
             }) {

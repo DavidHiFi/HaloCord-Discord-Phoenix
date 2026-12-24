@@ -125,7 +125,6 @@ struct Options {
 
 const COMMAND: u32 = 1;
 const PAGE: u32 = 2;
-const STATIC: u32 = 3;
 const COPY_ALL: u32 = 4;
 const REFRESH: u32 = 5;
 const READY: u32 = 6;

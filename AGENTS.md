@@ -57,7 +57,7 @@ Every command below exists and runs without opening a window. Run them from the 
 | `cargo hcs parity [plugin...]` | Compares each port with the source of the plugin it came from and lists the settings, defaults, choices, commands, menu rows and buttons it lacks. The first run fetches the originals named in `docs/parity/originals.tsv`. `--check` fails when a port falls further behind than `docs/parity/baseline.tsv` allows; `--write` updates that file. |
 | `cargo test` | Tests `crates/hcs` and `crates/hcs-logic`. |
 | `cargo clippy --all-targets` | Lints the host crates. |
-| `rustc --edition 2024 --test plugins/hc-<name>/src/logic.rs --crate-name hc_<name> --out-dir target/logic` | Builds one plugin's `logic.rs` tests for the host (use underscores in `--crate-name`); then run `target/logic/hc_<name>`. `cargo test` at the root does not reach these. |
+| `rustc --edition 2024 --test plugins/hc-<name>/src/logic.rs --crate-name hc_<name> --out-dir target/logic` | Builds one plugin's `logic.rs` tests for the host (use underscores in `--crate-name`); then run `target/logic/hc_<name>`. If it uses `hcs_logic`, first run `rustc --edition 2024 --crate-type rlib --crate-name hcs_logic crates/hcs-logic/src/lib.rs --out-dir target/logic` and add `--extern hcs_logic=target/logic/libhcs_logic.rlib`. `cargo test` at the root does not reach these. |
 | `node streamdeck/build.js` | Writes the Stream Deck manifest and default key pictures. |
 | `node --test streamdeck/test/` | Runs the Stream Deck and `hc-deck` tests against stand-in hosts. |
 
@@ -113,7 +113,7 @@ GitHub runs the same three checks on every pull request (the `Checks` workflow).
    Keep the blurb under about 20 words, with no code words, and end it with `Off at first.` when the plugin starts switched off (the README shows that as *(off)*).
 5. Write the settings first. Every label, colour, size, time, limit and on/off choice is a setting with a plain `title`, a one-line `description` that says what it does, and a sensible `default`. Hard-code nothing a user might want to change. Setting `key`s are camelCase and never change once released, since users' saved values hang off them.
 6. Anything that changes the user's account, a server or other people (bulk mutes, invites, messages) ships switched off and asks before it acts.
-7. Put every piece of logic that needs no Discord in `src/logic.rs`: only `std`, no Sunbird calls, `#[must_use]` on pure functions, and a `#[cfg(test)] mod tests` that covers it. Logic two plugins share goes in `crates/hcs-logic` with its tests.
+7. Put every piece of logic that needs no Discord in `src/logic.rs`: only `std` and `hcs-logic`, no Sunbird calls, `#[must_use]` on pure functions, and a `#[cfg(test)] mod tests` that covers it. Logic two plugins share goes in `crates/hcs-logic` with its tests.
 8. Keep the version in `Cargo.toml` and the `version` in the plugin attribute the same.
 9. Run the checks, the `rustc --test` line for your `logic.rs`, then `cargo hcs build hc-<name>`.
 10. Load it on a real install (see "Checking on a real install") and use every row, command and setting once.
