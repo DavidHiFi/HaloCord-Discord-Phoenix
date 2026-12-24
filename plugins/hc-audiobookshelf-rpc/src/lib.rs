@@ -224,7 +224,6 @@ async fn tick(options: &Options) {
       .and_then(|list| list.items().into_iter().next())
       .and_then(|first| first.get("name").and_then(|name| name.text()))
       .unwrap_or_default();
-   let token = STATE.with_borrow(|state| state.token.clone()).unwrap_or_default();
    let artwork = session
       .get("libraryItemId")
       .and_then(|one| one.text())
