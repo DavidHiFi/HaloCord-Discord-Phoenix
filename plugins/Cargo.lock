@@ -2403,7 +2403,7 @@ dependencies = [
 
 [[package]]
 name = "hc-song-spotlight"
-version = "0.1.2"
+version = "0.2.0"
 dependencies = [
  "hcs-logic",
  "sunbird-sdk",
@@ -2418,8 +2418,9 @@ dependencies = [
 
 [[package]]
 name = "hc-sound-triggers"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
+ "hcs-logic",
  "sunbird-sdk",
 ]
 
@@ -2460,7 +2461,7 @@ dependencies = [
 
 [[package]]
 name = "hc-spotify-controls"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -2527,6 +2528,14 @@ dependencies = [
 name = "hc-stereo-loader"
 version = "0.2.2"
 dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
+name = "hc-sticker-blocker"
+version = "0.2.0"
+dependencies = [
+ "hcs-logic",
  "sunbird-sdk",
 ]
 
@@ -2621,7 +2630,7 @@ dependencies = [
 
 [[package]]
 name = "hc-toast-notifications"
-version = "0.2.2"
+version = "0.2.3"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -2664,7 +2673,7 @@ dependencies = [
 
 [[package]]
 name = "hc-translate-premium"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "sunbird-sdk",
 ]
