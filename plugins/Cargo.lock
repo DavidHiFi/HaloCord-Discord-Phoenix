@@ -1630,7 +1630,7 @@ dependencies = [
 
 [[package]]
 name = "hc-message-colors"
-version = "0.1.3"
+version = "0.2.0"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -1935,7 +1935,7 @@ dependencies = [
 
 [[package]]
 name = "hc-pin-icon"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -1991,7 +1991,7 @@ dependencies = [
 
 [[package]]
 name = "hc-profile-media"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -2155,7 +2155,7 @@ dependencies = [
 
 [[package]]
 name = "hc-rich-magnet-links"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -2375,7 +2375,7 @@ dependencies = [
 
 [[package]]
 name = "hc-silly-kitten"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "sunbird-sdk",
 ]
@@ -2532,7 +2532,7 @@ dependencies = [
 
 [[package]]
 name = "hc-streaks"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "hcs-logic",
  "jiff",
@@ -2737,7 +2737,7 @@ dependencies = [
 
 [[package]]
 name = "hc-user-flags"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "sunbird-sdk",
 ]
