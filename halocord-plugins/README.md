@@ -16,8 +16,8 @@
 
 <br><br>
 
-<a href="https://github.com/DavidHiFi/HaloCordPhoenix/stargazers"><img src="https://img.shields.io/github/stars/DavidHiFi/HaloCordPhoenix?style=for-the-badge&label=stars&colorA=313244&colorB=b4befe&logo=data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjU2Ij48cGF0aCBkPSJNMjM1LjI0LDg0LjM4bC0yOC4wNiwyMy42OCw4LjU2LDM1LjM5YTEzLjM0LDEzLjM0LDAsMCwxLTUuMDksMTMuOTEsMTMuNTQwLDEzLjU0MCwwLDAsMS0xNSwuNjlMMTY0LDEzOWwtMzEuNjUsMTkuMDZhMTMuNTEsMTMuNTEsMCwwLDEtMTUtLjY5LDEzLjMyLDEzLjMyMCwwLDAsMS01LjEtMTMuOTFsOC41Ni0zNS4zOUw5Mi43Niw4NC4zOGExMy4zOSwxMy4zOSwwLDAsMSw3LjY2LTIzLjU4bDM2Ljk0LTIuOTIwLDE0LjIxLTMzLjY2YTEzLjUxLDEzLjUxLDAsMCwxLDI0Ljg2LDBsMTQuMjEsMzMuNjYsMzYuOTQsMi45MmExMy4zOSwxMy4zOSwwLDAsMSw3LjY2LDIzLjU4Wk04OC4xMSwxMTEuODlhOCw4LDAsMCwwLTExLjMyLDBMMTguMzQsMTcwLjM0YTgsOCwwLDAsMCwxMS4zMiwxMS4zMmw1OC40NS01OC40NUE4LDgsMCwwLDAsODguMTEsMTExLjg5Wm0tLjUsNjEuMTlMMzQuMzQsMjI2LjM0YTgsOCwwLDAsMCwxMS4zMiwxMS4zMmw1My4yNi01My4yN2E4LDgsMCwwLDAtMTEuMzEtMTEuMzFabTczLTEtNTQuMjksNTQuMjhhOCw4LDAsMCwwLDExLjMyLDExLjMyMGw1NC4yOC01NC4yOGE4LDgsMCwwLDAtMTEuMzEtMTEuMzJaIiBzdHlsZT0iZmlsbDojQ0RENkY0OyIvPjwvc3ZnPg==" alt="GitHub stars"></a>
-<img src="https://img.shields.io/github/license/DavidHiFi/HaloCordPhoenix?style=for-the-badge&label=license&colorA=313244&colorB=a6e3a1" alt="License">
+<a href="https://github.com/DavidHiFi/HaloCord-Discord-Phoenix/stargazers"><img src="https://img.shields.io/github/stars/DavidHiFi/HaloCord-Discord-Phoenix?style=for-the-badge&label=stars&colorA=313244&colorB=b4befe&logo=data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNTYgMjU2Ij48cGF0aCBkPSJNMjM1LjI0LDg0LjM4bC0yOC4wNiwyMy42OCw4LjU2LDM1LjM5YTEzLjM0LDEzLjM0LDAsMCwxLTUuMDksMTMuOTEsMTMuNTQwLDEzLjU0MCwwLDAsMS0xNSwuNjlMMTY0LDEzOWwtMzEuNjUsMTkuMDZhMTMuNTEsMTMuNTEsMCwwLDEtMTUtLjY5LDEzLjMyLDEzLjMyMCwwLDAsMS01LjEtMTMuOTFsOC41Ni0zNS4zOUw5Mi43Niw4NC4zOGExMy4zOSwxMy4zOSwwLDAsMSw3LjY2LTIzLjU4bDM2Ljk0LTIuOTIwLDE0LjIxLTMzLjY2YTEzLjUxLDEzLjUxLDAsMCwxLDI0Ljg2LDBsMTQuMjEsMzMuNjYsMzYuOTQsMi45MmExMy4zOSwxMy4zOSwwLDAsMSw3LjY2LDIzLjU4Wk04OC4xMSwxMTEuODlhOCw4LDAsMCwwLTExLjMyLDBMMTguMzQsMTcwLjM0YTgsOCwwLDAsMCwxMS4zMiwxMS4zMmw1OC40NS01OC40NUE4LDgsMCwwLDAsODguMTEsMTExLjg5Wm0tLjUsNjEuMTlMMzQuMzQsMjI2LjM0YTgsOCwwLDAsMCwxMS4zMiwxMS4zMmw1My4yNi01My4yN2E4LDgsMCwwLDAtMTEuMzEtMTEuMzFabTczLTEtNTQuMjksNTQuMjhhOCw4LDAsMCwwLDExLjMyLDExLjMyMGw1NC4yOC01NC4yOGE4LDgsMCwwLDAtMTEuMzEtMTEuMzJaIiBzdHlsZT0iZmlsbDojQ0RENkY0OyIvPjwvc3ZnPg==" alt="GitHub stars"></a>
+<img src="https://img.shields.io/github/license/DavidHiFi/HaloCord-Discord-Phoenix?style=for-the-badge&label=license&colorA=313244&colorB=a6e3a1" alt="License">
 <br>
 <img src="https://img.shields.io/badge/platform-Windows%20%7C%20Linux-fab387?style=for-the-badge&colorA=313244&logo=data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iI0NERDZGNCIgZD0iTTMgM2g4LjV2OC41SDN6TTEyLjUgM0gyMXY4LjVoLTguNXpNMyAxMi41aDguNVYyMUgzek0xMi41IDEyLjVIMjFWMjFoLTguNXoiLz48L3N2Zz4=" alt="Platforms: Windows and Linux">
 
@@ -26,7 +26,7 @@
 <p>HaloCord is a patcher that opens Discord Phoenix on any Discord account. Every plugin here is already inside it.</p>
 
 <p>
-<a href="https://github.com/DavidHiFi/HaloCordPhoenix/releases/latest"><img src="https://img.shields.io/badge/download-HaloCord-a6e3a1?style=for-the-badge&colorA=313244&logo=windows&logoColor=cdd6f4" alt="Download HaloCord" height="40"></a>
+<a href="https://github.com/DavidHiFi/HaloCord-Discord-Phoenix/releases/latest"><img src="https://img.shields.io/badge/download-HaloCord-a6e3a1?style=for-the-badge&colorA=313244&logo=windows&logoColor=cdd6f4" alt="Download HaloCord" height="40"></a>
 <a href="https://discord.gg/PETWgTfS9x"><img src="https://img.shields.io/badge/join%20the%20discord-HaloCord-b4befe?style=for-the-badge&colorA=313244&logo=discord&logoColor=cdd6f4" alt="Join the Discord server" height="40"></a>
 </p>
 
@@ -34,7 +34,7 @@
 
 ## Install
 
-1. Download **HaloCordPhoenix-Setup.exe** from the [HaloCord releases](https://github.com/DavidHiFi/HaloCordPhoenix/releases/latest).
+1. Download **HaloCordPhoenix-Setup.exe** from the [HaloCord releases](https://github.com/DavidHiFi/HaloCord-Discord-Phoenix/releases/latest).
 2. Pick a version and press **Install**.
 3. Open **HaloCord** from Start. The plugins are already there, under **User Settings > HaloCord Settings > Plugins**.
 
@@ -527,11 +527,11 @@ Bug reports with HaloCord's log, ideas for plugins to bring across, and pull req
 
 Thanks for every star.
 
-<a href="https://www.star-history.com/?repos=DavidHiFi%2FHaloCordPhoenix&amp;type=date">
+<a href="https://www.star-history.com/?repos=DavidHiFi%2FHaloCord-Discord-Phoenix&amp;type=date">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=DavidHiFi/HaloCordPhoenix&amp;type=date&amp;theme=dark&amp;legend=top-left" />
-    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=DavidHiFi/HaloCordPhoenix&amp;type=date" />
-    <img alt="DavidHiFi/HaloCordPhoenix GitHub star history" src="https://api.star-history.com/chart?repos=DavidHiFi/HaloCordPhoenix&amp;type=date" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=DavidHiFi/HaloCord-Discord-Phoenix&amp;type=date&amp;theme=dark&amp;legend=top-left" />
+    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=DavidHiFi/HaloCord-Discord-Phoenix&amp;type=date" />
+    <img alt="DavidHiFi/HaloCord-Discord-Phoenix GitHub star history" src="https://api.star-history.com/chart?repos=DavidHiFi/HaloCord-Discord-Phoenix&amp;type=date" />
   </picture>
 </a>
 
@@ -560,7 +560,7 @@ Thanks for every star.
 
 Built with [Rust](https://www.rust-lang.org), [Binaryen](https://github.com/WebAssembly/binaryen) and [wit-bindgen](https://github.com/bytecodealliance/wit-bindgen).
 
-> Missing or wrong credit? [Open an issue](https://github.com/DavidHiFi/HaloCordPhoenix/issues/new) and I'll fix it.
+> Missing or wrong credit? [Open an issue](https://github.com/DavidHiFi/HaloCord-Discord-Phoenix/issues/new) and I'll fix it.
 
 ## Disclaimers
 

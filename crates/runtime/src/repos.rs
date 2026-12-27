@@ -46,11 +46,11 @@ use crate::{
 pub(crate) const INDEX_LIMIT: usize = 1 << 20;
 /// HaloCord's own catalogue, which every install follows.
 pub const HALOCORD: &str =
-   "https://raw.githubusercontent.com/DavidHiFi/HaloCordPhoenix/catalog/index.json";
+   "https://raw.githubusercontent.com/DavidHiFi/HaloCord-Discord-Phoenix/catalog/index.json";
 /// Where the catalogue was before it moved into HaloCord's own repository.
 /// Older installs have these in their files; they all mean [`HALOCORD`].
 const MOVED: [&str; 2] = [
-   "https://raw.githubusercontent.com/DavidHiFi/HaloCord-Discord-Phoenix/catalog/index.json",
+   "https://raw.githubusercontent.com/DavidHiFi/HaloCordPhoenix/catalog/index.json",
    "https://raw.githubusercontent.com/DavidHiFi/HaloCord-Sunbird/catalog/index.json",
 ];
 const LIST_FILE: &str = "repos.json";

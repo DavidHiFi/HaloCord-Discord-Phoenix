@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   install:
-    if: github.repository == 'DavidHiFi/HaloCordPhoenix'
+    if: github.repository == 'DavidHiFi/HaloCord-Discord-Phoenix'
     runs-on: windows-latest
     timeout-minutes: 22
     steps:

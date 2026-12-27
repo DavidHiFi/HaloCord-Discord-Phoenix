@@ -18,7 +18,7 @@ param(
     [string]$Report
 )
 $ErrorActionPreference = 'Stop'
-$repo = 'DavidHiFi/HaloCordPhoenix'
+$repo = 'DavidHiFi/HaloCord-Discord-Phoenix'
 $asset = 'HaloCordPhoenix-Windows-x64.zip'
 $root = Join-Path $env:LOCALAPPDATA 'HaloCordBuilds'
 $current = Join-Path $root 'current.txt'

@@ -20,7 +20,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   source:
-    if: github.repository == 'DavidHiFi/HaloCordPhoenix' && github.ref == 'refs/heads/main'
+    if: github.repository == 'DavidHiFi/HaloCord-Discord-Phoenix' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     outputs:
       sha: ${{ steps.pick.outputs.sha }}

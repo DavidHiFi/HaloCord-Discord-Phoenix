@@ -35,7 +35,7 @@ pub fn describe(version: &str) -> String {
    format!("{}   {version}", channel.name())
 }
 
-const REPO: &str = "DavidHiFi/HaloCordPhoenix";
+const REPO: &str = "DavidHiFi/HaloCord-Discord-Phoenix";
 const LIMIT: u64 = 128 * 1024 * 1024;
 const PAGE_SIZE: usize = 30;
 const MAX_PAGES: usize = 10;

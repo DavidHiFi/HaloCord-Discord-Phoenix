@@ -10,7 +10,7 @@ Extra help for Windows 10 and 11 (64-bit). To install HaloCord, follow the [thre
 
 If your regular Discord shortcut opens HaloCord, run the official [Discord installer](https://discord.com/download) to put regular Discord back. Keep your profile folders.
 
-Asking for help? [Open an issue](https://github.com/DavidHiFi/HaloCordPhoenix/issues) with your Windows version, HaloCord version and the error text. Remove names, paths and account details first. Never post tokens or private messages.
+Asking for help? [Open an issue](https://github.com/DavidHiFi/HaloCord-Discord-Phoenix/issues) with your Windows version, HaloCord version and the error text. Remove names, paths and account details first. Never post tokens or private messages.
 
 ### Health report
 

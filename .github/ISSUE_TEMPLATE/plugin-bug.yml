@@ -4,7 +4,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Search the [issue list](https://github.com/DavidHiFi/HaloCordPhoenix/issues?q=is%3Aissue)
+        Search the [issue list](https://github.com/DavidHiFi/HaloCord-Discord-Phoenix/issues?q=is%3Aissue)
         for the plugin name before opening a report.
 
         Reports are public. Use sample text and remove private messages, account or

@@ -38,7 +38,7 @@ use std::{
 };
 
 /// HaloCord's own repository, which holds the plugin SDK and plugin-pack.
-const SUNBIRD_GIT: &str = "https://github.com/DavidHiFi/HaloCordPhoenix";
+const SUNBIRD_GIT: &str = "https://github.com/DavidHiFi/HaloCord-Discord-Phoenix";
 /// The commit the plugins build against (tag `plugin-sdk`); plugin-pack comes from the same one.
 const SUNBIRD_REV: &str = "801b5c0cab2ce4bfc9b5ef26d86707da17fe0e48";
 const BINARYEN: &str = "version_134.a";

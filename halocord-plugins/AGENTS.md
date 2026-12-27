@@ -4,7 +4,7 @@ Rules for coding agents working in this repo. Read all of it before you change a
 
 ## What this project is
 
-This repository holds every plugin that comes with [HaloCord](https://github.com/DavidHiFi/HaloCordPhoenix), the patcher that opens Discord Phoenix, Discord's own native desktop client written in Rust with the GPUI toolkit. DavidHiFi is the main author. HaloCord Setup carries every plugin, and HaloCord then follows the `catalog` branch on its own, so users never add a repository. [VISION.md](VISION.md) is the short version.
+This repository holds every plugin that comes with [HaloCord](https://github.com/DavidHiFi/HaloCord-Discord-Phoenix), the patcher that opens Discord Phoenix, Discord's own native desktop client written in Rust with the GPUI toolkit. DavidHiFi is the main author. HaloCord Setup carries every plugin, and HaloCord then follows the `catalog` branch on its own, so users never add a repository. [VISION.md](VISION.md) is the short version.
 
 In anything a user reads, the product is HaloCord. Never write Sunbird in a setting, toast, blurb or README line. Sunbird is the open source base HaloCord started from; its name stays only in the credits, the licence and real code names such as `sunbird-sdk`.
 
@@ -224,7 +224,7 @@ HaloCord Setup is built with the plugins on this repository's `catalog` branch, 
 
 - `catalog` holds build output only: every packed plugin and `index.json`, nothing from the source tree.
 - `index.json` is a JSON array, one entry per plugin: `name`, `title` (the human name from the blurb), `description`, `source` and `developer` (from `[package.metadata.hcs]`), `platform` (left out when the plugin runs everywhere), `format` (`wasm`), `url` (relative to the index) and `sha256`. `cargo hcs index` writes it and fails when a plugin has no source or developer. HaloCord's `crates/runtime/src/repos.rs` reads it.
-- HaloCord reads `https://raw.githubusercontent.com/DavidHiFi/HaloCordPhoenix/catalog/index.json` on its own. Never tell a user to add it.
+- HaloCord reads `https://raw.githubusercontent.com/DavidHiFi/HaloCord-Discord-Phoenix/catalog/index.json` on its own. Never tell a user to add it.
 - The weekly `Plugin catalog health` workflow rebuilds against the newest plugin SDK on `main` and opens an issue when a plugin fails to build or the published index no longer matches the source.
 
 ## README

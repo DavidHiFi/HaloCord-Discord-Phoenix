@@ -1,6 +1,6 @@
 # What this repository is
 
-These are the plugins that come with [HaloCord](https://github.com/DavidHiFi/HaloCordPhoenix), the patcher that opens Discord Phoenix on any Discord account.
+These are the plugins that come with [HaloCord](https://github.com/DavidHiFi/HaloCord-Discord-Phoenix), the patcher that opens Discord Phoenix on any Discord account.
 
 - HaloCord Setup carries every plugin here, so a new install has them all from the first start.
 - HaloCord follows the `catalog` branch. A new plugin or an update arrives on its own and is used after a restart.
@@ -13,7 +13,7 @@ These are the plugins that come with [HaloCord](https://github.com/DavidHiFi/Hal
 |---|---|
 | Plugin source | `plugins/hc-<name>/`, one folder each |
 | The built plugins HaloCord follows | The `catalog` branch: `index.json` beside every plugin |
-| The app and its Setup | [HaloCordPhoenix](https://github.com/DavidHiFi/HaloCordPhoenix) |
+| The app and its Setup | [HaloCordPhoenix](https://github.com/DavidHiFi/HaloCord-Discord-Phoenix) |
 | Port state and what is left | `docs/handoff/README.md` and `docs/handoff/still-missing.tsv` |
 | What can and cannot port | `docs/port-plan.md` |
 | How to build, test and contribute | `CONTRIBUTING.md` for people, `AGENTS.md` for agents |

@@ -51,7 +51,7 @@ def main():
     parser.add_argument("--channel", choices=["stable", "development"], default="stable")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
-    headers = {"User-Agent": "HaloCord/1.0 (+https://github.com/DavidHiFi/HaloCordPhoenix)"}
+    headers = {"User-Agent": "HaloCord/1.0 (+https://github.com/DavidHiFi/HaloCord-Discord-Phoenix)"}
     endpoint = f"{ENDPOINT}?channel={args.channel}&platform=win&arch=x64"
     with urlopen(Request(endpoint, headers=headers), timeout=30) as r:
         new = package(json.loads(r.read(4_194_304))["full"], args.channel)

@@ -39,7 +39,7 @@ static MARKER: &str = concat!("halocord-build:", env!("HALOCORD_BUILD"), ";");
 
 /// HaloCord's published builds.
 const FEED: &str =
-   "https://github.com/DavidHiFi/HaloCordPhoenix/releases/latest/download/halocord-update.json";
+   "https://github.com/DavidHiFi/HaloCord-Discord-Phoenix/releases/latest/download/halocord-update.json";
 /// A feed of its own, in HaloCord's home, for test channels.
 const FEED_FILE: &str = "halocord-feed.txt";
 /// Beside the loader: the update the last install made, for the next start.

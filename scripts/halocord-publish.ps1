@@ -25,7 +25,7 @@ param(
    [Parameter(Mandatory)] [string]$Dll,
    [Parameter(Mandatory)] [string]$OutDir,
    [switch]$Publish,
-   [string]$Repo = "DavidHiFi/HaloCordPhoenix"
+   [string]$Repo = "DavidHiFi/HaloCord-Discord-Phoenix"
 )
 $ErrorActionPreference = "Stop"
 

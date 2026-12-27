@@ -22,7 +22,7 @@ For a first local WebAssembly plugin, build [Local Toast](examples/userplugins),
 
 **Stable** is for everyday use, **Nightly** is for trying recent changes and **Developer** is for testing a specific revision. On the [HaloCord Discord server](https://discord.gg/PETWgTfS9x), follow **#announcements** for Stable and **#changelog** for Nightly and plugin changes.
 
-For install, update or startup problems, search the [Windows issues](https://github.com/DavidHiFi/HaloCordPhoenix/issues) first. Include your Windows and Discord Phoenix versions, HaloCord tag and channel, Setup or portable install, steps to reproduce and what happened. If it will not open, run `.\HaloCord.ps1 doctor` from the script's folder for a read-only check. See the [Windows help page](docs/windows.md).
+For install, update or startup problems, search the [Windows issues](https://github.com/DavidHiFi/HaloCord-Discord-Phoenix/issues) first. Include your Windows and Discord Phoenix versions, HaloCord tag and channel, Setup or portable install, steps to reproduce and what happened. If it will not open, run `.\HaloCord.ps1 doctor` from the script's folder for a read-only check. See the [Windows help page](docs/windows.md).
 
 Issues are public. Share only redacted error lines or cropped screenshots. Keep tokens, cookies, request headers, private messages, personal paths, full logs and crash dumps out of reports.
 

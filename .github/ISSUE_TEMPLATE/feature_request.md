@@ -3,7 +3,7 @@ name: Feature request
 about: Suggest an improvement to HaloCord for Windows.
 ---
 
-Search [existing issues](https://github.com/DavidHiFi/HaloCordPhoenix/issues?q=is%3Aissue) before opening a request. Plugin ideas go here too.
+Search [existing issues](https://github.com/DavidHiFi/HaloCord-Discord-Phoenix/issues?q=is%3Aissue) before opening a request. Plugin ideas go here too.
 
 ## What would you like to do?
 

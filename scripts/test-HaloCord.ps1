@@ -15,7 +15,7 @@ $downloadFailure=$false
 function Invoke-RestMethod {
     param($Uri,$TimeoutSec,$UserAgent)
     if (!$fixtureNetwork) { throw 'This command must work offline' }
-    if ($Uri -notlike 'https://api.github.com/repos/DavidHiFi/HaloCordPhoenix/releases*') { throw 'Wrong repository' }
+    if ($Uri -notlike 'https://api.github.com/repos/DavidHiFi/HaloCord-Discord-Phoenix/releases*') { throw 'Wrong repository' }
     foreach($name in $fixtures.Keys){
         if($Uri.EndsWith('/latest') -and $name -ne $stable){continue}
         if($Uri.Contains('/tags/') -and !$Uri.EndsWith('/'+$name)){continue}
@@ -27,7 +27,7 @@ function Invoke-RestMethod {
 function Invoke-WebRequest {
     param($Uri,[switch]$UseBasicParsing,$OutFile,$TimeoutSec)
     if (!$fixtureNetwork) { throw 'This command must work offline' }
-    $prefix='https://github.com/DavidHiFi/HaloCordPhoenix/releases/download/'
+    $prefix='https://github.com/DavidHiFi/HaloCord-Discord-Phoenix/releases/download/'
     if (!$Uri.StartsWith($prefix) -or !$Uri.EndsWith("/$assetName")) { throw 'Wrong asset' }
     $name=$Uri.Substring($prefix.Length).Split('/')[0]
     if (!$fixtures.ContainsKey($name)) { throw 'No fixture for this release' }
