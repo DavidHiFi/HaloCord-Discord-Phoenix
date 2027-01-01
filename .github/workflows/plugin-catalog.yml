@@ -48,7 +48,7 @@ jobs:
             halocord-plugins -> target
             halocord-plugins/plugins -> target
       - name: Cache plugin-pack and wasm-opt
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: halocord-plugins/.tools
           key: hcs-tools-${{ runner.os }}-${{ hashFiles('halocord-plugins/crates/hcs/src/main.rs') }}
